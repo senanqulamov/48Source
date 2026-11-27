@@ -23,6 +23,12 @@
                             <td><input class="input" wire:model.blur="items.{{ $i }}.unit" aria-label="Item {{ $i + 1 }} unit"></td>
                             <td><input class="input mono" inputmode="decimal" wire:model.blur="items.{{ $i }}.est_price" aria-label="Item {{ $i + 1 }} estimated price" placeholder="optional"></td>
                             <td><button type="button" class="icon-btn" wire:click="removeItem({{ $i }})" aria-label="Remove item {{ $i + 1 }}"><x-icon name="trash" :size="15" /></button></td></tr>
+                        @if ($costCenters->isNotEmpty() || $projects->isNotEmpty())
+                            <tr wire:key="pria-{{ $i }}" class="fin-sub"><td></td><td colspan="5"><div class="fin-line">
+                                @if ($costCenters->isNotEmpty())<label><span>Cost centre{{ $ccRequired ? ' *' : '' }}</span><select class="select" wire:model="items.{{ $i }}.cost_center_id" aria-label="Item {{ $i + 1 }} cost centre"><option value="">{{ $ccRequired ? 'Choose' : 'None' }}</option>@foreach ($costCenters as $c)<option value="{{ $c->id }}">{{ $c->code }} - {{ $c->name }}</option>@endforeach</select></label>@endif
+                                @if ($projects->isNotEmpty())<label><span>Project</span><select class="select" wire:model="items.{{ $i }}.project_id" aria-label="Item {{ $i + 1 }} project"><option value="">None</option>@foreach ($projects as $c)<option value="{{ $c->id }}">{{ $c->code }} - {{ $c->name }}</option>@endforeach</select></label>@endif
+                            </div></td></tr>
+                        @endif
                     @endforeach
                 </tbody></table></div>
             </x-card>

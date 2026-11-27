@@ -27,6 +27,9 @@ class PurchaseOrderService
     public function advance(PurchaseOrder $po, User $user): PurchaseOrder
     {
         $step = $this->nextFor($po, $user) ?? throw new BusinessRule('You cannot move this order to its next step.');
+        if ($step['to'] === 'issued' && ($missing = app(FinanceService::class)->missingCostCenters($po))) {
+            throw new BusinessRule('Choose a cost centre before issuing the order. Missing on: '.implode(', ', array_slice($missing, 0, 3)).(count($missing) > 3 ? ' and '.(count($missing) - 3).' more' : '').'.');
+        }
         $po->update(['status' => $step['to'], $step['stamp'] => now()]);
         $label = PurchaseOrder::STATUSES[$step['to']];
         if ($step['side'] === 'buyer') {

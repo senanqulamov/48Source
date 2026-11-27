@@ -80,3 +80,14 @@ button.s-fl svg{transition:transform .18s}button.s-fl[aria-expanded="false"] svg
 .p-chips.one{flex-wrap:nowrap;overflow:hidden}.p-chips.one .p-chip{flex:none;white-space:nowrap}.p-chips.one .p-chip.more{margin-left:auto;position:sticky;right:0;box-shadow:-14px 0 12px -6px var(--bg,var(--surface-2))}
 .c-pop .f-find{margin:4px 4px 6px}.c-pop .pop-i.on{font-weight:600;background:var(--sunken)}
 @media (max-width:1000px){.p-chips.one{overflow-x:auto;scrollbar-width:none}.p-chips.one .p-chip.more{position:static;box-shadow:none}}
+
+/* tax and account assignment */
+.fin-rules{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:16px 20px;align-items:start}.fin-save{align-self:end;padding-bottom:22px}
+.fin-check{gap:9px;min-height:38px;cursor:pointer;font-weight:500}
+.fin-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+tr.off td:not(:last-child){opacity:.6}
+.fin-tot{display:grid;grid-template-columns:1fr auto;gap:6px 24px;padding:14px 16px;border-top:1px solid var(--line);justify-content:end}.fin-tot dt{color:var(--text-2);text-align:right}.fin-tot dd{margin:0;text-align:right;font-family:var(--mono)}.fin-tot .big{font-size:15px;font-weight:700;color:var(--text)}
+.fin-as{font-size:12px;color:var(--text-3);margin-top:3px;display:flex;gap:6px;flex-wrap:wrap}.fin-as .tag{font-family:var(--mono)}
+@media (max-width:900px){.fin-rules,.fin-two{grid-template-columns:1fr}.fin-save{padding-bottom:0}}
+.tbl-fit{min-width:0}tr.fin-all td{background:var(--surface-2)}
+tr.fin-sub td{padding-top:0;border-top:0}.fin-line{display:flex;gap:14px;flex-wrap:wrap;padding-bottom:6px}.fin-line label{display:flex;align-items:center;gap:8px;flex:1 1 260px;min-width:0;font-size:12.5px;color:var(--text-2)}.fin-line label span{white-space:nowrap}.fin-line .cs,.fin-line select{flex:1;min-width:0}

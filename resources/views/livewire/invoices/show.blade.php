@@ -8,7 +8,7 @@
             @elseif ($inv->status === 'approved')@perm('invoices', 'A')<button type="button" class="btn btn-p" wire:click="pay" wire:confirm="Mark invoice {{ $inv->supplier_ref }} as paid?"><x-icon name="check" />Mark as paid</button>@endperm @endif
         @endif
     </x-ph>
-    <x-facts :items="[['Invoice total', Money::format($inv->total_cents, $inv->currency), '', true], ['Purchase order', $po->number, '', true], ['Invoice date', $inv->issued_on->format('j M Y')], ['Due', $inv->due_on?->format('j M Y') ?? 'Not stated'], ['Sent by', $inv->submitter->name]]" />
+    <x-facts :items="[[$inv->tax_cents ? 'Total payable' : 'Invoice total', Money::format($inv->payableCents(), $inv->currency), $inv->tax_cents ? 'net ' . Money::format($inv->total_cents, $inv->currency) : '', true], ['Purchase order', $po->number, '', true], ['Invoice date', $inv->issued_on->format('j M Y')], ['Due', $inv->due_on?->format('j M Y') ?? 'Not stated'], ['Sent by', $inv->submitter->name]]" />
     @if ($inv->status === 'rejected')<div style="margin-bottom:16px"><x-note kind="bad"><b>Rejected</b> by {{ $inv->decider?->name }} on {{ $inv->decided_at->format('j M Y') }}. {{ $inv->decision_note }}</x-note></div>
     @else
         <x-life label="Invoice progress" :steps="['Received', 'Three-way match', 'Approved', 'Paid']" :at="$at" :final="$inv->status === 'paid'">
@@ -34,11 +34,18 @@
                     <td class="num mono" @unless ($priceOk) style="color:var(--bad)" @endunless>{{ $l ? Money::format($l->unit_price_cents, $inv->currency) : '-' }}</td><td class="num mono b">{{ $l ? Money::format($l->total_cents, $inv->currency) : '-' }}</td>
                     <td>@if (! $l)<span class="faint">Not invoiced</span>@elseif ($qtyOk && $priceOk)<x-badge status="ok" label="Matches" />@else<x-badge status="bad" :label="! $priceOk ? 'Price differs' : 'Quantity differs'" />@endif</td></tr>
             @endforeach
-            <tr><td class="b" colspan="7">Invoice total</td><td class="num mono b">{{ Money::format($inv->total_cents, $inv->currency) }}</td><td></td></tr>
+            @if ($inv->tax_cents || $inv->reverse_tax_cents)
+                <tr><td class="muted" colspan="7">Net total</td><td class="num mono">{{ Money::format($inv->total_cents, $inv->currency) }}</td><td></td></tr>
+                @if ($inv->tax_cents)<tr><td class="muted" colspan="7">Tax</td><td class="num mono">{{ Money::format($inv->tax_cents, $inv->currency) }}</td><td></td></tr>@endif
+                <tr><td class="b" colspan="7">Total payable</td><td class="num mono b">{{ Money::format($inv->payableCents(), $inv->currency) }}</td><td></td></tr>
+                @if ($inv->reverse_tax_cents)<tr><td class="muted" colspan="7">Reverse-charge tax, declared by the buyer</td><td class="num mono">{{ Money::format($inv->reverse_tax_cents, $inv->currency) }}</td><td></td></tr>@endif
+            @else
+                <tr><td class="b" colspan="7">Invoice total</td><td class="num mono b">{{ Money::format($inv->total_cents, $inv->currency) }}</td><td></td></tr>
+            @endif
         </tbody></table></div>
     </x-card>
     @if ($modal === 'approve')
-        <x-modal title="Approve for payment?"><p style="margin-bottom:12px">Invoice <b class="mono">{{ $inv->supplier_ref }}</b> for <b class="mono">{{ Money::format($inv->total_cents, $inv->currency) }}</b>.</p>
+        <x-modal title="Approve for payment?"><p style="margin-bottom:12px">Invoice <b class="mono">{{ $inv->supplier_ref }}</b> for <b class="mono">{{ Money::format($inv->payableCents(), $inv->currency) }}</b>@if ($inv->tax_cents) (net {{ Money::format($inv->total_cents, $inv->currency) }} + tax {{ Money::format($inv->tax_cents, $inv->currency) }})@endif.</p>
             @if ($inv->status === 'disputed')<div style="margin-bottom:12px"><x-note kind="warn">This invoice does not match. Approving it anyway needs a reason, which is recorded.</x-note></div>@endif
             <x-field label="Note" for="iv-n" :opt="$inv->status !== 'disputed'"><textarea id="iv-n" class="textarea" rows="3" wire:model="note"></textarea></x-field>
             <x-slot:foot><button type="button" class="btn" x-on:click="bye()">Not yet</button><button type="button" class="btn btn-p" wire:click="approve">Approve for payment</button></x-slot:foot></x-modal>

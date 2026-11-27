@@ -64,7 +64,8 @@ class InvoiceService
             if ($qty < 0 || $price === null || $price <= 0) {
                 throw new BusinessRule("\"{$item->name}\" needs a quantity and a unit price above zero.");
             }
-            $rows[] = ['purchase_order_item_id' => $item->id, 'quantity_milli' => $qty, 'unit_price_cents' => $price, 'total_cents' => Money::lineTotal($price, $qty)];
+            $net = Money::lineTotal($price, $qty);
+            $rows[] = ['purchase_order_item_id' => $item->id, 'quantity_milli' => $qty, 'unit_price_cents' => $price, 'total_cents' => $net] + app(FinanceService::class)->invoiceLineTax($item, $net);
         }
         if (! $rows) {
             throw new BusinessRule('Invoice at least one item.');
@@ -72,15 +73,17 @@ class InvoiceService
 
         return DB::transaction(function () use ($po, $user, $data, $ref, $rows) {
             $inv = Invoice::create(['number' => Sequence::next('INV'), 'supplier_ref' => $ref, 'purchase_order_id' => $po->id, 'supplier_id' => $po->supplier_id, 'submitted_by' => $user->id, 'currency' => $po->currency,
-                'total_cents' => array_sum(array_column($rows, 'total_cents')), 'issued_on' => $data['issued_on'], 'due_on' => ($data['due_on'] ?? null) ?: null]);
+                'total_cents' => array_sum(array_column($rows, 'total_cents')),
+                'tax_cents' => array_sum(array_map(fn ($r) => $r['tax_kind'] === 'reverse' ? 0 : $r['tax_cents'], $rows)),
+                'reverse_tax_cents' => array_sum(array_map(fn ($r) => $r['tax_kind'] === 'reverse' ? $r['tax_cents'] : 0, $rows)), 'issued_on' => $data['issued_on'], 'due_on' => ($data['due_on'] ?? null) ?: null]);
             $inv->items()->createMany($rows);
             $issues = $this->issues($inv->fresh());
             $inv->update(['status' => $issues ? 'disputed' : 'matched', 'issues' => $issues ?: null]);
             if ($po->status === 'delivered') {
                 $po->update(['status' => 'invoiced', 'invoiced_at' => now()]);
             }
-            Notifier::send($po->buyer, "{$po->supplier->name} sent invoice {$ref} on {$po->number}: " . ($issues ? 'it does not match the order and receipts.' : 'it matches the order and receipts.'), route('invoices.show', $inv), 'Invoice');
-            Audit::log('Invoice', "Invoice {$inv->number} received, " . ($issues ? count($issues) . ' difference(s) found' : 'matched'), $po, $po->number, supplierId: $po->supplier_id);
+            Notifier::send($po->buyer, "{$po->supplier->name} sent invoice {$ref} on {$po->number}: ".($issues ? 'it does not match the order and receipts.' : 'it matches the order and receipts.'), route('invoices.show', $inv), 'Invoice');
+            Audit::log('Invoice', "Invoice {$inv->number} received, ".($issues ? count($issues).' difference(s) found' : 'matched'), $po, $po->number, supplierId: $po->supplier_id);
 
             return $inv->fresh();
         });
@@ -102,13 +105,13 @@ class InvoiceService
                 continue;
             }
             if (abs($line->unit_price_cents - $item->unit_price_cents) > $tolerance) {
-                $out[] = "\"{$item->name}\": invoiced at " . Money::format($line->unit_price_cents, $inv->currency) . ', the order says ' . Money::format($item->unit_price_cents, $inv->currency) . '.';
+                $out[] = "\"{$item->name}\": invoiced at ".Money::format($line->unit_price_cents, $inv->currency).', the order says '.Money::format($item->unit_price_cents, $inv->currency).'.';
             }
             $total = ($before[$item->id] ?? 0) + $line->quantity_milli;
             if ($total > $item->quantity_milli) {
-                $out[] = "\"{$item->name}\": " . Money::qty($total) . " {$item->unit} invoiced in total, only " . Money::qty($item->quantity_milli) . ' ordered.';
+                $out[] = "\"{$item->name}\": ".Money::qty($total)." {$item->unit} invoiced in total, only ".Money::qty($item->quantity_milli).' ordered.';
             } elseif ($total > ($received[$item->id] ?? 0)) {
-                $out[] = "\"{$item->name}\": " . Money::qty($total) . " {$item->unit} invoiced in total, only " . Money::qty($received[$item->id] ?? 0) . ' received so far.';
+                $out[] = "\"{$item->name}\": ".Money::qty($total)." {$item->unit} invoiced in total, only ".Money::qty($received[$item->id] ?? 0).' received so far.';
             }
         }
 
@@ -139,7 +142,7 @@ class InvoiceService
         }
         $inv->update(['status' => 'approved', 'decided_by' => $user->id, 'decided_at' => now(), 'decision_note' => $note ?: null]);
         Notifier::supplier($inv->supplier_id, "Invoice {$inv->supplier_ref} is approved for payment.", route('invoices.show', $inv), 'Invoice');
-        Audit::log('Invoice', "Approved invoice {$inv->number} for payment" . ($note ? ' with a note' : ''), $inv->order, $inv->order->number, supplierId: $inv->supplier_id);
+        Audit::log('Invoice', "Approved invoice {$inv->number} for payment".($note ? ' with a note' : ''), $inv->order, $inv->order->number, supplierId: $inv->supplier_id);
 
         return $inv;
     }
@@ -154,7 +157,7 @@ class InvoiceService
             throw new BusinessRule('Tell the supplier why, in at least 10 characters.');
         }
         $inv->update(['status' => 'rejected', 'decided_by' => $user->id, 'decided_at' => now(), 'decision_note' => trim($reason)]);
-        Notifier::supplier($inv->supplier_id, "Invoice {$inv->supplier_ref} was rejected: " . trim($reason), route('invoices.show', $inv), 'Invoice');
+        Notifier::supplier($inv->supplier_id, "Invoice {$inv->supplier_ref} was rejected: ".trim($reason), route('invoices.show', $inv), 'Invoice');
         Audit::log('Invoice', "Rejected invoice {$inv->number}", $inv->order, $inv->order->number, supplierId: $inv->supplier_id);
 
         return $inv;

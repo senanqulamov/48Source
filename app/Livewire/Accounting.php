@@ -2,10 +2,10 @@
 
 namespace App\Livewire;
 
-use App\Support\Money;
 use App\Livewire\Concerns\Page;
 use App\Services\ReportService;
 use App\Support\Audit;
+use App\Support\Money;
 use App\Support\Sheet;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -53,8 +53,8 @@ class Accounting extends Component
 
     /** The data sets the page offers, with the columns each file contains. */
     public const SETS = [
-        'orders' => ['Purchase orders', 'One row per order line, with supplier, department and delivery date.', ['PO number', 'RFQ', 'Supplier ID', 'Supplier', 'Department', 'Category', 'Line', 'Item', 'Quantity', 'Unit', 'Unit price', 'Line total', 'Currency', 'Order date', 'Delivery date', 'Status']],
-        'invoices' => ['Supplier invoices', 'Invoices with their match result and payment status, for accounts payable.', ['Invoice ID', 'Invoice number', 'PO number', 'Supplier ID', 'Supplier', 'Amount', 'Currency', 'Invoice date', 'Due date', 'Match status', 'Paid on']],
+        'orders' => ['Purchase orders', 'One row per order line, with supplier, department and delivery date.', ['PO number', 'RFQ', 'Supplier ID', 'Supplier', 'Department', 'Category', 'Line', 'Item', 'Quantity', 'Unit', 'Unit price', 'Line total', 'Currency', 'Order date', 'Delivery date', 'Status', 'Tax code', 'Tax rate %', 'Tax', 'Cost centre', 'Project', 'Ledger account']],
+        'invoices' => ['Supplier invoices', 'Invoices with their match result and payment status, for accounts payable.', ['Invoice ID', 'Invoice number', 'PO number', 'Supplier ID', 'Supplier', 'Amount', 'Currency', 'Invoice date', 'Due date', 'Match status', 'Paid on', 'Tax', 'Total payable']],
         'receipts' => ['Goods receipts', 'What was received against each order, and by whom.', ['Receipt', 'PO number', 'Date', 'Received by', 'Lines', 'Note']],
         'suppliers' => ['Supplier master data', 'Supplier records with status, contact and rating.', ['Supplier ID', 'Name', 'Category', 'City', 'Status', 'Contact', 'Email', 'Phone', 'Rating']],
         'contracts' => ['Contracts', 'Contract values, dates and how much is used.', ['Contract', 'Title', 'Supplier ID', 'Supplier', 'Value', 'Used', 'Currency', 'Start', 'End', 'Status']],
@@ -67,10 +67,10 @@ class Accounting extends Component
         $m = fn (?int $c) => $c === null ? '' : Money::input($c);
 
         return match ($set) {
-            'orders' => \App\Models\PurchaseOrder::visibleTo($u)->whereNotIn('status', ['draft', 'cancelled'])->with('items', 'supplier:id,name', 'buyer:id,department', 'rfq:id,number,category_id', 'rfq.category:id,name')->latest('id')->limit(5000)->get()
-                ->flatMap(fn ($o) => $o->items->values()->map(fn ($i, $n) => [$o->number, $o->rfq?->number, $o->supplier_id, $o->supplier->name, $o->buyer?->department, $o->rfq?->category?->name, $n + 1, $i->name, Money::qtyInput($i->quantity_milli), $i->unit, $m($i->unit_price_cents), $m($i->total_cents), $o->currency, $o->created_at->format('Y-m-d'), $o->expected_at?->format('Y-m-d'), $o->statusLabel()]))->all(),
+            'orders' => \App\Models\PurchaseOrder::visibleTo($u)->whereNotIn('status', ['draft', 'cancelled'])->with('items.taxCode:id,code', 'items.costCenter:id,code', 'items.project:id,code', 'items.ledgerAccount:id,code', 'supplier:id,name', 'buyer:id,department', 'rfq:id,number,category_id', 'rfq.category:id,name')->latest('id')->limit(5000)->get()
+                ->flatMap(fn ($o) => $o->items->values()->map(fn ($i, $n) => [$o->number, $o->rfq?->number, $o->supplier_id, $o->supplier->name, $o->buyer?->department, $o->rfq?->category?->name, $n + 1, $i->name, Money::qtyInput($i->quantity_milli), $i->unit, $m($i->unit_price_cents), $m($i->total_cents), $o->currency, $o->created_at->format('Y-m-d'), $o->expected_at?->format('Y-m-d'), $o->statusLabel(), $i->taxCode?->code, $i->tax_code_id ? rtrim(\App\Support\Tax::percent((int) $i->tax_rate_bp), '%') : '', $m((int) $i->tax_cents), $i->costCenter?->code, $i->project?->code, $i->ledgerAccount?->code]))->all(),
             'invoices' => \App\Models\Invoice::visibleTo($u)->with('supplier:id,name', 'order:id,number')->latest('id')->limit(5000)->get()
-                ->map(fn ($i) => [$i->number, $i->supplier_ref, $i->order?->number, $i->supplier_id, $i->supplier->name, $m($i->total_cents), $i->currency, $i->issued_on?->format('Y-m-d'), $i->due_on?->format('Y-m-d'), $i->statusLabel(), $i->paid_at?->format('Y-m-d')])->all(),
+                ->map(fn ($i) => [$i->number, $i->supplier_ref, $i->order?->number, $i->supplier_id, $i->supplier->name, $m($i->total_cents), $i->currency, $i->issued_on?->format('Y-m-d'), $i->due_on?->format('Y-m-d'), $i->statusLabel(), $i->paid_at?->format('Y-m-d'), $m((int) $i->tax_cents), $m($i->payableCents())])->all(),
             'receipts' => \App\Models\GoodsReceipt::whereIn('purchase_order_id', \App\Models\PurchaseOrder::visibleTo($u)->select('id'))->with('order:id,number', 'receiver:id,name')->withCount('items')->latest('id')->limit(5000)->get()
                 ->map(fn ($r) => [$r->number, $r->order?->number, $r->received_on instanceof \DateTimeInterface ? $r->received_on->format('Y-m-d') : (string) $r->received_on, $r->receiver?->name, $r->items_count, $r->note])->all(),
             'suppliers' => \App\Models\Supplier::with('category:id,name')->orderBy('name')->limit(10000)->get()

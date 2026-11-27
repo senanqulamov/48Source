@@ -46,7 +46,12 @@ class RequisitionService
             if ($price !== null && $price < 0) {
                 throw new BusinessRule("Item {$n} cannot have a negative price.");
             }
-            $lines[] = ['name' => trim($row['name']), 'quantity_milli' => $qty, 'unit' => trim($row['unit'] ?? '') ?: 'pcs', 'est_price_cents' => $price, 'total_cents' => $price === null ? 0 : Money::lineTotal($price, $qty)];
+            try {
+                $assignment = app(FinanceService::class)->lineAssignment($row);
+            } catch (BusinessRule $e) {
+                throw new BusinessRule("Item {$n}: ".$e->getMessage());
+            }
+            $lines[] = ['name' => trim($row['name']), 'quantity_milli' => $qty, 'unit' => trim($row['unit'] ?? '') ?: 'pcs', 'est_price_cents' => $price, 'total_cents' => $price === null ? 0 : Money::lineTotal($price, $qty)] + $assignment;
         }
         if (! $lines) {
             throw new BusinessRule('Add at least one item.');
@@ -86,6 +91,9 @@ class RequisitionService
         }
         if (! $req->items()->exists()) {
             throw new BusinessRule('Add at least one item before submitting.');
+        }
+        if (app(FinanceService::class)->requiresCostCenter() && ($missing = $req->items()->whereNull('cost_center_id')->pluck('name')->all())) {
+            throw new BusinessRule('Choose a cost centre for: '.implode(', ', array_slice($missing, 0, 3)).(count($missing) > 3 ? ' and '.(count($missing) - 3).' more' : '').'.');
         }
 
         return DB::transaction(function () use ($req) {
@@ -138,7 +146,7 @@ class RequisitionService
                 $req->update(['status' => 'approved', 'decided_at' => now()]);
                 Notifier::send($req->requester, "Requisition {$req->number} is approved. It can now become a request for quotation.", route('requisitions.show', $req), 'Requisition');
             }
-            Audit::log('Requisition', ($approve ? 'Approved' : 'Rejected') . " step {$step->step}: {$step->label}", $req, $req->number);
+            Audit::log('Requisition', ($approve ? 'Approved' : 'Rejected')." step {$step->step}: {$step->label}", $req, $req->number);
 
             return $req->fresh();
         });
@@ -155,7 +163,7 @@ class RequisitionService
             $rfq = Rfq::create(['number' => Sequence::next('RFQ'), 'title' => $req->title, 'description' => $req->justification, 'type' => 'invited', 'category_id' => $req->category_id, 'buyer_id' => $user->id,
                 'status' => 'draft', 'currency' => $req->currency, 'budget_cents' => $req->total_cents ?: null, 'required_by' => $req->needed_by]);
             foreach ($req->items as $i => $it) {
-                $rfq->items()->create(['position' => $i + 1, 'name' => $it->name, 'quantity_milli' => $it->quantity_milli, 'unit' => $it->unit, 'target_price_cents' => $it->est_price_cents]);
+                $rfq->items()->create(['position' => $i + 1, 'name' => $it->name, 'quantity_milli' => $it->quantity_milli, 'unit' => $it->unit, 'target_price_cents' => $it->est_price_cents, 'cost_center_id' => $it->cost_center_id, 'project_id' => $it->project_id]);
             }
             $req->update(['status' => 'converted', 'rfq_id' => $rfq->id]);
             Notifier::send($req->requester, "Requisition {$req->number} became request {$rfq->number}.", route('requisitions.show', $req), 'Requisition');

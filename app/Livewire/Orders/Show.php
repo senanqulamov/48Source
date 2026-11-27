@@ -32,6 +32,44 @@ class Show extends Component
 
     public array $il = [];
 
+    /** Tax and account assignment form: order item id => chosen values. */
+    public array $as = [];
+
+    /** "Apply to all lines" row of that form. */
+    public array $asAll = ['tax_code_id' => '', 'cost_center_id' => '', 'project_id' => '', 'ledger_account_id' => ''];
+
+    public function openAssign(\App\Services\FinanceService $finance): void
+    {
+        $po = $this->order()->load('items');
+        abort_unless($finance->canAssign($po, $this->me()), 403);
+        $this->as = [];
+        foreach ($po->items as $i) {
+            $this->as[$i->id] = ['tax_code_id' => (string) $i->tax_code_id, 'cost_center_id' => (string) $i->cost_center_id, 'project_id' => (string) $i->project_id, 'ledger_account_id' => (string) $i->ledger_account_id];
+        }
+        $this->asAll = ['tax_code_id' => '', 'cost_center_id' => '', 'project_id' => '', 'ledger_account_id' => ''];
+        $this->open('assign');
+    }
+
+    /** Copies the values chosen in the top row to every line. Empty choices leave the lines as they are. */
+    public function assignAll(): void
+    {
+        foreach ($this->as as $id => $row) {
+            foreach ($this->asAll as $k => $v) {
+                if ($v !== '') {
+                    $this->as[$id][$k] = $v;
+                }
+            }
+        }
+    }
+
+    public function saveAssign(\App\Services\FinanceService $finance): void
+    {
+        $this->need('orders', 'E');
+        if ($this->attempt(fn () => $finance->assign($this->order()->load('items'), $this->me(), $this->as), 'Tax and account assignment saved.')) {
+            $this->close();
+        }
+    }
+
     public function mount(string $number): void
     {
         $this->number = $number;
@@ -141,7 +179,9 @@ class Show extends Component
 
     public function render(PurchaseOrderService $orders)
     {
-        $po = $this->order()->load('items', 'supplier', 'rfq', 'buyer');
+        $po = $this->order()->load('items.taxCode:id,code,name', 'items.costCenter:id,code,name', 'items.project:id,code,name', 'items.ledgerAccount:id,code,name', 'supplier', 'rfq', 'buyer');
+        $finance = app(\App\Services\FinanceService::class);
+        $assigning = $this->modal === 'assign';
         $u = $this->me();
         $step = PurchaseOrder::NEXT[$po->status] ?? null;
         $waiting = match (true) {
@@ -162,6 +202,11 @@ class Show extends Component
             'canReceive' => $u->isSourcing() && $u->allowed('invoices', 'C') && in_array($po->status, ['acknowledged', 'in_transit', 'delivered'], true) && ($u->isAdmin() || $po->buyer_id === $u->id),
             'canInvoice' => $u->role === 'supplier' && $u->allowed('invoices', 'C') && in_array($po->status, ['acknowledged', 'in_transit', 'delivered', 'invoiced'], true),
             'po' => $po, 'next' => $orders->nextFor($po, $u), 'waiting' => $waiting,
+            'canAssign' => $finance->canAssign($po, $u), 'taxLocked' => $finance->taxLocked($po), 'missingCc' => $u->isSourcing() && $po->status === 'draft' ? $finance->missingCostCenters($po) : [],
+            'taxCodes' => $assigning ? \App\Models\TaxCode::where('is_active', true)->orWhereIn('id', $po->items->pluck('tax_code_id')->filter())->orderBy('code')->get(['id', 'code', 'name', 'rate_bp']) : collect(),
+            'costCenters' => $assigning ? \App\Models\CostCenter::where('is_active', true)->orWhereIn('id', $po->items->pluck('cost_center_id')->filter())->orderBy('code')->get(['id', 'code', 'name']) : collect(),
+            'projects' => $assigning ? \App\Models\Project::where('is_active', true)->orWhereIn('id', $po->items->pluck('project_id')->filter())->orderBy('code')->get(['id', 'code', 'name']) : collect(),
+            'accounts' => $assigning ? \App\Models\LedgerAccount::where('is_active', true)->orWhereIn('id', $po->items->pluck('ledger_account_id')->filter())->orderBy('code')->get(['id', 'code', 'name']) : collect(),
             'canCancel' => $u->allowed('orders', 'E') && in_array($po->status, ['draft', 'issued'], true) && ($u->isAdmin() || $po->buyer_id === $u->id),
             'logs' => ActivityLog::where('subject_type', 'purchase_order')->where('subject_id', $po->id)->latest('created_at')->get(),
         ])->title($po->number);

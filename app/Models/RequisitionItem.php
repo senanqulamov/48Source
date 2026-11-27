@@ -2,15 +2,24 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class RequisitionItem extends Model
 {
-    protected $fillable = ['requisition_id', 'name', 'quantity_milli', 'unit', 'est_price_cents', 'total_cents'];
-    protected $attributes = ['est_price_cents' => null, 'total_cents' => 0];
+    protected $fillable = ['requisition_id', 'name', 'quantity_milli', 'unit', 'est_price_cents', 'total_cents', 'cost_center_id', 'project_id'];
+
+    protected $attributes = ['est_price_cents' => null, 'total_cents' => 0, 'cost_center_id' => null, 'project_id' => null];
+
+    public function costCenter(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(CostCenter::class);
+    }
+
+    public function project(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Project::class);
+    }
 
     protected function casts(): array
     {

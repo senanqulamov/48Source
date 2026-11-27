@@ -39,6 +39,13 @@ final class Setting
         return $value !== null && is_numeric($value) ? (int) $value : $default;
     }
 
+    public static function get(string $key, ?string $default = null): ?string
+    {
+        $value = self::all()[$key] ?? null;
+
+        return $value === null || $value === '' ? $default : (string) $value;
+    }
+
     public static function set(string $key, string|int $value): void
     {
         DB::table('settings')->updateOrInsert(['key' => $key], ['value' => (string) $value, 'updated_at' => now(), 'created_at' => now()]);

@@ -5,8 +5,8 @@ namespace App\Services;
 use App\Exceptions\BusinessRule;
 use App\Models\Quote;
 use App\Models\Rfq;
-use App\Models\Supplier;
 use App\Models\Sequence;
+use App\Models\Supplier;
 use App\Models\User;
 use App\Support\Audit;
 use App\Support\Money;
@@ -26,7 +26,7 @@ class RfqToolsService
             throw new BusinessRule('Reminders can only be sent while the request is open.');
         }
         if ($rfq->last_reminded_at && $rfq->last_reminded_at->gt(now()->subHours(12))) {
-            throw new BusinessRule('Suppliers were reminded ' . $rfq->last_reminded_at->diffForHumans() . '. Wait 12 hours between reminders.');
+            throw new BusinessRule('Suppliers were reminded '.$rfq->last_reminded_at->diffForHumans().'. Wait 12 hours between reminders.');
         }
         $quoted = $rfq->quotes()->where('status', 'submitted')->pluck('supplier_id');
         $ids = $rfq->invitations()->where('status', '!=', 'declined')->whereNotIn('supplier_id', $quoted)->pluck('supplier_id');
@@ -133,10 +133,10 @@ class RfqToolsService
     public function duplicate(Rfq $rfq, User $by): Rfq
     {
         return DB::transaction(function () use ($rfq, $by) {
-            $copy = Rfq::create(['number' => Sequence::next('RFQ'), 'title' => mb_strimwidth($rfq->title, 0, 240, '') . ' (copy)', 'description' => $rfq->description, 'type' => $rfq->type, 'category_id' => $rfq->category_id, 'buyer_id' => $by->id, 'status' => 'draft',
+            $copy = Rfq::create(['number' => Sequence::next('RFQ'), 'title' => mb_strimwidth($rfq->title, 0, 240, '').' (copy)', 'description' => $rfq->description, 'type' => $rfq->type, 'category_id' => $rfq->category_id, 'buyer_id' => $by->id, 'status' => 'draft',
                 'currency' => $rfq->currency, 'budget_cents' => $rfq->budget_cents, 'delivery_location' => $rfq->delivery_location, 'requirements' => $rfq->requirements, 'payment_terms' => $rfq->payment_terms, 'scoring_preset' => $rfq->scoring_preset, 'sealed' => $rfq->sealed]);
             foreach ($rfq->items as $i => $it) {
-                $copy->items()->create(['position' => $i + 1, 'name' => $it->name, 'description' => $it->description, 'quantity_milli' => $it->quantity_milli, 'unit' => $it->unit, 'target_price_cents' => $it->target_price_cents]);
+                $copy->items()->create(['position' => $i + 1, 'name' => $it->name, 'description' => $it->description, 'quantity_milli' => $it->quantity_milli, 'unit' => $it->unit, 'target_price_cents' => $it->target_price_cents, 'cost_center_id' => $it->cost_center_id, 'project_id' => $it->project_id]);
             }
             foreach ($rfq->invitations()->whereHas('supplier', fn ($s) => $s->where('status', 'active'))->pluck('supplier_id') as $sid) {
                 $copy->invitations()->create(['supplier_id' => $sid]);
@@ -219,7 +219,7 @@ class RfqToolsService
             $original = $quote->original_total_cents ?? $old;
             $this->auctions->rescale($quote, $new);
             $quote->update(['original_total_cents' => $original, 'adjust_reason' => trim($reason), 'adjusted_by' => $admin->id, 'adjusted_at' => now()]);
-            Notifier::supplier($quote->supplier_id, "Your quotation on {$rfq->number} was adjusted from " . Money::format($old, $quote->currency) . ' to ' . Money::format($new, $quote->currency) . '. Reason: ' . trim($reason), route('quotes.form', $rfq), 'Quotation');
+            Notifier::supplier($quote->supplier_id, "Your quotation on {$rfq->number} was adjusted from ".Money::format($old, $quote->currency).' to '.Money::format($new, $quote->currency).'. Reason: '.trim($reason), route('quotes.form', $rfq), 'Quotation');
             Audit::log('Quotation', 'Administrator adjusted the quotation total', $rfq, $rfq->number, ['from_cents' => $old, 'to_cents' => $new, 'reason' => trim($reason)], $quote->supplier_id);
 
             return $quote->fresh();

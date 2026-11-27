@@ -133,6 +133,7 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/savings', Livewire\Reports::class)->middleware('perm:spend,V')->defaults('page', 'savings')->name('savings.index');
     Route::get('/kpi-reports', Livewire\Reports::class)->middleware('perm:reports,V')->defaults('page', 'kpis')->name('kpi.index');
     Route::get('/reports', fn (Request $request) => redirect()->route(['savings' => 'savings.index', 'kpis' => 'kpi.index'][$request->query('tab')] ?? 'spend.index', $request->query('tab') === 'budgets' ? ['tab' => 'budgets'] : []))->middleware('perm:spend,V')->name('reports.index');
+    Route::get('/finance', Livewire\Finance::class)->middleware('perm:system,V')->name('finance.index');
     Route::get('/accounting', Livewire\Accounting::class)->middleware('perm:invoices,A')->name('accounting.index');
     Route::get('/outbox', Livewire\Outbox::class)->middleware('perm:system,V')->name('outbox.index');
     Route::get('/orders/{number}/pdf', [\App\Http\Controllers\PdfController::class, 'order'])->middleware('perm:orders,V')->name('orders.pdf');

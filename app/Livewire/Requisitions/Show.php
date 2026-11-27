@@ -68,7 +68,7 @@ class Show extends Component
 
     public function render(RequisitionService $service)
     {
-        $req = $this->req()->load('items', 'requester', 'category', 'approvals.approver', 'rfq');
+        $req = $this->req()->load('items.costCenter:id,code,name', 'items.project:id,code,name', 'requester', 'category', 'approvals.approver', 'rfq');
 
         return view('livewire.requisitions.show', ['req' => $req, 'canDecide' => $service->canDecide($req, $this->me()), 'mine' => $req->requester_id === $this->me()->id || $this->me()->isAdmin(),
             'logs' => ActivityLog::where('subject_type', 'requisition')->where('subject_id', $req->id)->latest('created_at')->get()])->title($req->number);

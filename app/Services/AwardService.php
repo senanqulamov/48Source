@@ -171,7 +171,7 @@ class AwardService
             $po->items()->create(['rfq_item_id' => $item->id, 'name' => $item->name, 'quantity_milli' => $item->quantity_milli, 'unit' => $item->unit, 'unit_price_cents' => $line->unit_price_cents, 'total_cents' => $line->total_cents]);
         }
 
-        return $po;
+        return app(FinanceService::class)->applyDefaults($po);
     }
 
     private function announce(Rfq $rfq, Collection $orders): void

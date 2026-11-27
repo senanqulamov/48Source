@@ -16,7 +16,7 @@ class PdfController extends Controller
 {
     private function render(string $file, array $doc): Response
     {
-        return Pdf::loadView('pdf.document', ['doc' => $doc + ['org' => config('app.org', config('app.name')), 'printed' => now()->format('j M Y, H:i')]])->setPaper('a4')->stream($file . '.pdf');
+        return Pdf::loadView('pdf.document', ['doc' => $doc + ['org' => config('app.org', config('app.name')), 'printed' => now()->format('j M Y, H:i')]])->setPaper('a4')->stream($file.'.pdf');
     }
 
     public function order(Request $request, string $number): Response
@@ -28,8 +28,9 @@ class PdfController extends Controller
             'left' => ['Supplier', [$po->supplier->name, $po->supplier->city, $po->supplier->email]], 'right' => ['Buyer', [$po->buyer->name, $po->buyer->email]],
             'facts' => ['Order date' => $po->created_at->format('j M Y'), 'Related request' => $po->rfq->number, 'Delivery due' => $po->expected_at?->format('j M Y') ?? '-', 'Deliver to' => $po->delivery_location ?: '-', 'Payment terms' => $po->payment_terms ?: '-', 'Currency' => $po->currency],
             'head' => ['Item', 'Quantity', 'Unit price', 'Total'],
-            'rows' => $po->items->map(fn ($i) => [$i->name, Money::qty($i->quantity_milli) . ' ' . $i->unit, Money::format($i->unit_price_cents, $po->currency), Money::format($i->total_cents, $po->currency)])->all(),
-            'total' => ['Order total', Money::format($po->total_cents, $po->currency)],
+            'rows' => $po->items->map(fn ($i) => [$i->name, Money::qty($i->quantity_milli).' '.$i->unit, Money::format($i->unit_price_cents, $po->currency), Money::format($i->total_cents, $po->currency)])->all(),
+            'sums' => $this->sums($po->total_cents, $po->tax_cents, $po->reverse_tax_cents, $po->currency),
+            'total' => [$po->tax_cents ? 'Total payable' : 'Order total', Money::format($po->payableCents(), $po->currency)],
         ]);
     }
 
@@ -54,12 +55,13 @@ class PdfController extends Controller
 
         return $this->render($inv->number, [
             'title' => 'Invoice record', 'number' => $inv->number, 'status' => $inv->statusLabel(),
-            'left' => ['Supplier', [$inv->supplier->name, $inv->supplier->city, 'Invoice no. ' . $inv->supplier_ref]], 'right' => ['Buyer', [$inv->order->buyer->name, 'Order ' . $inv->order->number]],
-            'facts' => ['Invoice date' => $inv->issued_on->format('j M Y'), 'Due' => $inv->due_on?->format('j M Y') ?? '-', 'Three-way match' => $inv->issues ? count($inv->issues) . ' difference(s)' : 'Matches', 'Paid' => $inv->paid_at?->format('j M Y') ?? 'Not yet'],
+            'left' => ['Supplier', [$inv->supplier->name, $inv->supplier->city, 'Invoice no. '.$inv->supplier_ref]], 'right' => ['Buyer', [$inv->order->buyer->name, 'Order '.$inv->order->number]],
+            'facts' => ['Invoice date' => $inv->issued_on->format('j M Y'), 'Due' => $inv->due_on?->format('j M Y') ?? '-', 'Three-way match' => $inv->issues ? count($inv->issues).' difference(s)' : 'Matches', 'Paid' => $inv->paid_at?->format('j M Y') ?? 'Not yet'],
             'text' => $inv->issues ? ['Differences' => implode("\n", $inv->issues)] : [],
             'head' => ['Item', 'Quantity', 'Unit price', 'Total'],
-            'rows' => $inv->items->map(fn ($l) => [$l->orderItem->name, Money::qty($l->quantity_milli) . ' ' . $l->orderItem->unit, Money::format($l->unit_price_cents, $inv->currency), Money::format($l->total_cents, $inv->currency)])->all(),
-            'total' => ['Invoice total', Money::format($inv->total_cents, $inv->currency)],
+            'rows' => $inv->items->map(fn ($l) => [$l->orderItem->name, Money::qty($l->quantity_milli).' '.$l->orderItem->unit, Money::format($l->unit_price_cents, $inv->currency), Money::format($l->total_cents, $inv->currency)])->all(),
+            'sums' => $this->sums($inv->total_cents, $inv->tax_cents, $inv->reverse_tax_cents, $inv->currency),
+            'total' => [$inv->tax_cents ? 'Total payable' : 'Invoice total', Money::format($inv->payableCents(), $inv->currency)],
         ]);
     }
 
@@ -72,8 +74,23 @@ class PdfController extends Controller
             'left' => ['Store', [$o->store->name, $o->store->market->name, $o->store->phone]], 'right' => ['Buyer', [$o->supplier?->name ?? $o->buyer->name, $o->buyer->name, $o->buyer->email]],
             'facts' => ['Placed' => $o->created_at->format('j M Y, H:i'), 'Deliver to' => $o->deliver_to ?: '-', 'Note' => $o->note ?: '-', 'Currency' => $o->currency],
             'head' => ['Product', 'SKU', 'Quantity', 'Unit price', 'Total'],
-            'rows' => $o->items->map(fn ($l) => [$l->name, $l->sku, Money::qty($l->quantity_milli) . ' ' . $l->unit, Money::format($l->unit_price_cents, $o->currency), Money::format($l->total_cents, $o->currency)])->all(),
+            'rows' => $o->items->map(fn ($l) => [$l->name, $l->sku, Money::qty($l->quantity_milli).' '.$l->unit, Money::format($l->unit_price_cents, $o->currency), Money::format($l->total_cents, $o->currency)])->all(),
             'total' => ['Order total', Money::format($o->total_cents, $o->currency)],
         ]);
+    }
+
+    /** The lines above the total when a document carries tax. @return array<int, array{0:string,1:string}> */
+    private function sums(int $net, int $tax, int $reverse, string $currency): array
+    {
+        $rows = [];
+        if ($tax) {
+            $rows[] = ['Net total', Money::format($net, $currency)];
+            $rows[] = ['Tax', Money::format($tax, $currency)];
+        }
+        if ($reverse) {
+            $rows[] = ['Reverse-charge tax, declared by the buyer', Money::format($reverse, $currency)];
+        }
+
+        return $rows;
     }
 }

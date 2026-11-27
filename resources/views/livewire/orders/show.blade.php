@@ -25,12 +25,28 @@
         <div style="margin-bottom:16px"><x-note kind="bad"><b>Cancelled.</b> {{ $waiting }}</x-note></div>
     @endif
 
+    @if ($missingCc)<div style="margin-bottom:16px"><x-note kind="warn"><b>A cost centre is required before this order can be issued.</b> Missing on {{ count($missingCc) }} line(s). Use "Tax and accounts" on the items card.</x-note></div>@endif
     <div class="grid g-2-1">
         <x-card title="Items" :sub="$po->items->count() . ' line(s)'" :flush="true">
-            <div class="tbl-wrap"><table class="tbl" style="min-width:0"><thead><tr><th>Item</th><th class="num">Quantity</th><th class="num">Unit price</th><th class="num">Line total</th></tr></thead><tbody>
-                @foreach ($po->items as $i)<tr><td class="t1">{{ $i->name }}</td><td class="num mono">{{ Money::qty($i->quantity_milli) }} {{ $i->unit }}</td><td class="num mono">{{ Money::format($i->unit_price_cents, $po->currency) }}</td><td class="num mono b">{{ Money::format($i->total_cents, $po->currency) }}</td></tr>@endforeach
-                <tr><td colspan="3" class="b">Order total</td><td class="num mono b" style="font-size:15px">{{ Money::format($po->total_cents, $po->currency) }}</td></tr>
+            <x-slot:act>@if ($canAssign)<button type="button" class="btn btn-sm" wire:click="openAssign"><x-icon name="sliders" :size="14" />Tax and accounts</button>@endif</x-slot:act>
+            @php $taxed = $po->items->contains(fn ($i) => $i->tax_code_id !== null); @endphp
+            <div class="tbl-wrap"><table class="tbl" style="min-width:0"><thead><tr><th>Item</th><th class="num">Quantity</th><th class="num">Unit price</th>@if ($taxed)<th class="hide-sm">Tax</th>@endif<th class="num">{{ $taxed ? 'Net' : 'Line total' }}</th></tr></thead><tbody>
+                @foreach ($po->items as $i)<tr><td><div class="t1">{{ $i->name }}</div>
+                    @if ($sourcing && ($i->costCenter || $i->project || $i->ledgerAccount))<div class="fin-as">@if ($i->costCenter)<span class="tag" title="Cost centre: {{ $i->costCenter->name }}">{{ $i->costCenter->code }}</span>@endif @if ($i->project)<span class="tag" title="Project: {{ $i->project->name }}">{{ $i->project->code }}</span>@endif @if ($i->ledgerAccount)<span class="tag" title="Ledger account: {{ $i->ledgerAccount->name }}">{{ $i->ledgerAccount->code }}</span>@endif</div>@endif</td>
+                    <td class="num mono">{{ Money::qty($i->quantity_milli) }} {{ $i->unit }}</td><td class="num mono">{{ Money::format($i->unit_price_cents, $po->currency) }}</td>
+                    @if ($taxed)<td class="hide-sm">@if ($i->taxCode)<span class="tag" title="{{ $i->taxCode->name }}">{{ $i->taxCode->code }}</span> <span class="mono sm muted">{{ Money::format($i->tax_cents, $po->currency) }}</span>@else<span class="faint">-</span>@endif</td>@endif
+                    <td class="num mono b">{{ Money::format($i->total_cents, $po->currency) }}</td></tr>@endforeach
             </tbody></table></div>
+            <dl class="fin-tot">
+                @if ($po->tax_cents || $po->reverse_tax_cents)
+                    <dt>Net total</dt><dd>{{ Money::format($po->total_cents, $po->currency) }}</dd>
+                    @if ($po->tax_cents)<dt>Tax</dt><dd>{{ Money::format($po->tax_cents, $po->currency) }}</dd>@endif
+                    <dt class="big">Total payable</dt><dd class="big">{{ Money::format($po->payableCents(), $po->currency) }}</dd>
+                    @if ($po->reverse_tax_cents)<dt>Reverse-charge tax, declared by the buyer</dt><dd>{{ Money::format($po->reverse_tax_cents, $po->currency) }}</dd>@endif
+                @else
+                    <dt class="big">Order total</dt><dd class="big">{{ Money::format($po->total_cents, $po->currency) }}</dd>
+                @endif
+            </dl>
         </x-card>
         <div class="stack">
             <x-card title="Terms"><dl class="kv" style="grid-template-columns:140px 1fr">
@@ -91,6 +107,29 @@
             <p style="margin-bottom:12px"><b class="mono">{{ $po->number }}</b> is cancelled{{ $po->status === 'issued' ? ' and the supplier is told' : '' }}. This cannot be undone.</p>
             <x-field label="Reason" for="creason"><textarea id="creason" class="textarea" rows="3" wire:model="reason" autofocus></textarea></x-field>
             <x-slot:foot><button type="button" class="btn" wire:click="close">Keep the order</button><button type="button" class="btn btn-d solid" wire:click="cancel">Cancel order</button></x-slot:foot>
+        </x-modal>
+    @endif
+    @if ($modal === 'assign')
+        <x-modal title="Tax and account assignment" :wide="true">
+            @if ($taxLocked)<div style="margin-bottom:12px"><x-note kind="info">An invoice was received for this order, so the tax code can no longer change. Cost centre, project and account can.</x-note></div>@endif
+            <div class="tbl-wrap"><table class="tbl compact tbl-fit"><thead><tr><th>Item</th><th style="width:150px">Tax code</th><th style="width:170px">Cost centre</th><th style="width:160px">Project</th><th style="width:160px">Ledger account</th></tr></thead><tbody>
+                @if ($po->items->count() > 1)
+                    <tr class="fin-all"><td><div class="b">Apply to all lines</div><button type="button" class="link sm" wire:click="assignAll">Copy to every line</button></td>
+                        <td><select class="select" aria-label="Tax code for all lines" wire:model="asAll.tax_code_id" @disabled($taxLocked)><option value="">Keep</option>@foreach ($taxCodes as $t)<option value="{{ $t->id }}">{{ $t->code }}</option>@endforeach</select></td>
+                        <td><select class="select" aria-label="Cost centre for all lines" wire:model="asAll.cost_center_id"><option value="">Keep</option>@foreach ($costCenters as $c)<option value="{{ $c->id }}">{{ $c->code }} - {{ $c->name }}</option>@endforeach</select></td>
+                        <td><select class="select" aria-label="Project for all lines" wire:model="asAll.project_id"><option value="">Keep</option>@foreach ($projects as $c)<option value="{{ $c->id }}">{{ $c->code }} - {{ $c->name }}</option>@endforeach</select></td>
+                        <td><select class="select" aria-label="Ledger account for all lines" wire:model="asAll.ledger_account_id"><option value="">Keep</option>@foreach ($accounts as $c)<option value="{{ $c->id }}">{{ $c->code }} - {{ $c->name }}</option>@endforeach</select></td></tr>
+                @endif
+                @foreach ($po->items as $i)
+                    <tr wire:key="as-{{ $i->id }}"><td><div class="t1">{{ $i->name }}</div><div class="t2 mono">{{ Money::format($i->total_cents, $po->currency) }}</div></td>
+                        <td><select class="select" aria-label="Tax code for {{ $i->name }}" wire:model="as.{{ $i->id }}.tax_code_id" @disabled($taxLocked)><option value="">None</option>@foreach ($taxCodes as $t)<option value="{{ $t->id }}">{{ $t->code }} - {{ \App\Support\Tax::percent($t->rate_bp) }}</option>@endforeach</select></td>
+                        <td><select class="select" aria-label="Cost centre for {{ $i->name }}" wire:model="as.{{ $i->id }}.cost_center_id"><option value="">None</option>@foreach ($costCenters as $c)<option value="{{ $c->id }}">{{ $c->code }} - {{ $c->name }}</option>@endforeach</select></td>
+                        <td><select class="select" aria-label="Project for {{ $i->name }}" wire:model="as.{{ $i->id }}.project_id"><option value="">None</option>@foreach ($projects as $c)<option value="{{ $c->id }}">{{ $c->code }} - {{ $c->name }}</option>@endforeach</select></td>
+                        <td><select class="select" aria-label="Ledger account for {{ $i->name }}" wire:model="as.{{ $i->id }}.ledger_account_id"><option value="">None</option>@foreach ($accounts as $c)<option value="{{ $c->id }}">{{ $c->code }} - {{ $c->name }}</option>@endforeach</select></td></tr>
+                @endforeach
+            </tbody></table></div>
+            @if ($costCenters->isEmpty() && $taxCodes->isEmpty())<p class="help" style="margin-top:10px">Nothing to choose from yet. An administrator adds tax codes, cost centres, projects and accounts under Finance, Tax &amp; accounts.</p>@endif
+            <x-slot:foot><button type="button" class="btn" wire:click="close">Cancel</button><button type="button" class="btn btn-p" wire:click="saveAssign" wire:loading.attr="disabled">Save</button></x-slot:foot>
         </x-modal>
     @endif
 </div>

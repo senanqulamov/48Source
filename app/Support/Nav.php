@@ -82,7 +82,7 @@ final class Nav
             $user->isAdmin() => [
                 ['Overview', [['dashboard', 'Dashboard', 'dash', null]]],
                 ['Sourcing', $sourcing],
-                ['Finance', $finance],
+                ['Finance', [...$finance, ['finance.index', 'Tax & accounts', 'sliders', 'system']]],
                 ['Insight', $insight],
                 ['Marketplace', [
                     ['market.products', 'Products', 'box', 'marketplace'],

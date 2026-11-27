@@ -43,6 +43,7 @@
     <thead><tr>@foreach ($doc['head'] as $i => $h)<th @class(['num' => $numeric($i)])>{{ $h }}</th>@endforeach</tr></thead>
     <tbody>
         @foreach ($doc['rows'] as $row)<tr>@foreach ($row as $i => $cell)<td @class(['num' => $numeric($i)])>{{ $cell }}</td>@endforeach</tr>@endforeach
+        @foreach ($doc['sums'] ?? [] as $s)<tr><td colspan="{{ $n - 1 }}" style="text-align:right;color:#5b6472">{{ $s[0] }}</td><td class="num">{{ $s[1] }}</td></tr>@endforeach
         @isset($doc['total'])<tr class="total"><td colspan="{{ $n - 1 }}">{{ $doc['total'][0] }}</td><td class="num">{{ $doc['total'][1] }}</td></tr>@endisset
     </tbody>
 </table>

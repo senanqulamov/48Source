@@ -26,13 +26,19 @@ class PurchaseOrder extends Model
     ];
 
     /** Database defaults, mirrored so a fresh model has them before it is reloaded. */
-    protected $attributes = ['status' => 'draft', 'currency' => 'USD', 'total_cents' => 0];
+    protected $attributes = ['status' => 'draft', 'currency' => 'USD', 'total_cents' => 0, 'tax_cents' => 0, 'reverse_tax_cents' => 0];
 
-    protected $fillable = ['number', 'rfq_id', 'supplier_id', 'quote_id', 'buyer_id', 'status', 'currency', 'total_cents', 'payment_terms', 'delivery_location', 'expected_at', 'award_justification', 'issued_at', 'acknowledged_at', 'shipped_at', 'delivered_at', 'invoiced_at', 'cancelled_at'];
+    protected $fillable = ['number', 'rfq_id', 'supplier_id', 'quote_id', 'buyer_id', 'status', 'currency', 'total_cents', 'tax_cents', 'reverse_tax_cents', 'payment_terms', 'delivery_location', 'expected_at', 'award_justification', 'issued_at', 'acknowledged_at', 'shipped_at', 'delivered_at', 'invoiced_at', 'cancelled_at'];
 
     protected function casts(): array
     {
         return ['expected_at' => 'date', 'issued_at' => 'datetime', 'acknowledged_at' => 'datetime', 'shipped_at' => 'datetime', 'delivered_at' => 'datetime', 'invoiced_at' => 'datetime', 'cancelled_at' => 'datetime'];
+    }
+
+    /** Net amount plus the tax that is paid to the supplier. */
+    public function payableCents(): int
+    {
+        return (int) $this->total_cents + (int) $this->tax_cents;
     }
 
     public function getRouteKeyName(): string

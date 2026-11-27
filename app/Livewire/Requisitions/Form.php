@@ -21,7 +21,7 @@ class Form extends Component
 
     public array $f = ['title' => '', 'justification' => '', 'needed_by' => '', 'category_id' => '', 'currency' => 'USD'];
 
-    public array $items = [['name' => '', 'quantity' => '', 'unit' => 'pcs', 'est_price' => '']];
+    public array $items = [['name' => '', 'quantity' => '', 'unit' => 'pcs', 'est_price' => '', 'cost_center_id' => '', 'project_id' => '']];
 
     public function mount(?string $number = null): void
     {
@@ -31,19 +31,21 @@ class Form extends Component
             abort_unless($r->requester_id === $this->me()->id || $this->me()->isAdmin(), 403);
             $this->number = $number;
             $this->f = ['title' => $r->title, 'justification' => (string) $r->justification, 'needed_by' => $r->needed_by?->format('Y-m-d') ?? '', 'category_id' => (string) $r->category_id, 'currency' => $r->currency];
-            $this->items = $r->items->map(fn ($i) => ['name' => $i->name, 'quantity' => Money::qtyInput($i->quantity_milli), 'unit' => $i->unit, 'est_price' => Money::input($i->est_price_cents)])->all() ?: $this->items;
+            $this->items = $r->items->map(fn ($i) => ['name' => $i->name, 'quantity' => Money::qtyInput($i->quantity_milli), 'unit' => $i->unit, 'est_price' => Money::input($i->est_price_cents), 'cost_center_id' => (string) $i->cost_center_id, 'project_id' => (string) $i->project_id])->all() ?: $this->items;
         }
     }
 
     public function addItem(): void
     {
-        $this->items[] = ['name' => '', 'quantity' => '', 'unit' => 'pcs', 'est_price' => ''];
+        // A new line starts with the cost centre and project of the line above: they are usually the same.
+        $last = end($this->items) ?: [];
+        $this->items[] = ['name' => '', 'quantity' => '', 'unit' => 'pcs', 'est_price' => '', 'cost_center_id' => $last['cost_center_id'] ?? '', 'project_id' => $last['project_id'] ?? ''];
     }
 
     public function removeItem(int $i): void
     {
         unset($this->items[$i]);
-        $this->items = array_values($this->items) ?: [['name' => '', 'quantity' => '', 'unit' => 'pcs', 'est_price' => '']];
+        $this->items = array_values($this->items) ?: [['name' => '', 'quantity' => '', 'unit' => 'pcs', 'est_price' => '', 'cost_center_id' => '', 'project_id' => '']];
     }
 
     public function save(RequisitionService $service, bool $submit = false)
@@ -78,6 +80,11 @@ class Form extends Component
             }
         }
 
-        return view('livewire.requisitions.form', ['categories' => Category::options(), 'total' => $total, 'chain' => $service->chainFor($total)]);
+        $used = fn (string $key) => array_filter(array_column($this->items, $key));
+
+        return view('livewire.requisitions.form', ['categories' => Category::options(), 'total' => $total, 'chain' => $service->chainFor($total),
+            'costCenters' => \App\Models\CostCenter::where('is_active', true)->orWhereIn('id', $used('cost_center_id'))->orderBy('code')->get(['id', 'code', 'name']),
+            'projects' => \App\Models\Project::where('is_active', true)->orWhereIn('id', $used('project_id'))->orderBy('code')->get(['id', 'code', 'name']),
+            'ccRequired' => app(\App\Services\FinanceService::class)->requiresCostCenter()]);
     }
 }

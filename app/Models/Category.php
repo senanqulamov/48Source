@@ -11,7 +11,15 @@ class Category extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['parent_id', 'name', 'slug'];
+    protected $fillable = ['parent_id', 'name', 'slug', 'ledger_account_id'];
+
+    /** Database default, mirrored so a fresh model has it before it is reloaded. */
+    protected $attributes = ['ledger_account_id' => null];
+
+    public function ledgerAccount(): BelongsTo
+    {
+        return $this->belongsTo(LedgerAccount::class);
+    }
 
     public function parent(): BelongsTo
     {
