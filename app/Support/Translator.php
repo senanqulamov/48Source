@@ -37,6 +37,11 @@ class Translator
         if (is_file($ui)) {
             $words = array_merge($words, require $ui);
         }
+        // The handbook is long, so its texts are kept in a file of their own.
+        $handbook = lang_path('handbook/'.$locale.'.php');
+        if (is_file($handbook)) {
+            $words = array_merge($words, require $handbook);
+        }
 
         return self::$cache[$locale] = $words;
     }

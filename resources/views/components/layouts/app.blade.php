@@ -63,6 +63,7 @@
                         <div class="pop-h">{{ __('Help') }}</div>
                         <button type="button" class="pop-i" x-on:click="open = false; ui48.tour()"><x-icon name="pin" /><span style="flex:1"><b style="display:block">{{ __('Take the tour') }}</b><span class="faint xs">{{ __('Visit every page of your workspace') }}</span></span></button>
                         <button type="button" class="pop-i" x-on:click="open = false; ui48.shortcuts()"><x-icon name="sliders" /><span style="flex:1">{{ __('Keyboard shortcuts') }}</span><span class="k"><kbd>?</kbd></span></button>
+                        <a class="pop-i" href="{{ route('handbook') }}" wire:navigate><x-icon name="file" /><span style="flex:1"><b style="display:block">{{ __('Handbook') }}</b><span class="faint xs">{{ __('Every process and page, explained') }}</span></span></a>
                         <a class="pop-i" href="{{ route('privacy') }}" wire:navigate><x-icon name="shield" />{{ __('Privacy and your data') }}</a>
                         @if ($u->allowed('system'))<a class="pop-i" href="{{ route('system.index') }}" wire:navigate><x-icon name="server" />{{ __('System status') }}</a>@endif
                         <hr><div class="pop-h" style="text-transform:none;font-weight:500">{{ __('Signed in as') }} {{ $u->email }}</div>

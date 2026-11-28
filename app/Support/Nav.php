@@ -211,6 +211,30 @@ final class Nav
         return $out;
     }
 
+    /**
+     * The menu of a user without counts or links: used by the handbook to say where a page is.
+     *
+     * @return array<int, array{0:string,1:array<int,array{0:string,1:string}>}> group label, then [route, label] pairs
+     */
+    public static function outline(User $user): array
+    {
+        $out = [];
+        foreach (self::groups($user, self::side($user)) as [$label, $items]) {
+            $keep = [];
+            foreach ($items as [$route, $text, $icon, $module]) {
+                if (($module !== null && ! $user->allowed($module)) || ($route === 'suppliers.profile' && ! $user->supplier_id) || ($route === 'workers.index' && ! $user->supplier_id && ! $user->store_id) || (in_array($route, ['market.shop', 'market.basket'], true) && ! $user->canShop())) {
+                    continue;
+                }
+                $keep[] = [$route, $text];
+            }
+            if ($keep) {
+                $out[] = [$label, $keep];
+            }
+        }
+
+        return $out;
+    }
+
     /** Name of the menu group a route belongs to, shown in the page trail. */
     public static function groupOf(?User $user, string $routeName): ?string
     {

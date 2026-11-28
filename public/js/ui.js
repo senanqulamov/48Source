@@ -270,6 +270,36 @@
       hit(el, keep) { const q = this.term(); return q ? (el.dataset.n || '').toLocaleLowerCase().includes(q) : (this.more || keep); },
       get none() { const q = this.term(); return !!q && ![...this.$root.querySelectorAll('[data-n]')].some(e => (e.dataset.n || '').toLocaleLowerCase().includes(q)); },
     }));
+    /* The handbook page: sections, search and page details all work in the browser on text the server already rendered. */
+    window.Alpine.data('handbook', () => ({
+      view: 'start', q: '', n: 0, hits: {}, page: null, grp: -1, st: 0, done: [],
+      init() {
+        try { this.done = JSON.parse(localStorage.getItem('hb-done') || '[]'); } catch (e) { this.done = []; }
+        this._read = () => { const h = decodeURIComponent(location.hash.slice(1)); if (!h) return; if (h.startsWith('page-')) { this.view = 'pages'; this.show(h.slice(5), true); } else if (this.has(h)) { this.view = h; this.page = null; } };
+        this._read(); window.addEventListener('hashchange', this._read);
+        this.$watch('q', () => this.filter());
+        this.$watch('page', id => { const d = this.$refs.drawer, t = id && this.$refs['pd-' + id]; d.innerHTML = t ? t.innerHTML : ''; if (t) this.$nextTick(() => { const x = d.querySelector('[data-hb-close]'); if (x) x.focus(); }); });
+      },
+      destroy() { window.removeEventListener('hashchange', this._read); },
+      has(v) { return !!this.$root.querySelector('[data-v="' + v.replace(/[^a-z0-9-]/gi, '') + '"]'); },
+      on(v) { return this.q.trim() ? !!this.hits[v] : this.view === v; },
+      go(v) { if (!this.has(v)) return; this.q = ''; this.page = null; this.view = v; history.replaceState(null, '', '#' + v); const m = document.getElementById('main'); if (m) m.scrollTop = 0; },
+      open(to) { if (to.startsWith('page-')) { this.go('pages'); this.show(to.slice(5)); } else this.go(to); },
+      show(id, quiet) { if (!this.$refs['pd-' + id]) return; this.page = id; if (!quiet) history.replaceState(null, '', '#page-' + id); },
+      hide() { this.page = null; history.replaceState(null, '', '#' + this.view); },
+      drawerClick(e) { if (e.target.closest('[data-hb-close]')) return this.hide(); const g = e.target.closest('[data-hb-go]'); if (g) this.go(g.dataset.hbGo); },
+      step(id) { const el = document.getElementById('hb-' + id); if (!el) return; el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1200); },
+      tick(k) { this.done = this.done.includes(k) ? this.done.filter(x => x !== k) : this.done.concat(k); try { localStorage.setItem('hb-done', JSON.stringify(this.done)); } catch (e) {} },
+      filter() {
+        const words = this.q.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean), hits = {}; let n = 0;
+        this.$root.querySelectorAll('[data-e]').forEach(el => {
+          const ok = !words.length || words.every(w => el.textContent.toLocaleLowerCase().includes(w));
+          el.classList.toggle('hb-out', !ok);
+          if (ok && words.length) { n++; const v = el.closest('[data-v]'); if (v) hits[v.dataset.v] = (hits[v.dataset.v] || 0) + 1; }
+        });
+        this.hits = hits; this.n = n;
+      },
+    }));
     window.Alpine.data('ov', () => ({ bye() { const s = this.$root; if (s.classList.contains('closing')) return; s.classList.add('closing'); setTimeout(() => this.$wire.close(), 160); } }));
   });
   /* ---------- guided tour: walks through the pages the signed-in role really has ---------- */
