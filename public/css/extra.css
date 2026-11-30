@@ -133,3 +133,10 @@ tr.fin-sub td{padding-top:0;border-top:0}.fin-line{display:flex;gap:14px;flex-wr
 .itg-ev{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;margin-top:6px}
 .itg-pre{margin:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--mute-soft);font:12px/1.5 var(--mono);white-space:pre-wrap;word-break:break-word;max-height:360px;overflow:auto}
 @media (max-width:700px){.itg-ev{grid-template-columns:1fr}}
+
+/* Supplier qualification */
+.qlf-rows{display:flex;flex-direction:column}
+.qlf-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 24px;padding:14px 0;border-bottom:1px solid var(--line)}.qlf-row:first-child{padding-top:0}.qlf-row:last-child{border-bottom:0;padding-bottom:0}
+.qlf-flag{display:flex;gap:6px;align-items:flex-start;margin-top:6px;color:var(--bad);font-size:13px}
+.qlf-ans{padding:10px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px}.qlf-val{word-break:break-word}
+@media (max-width:800px){.qlf-row{grid-template-columns:1fr}}

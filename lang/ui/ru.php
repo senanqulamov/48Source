@@ -1895,4 +1895,5 @@ return [
     'Remove this stand-in?' => 'Убрать этого замещающего?',
     'Revoke this key? The system using it is refused at once.' => 'Отозвать этот ключ? Система, которая им пользуется, сразу получит отказ.',
     'Delete this receiver? Messages waiting for it are not sent.' => 'Удалить этого получателя? Ожидающие его сообщения не будут отправлены.',
+    'Delete this question? Answers already given are kept.' => 'Удалить этот вопрос? Уже данные ответы сохраняются.',
 ];

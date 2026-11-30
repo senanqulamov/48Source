@@ -27,7 +27,7 @@ class PrototypeParityTest extends TestCase
             'Finance' => ['Invoices & receipts', 'Spend & budgets', 'Savings', 'Tax & accounts'],
             'Insight' => ['Supplier 360', 'Assistant'],
             'Marketplace' => ['Products', 'Stock control', 'Categories', 'Markets', 'Marketplace orders'],
-            'People' => ['Suppliers', 'Users & roles', 'Messages'],
+            'People' => ['Suppliers', 'Supplier registration', 'Users & roles', 'Messages'],
             'Monitoring' => ['RFQ monitoring', 'SLA tracker', 'KPI reports'],
             'System' => ['Notifications', 'Logs', 'System health', 'Companies & sites', 'Integrations', 'Feature flags', 'Import / export', 'Email outbox', 'Accounting export'],
         ], $this->menu($this->admin()));
@@ -39,12 +39,12 @@ class PrototypeParityTest extends TestCase
         $this->assertSame(['Workspace', 'Sourcing', 'Finance', 'Insight', 'Network', 'Marketplace', 'Records'], array_keys($buyer));
         $this->assertSame(['Invoices & receipts', 'Spend & budgets', 'Savings'], $buyer['Finance']);
         $this->assertSame(['Marketplace', 'Basket', 'My marketplace orders'], $buyer['Marketplace']);
-        $this->assertSame(['Suppliers', 'Products', 'Markets', 'Messages'], $buyer['Network']);
+        $this->assertSame(['Suppliers', 'Supplier registration', 'Products', 'Markets', 'Messages'], $buyer['Network']);
         $this->assertSame(['Activity logs'], $buyer['Records']);
 
         $supplier = $this->menu($this->supplierUser());
         $this->assertSame(['Workspace', 'Sourcing', 'Marketplace', 'Team', 'Records', 'Company'], array_keys($supplier));
-        $this->assertSame(['Company profile', 'Contracts', 'Invoices', 'Information requests'], $supplier['Company']);
+        $this->assertSame(['Company profile', 'Qualification', 'Contracts', 'Invoices', 'Information requests'], $supplier['Company']);
         $this->assertSame(['Invitations & quotes', 'Purchase orders'], $supplier['Sourcing']);
     }
 

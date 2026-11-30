@@ -1895,4 +1895,5 @@ return [
     'Remove this stand-in?' => 'Bu əvəzedici silinsin?',
     'Revoke this key? The system using it is refused at once.' => 'Bu açar ləğv edilsin? Ondan istifadə edən sistem dərhal rədd ediləcək.',
     'Delete this receiver? Messages waiting for it are not sent.' => 'Bu qəbuledici silinsin? Onu gözləyən mesajlar göndərilməyəcək.',
+    'Delete this question? Answers already given are kept.' => 'Bu sual silinsin? Artıq verilmiş cavablar saxlanılır.',
 ];

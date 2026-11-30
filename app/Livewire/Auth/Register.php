@@ -60,6 +60,9 @@ class Register extends Component
         Auth::login($user);
         session()->regenerate();
         Audit::log('Supplier', 'Registered as a supplier', $user->supplier, supplierId: $user->supplier_id);
+        if (\App\Models\QualificationQuestion::where('is_active', true)->exists()) {
+            Notifier::send($user, 'Fill in the qualification form so that your company can be approved.', route('qualification.form'), 'Supplier');
+        }
         Notifier::admins("{$user->supplier->name} registered as a supplier and is waiting for approval.", route('suppliers.index', ['status' => 'pending']), 'Supplier');
 
         return redirect()->route('verification.notice');

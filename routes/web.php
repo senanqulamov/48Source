@@ -137,6 +137,16 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/kpi-reports', Livewire\Reports::class)->middleware('perm:reports,V')->defaults('page', 'kpis')->name('kpi.index');
     Route::get('/reports', fn (Request $request) => redirect()->route(['savings' => 'savings.index', 'kpis' => 'kpi.index'][$request->query('tab')] ?? 'spend.index', $request->query('tab') === 'budgets' ? ['tab' => 'budgets'] : []))->middleware('perm:spend,V')->name('reports.index');
     Route::get('/finance', Livewire\Finance::class)->middleware('perm:system,V')->name('finance.index');
+    Route::get('/supplier-registration', Livewire\SupplierRegistration::class)->middleware('perm:suppliers,V')->name('supreg.index');
+    Route::get('/qualification', Livewire\Qualification::class)->name('qualification.form');
+    Route::get('/qualification/files/{answer}', function (Request $request, int $answer) {
+        $u = $request->user();
+        $a = \App\Models\QualificationAnswer::with('qualification')->findOrFail($answer);
+        abort_unless(($u->isSourcing() && $u->allowed('suppliers')) || ($u->role === 'supplier' && $u->supplier_id === $a->qualification->supplier_id), 403);
+        abort_unless($a->path && \Illuminate\Support\Facades\Storage::disk('local')->exists($a->path), 404);
+
+        return \Illuminate\Support\Facades\Storage::disk('local')->download($a->path, $a->original_name ?? 'document');
+    })->whereNumber('answer')->name('qualification.file');
     Route::get('/companies', Livewire\Companies::class)->middleware('perm:system,V')->name('companies.index');
     Route::get('/integrations', Livewire\Integrations::class)->middleware('perm:system,V')->name('integrations.index');
     Route::get('/accounting', Livewire\Accounting::class)->middleware('perm:invoices,A')->name('accounting.index');

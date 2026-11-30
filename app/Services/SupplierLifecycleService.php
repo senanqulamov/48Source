@@ -10,13 +10,18 @@ use App\Support\Notifier;
 
 class SupplierLifecycleService
 {
-    public function change(Supplier $supplier, string $to, User $by, ?string $reason = null): Supplier
+    /** $qualified is set by the qualification review, which is the only way past a required qualification. */
+    public function change(Supplier $supplier, string $to, User $by, ?string $reason = null, bool $qualified = false): Supplier
     {
         if (! $by->allowed('suppliers', 'A')) {
             throw new BusinessRule('Your role cannot change a supplier\'s status.');
         }
         if (! in_array($to, Supplier::TRANSITIONS[$supplier->status] ?? [], true)) {
             throw new BusinessRule('A supplier cannot go from '.$supplier->statusLabel().' to '.(Supplier::STATUSES[$to] ?? $to).'.');
+        }
+        if ($to === 'active' && $supplier->status === 'pending' && ! $qualified && app(QualificationService::class)->required()
+            && ! \App\Models\SupplierQualification::where('supplier_id', $supplier->id)->where('status', 'approved')->exists()) {
+            throw new BusinessRule('This supplier has not passed qualification yet. Review the form under Supplier registration.');
         }
         $reason = trim((string) $reason);
         if (in_array($to, ['inactive', 'blocked'], true) && mb_strlen($reason) < 5) {

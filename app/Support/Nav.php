@@ -49,6 +49,8 @@ final class Nav
         'sup360.index' => 'Every supplier with risk, documents, scorecards and open actions in one list.',
         'companies.index' => 'The legal entities that buy and the sites goods are delivered to.',
         'integrations.index' => 'API keys for other systems, notifications sent out and the log of both.',
+        'supreg.index' => 'Suppliers that sent the qualification form, and the form itself.',
+        'qualification.form' => 'The questions and documents the buyer asks from your company.',
         'health.index' => 'Whether the database, cache, mail, scheduler and file storage are working.',
         'flags.index' => 'Switch optional features on or off for the whole organisation.',
         'impex.index' => 'Import suppliers from Excel or CSV and see where each list can be exported.',
@@ -98,6 +100,7 @@ final class Nav
                 ]],
                 ['People', [
                     ['suppliers.index', 'Suppliers', 'building', 'suppliers'],
+                    ['supreg.index', 'Supplier registration', 'inbox', 'suppliers'],
                     ['users.index', 'Users & roles', 'users', 'users'],
                     ['messages.index', 'Messages', 'mail', null],
                 ]],
@@ -125,6 +128,7 @@ final class Nav
                 ['Insight', $insight],
                 ['Network', [
                     ['suppliers.index', 'Suppliers', 'building', 'suppliers'],
+                    ['supreg.index', 'Supplier registration', 'inbox', 'suppliers'],
                     ['market.products', 'Products', 'box', 'marketplace'],
                     ['market.places', 'Markets', 'store', 'marketplace'],
                     ['messages.index', 'Messages', 'mail', null],
@@ -156,6 +160,7 @@ final class Nav
                 ['Records', [['logs.index', 'Activity logs', 'clip', null]]],
                 ['Company', [
                     ['suppliers.profile', 'Company profile', 'building', null],
+                    ['qualification.form', 'Qualification', 'shield', null],
                     ['contracts.index', 'Contracts', 'clip', 'contracts'],
                     ['invoices.index', 'Invoices', 'file', 'invoices'],
                     ['rfis.index', 'Information requests', 'info', 'rfqs'],
@@ -204,7 +209,7 @@ final class Nav
         foreach (self::groups($user, $side) as [$label, $items]) {
             $keep = [];
             foreach ($items as [$route, $text, $icon, $module]) {
-                if (($module !== null && ! $user->allowed($module)) || ($route === 'suppliers.profile' && ! $user->supplier_id) || ($route === 'workers.index' && ! $user->supplier_id && ! $user->store_id) || (in_array($route, ['market.shop', 'market.basket'], true) && ! $user->canShop())) {
+                if (($module !== null && ! $user->allowed($module)) || (in_array($route, ['suppliers.profile', 'qualification.form'], true) && ! $user->supplier_id) || ($route === 'workers.index' && ! $user->supplier_id && ! $user->store_id) || (in_array($route, ['market.shop', 'market.basket'], true) && ! $user->canShop())) {
                     continue;
                 }
                 if ($route === 'suppliers.profile' && ! $user->supplier_id) {
@@ -231,7 +236,7 @@ final class Nav
         foreach (self::groups($user, self::side($user)) as [$label, $items]) {
             $keep = [];
             foreach ($items as [$route, $text, $icon, $module]) {
-                if (($module !== null && ! $user->allowed($module)) || ($route === 'suppliers.profile' && ! $user->supplier_id) || ($route === 'workers.index' && ! $user->supplier_id && ! $user->store_id) || (in_array($route, ['market.shop', 'market.basket'], true) && ! $user->canShop())) {
+                if (($module !== null && ! $user->allowed($module)) || (in_array($route, ['suppliers.profile', 'qualification.form'], true) && ! $user->supplier_id) || ($route === 'workers.index' && ! $user->supplier_id && ! $user->store_id) || (in_array($route, ['market.shop', 'market.basket'], true) && ! $user->canShop())) {
                     continue;
                 }
                 $keep[] = [$route, $text];
@@ -295,6 +300,7 @@ final class Nav
             'rfis.index' => $user->role === 'supplier' ? \App\Models\Rfi::visibleTo($user)->where('status', 'open')->whereHas('responses', fn ($r) => $r->where('supplier_id', $user->supplier_id)->where('status', 'invited'))->count() : 0,
             'market.orders.index' => in_array($user->role, ['seller', 'market_worker'], true) ? \App\Models\MarketOrder::visibleTo($user)->where('status', 'placed')->count() : 0,
             'market.tasks' => $user->store_id ? \App\Models\WorkerTask::where('store_id', $user->store_id)->where('status', 'open')->count() : 0,
+            'supreg.index' => $user->allowed('suppliers', 'A') ? \App\Models\SupplierQualification::where('status', 'submitted')->count() : 0,
             'approvals.index' => $user->isSourcing() ? app(\App\Services\ApprovalService::class)->inbox($user)->count() : 0,
             'market.stock' => $user->role === 'seller' && $user->store_id ? \App\Models\StockLevel::where('store_id', $user->store_id)->whereNotNull('reorder_milli')->whereRaw('on_hand_milli - reserved_milli < reorder_milli')->count() : 0,
             'market.basket' => $user->canShop() ? \App\Models\CartItem::where('user_id', $user->id)->count() : 0,
