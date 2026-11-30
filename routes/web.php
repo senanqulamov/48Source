@@ -137,6 +137,14 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/kpi-reports', Livewire\Reports::class)->middleware('perm:reports,V')->defaults('page', 'kpis')->name('kpi.index');
     Route::get('/reports', fn (Request $request) => redirect()->route(['savings' => 'savings.index', 'kpis' => 'kpi.index'][$request->query('tab')] ?? 'spend.index', $request->query('tab') === 'budgets' ? ['tab' => 'budgets'] : []))->middleware('perm:spend,V')->name('reports.index');
     Route::get('/finance', Livewire\Finance::class)->middleware('perm:system,V')->name('finance.index');
+    Route::get('/contracts/{number}/documents/{document}', function (Request $request, string $number, int $document) {
+        $doc = \App\Models\ContractDocument::whereHas('contract', fn ($c) => $c->where('number', $number))->findOrFail($document);
+        abort_unless(app(\App\Services\ContractDocumentService::class)->canSee($doc, $request->user()), 404);
+        abort_unless(\Illuminate\Support\Facades\Storage::disk('local')->exists($doc->path), 404);
+
+        return \Illuminate\Support\Facades\Storage::disk('local')->download($doc->path, $doc->original_name);
+    })->middleware('perm:contracts,V')->whereNumber('document')->name('contracts.document');
+    Route::get('/contract-documents', Livewire\ContractDocuments::class)->middleware('perm:contracts,V')->name('cdocs.index');
     Route::get('/services', Livewire\Services::class)->middleware('perm:invoices,V')->name('services.index');
     Route::get('/services/files/{act}', function (Request $request, int $act) {
         $row = \App\Models\ServiceAct::visibleTo($request->user())->findOrFail($act);

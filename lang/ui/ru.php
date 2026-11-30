@@ -1896,4 +1896,7 @@ return [
     'Revoke this key? The system using it is refused at once.' => 'Отозвать этот ключ? Система, которая им пользуется, сразу получит отказ.',
     'Delete this receiver? Messages waiting for it are not sent.' => 'Удалить этого получателя? Ожидающие его сообщения не будут отправлены.',
     'Delete this question? Answers already given are kept.' => 'Удалить этот вопрос? Уже данные ответы сохраняются.',
+    'Remove this version of the document?' => 'Удалить эту версию документа?',
+    'Cancel this amendment? The contract stays as it is.' => 'Отменить это дополнение? Договор останется без изменений.',
+    'Put this amendment in force? The supplier is told and release orders use the new values.' => 'Ввести это дополнение в силу? Поставщик получит уведомление, а заказы по договору будут использовать новые значения.',
 ];

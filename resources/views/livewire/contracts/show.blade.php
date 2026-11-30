@@ -1,7 +1,7 @@
 @php use App\Support\Money; use App\Models\ContractRelease; $pct = $c->ceiling_cents ? (int) min(100, intdiv($c->released_cents * 100, $c->ceiling_cents)) : 0; $bv = ['active' => 'ok', 'expired' => 'warn', 'terminated' => 'bad']; @endphp
 <div>
     <x-ph :title="$c->title" :crumbs="[['Contracts', route('contracts.index')], [$c->number]]" :recent="$c->number" :recent-sub="$c->title">
-        <x-slot:pre><div class="row wrap" style="margin-bottom:4px"><span class="mono muted">{{ $c->number }}</span><x-badge :status="$bv[$c->status] ?? 'draft'" :label="$c->statusLabel()" /><span class="tag">{{ $c->supplier->name }}</span></div></x-slot:pre>
+        <x-slot:pre><div class="row wrap" style="margin-bottom:4px"><span class="mono muted">{{ $c->number }}</span>@if ($c->version > 1)<span class="tag">Version {{ $c->version }}</span>@endif<x-badge :status="$bv[$c->status] ?? 'draft'" :label="$c->statusLabel()" /><span class="tag">{{ $c->supplier->name }}</span></div></x-slot:pre>
         @if ($sourcing)
             @if ($c->status === 'draft')@perm('contracts', 'E')<a class="btn" href="{{ route('contracts.edit', $c) }}" wire:navigate><x-icon name="edit" />Edit</a><button type="button" class="btn btn-p" wire:click="activate" wire:confirm="Activate this contract? The supplier is told and the price list is fixed."><x-icon name="check" />Activate</button>@endperm
             @elseif ($c->status === 'active')@perm('contracts', 'E')<button type="button" class="btn btn-d" wire:click="open('end')">Terminate</button>@endperm @perm('contracts', 'C')<button type="button" class="btn btn-p" wire:click="open('release')"><x-icon name="plus" />Release order</button>@endperm @endif
@@ -11,7 +11,7 @@
     @if ($sourcing && $c->status === 'draft')<x-approval :doc="$c" then="activated" />@endif
     @if ($c->status === 'terminated')<div style="margin-bottom:16px"><x-note kind="bad"><b>Terminated.</b> {{ $c->end_reason }}</x-note></div>
     @elseif ($c->status === 'active' && $c->ends_on->lte(now()->addDays(30)))<div style="margin-bottom:16px"><x-note kind="warn"><b>Ends {{ $c->ends_on->diffForHumans(['parts' => 1]) }}.</b> Start the renewal or a new request in time.</x-note></div>@endif
-    <x-tabs :on="$tab" :tabs="['prices' => ['Price list', $c->items->count()], 'releases' => ['Release orders', $c->releases->count()], 'terms' => 'Terms', 'history' => 'History']" />
+    <x-tabs :on="$tab" :tabs="['prices' => ['Price list', $c->items->count()], 'releases' => ['Release orders', $c->releases->count()], 'documents' => ['Documents', $docCount], 'amendments' => ['Amendments', $amendments->count()], 'terms' => 'Terms', 'history' => 'History']" />
     @if ($tab === 'prices')
         <x-card :flush="true"><div class="tbl-wrap"><table class="tbl" style="min-width:0"><thead><tr><th>Item</th><th>Unit</th><th class="num">Unit price</th></tr></thead><tbody>@foreach ($c->items as $it)<tr><td class="t1">{{ $it->name }}</td><td>{{ $it->unit }}</td><td class="num mono b">{{ Money::format($it->unit_price_cents, $c->currency) }}</td></tr>@endforeach</tbody></table></div></x-card>
     @elseif ($tab === 'releases')
@@ -33,6 +33,45 @@
                 @endforeach
             </div>
         @endif
+    @elseif ($tab === 'documents')
+        @if ($sourcing)@perm('contracts', 'E')<div class="row" style="justify-content:flex-end;margin-bottom:12px"><button type="button" class="btn btn-p" wire:click="document"><x-icon name="upload" />Upload document</button></div>@endperm @endif
+        @if ($documents->isEmpty())<x-card><x-empty icon="paperclip" title="No documents yet" :text="$sourcing ? 'Upload the draft, the signed copy and annexes. Every new version is kept.' : 'The buyer has not shared a signed copy or an annex yet.'" /></x-card>
+        @else
+            <x-card :flush="true"><div class="tbl-wrap"><table class="tbl" style="min-width:0"><thead><tr><th>Document</th><th>Kind</th><th class="num">Version</th><th class="hide-sm">Uploaded</th><th class="hide-md">Size</th><th style="width:230px"></th></tr></thead><tbody>
+                @foreach ($documents as $versions)
+                    @foreach ($versions as $doc)
+                        <tr wire:key="cd-{{ $doc->id }}" @class(['off' => ! $doc->is_current])>
+                            <td class="tmain"><div class="t1">{{ $doc->title }}</div><div class="t2">{{ $doc->original_name }}@if ($doc->note) <span>· {{ $doc->note }}</span>@endif</div></td>
+                            <td><span class="tag">{{ \App\Models\ContractDocument::KINDS[$doc->kind] }}</span></td>
+                            <td class="num mono">{{ $doc->version }}@if ($doc->is_current && $versions->count() > 1) <span class="tag">Current</span>@endif</td>
+                            <td class="hide-sm">{{ $doc->created_at->format('j M Y') }}<div class="t2">{{ $doc->uploader?->name ?? '-' }}</div></td><td class="hide-md mono">{{ $doc->sizeLabel() }}</td>
+                            <td class="num" style="white-space:nowrap"><a class="btn btn-sm" href="{{ route('contracts.document', ['number' => $c->number, 'document' => $doc->id]) }}" target="_blank" rel="noopener"><x-icon name="download" :size="14" />Download</a>
+                                @if ($sourcing)@perm('contracts', 'E')@if ($doc->is_current)<button type="button" class="btn btn-sm" wire:click="document({{ $doc->id }})">New version</button>@endif
+                                    <button type="button" class="icon-btn" wire:click="removeDocument({{ $doc->id }})" wire:confirm="Remove this version of the document?" aria-label="Remove version" title="Remove"><x-icon name="trash" :size="15" /></button>@endperm @endif</td>
+                        </tr>
+                    @endforeach
+                @endforeach
+            </tbody></table></div></x-card>
+            @if ($sourcing)<div style="margin-top:12px"><x-note kind="info">The supplier sees signed copies and annexes. Drafts and other documents stay with you.</x-note></div>@endif
+        @endif
+    @elseif ($tab === 'amendments')
+        @if ($sourcing && $c->status === 'active')@perm('contracts', 'E')<div class="row" style="justify-content:flex-end;margin-bottom:12px"><button type="button" class="btn btn-p" wire:click="amendment"><x-icon name="edit" />Amend contract</button></div>@endperm @endif
+        @if ($amendments->isEmpty())<x-card><x-empty icon="edit" title="No amendments" text="An amendment changes the end date, the ceiling, the payment terms or prices of a contract in force, and keeps what it said before." /></x-card>
+        @else
+            <div class="stack" style="gap:12px">
+                @foreach ($amendments as $am)
+                    <x-card wire:key="am-{{ $am->id }}" :title="$am->label()" :sub="$am->creator?->name . ' · ' . $am->created_at->format('j M Y')">
+                        <x-slot:act><x-badge :status="['draft' => 'warn', 'applied' => 'ok'][$am->status] ?? 'mute'" :label="\App\Models\ContractAmendment::STATUSES[$am->status]" /></x-slot:act>
+                        <p style="margin-bottom:12px">{{ $am->reason }}</p>
+                        <div class="tbl-wrap"><table class="tbl compact" style="min-width:0"><thead><tr><th>What changes</th><th>{{ $am->status === 'applied' ? 'Before' : 'Now' }}</th><th>{{ $am->status === 'applied' ? 'Since ' . $am->applied_at->format('j M Y') : 'New' }}</th></tr></thead><tbody>
+                            @foreach ($amended[$am->id] ?? [] as [$what, $old, $new])<tr><td>{{ $what }}</td><td class="mono muted">{{ $old }}</td><td class="mono b">{{ $new }}</td></tr>@endforeach
+                        </tbody></table></div>
+                        @if ($am->status === 'draft' && $sourcing)@perm('contracts', 'E')<div class="row" style="justify-content:flex-end;margin-top:14px"><button type="button" class="btn" wire:click="cancelAmendment({{ $am->id }})" wire:confirm="Cancel this amendment? The contract stays as it is.">Cancel amendment</button><button type="button" class="btn" wire:click="amendment({{ $am->id }})">Edit</button>
+                            <button type="button" class="btn btn-p" wire:click="applyAmendment({{ $am->id }})" wire:confirm="Put this amendment in force? The supplier is told and release orders use the new values."><x-icon name="check" />Put in force</button></div>@endperm @endif
+                    </x-card>
+                @endforeach
+            </div>
+        @endif
     @elseif ($tab === 'terms')
         <x-card><dl class="kv"><dt>Supplier</dt><dd>{{ $c->supplier->name }}</dd><dt>Payment terms</dt><dd>{{ $c->payment_terms ?: '-' }}</dd><dt>Currency</dt><dd>{{ $c->currency }}</dd><dt>Terms and notes</dt><dd style="white-space:pre-line">{{ $c->terms ?: '-' }}</dd></dl></x-card>
     @else
@@ -44,6 +83,32 @@
             <div class="tbl-wrap"><table class="tbl compact" style="min-width:0"><thead><tr><th>Item</th><th class="num">Unit price</th><th style="width:150px">Quantity</th></tr></thead><tbody>@foreach ($c->items as $it)<tr><td class="t1">{{ $it->name }}</td><td class="num mono">{{ Money::format($it->unit_price_cents, $c->currency) }} <span class="faint">/{{ $it->unit }}</span></td><td><input class="input mono" inputmode="decimal" wire:model="qty.{{ $it->id }}" aria-label="Quantity of {{ $it->name }}" placeholder="0"></td></tr>@endforeach</tbody></table></div>
             <div class="fgrid" style="margin-top:14px"><x-field label="Needed by" for="ro-need" :opt="true"><input id="ro-need" type="date" class="input" min="{{ now()->format('Y-m-d') }}" wire:model="neededBy"></x-field><x-field label="Note to the supplier" for="ro-note" :opt="true"><input id="ro-note" class="input" wire:model="note"></x-field></div>
             <x-slot:foot><button type="button" class="btn" x-on:click="bye()">Cancel</button><button type="button" class="btn btn-p" wire:click="release" wire:loading.attr="disabled">Send release order</button></x-slot:foot>
+        </x-modal>
+    @elseif ($modal === 'document')
+        <x-modal :title="$replaceId ? 'Upload a new version' : 'Upload document'">
+            <form class="stack" wire:submit="saveDocument" id="cdForm" novalidate>
+                <x-field label="File" for="cdFile" name="file" help="PDF, Word, JPG or PNG."><input id="cdFile" type="file" class="input" style="padding:8px" wire:model="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"></x-field>
+                <div wire:loading wire:target="file" class="muted sm">Uploading...</div>
+                <div class="fin-two"><x-field label="Title" for="cdTitle" :opt="true" help="Left empty, the file name is used."><input id="cdTitle" class="input" wire:model="d.title" maxlength="160"></x-field>
+                    <x-field label="Kind" for="cdKind"><select id="cdKind" class="select" wire:model="d.kind">@foreach (\App\Models\ContractDocument::KINDS as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select></x-field></div>
+                <x-field label="Note" for="cdNote" :opt="true"><input id="cdNote" class="input" wire:model="d.note" maxlength="300" placeholder="What changed in this version"></x-field>
+            </form>
+            <x-slot:foot><button type="button" class="btn" x-on:click="bye()">Cancel</button><button type="submit" form="cdForm" class="btn btn-p" wire:loading.attr="disabled">Upload</button></x-slot:foot>
+        </x-modal>
+    @elseif ($modal === 'amendment')
+        <x-modal :title="$amendmentId ? 'Edit amendment' : 'Amend contract'" :wide="true">
+            <p class="muted" style="margin-bottom:12px">Change only what the amendment changes. Everything else stays as it is.</p>
+            <form class="stack" wire:submit="saveAmendment" id="amForm" novalidate>
+                <x-field label="Why the contract is amended" for="amWhy"><input id="amWhy" class="input" wire:model="d.reason" maxlength="500" autofocus></x-field>
+                <div class="fin-two"><x-field label="End date" for="amEnd"><input id="amEnd" type="date" class="input" wire:model="d.ends_on" min="{{ now()->format('Y-m-d') }}"></x-field>
+                    <x-field label="Payment terms" for="amTerms" :opt="true"><input id="amTerms" class="input" wire:model="d.payment_terms" maxlength="60"></x-field></div>
+                <div class="fin-two"><x-field label="Ceiling" for="amCeil" :opt="true" :help="'Released so far: ' . Money::format($c->released_cents, $c->currency)"><input id="amCeil" class="input mono" inputmode="decimal" wire:model="d.ceiling" @disabled($d['no_ceiling'] ?? false)></x-field>
+                    <div class="field"><label for="amNoCeil">Ceiling</label><label class="row fin-check"><input id="amNoCeil" type="checkbox" class="chk" wire:model.live="d.no_ceiling"><span>No ceiling</span></label></div></div>
+                <div class="tbl-wrap"><table class="tbl compact" style="min-width:0"><thead><tr><th>Item</th><th class="num">Price now</th><th style="width:170px">New price</th></tr></thead><tbody>
+                    @foreach ($c->items as $it)<tr wire:key="amp-{{ $it->id }}"><td class="t1">{{ $it->name }} <span class="muted sm">/ {{ $it->unit }}</span></td><td class="num mono">{{ Money::format($it->unit_price_cents, $c->currency) }}</td><td><input class="input mono" inputmode="decimal" wire:model="d.prices.{{ $it->id }}" placeholder="unchanged" aria-label="New price of {{ $it->name }}"></td></tr>@endforeach
+                </tbody></table></div>
+            </form>
+            <x-slot:foot><button type="button" class="btn" x-on:click="bye()">Cancel</button><button type="submit" form="amForm" class="btn">Save as draft</button><button type="button" class="btn btn-p" wire:click="saveAmendment(true)" wire:loading.attr="disabled"><x-icon name="check" />Put in force</button></x-slot:foot>
         </x-modal>
     @elseif ($modal === 'end')
         <x-modal title="Terminate this contract?"><p style="margin-bottom:12px">No more release orders can be placed on <b class="mono">{{ $c->number }}</b>. This cannot be undone.</p>

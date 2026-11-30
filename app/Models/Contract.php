@@ -11,12 +11,13 @@ class Contract extends Model
 {
     public const STATUSES = ['draft' => 'Draft', 'active' => 'Active', 'expired' => 'Expired', 'terminated' => 'Terminated'];
 
-    protected $fillable = ['number', 'supplier_id', 'owner_id', 'rfq_id', 'title', 'status', 'currency', 'ceiling_cents', 'released_cents', 'starts_on', 'ends_on', 'payment_terms', 'terms', 'end_reason', 'purchase_order_id'];
-    protected $attributes = ['status' => 'draft', 'currency' => 'USD', 'released_cents' => 0, 'ceiling_cents' => null, 'rfq_id' => null, 'end_reason' => null, 'purchase_order_id' => null];
+    protected $fillable = ['number', 'supplier_id', 'owner_id', 'rfq_id', 'title', 'status', 'currency', 'ceiling_cents', 'released_cents', 'starts_on', 'ends_on', 'payment_terms', 'terms', 'end_reason', 'purchase_order_id', 'version'];
+
+    protected $attributes = ['status' => 'draft', 'currency' => 'USD', 'released_cents' => 0, 'ceiling_cents' => null, 'rfq_id' => null, 'end_reason' => null, 'purchase_order_id' => null, 'version' => 1];
 
     protected function casts(): array
     {
-        return ['starts_on' => 'date', 'ends_on' => 'date', 'ceiling_cents' => 'integer', 'released_cents' => 'integer'];
+        return ['starts_on' => 'date', 'ends_on' => 'date', 'ceiling_cents' => 'integer', 'released_cents' => 'integer', 'version' => 'integer'];
     }
 
     public function supplier(): BelongsTo
@@ -67,5 +68,15 @@ class Contract extends Model
     public function remainingCents(): ?int
     {
         return $this->ceiling_cents === null ? null : max(0, $this->ceiling_cents - $this->released_cents);
+    }
+
+    public function documents(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(ContractDocument::class);
+    }
+
+    public function amendments(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(ContractAmendment::class);
     }
 }

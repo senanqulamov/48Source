@@ -52,6 +52,7 @@ final class Nav
         'supreg.index' => 'Suppliers that sent the qualification form, and the form itself.',
         'qualification.form' => 'The questions and documents the buyer asks from your company.',
         'services.index' => 'Work done on service orders, accepted in full or in part, and credit notes that correct invoices.',
+        'cdocs.index' => 'The files of every contract with their versions, and the contracts that end soon.',
         'health.index' => 'Whether the database, cache, mail, scheduler and file storage are working.',
         'flags.index' => 'Switch optional features on or off for the whole organisation.',
         'impex.index' => 'Import suppliers from Excel or CSV and see where each list can be exported.',
@@ -75,6 +76,7 @@ final class Nav
             ['approvals.index', 'Approvals', 'check', null],
             ['rfis.index', 'Information requests', 'info', 'rfqs'],
             ['contracts.index', 'Contracts', 'clip', 'contracts'],
+            ['cdocs.index', 'Contract documents', 'edit', 'contracts'],
         ];
         $finance = [
             ['invoices.index', 'Invoices & receipts', 'file', 'invoices'],

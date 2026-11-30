@@ -34,7 +34,7 @@ class AppServiceProvider extends ServiceProvider
             'rfq' => Rfq::class, 'quote' => Quote::class, 'purchase_order' => PurchaseOrder::class,
             'requisition' => \App\Models\Requisition::class, 'contract' => \App\Models\Contract::class, 'invoice' => \App\Models\Invoice::class, 'goods_receipt' => \App\Models\GoodsReceipt::class,
             'field_assessment' => \App\Models\FieldAssessment::class, 'rfi' => \App\Models\Rfi::class, 'conversation' => \App\Models\Conversation::class, 'contract_release' => \App\Models\ContractRelease::class, 'market_order' => \App\Models\MarketOrder::class, 'product' => \App\Models\Product::class,
-            'offer' => \App\Models\Offer::class, 'warehouse' => \App\Models\Warehouse::class, 'stock_count' => \App\Models\StockCount::class, 'supplier_qualification' => \App\Models\SupplierQualification::class,
+            'offer' => \App\Models\Offer::class, 'warehouse' => \App\Models\Warehouse::class, 'stock_count' => \App\Models\StockCount::class, 'contract_amendment' => \App\Models\ContractAmendment::class, 'supplier_qualification' => \App\Models\SupplierQualification::class,
         ]);
 
         Password::defaults(fn () => Password::min(10)->letters()->numbers());

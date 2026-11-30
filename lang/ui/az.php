@@ -1896,4 +1896,7 @@ return [
     'Revoke this key? The system using it is refused at once.' => 'Bu açar ləğv edilsin? Ondan istifadə edən sistem dərhal rədd ediləcək.',
     'Delete this receiver? Messages waiting for it are not sent.' => 'Bu qəbuledici silinsin? Onu gözləyən mesajlar göndərilməyəcək.',
     'Delete this question? Answers already given are kept.' => 'Bu sual silinsin? Artıq verilmiş cavablar saxlanılır.',
+    'Remove this version of the document?' => 'Sənədin bu versiyası silinsin?',
+    'Cancel this amendment? The contract stays as it is.' => 'Bu əlavə ləğv edilsin? Müqavilə olduğu kimi qalır.',
+    'Put this amendment in force? The supplier is told and release orders use the new values.' => 'Bu əlavə qüvvəyə minsin? Təchizatçıya məlumat verilir və çağırış sifarişləri yeni dəyərlərdən istifadə edir.',
 ];
