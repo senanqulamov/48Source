@@ -98,10 +98,16 @@ tr.fin-sub td{padding-top:0;border-top:0}.fin-line{display:flex;gap:14px;flex-wr
 .sb-item>span:not(.sb-count){flex:1 1 auto;min-width:0;line-height:1.25;overflow-wrap:anywhere}
 /* Optional project attribution, managed with `php artisan app:attribution`. */
 .brand-attribution { display: block; color: var(--muted, #758096); font-size: 15px; font-weight: 600; letter-spacing: -.01em; line-height: 1.25; margin-top: 5px; }
-.sb-brand { min-width: 0; }
-.sb-top .brand-attribution { margin-left: 40px; }
+.sb-top { height: 78px; }
+.sb-brand { display: grid; grid-template-columns: 30px minmax(0, 1fr); column-gap: 10px; row-gap: 3px; min-width: 0; }
+.sb-brand .brand { grid-column: 1 / -1; }
+.sb-top .brand-attribution { grid-column: 2; align-self: start; border-left: 2px solid var(--brand); color: var(--text-2); font-size: 12px; font-weight: 700; letter-spacing: .035em; line-height: 1.1; margin: 0; padding: 1px 0 1px 7px; }
+.collapsed .sb-top { height: var(--tbh); }
+.collapsed .sb-brand { display: block; }
 .collapsed .sb-brand .brand-attribution { display: none; }
 .error-attribution { margin-top: 12px; }
 @media (max-width:900px) {
+  .sb-top { height: var(--tbh); }
+  .collapsed .sb-brand { display: grid; }
   .collapsed .sb-brand .brand-attribution { display: block; }
 }
