@@ -9,6 +9,7 @@
         @endif
     </x-ph>
     <x-facts :items="[[$inv->tax_cents ? 'Total payable' : 'Invoice total', Money::format($inv->payableCents(), $inv->currency), $inv->tax_cents ? 'net ' . Money::format($inv->total_cents, $inv->currency) : '', true], ['Purchase order', $po->number, '', true], ['Invoice date', $inv->issued_on->format('j M Y')], ['Due', $inv->due_on?->format('j M Y') ?? 'Not stated'], ['Sent by', $inv->submitter->name]]" />
+    @if ($buyerSide)<x-approval :doc="$inv" then="approved for payment" />@endif
     @if ($inv->status === 'rejected')<div style="margin-bottom:16px"><x-note kind="bad"><b>Rejected</b> by {{ $inv->decider?->name }} on {{ $inv->decided_at->format('j M Y') }}. {{ $inv->decision_note }}</x-note></div>
     @else
         <x-life label="Invoice progress" :steps="['Received', 'Three-way match', 'Approved', 'Paid']" :at="$at" :final="$inv->status === 'paid'">

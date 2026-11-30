@@ -30,6 +30,9 @@ class PurchaseOrderService
         if ($step['to'] === 'issued' && ($missing = app(FinanceService::class)->missingCostCenters($po))) {
             throw new BusinessRule('Choose a cost centre before issuing the order. Missing on: '.implode(', ', array_slice($missing, 0, 3)).(count($missing) > 3 ? ' and '.(count($missing) - 3).' more' : '').'.');
         }
+        if ($step['to'] === 'issued') {
+            app(ApprovalService::class)->assertCleared($po, 'issued');
+        }
         $po->update(['status' => $step['to'], $step['stamp'] => now()]);
         $label = PurchaseOrder::STATUSES[$step['to']];
         if ($step['side'] === 'buyer') {

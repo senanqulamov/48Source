@@ -9,6 +9,7 @@
         @if ($next)<button type="button" class="btn btn-p" wire:click="advance" wire:loading.attr="disabled"><x-icon name="check" />{{ $next['label'] }}</button>@endif
     </x-ph>
 
+    @if ($sourcing && $po->status === 'draft')<x-approval :doc="$po" then="issued" />@endif
     <x-facts :items="[
         ['Order total', Money::format($po->total_cents, $po->currency), '', true],
         [$sourcing ? 'Supplier' : 'Buyer', $sourcing ? $po->supplier->name : $po->buyer->name],

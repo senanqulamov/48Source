@@ -81,6 +81,7 @@ class ContractService
         if ($contract->ends_on->isPast() && ! $contract->ends_on->isToday()) {
             throw new BusinessRule('The end date is already in the past.');
         }
+        app(ApprovalService::class)->assertCleared($contract, 'activated');
         $contract->update(['status' => 'active']);
         Notifier::supplier($contract->supplier_id, "Contract {$contract->number} \"{$contract->title}\" is now active.", route('contracts.show', $contract), 'Contract');
         Audit::log('Contract', 'Activated contract', $contract, $contract->number, supplierId: $contract->supplier_id);

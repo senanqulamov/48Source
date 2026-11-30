@@ -18,6 +18,7 @@ final class Nav
         'orders.index' => 'Purchase orders from awards. Follow each one from issue to delivery, record receipts and invoices.',
         'requisitions.index' => 'Internal requests to buy. They pass an approval chain before becoming a request for quotation.',
         'rfis.index' => 'Questions to suppliers before prices are asked.',
+        'approvals.index' => 'Orders, contracts and invoices waiting for approval, the rules and the stand-ins.',
         'contracts.index' => 'Framework contracts with fixed prices. Place release orders against them.',
         'market.shop' => 'The marketplace. Search products, compare the sellers of each one and fill your basket.',
         'market.sourcing' => 'Pick a request and see, item by item, which stores sell it and at what price.',
@@ -66,6 +67,7 @@ final class Nav
             ['compare.index', 'Compare quotations', 'cols', 'quotes'],
             ['orders.index', 'Purchase orders', 'box', 'orders'],
             ['requisitions.index', 'Requisitions', 'inbox', 'requisitions'],
+            ['approvals.index', 'Approvals', 'check', null],
             ['rfis.index', 'Information requests', 'info', 'rfqs'],
             ['contracts.index', 'Contracts', 'clip', 'contracts'],
         ];
@@ -289,6 +291,7 @@ final class Nav
             'rfis.index' => $user->role === 'supplier' ? \App\Models\Rfi::visibleTo($user)->where('status', 'open')->whereHas('responses', fn ($r) => $r->where('supplier_id', $user->supplier_id)->where('status', 'invited'))->count() : 0,
             'market.orders.index' => in_array($user->role, ['seller', 'market_worker'], true) ? \App\Models\MarketOrder::visibleTo($user)->where('status', 'placed')->count() : 0,
             'market.tasks' => $user->store_id ? \App\Models\WorkerTask::where('store_id', $user->store_id)->where('status', 'open')->count() : 0,
+            'approvals.index' => $user->isSourcing() ? app(\App\Services\ApprovalService::class)->inbox($user)->count() : 0,
             'market.stock' => $user->role === 'seller' && $user->store_id ? \App\Models\StockLevel::where('store_id', $user->store_id)->whereNotNull('reorder_milli')->whereRaw('on_hand_milli - reserved_milli < reorder_milli')->count() : 0,
             'market.basket' => $user->canShop() ? \App\Models\CartItem::where('user_id', $user->id)->count() : 0,
             'messages.index' => app(\App\Services\MessageService::class)->unread($user),

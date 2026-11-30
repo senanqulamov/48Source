@@ -23,7 +23,7 @@ class PrototypeParityTest extends TestCase
     {
         $this->assertSame([
             'Overview' => ['Dashboard'],
-            'Sourcing' => ['RFQs', 'Compare quotations', 'Purchase orders', 'Requisitions', 'Information requests', 'Contracts'],
+            'Sourcing' => ['RFQs', 'Compare quotations', 'Purchase orders', 'Requisitions', 'Approvals', 'Information requests', 'Contracts'],
             'Finance' => ['Invoices & receipts', 'Spend & budgets', 'Savings', 'Tax & accounts'],
             'Insight' => ['Supplier 360', 'Assistant'],
             'Marketplace' => ['Products', 'Stock control', 'Categories', 'Markets', 'Marketplace orders'],

@@ -1,0 +1,21 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class ApprovalRule extends Model
+{
+    public const DOCUMENTS = ['purchase_order' => 'Purchase order', 'contract' => 'Contract', 'invoice' => 'Invoice'];
+
+    public const ROLES = ['buyer' => 'Buyer', 'admin' => 'Administrator'];
+
+    protected $fillable = ['document', 'min_cents', 'only_mismatch', 'role', 'label', 'is_active'];
+
+    protected $attributes = ['min_cents' => 0, 'only_mismatch' => false, 'is_active' => true];
+
+    protected function casts(): array
+    {
+        return ['min_cents' => 'integer', 'only_mismatch' => 'boolean', 'is_active' => 'boolean'];
+    }
+}

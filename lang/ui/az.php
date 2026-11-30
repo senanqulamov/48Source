@@ -1891,4 +1891,6 @@ return [
     'End the auction now? The current totals become final.' => 'Hərrac indi bitirilsin? Cari cəmlər yekun olacaq.',
     'Close the selected open requests to quotations?' => 'Seçilmiş açıq sorğular üzrə təklif qəbulu bağlansın?',
     'Cancel this count? Nothing is posted and stock stays as it is.' => 'Bu sayım ləğv edilsin? Heç nə yazılmır və ehtiyat olduğu kimi qalır.',
+    'Delete this approval rule?' => 'Bu təsdiq qaydası silinsin?',
+    'Remove this stand-in?' => 'Bu əvəzedici silinsin?',
 ];

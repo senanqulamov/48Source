@@ -14,7 +14,12 @@ use Livewire\Component;
 #[Title('Invoice')]
 class Show extends Component
 {
-    use Page;
+    use \App\Livewire\Concerns\WithApproval, Page;
+
+    protected function approvalDoc(): \Illuminate\Database\Eloquent\Model
+    {
+        return $this->invoice();
+    }
 
     public string $number;
 
@@ -36,7 +41,7 @@ class Show extends Component
         $this->need('invoices', 'E');
         $this->attempt(function () use ($service) {
             $inv = $service->rematch($this->invoice());
-            $this->toast($inv->status === 'matched' ? 'The invoice now matches the order and receipts.' : 'Still ' . count($inv->issues) . ' difference(s).', $inv->status === 'matched' ? 'check' : 'alert');
+            $this->toast($inv->status === 'matched' ? 'The invoice now matches the order and receipts.' : 'Still '.count($inv->issues).' difference(s).', $inv->status === 'matched' ? 'check' : 'alert');
         });
     }
 

@@ -12,7 +12,12 @@ use Livewire\Component;
 #[Layout('components.layouts.app')]
 class Show extends Component
 {
-    use Page;
+    use \App\Livewire\Concerns\WithApproval, Page;
+
+    protected function approvalDoc(): \Illuminate\Database\Eloquent\Model
+    {
+        return $this->order();
+    }
 
     public string $number;
 

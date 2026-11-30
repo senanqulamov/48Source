@@ -8,6 +8,7 @@
         @endif
     </x-ph>
     <x-facts :items="[['Period', $c->starts_on->format('j M Y') . ' - ' . $c->ends_on->format('j M Y')], ['Ceiling', $c->ceiling_cents ? Money::format($c->ceiling_cents, $c->currency) : 'No ceiling', '', true], ['Released', Money::format($c->released_cents, $c->currency), $c->ceiling_cents ? '· ' . $pct . '%' : '', true], ['Left', $c->ceiling_cents ? Money::format($c->remainingCents(), $c->currency) : 'Unlimited', '', true], ['Owner', $c->owner->name]]" />
+    @if ($sourcing && $c->status === 'draft')<x-approval :doc="$c" then="activated" />@endif
     @if ($c->status === 'terminated')<div style="margin-bottom:16px"><x-note kind="bad"><b>Terminated.</b> {{ $c->end_reason }}</x-note></div>
     @elseif ($c->status === 'active' && $c->ends_on->lte(now()->addDays(30)))<div style="margin-bottom:16px"><x-note kind="warn"><b>Ends {{ $c->ends_on->diffForHumans(['parts' => 1]) }}.</b> Start the renewal or a new request in time.</x-note></div>@endif
     <x-tabs :on="$tab" :tabs="['prices' => ['Price list', $c->items->count()], 'releases' => ['Release orders', $c->releases->count()], 'terms' => 'Terms', 'history' => 'History']" />

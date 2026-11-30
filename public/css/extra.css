@@ -120,3 +120,10 @@ tr.fin-sub td{padding-top:0;border-top:0}.fin-line{display:flex;gap:14px;flex-wr
 .stk-mv{padding:9px 0;border-bottom:1px solid var(--line)}.stk-mv:last-child{border-bottom:0}
 .stk-cnt{width:84px;text-align:right;padding-left:8px;padding-right:8px}
 .stk .drawer .tbl{min-width:0;width:100%}.stk .drawer .tbl th,.stk .drawer .tbl td{padding-left:8px;padding-right:8px}
+
+/* Approvals */
+.apv-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.apv-steps li{display:flex;gap:12px;align-items:flex-start}
+.apv-n{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--mute-soft);color:var(--text-2)}
+.apv-n.approved{background:var(--ok-soft);color:var(--ok)}.apv-n.rejected{background:var(--bad-soft);color:var(--bad)}.apv-n.pending{background:var(--warn-soft);color:var(--warn)}
+.apv-act{margin-top:16px;padding-top:16px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:12px}

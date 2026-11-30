@@ -136,6 +136,8 @@ class InvoiceService
         if (! in_array($inv->status, ['matched', 'disputed'], true)) {
             throw new BusinessRule('This invoice was already decided.');
         }
+        // With approval rules the invoice is released by its last approver, not by the buyer alone.
+        app(ApprovalService::class)->assertCleared($inv, 'approved for payment');
         $note = trim((string) $note);
         if ($inv->status === 'disputed' && mb_strlen($note) < 15) {
             throw new BusinessRule('This invoice does not match. To approve it anyway, explain why in at least 15 characters.');

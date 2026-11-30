@@ -109,6 +109,8 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
         return \Illuminate\Support\Facades\Storage::disk('local')->download($doc->path, $doc->original_name ?? 'document');
     })->whereNumber(['supplier', 'document'])->name('suppliers.document');
 
+    Route::get('/approvals', Livewire\Approvals::class)->name('approvals.index');
+
     // ---- Part 3 ----
     Route::post('/prefs/locale', function (Request $request) {
         $locale = in_array($request->input('locale'), array_keys(config('procurement.locales')), true) ? $request->input('locale') : 'en';

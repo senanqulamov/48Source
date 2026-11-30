@@ -1891,4 +1891,6 @@ return [
     'End the auction now? The current totals become final.' => 'Завершить аукцион сейчас? Текущие суммы станут окончательными.',
     'Close the selected open requests to quotations?' => 'Закрыть приём предложений по выбранным открытым запросам?',
     'Cancel this count? Nothing is posted and stock stays as it is.' => 'Отменить эту инвентаризацию? Ничего не проводится, остатки не меняются.',
+    'Delete this approval rule?' => 'Удалить это правило согласования?',
+    'Remove this stand-in?' => 'Убрать этого замещающего?',
 ];

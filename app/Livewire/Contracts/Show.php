@@ -15,7 +15,12 @@ use Livewire\Component;
 #[Title('Contract')]
 class Show extends Component
 {
-    use Page;
+    use \App\Livewire\Concerns\WithApproval, Page;
+
+    protected function approvalDoc(): \Illuminate\Database\Eloquent\Model
+    {
+        return $this->contract();
+    }
 
     public string $number;
 
