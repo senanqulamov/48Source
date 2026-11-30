@@ -22,7 +22,7 @@
 <body>
 <div class="app" x-data="{ nav: false, collapsed: localStorage.getItem('sb') === '1' }" :class="{ navopen: nav, collapsed: collapsed }">
     <nav class="sb" aria-label="Primary">
-        <div class="sb-top"><a class="brand" href="{{ route('dashboard') }}" wire:navigate aria-label="48Source home"><span class="mark" aria-hidden="true">48</span><span class="brand-name">48Source</span></a></div>
+        <div class="sb-top"><div class="sb-brand"><a class="brand" href="{{ route('dashboard') }}" wire:navigate aria-label="48Source home"><span class="mark" aria-hidden="true">48</span><span class="brand-name">48Source</span></a><x-attribution /></div></div>
         <div class="sb-nav">
             @foreach ($nav as [$group, $items])
                 <div class="sb-group"><div class="sb-label">{{ $group }}</div>

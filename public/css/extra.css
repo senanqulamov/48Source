@@ -96,3 +96,12 @@ tr.fin-sub td{padding-top:0;border-top:0}.fin-line{display:flex;gap:14px;flex-wr
 .sb-item{height:auto;min-height:36px;padding-block:7px;white-space:normal}
 .sb-item>svg,.sb-item>.sb-count{flex:none}
 .sb-item>span:not(.sb-count){flex:1 1 auto;min-width:0;line-height:1.25;overflow-wrap:anywhere}
+/* Optional project attribution, managed with `php artisan app:attribution`. */
+.brand-attribution { display: block; color: var(--muted, #758096); font-size: 15px; font-weight: 600; letter-spacing: -.01em; line-height: 1.25; margin-top: 5px; }
+.sb-brand { min-width: 0; }
+.sb-top .brand-attribution { margin-left: 40px; }
+.collapsed .sb-brand .brand-attribution { display: none; }
+.error-attribution { margin-top: 12px; }
+@media (max-width:900px) {
+  .collapsed .sb-brand .brand-attribution { display: block; }
+}

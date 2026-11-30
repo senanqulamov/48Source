@@ -2,6 +2,17 @@
 
 B2B procurement platform. Laravel 12 + Livewire 3, no page reloads (Livewire navigation), no JavaScript build step.
 
+## Attribution
+
+The product attribution appears below the 48Source brand on every application, public,
+error, and PDF layout. It is set centrally and can be changed without editing views:
+
+```bash
+php artisan app:attribution maffin       # displays “by maffin”
+php artisan app:attribution "New name"   # replaces it with “by New name”
+php artisan app:attribution --remove      # removes it everywhere
+```
+
 This repository is a new, independent build. It does not touch the original DPanel code or any existing 48Source database.
 
 ## Requirements

@@ -9,6 +9,7 @@
     .top { width: 100%; margin-bottom: 18px; }
     .mark { display: inline-block; background: #C4F53C; color: #12151C; font-weight: bold; font-size: 15px; padding: 5px 8px; border-radius: 7px; }
     .brand { font-size: 15px; font-weight: bold; padding-left: 6px; }
+    .brand-attribution { display: block; font-size: 13px; font-weight: bold; color: #5B6373; margin-top: 5px; }
     h1 { font-size: 20px; margin: 0; }
     .muted { color: #5B6373; }
     .pill { display: inline-block; border: 1px solid #C9CEDA; border-radius: 10px; padding: 1px 8px; font-size: 9.5px; }
@@ -27,7 +28,7 @@
 <body>
 <div class="foot">{{ $doc['number'] }} · printed {{ $doc['printed'] }} · 48Source</div>
 <table class="top"><tr>
-    <td><span class="mark">48</span><span class="brand">{{ $doc['org'] }}</span></td>
+    <td><span class="mark">48</span><span class="brand">{{ $doc['org'] }}</span><x-attribution /></td>
     <td style="text-align:right"><h1>{{ $doc['title'] }}</h1><div style="font-size:12px">{{ $doc['number'] }} &nbsp;<span class="pill">{{ $doc['status'] }}</span></div></td>
 </tr></table>
 @if (! empty($doc['subject']))<p style="font-size:13px;font-weight:bold;margin:0 0 12px">{{ $doc['subject'] }}</p>@endif

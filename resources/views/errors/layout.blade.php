@@ -7,7 +7,7 @@
 </head>
 <body style="display:grid;place-items:center;min-height:100vh;padding:24px">
     <div class="card" style="max-width:520px;width:100%">
-        <div class="empty"><div class="ei" style="font-weight:700">@yield('code')</div><h3>@yield('title')</h3><p>@yield('message')</p>
+        <div class="empty"><div class="ei" style="font-weight:700">@yield('code')</div><h3>@yield('title')</h3><p>@yield('message')</p><x-attribution class="error-attribution" />
             <a class="btn btn-p" href="{{ url('/') }}">Go to my workspace</a></div>
     </div>
 </body>

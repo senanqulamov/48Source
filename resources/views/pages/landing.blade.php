@@ -175,7 +175,7 @@
 @php($here = app()->getLocale())
 <header class="top">
     <div class="wrap">
-        <a class="brand" href="{{ route('landing') }}" aria-label="48Source home"><b>48</b>source</a>
+        <div><a class="brand" href="{{ route('landing') }}" aria-label="48Source home"><b>48</b>source</a><x-attribution /></div>
         <nav class="menu" aria-label="Primary">
             <a href="#flow"><span class="num">01</span>flow</a>
             <a href="#modules"><span class="num">02</span>modules</a>
@@ -299,7 +299,7 @@
 
 <footer>
     <div class="wrap">
-        <div><a class="brand" href="{{ route('landing') }}" aria-label="48Source home"><b>48</b>source</a><p>Procurement software for buyers, suppliers and markets.</p></div>
+        <div><a class="brand" href="{{ route('landing') }}" aria-label="48Source home"><b>48</b>source</a><x-attribution /><p>Procurement software for buyers, suppliers and markets.</p></div>
         <div><h4>product</h4><a href="#flow">Flow</a><a href="#modules">Modules</a><a href="#marketplace">Marketplace</a></div>
         <div><h4>account</h4><a href="{{ route('login') }}">Sign in</a><a href="{{ route('register') }}">Register as a supplier</a></div>
         <div><h4>company</h4><a href="https://48team.space" rel="noopener">48Team</a><span>Baku, Azerbaijan</span></div>

@@ -16,7 +16,7 @@
 <body>
 <div class="login">
     <main class="login-form" style="max-width:520px">
-        <div class="row" style="margin-bottom:8px"><span class="mark" aria-hidden="true">48</span><span style="font-size:18px;font-weight:600;letter-spacing:-.01em">48Source</span></div>
+        <div style="margin-bottom:8px"><div class="row"><span class="mark" aria-hidden="true">48</span><span style="font-size:18px;font-weight:600;letter-spacing:-.01em">48Source</span></div><x-attribution /></div>
         {{ $slot }}
     </main>
     <aside class="login-side">
