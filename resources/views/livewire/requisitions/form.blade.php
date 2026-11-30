@@ -10,6 +10,7 @@
                     <x-field label="Title" for="pr-title" :full="true"><input id="pr-title" class="input" wire:model="f.title" placeholder="e.g. Laptops for the new site office" autofocus></x-field>
                     <x-field label="Category" for="pr-cat" :opt="true"><select id="pr-cat" class="select" wire:model="f.category_id"><option value="">No category</option>@foreach ($categories as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</select></x-field>
                     <x-field label="Needed by" for="pr-need" :opt="true"><input id="pr-need" type="date" class="input" min="{{ now()->format('Y-m-d') }}" wire:model="f.needed_by"></x-field>
+                    <x-place :companies="$companies" :company="$f['company_id'] ?? ''" />
                     <x-field label="Why it is needed" for="pr-why" :full="true" :opt="true" help="Approvers read this first."><textarea id="pr-why" class="textarea" rows="3" wire:model="f.justification"></textarea></x-field>
                 </div>
             </x-card>

@@ -7,7 +7,6 @@ use App\Models\Category;
 use App\Models\Rfq;
 use App\Models\Supplier;
 use App\Services\QuoteEvaluator;
-use App\Services\QuoteService;
 use App\Services\RfqService;
 use App\Support\Money;
 use Livewire\Attributes\Layout;
@@ -24,7 +23,7 @@ class Form extends Component
 
     public int $step = 1;
 
-    public array $f = ['title' => '', 'description' => '', 'type' => 'invited', 'category_id' => '', 'currency' => 'USD', 'budget' => '', 'deadline_at' => '', 'delivery_location' => '', 'required_by' => '', 'requirements' => '', 'payment_terms' => 'Net 30', 'scoring_preset' => 'balanced', 'sealed' => false];
+    public array $f = ['title' => '', 'description' => '', 'type' => 'invited', 'category_id' => '', 'currency' => 'USD', 'budget' => '', 'deadline_at' => '', 'delivery_location' => '', 'required_by' => '', 'requirements' => '', 'payment_terms' => 'Net 30', 'scoring_preset' => 'balanced', 'sealed' => false, 'company_id' => '', 'site_id' => ''];
 
     public array $items = [];
 
@@ -37,6 +36,7 @@ class Form extends Component
         abort_unless($this->me()->isSourcing(), 403);
         if ($number === null) {
             $this->f['deadline_at'] = now()->addDays(10)->format('Y-m-d\T17:00');
+            $this->f = array_replace($this->f, app(\App\Services\CompanyService::class)->defaults());
             $this->items = [$this->blank()];
             if ($prefill = session()->pull('assistant.rfq_prefill')) {
                 $this->f = array_replace($this->f, $prefill['f'] ?? []);
@@ -49,6 +49,7 @@ class Form extends Component
         abort_unless($rfq->status === 'draft', 403, 'Only a draft request can be edited.');
         $this->number = $rfq->number;
         $this->f = ['title' => $rfq->title, 'description' => (string) $rfq->description, 'type' => $rfq->type, 'category_id' => (string) $rfq->category_id, 'currency' => $rfq->currency, 'budget' => Money::input($rfq->budget_cents), 'deadline_at' => $rfq->deadline_at?->format('Y-m-d\TH:i') ?? '', 'delivery_location' => (string) $rfq->delivery_location, 'required_by' => $rfq->required_by?->format('Y-m-d') ?? '', 'requirements' => (string) $rfq->requirements, 'payment_terms' => (string) $rfq->payment_terms, 'scoring_preset' => $rfq->scoring_preset, 'sealed' => $rfq->sealed];
+        $this->f += ['company_id' => (string) $rfq->company_id, 'site_id' => (string) $rfq->site_id];
         $this->items = $rfq->items->map(fn ($i) => ['name' => $i->name, 'quantity' => Money::qtyInput($i->quantity_milli), 'unit' => $i->unit, 'target_price' => Money::input($i->target_price_cents)])->all() ?: [$this->blank()];
         $this->suppliers = $rfq->invitations->pluck('supplier_id')->map(fn ($id) => (string) $id)->all();
     }
@@ -98,6 +99,12 @@ class Form extends Component
         $this->step = max(1, min(4, $step));
     }
 
+    /** A site belongs to one company: changing the company clears the site. */
+    public function updatedFCompanyId(): void
+    {
+        $this->f['site_id'] = '';
+    }
+
     private function persist(RfqService $service): Rfq
     {
         $rfq = $this->number ? Rfq::visibleTo($this->me())->where('number', $this->number)->firstOrFail() : null;
@@ -142,6 +149,6 @@ class Form extends Component
             ->when($this->find !== '', fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', "%{$this->find}%")->orWhere('city', 'like', "%{$this->find}%")))
             ->orderByRaw('case when category_id = ? then 0 else 1 end', [(int) $this->f['category_id']])->orderBy('name')->get();
 
-        return view('livewire.rfqs.form', ['categories' => Category::options(), 'supplierList' => $list, 'chosen' => Supplier::whereIn('id', $this->suppliers)->orderBy('name')->get()]);
+        return view('livewire.rfqs.form', ['categories' => Category::options(), 'companies' => app(\App\Services\CompanyService::class)->options(), 'supplierList' => $list, 'chosen' => Supplier::whereIn('id', $this->suppliers)->orderBy('name')->get()]);
     }
 }

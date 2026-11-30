@@ -8,6 +8,10 @@
         @if (in_array($req->status, ['draft', 'pending']) && $mine)<button type="button" class="btn btn-d" wire:click="open('cancel')">Cancel</button>@endif
     </x-ph>
     <x-facts :items="[['Estimated total', $req->total_cents ? Money::format($req->total_cents, $req->currency) : 'No prices given', '', true], ['Requester', $req->requester->name], ['Needed by', $req->needed_by?->format('j M Y') ?? 'Not set'], ['Items', $req->items->count(), '', true], ['Submitted', $req->submitted_at?->format('j M Y') ?? 'Not yet']]" />
+    @if ($req->company_id || $req->site_id)
+        @php $place = $req->site_id ? \App\Models\Site::with('company')->find($req->site_id) : null; $co = $place?->company ?? \App\Models\Company::find($req->company_id); @endphp
+        <div class="row wrap" style="margin-bottom:16px">@if ($co)<span class="tag">Company: {{ $co->name }}</span>@endif @if ($place)<span class="tag">Deliver to: {{ $place->line() }}</span>@endif</div>
+    @endif
     @if (in_array($req->status, ['rejected', 'cancelled']))
         <div style="margin-bottom:16px"><x-note kind="bad"><b>{{ $req->statusLabel() }}.</b> {{ $req->approvals->firstWhere('status', 'rejected')?->comment }}</x-note></div>
     @else

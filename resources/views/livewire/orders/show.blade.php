@@ -51,7 +51,8 @@
         </x-card>
         <div class="stack">
             <x-card title="Terms"><dl class="kv" style="grid-template-columns:140px 1fr">
-                <dt>Supplier</dt><dd>{{ $po->supplier->name }}</dd><dt>Payment terms</dt><dd>{{ $po->payment_terms ?: '-' }}</dd><dt>Deliver to</dt><dd>{{ $po->delivery_location ?: '-' }}</dd><dt>Expected</dt><dd>{{ $po->expected_at?->format('j M Y') ?? '-' }}</dd><dt>Currency</dt><dd>{{ $po->currency }}</dd>
+                <dt>Supplier</dt><dd>{{ $po->supplier->name }}</dd><dt>Payment terms</dt><dd>{{ $po->payment_terms ?: '-' }}</dd>@if ($sourcing && $po->company)<dt>Company</dt><dd>{{ $po->company->name }}</dd>@endif<dt>Deliver to</dt><dd>{{ $po->delivery_location ?: '-' }}@if ($po->site?->contact_name)<div class="muted sm">{{ $po->site->contact_name }}@if ($po->site->contact_phone), {{ $po->site->contact_phone }}@endif</div>@endif @if ($po->site?->receiving_hours)<div class="muted sm">Receiving hours: {{ $po->site->receiving_hours }}</div>@endif
+                    @if ($sourcing && $po->status === 'draft' && $companies->isNotEmpty())@perm('orders', 'E')<div style="margin-top:6px"><button type="button" class="btn btn-sm" wire:click="place">Change delivery site</button></div>@endperm @endif</dd><dt>Expected</dt><dd>{{ $po->expected_at?->format('j M Y') ?? '-' }}</dd><dt>Currency</dt><dd>{{ $po->currency }}</dd>
                 @if ($sourcing && $po->award_justification)<dt>Award note</dt><dd>{{ $po->award_justification }}</dd>@endif
             </dl></x-card>
             <x-card title="History"><x-history :logs="$logs" /></x-card>
@@ -131,6 +132,12 @@
             </tbody></table></div>
             @if ($costCenters->isEmpty() && $taxCodes->isEmpty())<p class="help" style="margin-top:10px">Nothing to choose from yet. An administrator adds tax codes, cost centres, projects and accounts under Finance, Tax &amp; accounts.</p>@endif
             <x-slot:foot><button type="button" class="btn" wire:click="close">Cancel</button><button type="button" class="btn btn-p" wire:click="saveAssign" wire:loading.attr="disabled">Save</button></x-slot:foot>
+        </x-modal>
+    @endif
+    @if ($modal === 'place')
+        <x-modal title="Company and delivery site">
+            <form class="stack" wire:submit="savePlace" id="poPlace" novalidate><x-place :companies="$companies" :company="$pl['company_id'] ?? ''" model="pl" /></form>
+            <x-slot:foot><button type="button" class="btn" wire:click="close">Cancel</button><button type="submit" form="poPlace" class="btn btn-p">Save</button></x-slot:foot>
         </x-modal>
     @endif
 </div>

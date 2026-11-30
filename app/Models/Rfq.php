@@ -19,9 +19,9 @@ class Rfq extends Model
     public const TYPES = ['invited' => 'Invited suppliers only', 'public' => 'Public tender'];
 
     /** Database defaults, mirrored so a fresh model has them before it is reloaded. */
-    protected $attributes = ['requires_assessment' => false, 'last_reminded_at' => null, 'type' => 'invited', 'status' => 'draft', 'currency' => 'USD', 'scoring_preset' => 'balanced', 'sealed' => false, 'round' => 1];
+    protected $attributes = ['requires_assessment' => false, 'last_reminded_at' => null, 'type' => 'invited', 'status' => 'draft', 'currency' => 'USD', 'scoring_preset' => 'balanced', 'sealed' => false, 'round' => 1, 'company_id' => null, 'site_id' => null];
 
-    protected $fillable = ['number', 'title', 'description', 'type', 'category_id', 'buyer_id', 'status', 'currency', 'budget_cents', 'deadline_at', 'delivery_location', 'required_by', 'requirements', 'payment_terms', 'scoring_preset', 'sealed', 'round', 'published_at', 'closed_at', 'awarded_at', 'cancelled_at', 'cancel_reason', 'last_reminded_at', 'requires_assessment'];
+    protected $fillable = ['number', 'title', 'description', 'type', 'category_id', 'buyer_id', 'status', 'currency', 'budget_cents', 'deadline_at', 'delivery_location', 'required_by', 'requirements', 'payment_terms', 'scoring_preset', 'sealed', 'round', 'published_at', 'closed_at', 'awarded_at', 'cancelled_at', 'cancel_reason', 'last_reminded_at', 'requires_assessment', 'company_id', 'site_id'];
 
     protected function casts(): array
     {
@@ -127,5 +127,15 @@ class Rfq extends Model
     public function attachments(): \Illuminate\Database\Eloquent\Relations\MorphMany
     {
         return $this->morphMany(Attachment::class, 'attachable');
+    }
+
+    public function company(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Company::class);
+    }
+
+    public function site(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Site::class);
     }
 }

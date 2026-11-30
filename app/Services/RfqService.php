@@ -25,8 +25,13 @@ class RfqService
             throw new BusinessRule('Only a draft request can be edited.');
         }
 
-        return DB::transaction(function () use ($buyer, $data, $rfq) {
-            $attrs = [
+        $place = app(CompanyService::class)->pick($data, $rfq?->company_id, $rfq?->site_id);
+        if ($place['site_id'] && trim((string) ($data['delivery_location'] ?? '')) === '') {
+            $data['delivery_location'] = mb_substr(\App\Models\Site::find($place['site_id'])->line(), 0, 190);
+        }
+
+        return DB::transaction(function () use ($buyer, $data, $rfq, $place) {
+            $attrs = $place + [
                 'title' => trim($data['title']),
                 'description' => $data['description'] ?? null,
                 'type' => $data['type'] ?? 'invited',

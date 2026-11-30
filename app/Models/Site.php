@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/** A place goods are delivered to. */
+class Site extends Model
+{
+    public const TYPES = ['office' => 'Office', 'site' => 'Construction site', 'warehouse' => 'Warehouse', 'depot' => 'Depot', 'store' => 'Store', 'other' => 'Other'];
+
+    protected $fillable = ['company_id', 'code', 'name', 'type', 'address', 'contact_name', 'contact_phone', 'receiving_hours', 'is_active'];
+
+    protected $attributes = ['type' => 'office', 'contact_name' => null, 'contact_phone' => null, 'receiving_hours' => null, 'is_active' => true];
+
+    protected function casts(): array
+    {
+        return ['is_active' => 'boolean'];
+    }
+
+    public function company(): BelongsTo
+    {
+        return $this->belongsTo(Company::class);
+    }
+
+    /** One line for forms and documents: "Head office, Nizami St 96, Baku". */
+    public function line(): string
+    {
+        return "{$this->name}, {$this->address}";
+    }
+}

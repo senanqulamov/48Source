@@ -11,8 +11,9 @@ class Requisition extends Model
 {
     public const STATUSES = ['draft' => 'Draft', 'pending' => 'Awaiting approval', 'approved' => 'Approved', 'rejected' => 'Rejected', 'converted' => 'Converted to RFQ', 'cancelled' => 'Cancelled'];
 
-    protected $fillable = ['number', 'requester_id', 'category_id', 'rfq_id', 'title', 'justification', 'needed_by', 'currency', 'total_cents', 'status', 'submitted_at', 'decided_at'];
-    protected $attributes = ['status' => 'draft', 'currency' => 'USD', 'total_cents' => 0, 'rfq_id' => null];
+    protected $fillable = ['number', 'requester_id', 'category_id', 'rfq_id', 'title', 'justification', 'needed_by', 'currency', 'total_cents', 'status', 'submitted_at', 'decided_at', 'company_id', 'site_id'];
+
+    protected $attributes = ['status' => 'draft', 'currency' => 'USD', 'total_cents' => 0, 'rfq_id' => null, 'company_id' => null, 'site_id' => null];
 
     protected function casts(): array
     {
@@ -63,5 +64,15 @@ class Requisition extends Model
             $user->allowed('requisitions') => $q->where('requester_id', $user->id),
             default => $q->whereRaw('1 = 0'),
         };
+    }
+
+    public function company(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Company::class);
+    }
+
+    public function site(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Site::class);
     }
 }

@@ -163,6 +163,8 @@ class AwardService
             'total_cents' => $lines->sum('total_cents'),
             'payment_terms' => $quote->payment_terms ?? $rfq->payment_terms,
             'delivery_location' => $rfq->delivery_location,
+            'company_id' => $rfq->company_id,
+            'site_id' => $rfq->site_id,
             'expected_at' => now()->addDays((int) $quote->delivery_days)->toDateString(),
             'award_justification' => $justification,
         ]);

@@ -26,13 +26,20 @@ class Form extends Component
     public function mount(?string $number = null): void
     {
         $this->need('requisitions', $number ? 'E' : 'C');
+        $this->f += app(\App\Services\CompanyService::class)->defaults();
         if ($number) {
             $r = Requisition::visibleTo($this->me())->where('number', $number)->where('status', 'draft')->firstOrFail();
             abort_unless($r->requester_id === $this->me()->id || $this->me()->isAdmin(), 403);
             $this->number = $number;
-            $this->f = ['title' => $r->title, 'justification' => (string) $r->justification, 'needed_by' => $r->needed_by?->format('Y-m-d') ?? '', 'category_id' => (string) $r->category_id, 'currency' => $r->currency];
+            $this->f = ['title' => $r->title, 'justification' => (string) $r->justification, 'needed_by' => $r->needed_by?->format('Y-m-d') ?? '', 'category_id' => (string) $r->category_id, 'currency' => $r->currency, 'company_id' => (string) $r->company_id, 'site_id' => (string) $r->site_id];
             $this->items = $r->items->map(fn ($i) => ['name' => $i->name, 'quantity' => Money::qtyInput($i->quantity_milli), 'unit' => $i->unit, 'est_price' => Money::input($i->est_price_cents), 'cost_center_id' => (string) $i->cost_center_id, 'project_id' => (string) $i->project_id])->all() ?: $this->items;
         }
+    }
+
+    /** A site belongs to one company: changing the company clears the site. */
+    public function updatedFCompanyId(): void
+    {
+        $this->f['site_id'] = '';
     }
 
     public function addItem(): void
@@ -82,7 +89,7 @@ class Form extends Component
 
         $used = fn (string $key) => array_filter(array_column($this->items, $key));
 
-        return view('livewire.requisitions.form', ['categories' => Category::options(), 'total' => $total, 'chain' => $service->chainFor($total),
+        return view('livewire.requisitions.form', ['categories' => Category::options(), 'companies' => app(\App\Services\CompanyService::class)->options(), 'total' => $total, 'chain' => $service->chainFor($total),
             'costCenters' => \App\Models\CostCenter::where('is_active', true)->orWhereIn('id', $used('cost_center_id'))->orderBy('code')->get(['id', 'code', 'name']),
             'projects' => \App\Models\Project::where('is_active', true)->orWhereIn('id', $used('project_id'))->orderBy('code')->get(['id', 'code', 'name']),
             'ccRequired' => app(\App\Services\FinanceService::class)->requiresCostCenter()]);

@@ -86,6 +86,30 @@ class Show extends Component
         return PurchaseOrder::visibleTo($this->me())->where('number', $this->number)->firstOrFail();
     }
 
+    /** Company and delivery site dialog. */
+    public array $pl = ['company_id' => '', 'site_id' => ''];
+
+    public function place(): void
+    {
+        $this->need('orders', 'E');
+        $po = $this->order();
+        $this->pl = ['company_id' => (string) $po->company_id, 'site_id' => (string) $po->site_id];
+        $this->open('place');
+    }
+
+    public function updatedPlCompanyId(): void
+    {
+        $this->pl['site_id'] = '';
+    }
+
+    public function savePlace(\App\Services\CompanyService $companies): void
+    {
+        $this->need('orders', 'E');
+        if ($this->attempt(fn () => $companies->setOrderSite($this->order(), $this->me(), $this->pl), 'Delivery site saved.')) {
+            $this->close();
+        }
+    }
+
     public function advance(PurchaseOrderService $orders): void
     {
         $this->need('orders', 'E');
@@ -201,7 +225,10 @@ class Show extends Component
         $ids = PurchaseOrder::visibleTo($u)->orderByDesc('id')->pluck('number')->all();
         $n = array_search($po->number, $ids, true);
 
+        $po->load('company', 'site');
+
         return view('livewire.orders.show', [
+            'companies' => $u->isSourcing() && $po->status === 'draft' ? app(\App\Services\CompanyService::class)->options() : collect(),
             'pager' => $n === false ? null : ['n' => $n + 1, 'of' => count($ids), 'prev' => $n > 0 ? route('orders.show', $ids[$n - 1]) : null, 'next' => $n < count($ids) - 1 ? route('orders.show', $ids[$n + 1]) : null],
             'received' => $receipts->received($po), 'pct' => $receipts->percent($po), 'grns' => $po->receipts()->with('receiver', 'items')->latest('id')->get(), 'invoices' => $u->allowed('invoices') ? $po->invoices()->latest('id')->get() : collect(),
             'canReceive' => $u->isSourcing() && $u->allowed('invoices', 'C') && in_array($po->status, ['acknowledged', 'in_transit', 'delivered'], true) && ($u->isAdmin() || $po->buyer_id === $u->id),

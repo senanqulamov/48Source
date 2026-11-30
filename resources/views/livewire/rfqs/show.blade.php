@@ -94,6 +94,7 @@
                     </x-card>
                 @endif
                 <x-card title="Details"><dl class="kv">
+                    @if ($rfq->company_id && auth()->user()->isSourcing())<dt>Company</dt><dd>{{ \App\Models\Company::whereKey($rfq->company_id)->value('name') }}</dd>@endif
                     <dt>Delivery location</dt><dd>{{ $rfq->delivery_location ?: '-' }}</dd>
                     <dt>Payment terms</dt><dd>{{ $rfq->payment_terms ?: '-' }}</dd>
                     <dt>Currency</dt><dd>{{ $rfq->currency }}</dd>

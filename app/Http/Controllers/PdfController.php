@@ -21,12 +21,16 @@ class PdfController extends Controller
 
     public function order(Request $request, string $number): Response
     {
-        $po = PurchaseOrder::visibleTo($request->user())->where('number', $number)->with('items', 'supplier', 'buyer', 'rfq')->firstOrFail();
+        $po = PurchaseOrder::visibleTo($request->user())->where('number', $number)->with('items', 'supplier', 'buyer', 'rfq', 'company', 'site')->firstOrFail();
+        $deliver = $po->delivery_location ?: '-';
+        if ($po->site) {
+            $deliver = $po->site->line().($po->site->contact_name ? ' ('.$po->site->contact_name.($po->site->contact_phone ? ', '.$po->site->contact_phone : '').')' : '');
+        }
 
         return $this->render($po->number, [
             'title' => 'Purchase order', 'number' => $po->number, 'status' => $po->statusLabel(),
-            'left' => ['Supplier', [$po->supplier->name, $po->supplier->city, $po->supplier->email]], 'right' => ['Buyer', [$po->buyer->name, $po->buyer->email]],
-            'facts' => ['Order date' => $po->created_at->format('j M Y'), 'Related request' => $po->rfq->number, 'Delivery due' => $po->expected_at?->format('j M Y') ?? '-', 'Deliver to' => $po->delivery_location ?: '-', 'Payment terms' => $po->payment_terms ?: '-', 'Currency' => $po->currency],
+            'left' => ['Supplier', [$po->supplier->name, $po->supplier->city, $po->supplier->email]], 'right' => $po->company ? ['Bill to', [...$po->company->printLines(), 'Buyer: '.$po->buyer->name.', '.$po->buyer->email]] : ['Buyer', [$po->buyer->name, $po->buyer->email]],
+            'facts' => ['Order date' => $po->created_at->format('j M Y'), 'Related request' => $po->rfq->number, 'Delivery due' => $po->expected_at?->format('j M Y') ?? '-', 'Deliver to' => $deliver, 'Payment terms' => $po->payment_terms ?: '-', 'Currency' => $po->currency],
             'head' => ['Item', 'Quantity', 'Unit price', 'Total'],
             'rows' => $po->items->map(fn ($i) => [$i->name, Money::qty($i->quantity_milli).' '.$i->unit, Money::format($i->unit_price_cents, $po->currency), Money::format($i->total_cents, $po->currency)])->all(),
             'sums' => $this->sums($po->total_cents, $po->tax_cents, $po->reverse_tax_cents, $po->currency),

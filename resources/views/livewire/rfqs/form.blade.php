@@ -20,6 +20,7 @@
                     </div></div>
                 <x-field label="Category" for="cat" name="f.category_id" :opt="true" help="Used to suggest suppliers in step 3."><select id="cat" class="select" wire:model="f.category_id"><option value="">No category</option>@foreach ($categories as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</select></x-field>
                 <x-field label="Quotation deadline" for="deadline" name="f.deadline_at" help="Quoting closes automatically at this time."><input id="deadline" class="input" type="datetime-local" min="{{ now()->format('Y-m-d') }}" wire:model="f.deadline_at"></x-field>
+                <x-place :companies="$companies" :company="$f['company_id'] ?? ''" />
                 <x-field label="Delivery location" for="loc" name="f.delivery_location" :opt="true"><input id="loc" class="input" wire:model="f.delivery_location" placeholder="Site, depot or office"></x-field>
                 <x-field label="Delivery needed by" for="req" name="f.required_by" :opt="true"><input id="req" class="input" type="date" min="{{ now()->format('Y-m-d') }}" wire:model="f.required_by"></x-field>
                 <x-field label="Budget" for="budget" name="f.budget" :opt="true" help="Not shown to suppliers."><input id="budget" class="input mono" inputmode="decimal" wire:model="f.budget" placeholder="0.00"></x-field>

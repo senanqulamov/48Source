@@ -57,8 +57,10 @@ class RequisitionService
             throw new BusinessRule('Add at least one item.');
         }
 
-        return DB::transaction(function () use ($user, $data, $lines, $req) {
-            $attrs = ['title' => trim($data['title']), 'justification' => trim($data['justification'] ?? '') ?: null, 'needed_by' => ($data['needed_by'] ?? null) ?: null,
+        $place = app(CompanyService::class)->pick($data, $req?->company_id, $req?->site_id);
+
+        return DB::transaction(function () use ($user, $data, $lines, $req, $place) {
+            $attrs = $place + ['title' => trim($data['title']), 'justification' => trim($data['justification'] ?? '') ?: null, 'needed_by' => ($data['needed_by'] ?? null) ?: null,
                 'category_id' => ($data['category_id'] ?? null) ?: null, 'currency' => $data['currency'] ?? 'USD', 'total_cents' => array_sum(array_column($lines, 'total_cents'))];
             if ($req) {
                 $req->update($attrs);
@@ -161,7 +163,8 @@ class RequisitionService
 
         return DB::transaction(function () use ($req, $user) {
             $rfq = Rfq::create(['number' => Sequence::next('RFQ'), 'title' => $req->title, 'description' => $req->justification, 'type' => 'invited', 'category_id' => $req->category_id, 'buyer_id' => $user->id,
-                'status' => 'draft', 'currency' => $req->currency, 'budget_cents' => $req->total_cents ?: null, 'required_by' => $req->needed_by]);
+                'status' => 'draft', 'currency' => $req->currency, 'budget_cents' => $req->total_cents ?: null, 'required_by' => $req->needed_by,
+                'company_id' => $req->company_id, 'site_id' => $req->site_id, 'delivery_location' => $req->site_id ? mb_substr(\App\Models\Site::find($req->site_id)->line(), 0, 190) : null]);
             foreach ($req->items as $i => $it) {
                 $rfq->items()->create(['position' => $i + 1, 'name' => $it->name, 'quantity_milli' => $it->quantity_milli, 'unit' => $it->unit, 'target_price_cents' => $it->est_price_cents, 'cost_center_id' => $it->cost_center_id, 'project_id' => $it->project_id]);
             }
