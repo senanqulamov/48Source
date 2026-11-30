@@ -51,7 +51,7 @@ class RequisitionService
             } catch (BusinessRule $e) {
                 throw new BusinessRule("Item {$n}: ".$e->getMessage());
             }
-            $lines[] = ['name' => trim($row['name']), 'quantity_milli' => $qty, 'unit' => trim($row['unit'] ?? '') ?: 'pcs', 'est_price_cents' => $price, 'total_cents' => $price === null ? 0 : Money::lineTotal($price, $qty)] + $assignment;
+            $lines[] = ['name' => trim($row['name']), 'quantity_milli' => $qty, 'unit' => trim($row['unit'] ?? '') ?: 'pcs', 'est_price_cents' => $price, 'total_cents' => $price === null ? 0 : Money::lineTotal($price, $qty), 'kind' => ! empty($row['service']) ? 'service' : 'goods'] + $assignment;
         }
         if (! $lines) {
             throw new BusinessRule('Add at least one item.');
@@ -166,7 +166,7 @@ class RequisitionService
                 'status' => 'draft', 'currency' => $req->currency, 'budget_cents' => $req->total_cents ?: null, 'required_by' => $req->needed_by,
                 'company_id' => $req->company_id, 'site_id' => $req->site_id, 'delivery_location' => $req->site_id ? mb_substr(\App\Models\Site::find($req->site_id)->line(), 0, 190) : null]);
             foreach ($req->items as $i => $it) {
-                $rfq->items()->create(['position' => $i + 1, 'name' => $it->name, 'quantity_milli' => $it->quantity_milli, 'unit' => $it->unit, 'target_price_cents' => $it->est_price_cents, 'cost_center_id' => $it->cost_center_id, 'project_id' => $it->project_id]);
+                $rfq->items()->create(['position' => $i + 1, 'name' => $it->name, 'quantity_milli' => $it->quantity_milli, 'unit' => $it->unit, 'target_price_cents' => $it->est_price_cents, 'cost_center_id' => $it->cost_center_id, 'project_id' => $it->project_id, 'kind' => $it->kind]);
             }
             $req->update(['status' => 'converted', 'rfq_id' => $rfq->id]);
             Notifier::send($req->requester, "Requisition {$req->number} became request {$rfq->number}.", route('requisitions.show', $req), 'Requisition');

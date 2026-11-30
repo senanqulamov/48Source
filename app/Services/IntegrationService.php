@@ -245,7 +245,7 @@ class IntegrationService
             'site' => $po->site ? ['code' => $po->site->code, 'name' => $po->site->name, 'address' => $po->site->address] : null,
             'delivery_location' => $po->delivery_location, 'payment_terms' => $po->payment_terms, 'expected_on' => $po->expected_at ? date('Y-m-d', strtotime((string) $po->expected_at)) : null,
             'issued_at' => $po->issued_at ? date('c', strtotime((string) $po->issued_at)) : null, 'external_ref' => $po->external_ref, 'synced_at' => $po->synced_at ? date('c', strtotime((string) $po->synced_at)) : null, 'updated_at' => $po->updated_at?->toIso8601String(),
-            'lines' => $po->items->map(fn ($i) => ['id' => $i->id, 'name' => $i->name, 'quantity' => Money::qtyInput($i->quantity_milli), 'unit' => $i->unit, 'unit_price' => self::amount($i->unit_price_cents), 'net' => self::amount($i->total_cents),
+            'lines' => $po->items->map(fn ($i) => ['id' => $i->id, 'name' => $i->name, 'kind' => $i->kind, 'quantity' => Money::qtyInput($i->quantity_milli), 'unit' => $i->unit, 'unit_price' => self::amount($i->unit_price_cents), 'net' => self::amount($i->total_cents),
                 'tax_code' => $i->taxCode?->code, 'tax_rate_percent' => $i->tax_rate_bp === null ? null : rtrim(rtrim(number_format($i->tax_rate_bp / 100, 2, '.', ''), '0'), '.'), 'tax_kind' => $i->tax_kind, 'tax' => self::amount($i->tax_cents),
                 'cost_centre' => $i->costCenter?->code, 'project' => $i->project?->code, 'ledger_account' => $i->ledgerAccount?->code])->all()];
     }
@@ -255,6 +255,7 @@ class IntegrationService
         $inv->loadMissing('items.orderItem.costCenter', 'items.orderItem.project', 'items.orderItem.ledgerAccount', 'items.orderItem.taxCode', 'supplier', 'order:id,number');
 
         return ['number' => $inv->number, 'supplier_ref' => $inv->supplier_ref, 'status' => $inv->status, 'currency' => $inv->currency, 'net' => self::amount($inv->total_cents), 'tax' => self::amount($inv->tax_cents), 'reverse_charge_tax' => self::amount($inv->reverse_tax_cents), 'payable' => self::amount($inv->payableCents()),
+            'credited' => self::amount(app(CreditNoteService::class)->appliedCents($inv)), 'to_pay' => self::amount(app(CreditNoteService::class)->toPayCents($inv)),
             'purchase_order' => $inv->order->number, 'supplier' => ['id' => $inv->supplier->id, 'name' => $inv->supplier->name, 'external_ref' => $inv->supplier->external_ref],
             'issued_on' => $inv->issued_on?->format('Y-m-d'), 'due_on' => $inv->due_on?->format('Y-m-d'), 'approved_at' => $inv->status === 'approved' || $inv->status === 'paid' ? $inv->decided_at?->toIso8601String() : null, 'paid_at' => $inv->paid_at ? date('c', strtotime((string) $inv->paid_at)) : null,
             'external_ref' => $inv->external_ref, 'synced_at' => $inv->synced_at ? date('c', strtotime((string) $inv->synced_at)) : null, 'updated_at' => $inv->updated_at?->toIso8601String(),

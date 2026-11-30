@@ -39,7 +39,8 @@
                 @foreach ($items as $i => $row)
                     <tr wire:key="item-{{ $i }}">
                         <td class="mono muted">{{ $i + 1 }}</td>
-                        <td><input class="input" wire:model="items.{{ $i }}.name" aria-label="Item {{ $i + 1 }} name" placeholder="What is needed">@error("items.$i.name")<span class="errt">{{ $message }}</span>@enderror</td>
+                        <td><input class="input" wire:model="items.{{ $i }}.name" aria-label="Item {{ $i + 1 }} name" placeholder="What is needed">@error("items.$i.name")<span class="errt">{{ $message }}</span>@enderror
+                            <label class="row sm muted svc-check"><input type="checkbox" class="chk" wire:model="items.{{ $i }}.service"><span>Service: accepted with an acceptance act</span></label></td>
                         <td><input class="input mono" inputmode="decimal" wire:model="items.{{ $i }}.quantity" aria-label="Item {{ $i + 1 }} quantity" placeholder="0">@error("items.$i.quantity")<span class="errt">{{ $message }}</span>@enderror</td>
                         <td><input class="input" wire:model="items.{{ $i }}.unit" aria-label="Item {{ $i + 1 }} unit" list="units">@error("items.$i.unit")<span class="errt">{{ $message }}</span>@enderror</td>
                         <td><input class="input mono" inputmode="decimal" wire:model="items.{{ $i }}.target_price" aria-label="Item {{ $i + 1 }} target price" placeholder="optional">@error("items.$i.target_price")<span class="errt">{{ $message }}</span>@enderror</td>

@@ -19,7 +19,8 @@
                 <div class="tbl-wrap"><table class="tbl compact" style="min-width:640px"><thead><tr><th style="width:36px">#</th><th>Item</th><th style="width:120px">Quantity</th><th style="width:100px">Unit</th><th style="width:150px">Est. unit price</th><th style="width:44px"></th></tr></thead><tbody>
                     @foreach ($items as $i => $row)
                         <tr wire:key="pri-{{ $i }}"><td class="mono muted">{{ $i + 1 }}</td>
-                            <td><input class="input" wire:model.blur="items.{{ $i }}.name" aria-label="Item {{ $i + 1 }} name" placeholder="What is needed"></td>
+                            <td><input class="input" wire:model.blur="items.{{ $i }}.name" aria-label="Item {{ $i + 1 }} name" placeholder="What is needed">
+                                <label class="row sm muted svc-check"><input type="checkbox" class="chk" wire:model="items.{{ $i }}.service"><span>Service: accepted with an acceptance act</span></label></td>
                             <td><input class="input mono" inputmode="decimal" wire:model.blur="items.{{ $i }}.quantity" aria-label="Item {{ $i + 1 }} quantity" placeholder="0"></td>
                             <td><input class="input" wire:model.blur="items.{{ $i }}.unit" aria-label="Item {{ $i + 1 }} unit"></td>
                             <td><input class="input mono" inputmode="decimal" wire:model.blur="items.{{ $i }}.est_price" aria-label="Item {{ $i + 1 }} estimated price" placeholder="optional"></td>

@@ -51,6 +51,7 @@ final class Nav
         'integrations.index' => 'API keys for other systems, notifications sent out and the log of both.',
         'supreg.index' => 'Suppliers that sent the qualification form, and the form itself.',
         'qualification.form' => 'The questions and documents the buyer asks from your company.',
+        'services.index' => 'Work done on service orders, accepted in full or in part, and credit notes that correct invoices.',
         'health.index' => 'Whether the database, cache, mail, scheduler and file storage are working.',
         'flags.index' => 'Switch optional features on or off for the whole organisation.',
         'impex.index' => 'Import suppliers from Excel or CSV and see where each list can be exported.',
@@ -77,6 +78,7 @@ final class Nav
         ];
         $finance = [
             ['invoices.index', 'Invoices & receipts', 'file', 'invoices'],
+            ['services.index', 'Service acceptance', 'clip', 'invoices'],
             ['spend.index', 'Spend & budgets', 'chart', 'spend'],
             ['savings.index', 'Savings', 'award', 'spend'],
         ];
@@ -163,6 +165,7 @@ final class Nav
                     ['qualification.form', 'Qualification', 'shield', null],
                     ['contracts.index', 'Contracts', 'clip', 'contracts'],
                     ['invoices.index', 'Invoices', 'file', 'invoices'],
+                    ['services.index', 'Service acceptance', 'clip', 'invoices'],
                     ['rfis.index', 'Information requests', 'info', 'rfqs'],
                 ]],
             ],
@@ -300,6 +303,7 @@ final class Nav
             'rfis.index' => $user->role === 'supplier' ? \App\Models\Rfi::visibleTo($user)->where('status', 'open')->whereHas('responses', fn ($r) => $r->where('supplier_id', $user->supplier_id)->where('status', 'invited'))->count() : 0,
             'market.orders.index' => in_array($user->role, ['seller', 'market_worker'], true) ? \App\Models\MarketOrder::visibleTo($user)->where('status', 'placed')->count() : 0,
             'market.tasks' => $user->store_id ? \App\Models\WorkerTask::where('store_id', $user->store_id)->where('status', 'open')->count() : 0,
+            'services.index' => $user->isSourcing() ? \App\Models\ServiceAct::visibleTo($user)->where('status', 'submitted')->count() : ($user->role === 'supplier' && $user->supplier_id ? \App\Models\CreditNote::visibleTo($user)->where('status', 'requested')->count() : 0),
             'supreg.index' => $user->allowed('suppliers', 'A') ? \App\Models\SupplierQualification::where('status', 'submitted')->count() : 0,
             'approvals.index' => $user->isSourcing() ? app(\App\Services\ApprovalService::class)->inbox($user)->count() : 0,
             'market.stock' => $user->role === 'seller' && $user->store_id ? \App\Models\StockLevel::where('store_id', $user->store_id)->whereNotNull('reorder_milli')->whereRaw('on_hand_milli - reserved_milli < reorder_milli')->count() : 0,

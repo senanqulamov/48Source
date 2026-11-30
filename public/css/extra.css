@@ -140,3 +140,7 @@ tr.fin-sub td{padding-top:0;border-top:0}.fin-line{display:flex;gap:14px;flex-wr
 .qlf-flag{display:flex;gap:6px;align-items:flex-start;margin-top:6px;color:var(--bad);font-size:13px}
 .qlf-ans{padding:10px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px}.qlf-val{word-break:break-word}
 @media (max-width:800px){.qlf-row{grid-template-columns:1fr}}
+
+/* Services and credit notes */
+.svc-check{margin-top:6px;gap:6px}
+.svc-lines td .input{max-width:120px;text-align:right}

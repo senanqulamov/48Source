@@ -7,9 +7,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class RequisitionItem extends Model
 {
-    protected $fillable = ['requisition_id', 'name', 'quantity_milli', 'unit', 'est_price_cents', 'total_cents', 'cost_center_id', 'project_id'];
+    protected $fillable = ['requisition_id', 'name', 'quantity_milli', 'unit', 'est_price_cents', 'total_cents', 'cost_center_id', 'project_id', 'kind'];
 
-    protected $attributes = ['est_price_cents' => null, 'total_cents' => 0, 'cost_center_id' => null, 'project_id' => null];
+    protected $attributes = ['est_price_cents' => null, 'total_cents' => 0, 'cost_center_id' => null, 'project_id' => null, 'kind' => 'goods'];
 
     public function costCenter(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {

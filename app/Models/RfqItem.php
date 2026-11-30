@@ -12,9 +12,9 @@ class RfqItem extends Model
     use HasFactory;
 
     /** Database defaults, mirrored so a fresh model has them before it is reloaded. */
-    protected $attributes = ['position' => 1, 'unit' => 'pcs', 'cost_center_id' => null, 'project_id' => null];
+    protected $attributes = ['position' => 1, 'unit' => 'pcs', 'cost_center_id' => null, 'project_id' => null, 'kind' => 'goods'];
 
-    protected $fillable = ['rfq_id', 'position', 'name', 'description', 'quantity_milli', 'unit', 'target_price_cents', 'cost_center_id', 'project_id'];
+    protected $fillable = ['rfq_id', 'position', 'name', 'description', 'quantity_milli', 'unit', 'target_price_cents', 'cost_center_id', 'project_id', 'kind'];
 
     public function rfq(): BelongsTo
     {

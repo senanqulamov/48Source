@@ -61,6 +61,7 @@
 
     <div style="margin-top:16px"><x-card title="Receipts and invoices" sub="Goods received and the invoices checked against them">
         <x-slot:act>
+            @if ($hasService && in_array($po->status, ['acknowledged', 'in_transit', 'delivered'], true))@perm('invoices', 'C')<a class="btn btn-sm" href="{{ route('services.index', ['order' => $po->number]) }}" wire:navigate><x-icon name="check" :size="14" />{{ $sourcing ? 'Record acceptance' : 'Report work done' }}</a>@endperm @endif
             @if ($canReceive)<button type="button" class="btn btn-sm" wire:click="openReceipt"><x-icon name="box" :size="14" />Record receipt</button>@endif
             @if ($canInvoice)<button type="button" class="btn btn-sm btn-p" wire:click="openInvoice"><x-icon name="file" :size="14" />Send invoice</button>@endif
         </x-slot:act>

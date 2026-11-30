@@ -61,6 +61,7 @@ class RfqService
                     'quantity_milli' => Money::parseQty($row['quantity'] ?? null) ?? 0,
                     'unit' => trim($row['unit'] ?? '') ?: 'pcs',
                     'target_price_cents' => Money::parse($row['target_price'] ?? null),
+                    'kind' => ! empty($row['service']) ? 'service' : 'goods',
                 ]);
             }
 

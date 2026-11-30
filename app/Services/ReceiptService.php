@@ -21,9 +21,11 @@ class ReceiptService
     {
         $got = DB::table('goods_receipt_items')->join('goods_receipts', 'goods_receipts.id', '=', 'goods_receipt_items.goods_receipt_id')
             ->where('goods_receipts.purchase_order_id', $po->id)->groupBy('purchase_order_item_id')->selectRaw('purchase_order_item_id, sum(accepted_milli) as q')->pluck('q', 'purchase_order_item_id');
+        // Service lines do not arrive at a gate: what the buyer accepted on acceptance acts counts as received.
+        $accepted = app(ServiceActService::class)->accepted($po);
         $out = [];
         foreach ($po->items as $item) {
-            $out[$item->id] = (int) ($got[$item->id] ?? 0);
+            $out[$item->id] = (int) ($got[$item->id] ?? 0) + (int) ($accepted[$item->id] ?? 0);
         }
 
         return $out;
@@ -67,6 +69,9 @@ class ReceiptService
             }
             if ($ok === 0 && $bad === 0) {
                 continue;
+            }
+            if ($item->kind === 'service') {
+                throw new BusinessRule("\"{$item->name}\" is a service. It is accepted with an acceptance act, not received as goods.");
             }
             $left = $item->quantity_milli - $got[$item->id];
             if ($ok > $left) {

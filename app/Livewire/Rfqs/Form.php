@@ -50,13 +50,13 @@ class Form extends Component
         $this->number = $rfq->number;
         $this->f = ['title' => $rfq->title, 'description' => (string) $rfq->description, 'type' => $rfq->type, 'category_id' => (string) $rfq->category_id, 'currency' => $rfq->currency, 'budget' => Money::input($rfq->budget_cents), 'deadline_at' => $rfq->deadline_at?->format('Y-m-d\TH:i') ?? '', 'delivery_location' => (string) $rfq->delivery_location, 'required_by' => $rfq->required_by?->format('Y-m-d') ?? '', 'requirements' => (string) $rfq->requirements, 'payment_terms' => (string) $rfq->payment_terms, 'scoring_preset' => $rfq->scoring_preset, 'sealed' => $rfq->sealed];
         $this->f += ['company_id' => (string) $rfq->company_id, 'site_id' => (string) $rfq->site_id];
-        $this->items = $rfq->items->map(fn ($i) => ['name' => $i->name, 'quantity' => Money::qtyInput($i->quantity_milli), 'unit' => $i->unit, 'target_price' => Money::input($i->target_price_cents)])->all() ?: [$this->blank()];
+        $this->items = $rfq->items->map(fn ($i) => ['name' => $i->name, 'quantity' => Money::qtyInput($i->quantity_milli), 'unit' => $i->unit, 'target_price' => Money::input($i->target_price_cents), 'service' => $i->kind === 'service'])->all() ?: [$this->blank()];
         $this->suppliers = $rfq->invitations->pluck('supplier_id')->map(fn ($id) => (string) $id)->all();
     }
 
     private function blank(): array
     {
-        return ['name' => '', 'quantity' => '', 'unit' => 'pcs', 'target_price' => ''];
+        return ['name' => '', 'quantity' => '', 'unit' => 'pcs', 'target_price' => '', 'service' => false];
     }
 
     public function addItem(): void

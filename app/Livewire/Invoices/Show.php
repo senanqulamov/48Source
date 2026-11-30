@@ -74,6 +74,7 @@ class Show extends Component
         $inv = $this->invoice()->load('items', 'supplier', 'order.items', 'order.buyer', 'submitter', 'decider');
 
         return view('livewire.invoices.show', ['inv' => $inv, 'po' => $inv->order, 'received' => $receipts->received($inv->order), 'before' => $service->invoiced($inv->order, $inv->id),
+            'credits' => \App\Models\CreditNote::where('invoice_id', $inv->id)->where('status', '!=', 'cancelled')->latest('id')->get(), 'toPay' => app(\App\Services\CreditNoteService::class)->toPayCents($inv),
             'buyerSide' => $this->me()->isSourcing(), 'lines' => $inv->items->keyBy('purchase_order_item_id')])->title($inv->number);
     }
 }

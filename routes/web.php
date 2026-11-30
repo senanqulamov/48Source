@@ -137,6 +137,13 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/kpi-reports', Livewire\Reports::class)->middleware('perm:reports,V')->defaults('page', 'kpis')->name('kpi.index');
     Route::get('/reports', fn (Request $request) => redirect()->route(['savings' => 'savings.index', 'kpis' => 'kpi.index'][$request->query('tab')] ?? 'spend.index', $request->query('tab') === 'budgets' ? ['tab' => 'budgets'] : []))->middleware('perm:spend,V')->name('reports.index');
     Route::get('/finance', Livewire\Finance::class)->middleware('perm:system,V')->name('finance.index');
+    Route::get('/services', Livewire\Services::class)->middleware('perm:invoices,V')->name('services.index');
+    Route::get('/services/files/{act}', function (Request $request, int $act) {
+        $row = \App\Models\ServiceAct::visibleTo($request->user())->findOrFail($act);
+        abort_unless($row->path && \Illuminate\Support\Facades\Storage::disk('local')->exists($row->path), 404);
+
+        return \Illuminate\Support\Facades\Storage::disk('local')->download($row->path, $row->original_name ?? 'document');
+    })->middleware('perm:invoices,V')->whereNumber('act')->name('services.file');
     Route::get('/supplier-registration', Livewire\SupplierRegistration::class)->middleware('perm:suppliers,V')->name('supreg.index');
     Route::get('/qualification', Livewire\Qualification::class)->name('qualification.form');
     Route::get('/qualification/files/{answer}', function (Request $request, int $answer) {

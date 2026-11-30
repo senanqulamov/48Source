@@ -3,6 +3,7 @@
     <x-ph :title="'Invoice ' . $inv->supplier_ref" :crumbs="[['Invoices & receipts', route('invoices.index')], [$inv->number]]" :recent="$inv->number" :recent-sub="$inv->supplier->name">
         <x-slot:pre><div class="row wrap" style="margin-bottom:4px"><span class="mono muted">{{ $inv->number }}</span><x-badge :status="$bv[$inv->status]" :label="$inv->statusLabel()" /><span class="tag">{{ $inv->supplier->name }}</span></div></x-slot:pre>
         <a class="btn" href="{{ route('invoices.pdf', $inv) }}" target="_blank" rel="noopener"><x-icon name="download" />PDF</a>
+        @if ($inv->status !== 'rejected')@perm('invoices', 'C')<a class="btn" href="{{ route('services.index', ['invoice' => $inv->number]) }}" wire:navigate><x-icon name="file" />{{ $buyerSide ? 'Request credit note' : 'Send credit note' }}</a>@endperm @endif
         @if ($buyerSide)
             @if ($open)@perm('invoices', 'E')<button type="button" class="btn" wire:click="rematch"><x-icon name="refresh" />Match again</button>@endperm @perm('invoices', 'A')<button type="button" class="btn btn-d" wire:click="open('reject')">Reject</button><button type="button" class="btn btn-p" wire:click="open('approve')"><x-icon name="check" />Approve for payment</button>@endperm
             @elseif ($inv->status === 'approved')@perm('invoices', 'A')<button type="button" class="btn btn-p" wire:click="pay" wire:confirm="Mark invoice {{ $inv->supplier_ref }} as paid?"><x-icon name="check" />Mark as paid</button>@endperm @endif
@@ -10,6 +11,13 @@
     </x-ph>
     <x-facts :items="[[$inv->tax_cents ? 'Total payable' : 'Invoice total', Money::format($inv->payableCents(), $inv->currency), $inv->tax_cents ? 'net ' . Money::format($inv->total_cents, $inv->currency) : '', true], ['Purchase order', $po->number, '', true], ['Invoice date', $inv->issued_on->format('j M Y')], ['Due', $inv->due_on?->format('j M Y') ?? 'Not stated'], ['Sent by', $inv->submitter->name]]" />
     @if ($buyerSide)<x-approval :doc="$inv" then="approved for payment" />@endif
+    @if ($credits->isNotEmpty())
+        <x-card title="Credit notes" :sub="'To pay: ' . Money::format($toPay, $inv->currency)" :flush="true" style="margin-bottom:16px">
+            <div class="tbl-wrap"><table class="tbl" style="min-width:0"><thead><tr><th>Credit note</th><th>Reason</th><th class="num">Credit</th><th>Status</th></tr></thead><tbody>
+                @foreach ($credits as $cn)<tr><td><a class="mono b" href="{{ route('services.index', ['tab' => 'credit', 'q' => $cn->number]) }}" wire:navigate>{{ $cn->number }}</a>@if ($cn->supplier_ref)<div class="t2 mono">{{ $cn->supplier_ref }}</div>@endif</td><td>{{ $cn->reason }}</td><td class="num mono b">-{{ Money::format($cn->grossCents(), $cn->currency) }}</td><td><x-badge :status="['requested' => 'info', 'submitted' => 'warn', 'applied' => 'ok'][$cn->status] ?? 'mute'" :label="\App\Models\CreditNote::STATUSES[$cn->status]" /></td></tr>@endforeach
+            </tbody></table></div>
+        </x-card>
+    @endif
     @if ($inv->status === 'rejected')<div style="margin-bottom:16px"><x-note kind="bad"><b>Rejected</b> by {{ $inv->decider?->name }} on {{ $inv->decided_at->format('j M Y') }}. {{ $inv->decision_note }}</x-note></div>
     @else
         <x-life label="Invoice progress" :steps="['Received', 'Three-way match', 'Approved', 'Paid']" :at="$at" :final="$inv->status === 'paid'">
