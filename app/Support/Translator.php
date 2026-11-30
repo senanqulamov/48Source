@@ -13,7 +13,7 @@ namespace App\Support;
  */
 class Translator
 {
-    private const ATTRIBUTES = 'placeholder|title|aria-label|data-tip|data-tour|data-empty|alt';
+    private const ATTRIBUTES = 'placeholder|title|aria-label|data-tip|data-tour|data-empty|alt|wire:confirm';
 
     /** @var array<string, array<string, string>> */
     private static array $cache = [];
@@ -51,7 +51,7 @@ class Translator
         return $locale !== 'en' && self::dictionary($locale) !== [];
     }
 
-    /** The few texts the browser script writes itself (calendar, select search, time picker). */
+    /** The few texts the browser script writes itself (calendar, select search, time picker, confirmation window). */
     public static function forScripts(?string $locale = null): array
     {
         $locale ??= app()->getLocale();
@@ -60,7 +60,7 @@ class Translator
         }
         $words = self::dictionary($locale);
         $out = [];
-        foreach (['Clear', 'Done', 'Nothing matches', 'Recently opened', 'Time', 'Guided tour', 'Hour down', 'Hour up', 'Hour', 'Minutes down', 'Minutes up', 'Minutes', 'Next month', 'Previous month', 'Search options', 'Search', 'In a week', 'In 2 weeks', 'In a month', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su', 'Select a date', 'Select date and time', 'Go to', 'No results for', 'Jan', 'Feb', 'Mar', 'Apr', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as $key) {
+        foreach (['Cancel', 'Confirm', 'Close', 'Please confirm', 'Clear', 'Done', 'Nothing matches', 'Recently opened', 'Time', 'Guided tour', 'Hour down', 'Hour up', 'Hour', 'Minutes down', 'Minutes up', 'Minutes', 'Next month', 'Previous month', 'Search options', 'Search', 'In a week', 'In 2 weeks', 'In a month', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su', 'Select a date', 'Select date and time', 'Go to', 'No results for', 'Jan', 'Feb', 'Mar', 'Apr', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as $key) {
             if (isset($words[$key])) {
                 $out[$key] = $words[$key];
             }

@@ -2,6 +2,16 @@
 
 // Sentences with a changing part. {1} is copied as it is, {t1} is looked up in the dictionary first.
 return [
+    // Questions asked in the confirmation window.
+    '~^Reactivate (.+)\\?$~u' => ['az' => '{1} yenidən aktiv edilsin?', 'ru' => 'Включить снова {1}?'],
+    '~^Deactivate (.+)\\?$~u' => ['az' => '{1} deaktiv edilsin?', 'ru' => 'Отключить {1}?'],
+    '~^Start a draft framework contract with (.+) from this order\'s items and prices\\?$~u' => ['az' => 'Bu sifarişin malları və qiymətləri əsasında {1} ilə qaralama çərçivə müqaviləsi yaradılsın?', 'ru' => 'Создать черновик рамочного договора с {1} по позициям и ценам этого заказа?'],
+    '~^Withdraw your quotation on (.+)\\? The buyer will no longer see it\\.$~u' => ['az' => '{1} üzrə təklifiniz geri götürülsün? Alıcı onu daha görməyəcək.', 'ru' => 'Отозвать ваше предложение по {1}? Закупщик больше не будет его видеть.'],
+    '~^Cancel (.+)\\? Its value goes back to the contract\\.$~u' => ['az' => '{1} ləğv edilsin? Onun dəyəri müqaviləyə qaytarılır.', 'ru' => 'Отменить {1}? Его сумма вернётся в договор.'],
+    '~^Let (.+) sign in again\\?$~u' => ['az' => '{1} yenidən sistemə daxil ola bilsin?', 'ru' => 'Снова разрешить вход для {1}?'],
+    '~^Stop (.+) from signing in\\?$~u' => ['az' => '{1} üçün sistemə giriş dayandırılsın?', 'ru' => 'Запретить вход для {1}?'],
+    '~^Mark invoice (.+) as paid\\?$~u' => ['az' => '{1} hesab-fakturası ödənilmiş kimi qeyd edilsin?', 'ru' => 'Отметить счёт {1} оплаченным?'],
+    '~^Remove (.+)\\?$~u' => ['az' => '{1} silinsin?', 'ru' => 'Убрать {1}?'],
     '~^Sort by (.+)$~u' => ['az' => '{t1} üzrə sırala', 'ru' => 'Сортировать: {t1}'],
     '~^Code (.+) is already used\\.$~u' => ['az' => '{1} kodu artıq istifadə olunur.', 'ru' => 'Код {1} уже используется.'],
     '~^Enter a code of up to (\\d+) letters, digits, dots or hyphens\\.$~u' => ['az' => '{1} simvola qədər hərf, rəqəm, nöqtə və ya defisdən ibarət kod daxil edin.', 'ru' => 'Введите код до {1} символов: буквы, цифры, точки или дефисы.'],

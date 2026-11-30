@@ -90,6 +90,6 @@
     <kbd>&larr; &rarr;</kbd><span>{{ __('Previous or next day in a calendar, previous or next step in the tour') }}</span><kbd>&uarr; &darr;</kbd><span>{{ __('Move in a list of options, change the time') }}</span><kbd>Ctrl Enter</kbd><span>{{ __('Send a message') }}</span><kbd>?</kbd><span>{{ __('Show this list') }}</span>
 </div></div></div></template>
 <div id="toasts" aria-live="polite" @if (session('toast')) data-flash="{{ session('toast') }}" @endif></div>
-@foreach (['down', 'cal', 'check', 'left', 'right', 'alert'] as $i)<template id="ic-{{ $i }}"><x-icon :name="$i" /></template>@endforeach
+@foreach (['down', 'cal', 'check', 'left', 'right', 'alert', 'x'] as $i)<template id="ic-{{ $i }}"><x-icon :name="$i" /></template>@endforeach
 </body>
 </html>

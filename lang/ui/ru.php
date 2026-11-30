@@ -1881,4 +1881,13 @@ return [
     'Expense' => 'Расход',
     'Asset' => 'Актив',
     'Delete' => 'Удалить',
+    'Please confirm' => 'Подтвердите действие',
+    'Reactivate' => 'Включить снова',
+    'Close this information request? Suppliers can no longer answer.' => 'Закрыть этот запрос информации? Поставщики больше не смогут ответить.',
+    'Deactivate the selected accounts? They will not be able to sign in.' => 'Отключить выбранные учётные записи? Они не смогут войти в систему.',
+    'Approve this assessment?' => 'Утвердить эту оценку?',
+    'Activate this contract? The supplier is told and the price list is fixed.' => 'Активировать этот договор? Поставщик получит уведомление, а прайс-лист будет зафиксирован.',
+    'Close the best-and-final round now?' => 'Закрыть раунд лучшего и окончательного предложения сейчас?',
+    'End the auction now? The current totals become final.' => 'Завершить аукцион сейчас? Текущие суммы станут окончательными.',
+    'Close the selected open requests to quotations?' => 'Закрыть приём предложений по выбранным открытым запросам?',
 ];

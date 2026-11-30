@@ -302,6 +302,39 @@
     }));
     window.Alpine.data('ov', () => ({ bye() { const s = this.$root; if (s.classList.contains('closing')) return; s.classList.add('closing'); setTimeout(() => this.$wire.close(), 160); } }));
   });
+  /* ---------- confirmation window: every wire:confirm question is asked in the application's own dialog ---------- */
+  let ASK = null;
+  function askEnd(ok) {
+    if (!ASK) return; const {box, el, key} = ASK; ASK = null;
+    document.removeEventListener('keydown', key, true); box.classList.add('closing'); setTimeout(() => box.remove(), 160);
+    if (!document.body.contains(el)) return;
+    el.focus({preventScroll: true});
+    if (!ok) return;
+    // Livewire would ask again with the browser's own window, so its question is answered here for this one click.
+    const own = el.__livewire_confirm; el.__livewire_confirm = run => run(); el.__asked = true;
+    try { el.click(); } finally { el.__asked = false; if (own) el.__livewire_confirm = own; else delete el.__livewire_confirm; }
+  }
+  function ask(el) {
+    const text = (el.getAttribute('wire:confirm') || '').replace(/\\n/g, '\n').trim() || tx('Please confirm');
+    const label = (el.dataset.confirmLabel || el.textContent.replace(/\s+/g, ' ').trim() || el.getAttribute('aria-label') || '').trim();
+    const danger = el.classList.contains('btn-d') || 'danger' in el.dataset || /^(remove|delete|destroy|disable|cancel|withdraw|end)/i.test(el.getAttribute('wire:click') || '');
+    const box = document.createElement('div'); box.className = 'scrim'; box.id = 'ask';
+    box.innerHTML = `<div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="ask-t" aria-describedby="ask-b"><div class="ov-h"><h2 id="ask-t">${esc(label && label.length <= 48 ? label : tx('Please confirm'))}</h2><span class="sp"></span><button type="button" class="icon-btn" data-ask="0" aria-label="${esc(tx('Close'))}">${ic('x', 18) || '&times;'}</button></div><div class="ov-b"><div class="cf"><span class="cf-i ${danger ? 'bad' : ''}">${ic(danger ? 'alert' : 'check', 22)}</span><div id="ask-b" style="white-space:pre-line;padding-top:2px">${esc(text)}</div></div></div><div class="ov-f"><button type="button" class="btn" data-ask="0">${esc(tx('Cancel'))}</button><button type="button" class="btn ${danger ? 'btn-d solid' : 'btn-p'}" data-ask="1">${esc(label && label.length <= 32 ? label : tx('Confirm'))}</button></div></div>`;
+    const key = e => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); askEnd(false); }
+      else if (e.key === 'Tab') { const f = $$('button', box), i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus(); }
+    };
+    box.addEventListener('click', e => { const b = e.target.closest('[data-ask]'); if (b) askEnd(b.dataset.ask === '1'); else if (e.target === box) askEnd(false); });
+    document.addEventListener('keydown', key, true); document.body.appendChild(box); ASK = {box, el, key};
+    $('[data-ask="1"]', box).focus();
+  }
+  document.addEventListener('click', e => {
+    const el = e.target.closest && e.target.closest('[wire\\:confirm]');
+    if (!el || el.__asked || el.disabled || el.hasAttribute('wire:confirm.prompt')) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (!ASK) ask(el);
+  }, true);
+  document.addEventListener('livewire:navigate', () => { if (ASK) { document.removeEventListener('keydown', ASK.key, true); ASK.box.remove(); ASK = null; } });
   /* ---------- guided tour: walks through the pages the signed-in role really has ---------- */
   let TOUR = null;
   const tourKey = e => { if (!TOUR) return; if (e.key === 'Escape') { e.stopPropagation(); tourEnd(); } else if (e.key === 'ArrowRight' && TOUR.i < TOUR.steps.length - 1) tourGo(1); else if (e.key === 'ArrowLeft' && TOUR.i) tourGo(-1); };

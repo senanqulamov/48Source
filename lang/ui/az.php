@@ -1881,4 +1881,13 @@ return [
     'Expense' => 'Xərc',
     'Asset' => 'Aktiv',
     'Delete' => 'Sil',
+    'Please confirm' => 'Təsdiqləyin',
+    'Reactivate' => 'Yenidən aktiv et',
+    'Close this information request? Suppliers can no longer answer.' => 'Bu məlumat sorğusu bağlansın? Təchizatçılar daha cavab verə bilməyəcək.',
+    'Deactivate the selected accounts? They will not be able to sign in.' => 'Seçilmiş hesablar deaktiv edilsin? Onlar sistemə daxil ola bilməyəcək.',
+    'Approve this assessment?' => 'Bu qiymətləndirmə təsdiqlənsin?',
+    'Activate this contract? The supplier is told and the price list is fixed.' => 'Bu müqavilə aktivləşdirilsin? Təchizatçıya məlumat verilir və qiymət siyahısı sabitlənir.',
+    'Close the best-and-final round now?' => 'Ən yaxşı və son təklif mərhələsi indi bağlansın?',
+    'End the auction now? The current totals become final.' => 'Hərrac indi bitirilsin? Cari cəmlər yekun olacaq.',
+    'Close the selected open requests to quotations?' => 'Seçilmiş açıq sorğular üzrə təklif qəbulu bağlansın?',
 ];
