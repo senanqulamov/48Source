@@ -127,7 +127,8 @@
         </x-modal>
     @elseif ($modal === 'sign' && $signDoc)
         <x-modal title="Confirm this document">
-            <p style="margin-bottom:12px">You confirm that <b>{{ $signDoc->title }}</b>, version {{ $signDoc->version }}, is the agreed text of contract <b class="mono">{{ $c->number }}</b>. Your name, the time and the fingerprint of the file are recorded and shown to the other side.</p>
+            <p style="margin-bottom:8px"><b>{{ $signDoc->title }}</b> <span class="tag">Version {{ $signDoc->version }}</span> <span class="mono muted">{{ $c->number }}</span></p>
+            <p style="margin-bottom:12px">You confirm that this document is the agreed text of the contract. Your name, the time and the fingerprint of the file are recorded and shown to the other side.</p>
             <form wire:submit="confirmSign" id="sgForm" novalidate><x-field label="Your password" for="sgPw"><input id="sgPw" type="password" class="input" wire:model="password" autocomplete="current-password" autofocus></x-field></form>
             <div style="margin-top:12px"><x-note kind="warn">This is a confirmation inside 48Source. It is not a qualified electronic signature. Keep the paper or the qualified signed copy where the law asks for one.</x-note></div>
             <x-slot:foot><button type="button" class="btn" x-on:click="bye()">Cancel</button><button type="submit" form="sgForm" class="btn btn-p" wire:loading.attr="disabled"><x-icon name="check" />Confirm</button></x-slot:foot>

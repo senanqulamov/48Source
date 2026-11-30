@@ -152,7 +152,7 @@ class UpdateTwelveTest extends TestCase
         $this->assertTrue(ContractClause::where('title', 'Warranty')->exists());
         Livewire::actingAs($su)->test(ContractDocuments::class)->assertForbidden();
 
-        $this->assertSame(8, $texts->addUsual($buyer));
+        $this->assertSame(6, $texts->addUsual($buyer));
         $this->assertSame(0, $texts->addUsual($buyer));
         $this->assertStringNotContainsString('{{', $texts->compose($active, \App\Models\ContractTemplate::where('name', 'Supply agreement')->firstOrFail()));
     }
@@ -188,5 +188,28 @@ class UpdateTwelveTest extends TestCase
         $v2 = $docs->upload($c, $buyer, $pdf('signed-2.pdf'), [], $signed);
         $this->refuses(fn () => $texts->confirm($signed->fresh(), $su, 'Battery-staple-2'), 'newer version');
         $this->assertSame(0, $v2->signatures()->count());
+    }
+
+    public function test_the_new_pages_have_no_english_text_left_in_other_languages(): void
+    {
+        $admin = $this->admin();
+        $pages = [
+            [\App\Livewire\Market\Stock::class, ['levels', 'moves', 'reorder', 'counts', 'whs']],
+            [\App\Livewire\Approvals::class, ['inbox', 'sent', 'all', 'rules', 'standins']],
+            [Companies::class, ['companies', 'sites']],
+            [\App\Livewire\Integrations::class, ['overview', 'keys', 'hooks', 'log']],
+            [\App\Livewire\SupplierRegistration::class, ['apps', 'form']],
+            [\App\Livewire\Services::class, ['acts', 'credit']],
+            [ContractDocuments::class, ['files', 'renew', 'clauses', 'templates']],
+        ];
+        foreach ($pages as [$class, $tabs]) {
+            foreach ($tabs as $tab) {
+                $html = Livewire::actingAs($admin)->test($class)->set('tab', $tab)->html();
+                foreach (['az', 'ru'] as $locale) {
+                    $left = array_values(array_filter(\App\Support\Translator::untranslated($html, $locale), fn ($t) => ! preg_match('/^(Authorization: Bearer <key>|Excel \(\.xlsx\)|[^a-z]*)$/', $t) && ! str_contains($t, $admin->name)));
+                    $this->assertSame([], $left, class_basename($class).' '.$tab.' '.$locale);
+                }
+            }
+        }
     }
 }

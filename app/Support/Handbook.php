@@ -161,6 +161,7 @@ final class Handbook
             ['Award target', 'Shown as overdue in the SLA tracker', 'Days after quoting closes', Setting::int('sla.award_days'), true],
             ['Order not acknowledged', 'The supplier', 'Days after the order was issued', Setting::int('sla.po_ack_days'), true],
             ['Requisition waiting', 'The approvers', 'Days waiting for approval', Setting::int('sla.requisition_days'), true],
+            ['Approval waiting', 'The approvers of the order, contract or invoice', 'Days waiting for approval', Setting::int('sla.approval_days'), true],
             ['Delivery date passed', 'The buyer and the supplier', 'At once', null, false],
             ['Invoice due', 'The buyer', 'Days before the due date', 3, false],
             ['Supplier document expiring', 'The supplier', 'Days before expiry', 14, false],

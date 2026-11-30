@@ -25,7 +25,7 @@
                 @foreach ($clauses as $cl)
                     <tr wire:key="cl-{{ $cl->id }}" @class(['off' => ! $cl->is_active])><td class="tmain"><div class="t1">{{ $cl->title }}</div><div class="cl-body">{{ $cl->body }}</div></td><td class="hide-sm"><span class="tag">{{ $cl->category }}</span></td>
                         <td><x-badge :status="$cl->is_active ? 'ok' : 'mute'" :label="$cl->is_active ? 'In use' : 'Switched off'" /></td>
-                        <td class="num" style="white-space:nowrap">@if ($canEdit)<button type="button" class="btn btn-sm" wire:click="clause({{ $cl->id }})">Edit</button><button type="button" class="btn btn-sm" wire:click="toggleClause({{ $cl->id }})">{{ $cl->is_active ? 'Switch off' : 'Switch on' }}</button><button type="button" class="icon-btn" wire:click="deleteClause({{ $cl->id }})" wire:confirm="Delete this clause?" aria-label="Delete clause" title="Delete"><x-icon name="trash" :size="15" /></button>@endif</td></tr>
+                        <td class="num" style="white-space:nowrap">@if ($canEdit)<span style="display:inline-flex;gap:6px;align-items:center"><button type="button" class="btn btn-sm" wire:click="clause({{ $cl->id }})">Edit</button><button type="button" class="btn btn-sm" wire:click="toggleClause({{ $cl->id }})">{{ $cl->is_active ? 'Switch off' : 'Switch on' }}</button><button type="button" class="icon-btn" wire:click="deleteClause({{ $cl->id }})" wire:confirm="Delete this clause?" aria-label="Delete clause" title="Delete"><x-icon name="trash" :size="15" /></button></span>@endif</td></tr>
                 @endforeach
             </tbody></table></div></x-card>
         @endif
