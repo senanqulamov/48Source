@@ -41,4 +41,34 @@ class ExtendedWorkflowSeederTest extends TestCase
         }
         $this->assertSame($original, DB::table('purchase_orders')->orderBy('id')->pluck('total_cents', 'id')->all());
     }
+
+    public function test_extension_preserves_untracked_local_contract(): void
+    {
+        Storage::fake('local');
+        // Reproduce a database seeded before update 13, then edited through the app.
+        $this->seed([
+            \Database\Seeders\ReferenceCatalogSeeder::class,
+            \Database\Seeders\BusinessIdentitySeeder::class,
+            \Database\Seeders\MarketplaceInventorySeeder::class,
+            \Database\Seeders\ProcurementTransactionSeeder::class,
+            \Database\Seeders\OperationalHistorySeeder::class,
+        ]);
+        DB::table('workflow_fixture_records')->insert([
+            'batch' => \Database\Seeders\Support\Fixture::BATCH,
+            'table_name' => 'seed_batch', 'record_id' => 1, 'created_at' => now(),
+        ]);
+        $contract = (array) DB::table('contracts')->first();
+        unset($contract['id']);
+        $contract['number'] = 'CT-LOCAL-TEST';
+        $contract['status'] = 'active';
+        $id = DB::table('contracts')->insertGetId($contract);
+        $before = (array) DB::table('contracts')->where('id', $id)->first();
+
+        $this->seed(ExtendedWorkflowSeeder::class);
+        $this->assertSame($before, (array) DB::table('contracts')->where('id', $id)->first());
+        $this->assertFalse(DB::table('contract_documents')->where('contract_id', $id)->exists());
+        $this->assertFalse(DB::table('contract_amendments')->where('contract_id', $id)->exists());
+        $this->assertFalse(DB::table('workflow_fixture_records')->where('table_name', 'contracts')->where('record_id', $id)->exists());
+        $this->assertTrue(DB::table('workflow_fixture_records')->where('batch', 'extended-workflows-v1')->where('table_name', 'seed_batch')->exists());
+    }
 }

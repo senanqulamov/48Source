@@ -45,11 +45,17 @@ class ExtendedWorkflowSeeder extends Seeder
         if (DB::table('workflow_fixture_records')->where('batch', self::BATCH)->where('table_name', 'seed_batch')->exists()) {
             return;
         }
-        // Never introduce policies or master records into a mixed/customer database.
-        foreach (['users', 'suppliers', 'stores', 'rfqs', 'requisitions', 'purchase_orders', 'invoices', 'contracts', 'market_orders'] as $table) {
+        // Keep the fixture-only guard for identities and transactional records.
+        // Contracts may have been created manually while testing the local application.
+        // The contracts() phase only reads tracked contracts and never adopts untracked ones.
+        foreach (['users', 'suppliers', 'stores', 'rfqs', 'requisitions', 'purchase_orders', 'invoices', 'market_orders'] as $table) {
             if (DB::table($table)->whereNotIn('id', $this->tracked($table)->select('id'))->exists()) {
                 throw new RuntimeException("Untracked records in {$table}; use a dedicated fixture database.");
             }
+        }
+        $untrackedContracts = DB::table('contracts')->whereNotIn('id', $this->tracked('contracts')->select('id'))->count();
+        if ($untrackedContracts > 0) {
+            Fixture::note('Safety', "Skipping {$untrackedContracts} untracked contract(s); existing contracts will not be changed.");
         }
         foreach (['companies', 'sites', 'company_user', 'cost_centers', 'projects', 'ledger_accounts', 'approval_rules', 'approvals', 'approval_delegations', 'qualification_questions', 'supplier_qualifications', 'service_acts', 'credit_notes', 'contract_clauses', 'contract_templates', 'contract_documents', 'contract_amendments', 'contract_signatures', 'api_keys', 'webhooks', 'integration_logs', 'stock_counts'] as $table) {
             if (! Schema::hasTable($table) || DB::table($table)->exists()) {
