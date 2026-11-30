@@ -7,10 +7,8 @@ use App\Models\Category;
 use App\Models\Offer;
 use App\Models\Product;
 use App\Models\Store;
-use App\Models\User;
 use App\Support\Audit;
 use App\Support\Money;
-use App\Support\Notifier;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -55,7 +53,12 @@ class SellerService
                 $product = Product::create(['sku' => $sku, 'name' => trim($row['name']), 'unit' => trim($row['unit']), 'category_id' => $cat]);
                 Audit::log('Catalog', "Added product {$sku}", $product, $sku);
             }
-            $offer = Offer::updateOrCreate(['product_id' => $product->id, 'store_id' => $store->id], ['price_cents' => $price, 'currency' => $row['currency'] ?? 'USD', 'moq_milli' => $moq, 'stock_milli' => $stock, 'lead_days' => $lead]);
+            $offer = Offer::updateOrCreate(['product_id' => $product->id, 'store_id' => $store->id], ['price_cents' => $price, 'currency' => $row['currency'] ?? 'USD', 'moq_milli' => $moq, 'lead_days' => $lead]);
+            // The stock number is the quantity free to sell. A blank on an existing product leaves the stock as it is;
+            // a number is posted to the main warehouse as a movement by the stock service.
+            if ($offer->wasRecentlyCreated || trim((string) ($row['stock'] ?? '')) !== '') {
+                app(StockService::class)->setAvailable($offer, $stock, \Illuminate\Support\Facades\Auth::user());
+            }
 
             return $offer->fresh();
         });
@@ -98,13 +101,13 @@ class SellerService
                 $this->saveOffer($store, $row);
                 $saved++;
             } catch (BusinessRule $e) {
-                $errors[] = 'Row ' . ($i + 2) . ': ' . $e->getMessage();
+                $errors[] = 'Row '.($i + 2).': '.$e->getMessage();
             }
             if (count($errors) >= 50) {
                 break;
             }
         }
-        Audit::log('Catalog', "Imported price list for {$store->name}: {$saved} saved, " . count($errors) . ' skipped');
+        Audit::log('Catalog', "Imported price list for {$store->name}: {$saved} saved, ".count($errors).' skipped');
 
         return ['saved' => $saved, 'errors' => $errors];
     }

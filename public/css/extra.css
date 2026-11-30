@@ -111,3 +111,12 @@ tr.fin-sub td{padding-top:0;border-top:0}.fin-line{display:flex;gap:14px;flex-wr
   .collapsed .sb-brand { display: grid; }
   .collapsed .sb-brand .brand-attribution { display: block; }
 }
+
+/* Stock control */
+.stk-whs{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.stk-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stk-fig{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:12px;padding:12px}.stk-fig .mono{font-size:20px}
+.stk-h{font-size:14px;margin:18px 0 8px}.stk-up{color:var(--ok)}.stk-down{color:var(--bad)}
+.stk-mv{padding:9px 0;border-bottom:1px solid var(--line)}.stk-mv:last-child{border-bottom:0}
+.stk-cnt{width:84px;text-align:right;padding-left:8px;padding-right:8px}
+.stk .drawer .tbl{min-width:0;width:100%}.stk .drawer .tbl th,.stk .drawer .tbl td{padding-left:8px;padding-right:8px}

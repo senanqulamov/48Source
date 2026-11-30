@@ -23,7 +23,7 @@
     @endif
     <div class="grid g-2-1">
         <x-card title="Items" :sub="$o->items->count() . ' line(s)'" :flush="true"><div class="tbl-wrap"><table class="tbl" style="min-width:0"><thead><tr><th>Product</th><th class="num">Quantity</th><th class="num">Unit price</th><th class="num">Total</th></tr></thead><tbody>
-            @foreach ($o->items as $l)<tr><td class="tmain"><div class="t1">{{ $l->name }}</div><div class="t2 mono">{{ $l->sku }}</div></td><td class="num mono">{{ Money::qty($l->quantity_milli) }} <span class="faint">{{ $l->unit }}</span></td><td class="num mono">{{ Money::format($l->unit_price_cents, $o->currency) }}</td><td class="num mono b">{{ Money::format($l->total_cents, $o->currency) }}</td></tr>@endforeach
+            @foreach ($o->items as $l)<tr><td class="tmain"><div class="t1">{{ $l->name }}</div><div class="t2"><span class="mono">{{ $l->sku }}</span>@if (! empty($picked[$l->offer_id])) <span>· Picked from: {{ $picked[$l->offer_id] }}</span>@endif</div></td><td class="num mono">{{ Money::qty($l->quantity_milli) }} <span class="faint">{{ $l->unit }}</span></td><td class="num mono">{{ Money::format($l->unit_price_cents, $o->currency) }}</td><td class="num mono b">{{ Money::format($l->total_cents, $o->currency) }}</td></tr>@endforeach
             <tr><td class="b" colspan="3">Order total</td><td class="num mono b" style="font-size:15px">{{ Money::format($o->total_cents, $o->currency) }}</td></tr>
         </tbody></table></div>@if ($o->note)<div class="sm muted" style="padding:10px 16px;border-top:1px solid var(--line)">Note from the buyer: {{ $o->note }}</div>@endif</x-card>
         <div class="stack">

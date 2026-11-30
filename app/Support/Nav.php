@@ -24,6 +24,7 @@ final class Nav
         'market.orders.index' => 'Marketplace orders, one per store.',
         'market.offers' => 'Your price list: prices, stock and smallest order. Import it from Excel.',
         'market.tasks' => 'Pick and deliver the goods of confirmed orders.',
+        'market.stock' => 'Stock in every warehouse: on hand, reserved, movements, counts and what to reorder.',
         'invoices.index' => 'Invoices checked against the order and what was received, and all goods receipts.',
         'accounting.index' => 'Export approved invoices as journal lines for your accounting system.',
         'reports.index' => 'Spend by month, supplier and category, budgets, savings and service figures.',
@@ -86,6 +87,7 @@ final class Nav
                 ['Insight', $insight],
                 ['Marketplace', [
                     ['market.products', 'Products', 'box', 'marketplace'],
+                    ['market.stock', 'Stock control', 'store', 'marketplace'],
                     ['categories.index', 'Categories', 'flag', 'catalog'],
                     ['market.places', 'Markets', 'store', 'catalog'],
                     ['market.orders.index', 'Marketplace orders', 'truck', 'marketplace'],
@@ -157,6 +159,7 @@ final class Nav
                 ['Workspace', [['dashboard', 'Dashboard', 'dash', null]]],
                 ['Marketplace', [
                     ['market.offers', 'Products', 'box', 'catalog'],
+                    ['market.stock', 'Stock control', 'store', 'catalog'],
                     ['market.places', 'Markets', 'store', 'marketplace'],
                     ['market.orders.index', 'Orders', 'truck', 'marketplace'],
                 ]],
@@ -286,6 +289,7 @@ final class Nav
             'rfis.index' => $user->role === 'supplier' ? \App\Models\Rfi::visibleTo($user)->where('status', 'open')->whereHas('responses', fn ($r) => $r->where('supplier_id', $user->supplier_id)->where('status', 'invited'))->count() : 0,
             'market.orders.index' => in_array($user->role, ['seller', 'market_worker'], true) ? \App\Models\MarketOrder::visibleTo($user)->where('status', 'placed')->count() : 0,
             'market.tasks' => $user->store_id ? \App\Models\WorkerTask::where('store_id', $user->store_id)->where('status', 'open')->count() : 0,
+            'market.stock' => $user->role === 'seller' && $user->store_id ? \App\Models\StockLevel::where('store_id', $user->store_id)->whereNotNull('reorder_milli')->whereRaw('on_hand_milli - reserved_milli < reorder_milli')->count() : 0,
             'market.basket' => $user->canShop() ? \App\Models\CartItem::where('user_id', $user->id)->count() : 0,
             'messages.index' => app(\App\Services\MessageService::class)->unread($user),
             default => 0,

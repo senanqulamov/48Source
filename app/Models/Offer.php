@@ -5,16 +5,16 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Offer extends Model
 {
-    protected $fillable = ['product_id', 'store_id', 'price_cents', 'currency', 'moq_milli', 'stock_milli', 'lead_days', 'status'];
-    protected $attributes = ['status' => 'active', 'currency' => 'USD', 'moq_milli' => 1000, 'stock_milli' => 0, 'lead_days' => 1];
+    protected $fillable = ['product_id', 'store_id', 'price_cents', 'currency', 'moq_milli', 'stock_milli', 'avg_cost_cents', 'lead_days', 'status'];
+
+    protected $attributes = ['status' => 'active', 'currency' => 'USD', 'moq_milli' => 1000, 'stock_milli' => 0, 'avg_cost_cents' => null, 'lead_days' => 1];
 
     protected function casts(): array
     {
-        return ['price_cents' => 'integer', 'moq_milli' => 'integer', 'stock_milli' => 'integer', 'lead_days' => 'integer'];
+        return ['price_cents' => 'integer', 'moq_milli' => 'integer', 'stock_milli' => 'integer', 'avg_cost_cents' => 'integer', 'lead_days' => 'integer'];
     }
 
     public function product(): BelongsTo
@@ -25,6 +25,17 @@ class Offer extends Model
     public function store(): BelongsTo
     {
         return $this->belongsTo(Store::class);
+    }
+
+    protected static function booted(): void
+    {
+        // A stock number written onto the offer becomes a stock movement; see StockService::mirror().
+        static::saved(fn (Offer $offer) => \App\Services\StockService::mirror($offer));
+    }
+
+    public function levels(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(StockLevel::class);
     }
 
     /** Offers a buyer can order from right now. */

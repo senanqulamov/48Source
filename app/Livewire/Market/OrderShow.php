@@ -53,6 +53,8 @@ class OrderShow extends Component
         $selling = in_array($u->role, ['seller', 'market_worker'], true);
 
         return view('livewire.market.order-show', ['o' => $o, 'next' => $service->nextFor($o, $u), 'selling' => $selling,
+            // Sellers, workers and administrators see which warehouse each line is picked from.
+            'picked' => $selling || $u->isAdmin() ? app(\App\Services\StockService::class)->pickedFrom($o) : [],
             'canCancel' => $u->allowed('marketplace', 'E') && (($selling && $u->role === 'seller' && in_array($o->status, ['placed', 'confirmed'], true)) || (! $selling && $o->status === 'placed')),
             'logs' => ActivityLog::where('subject_type', 'market_order')->where('subject_id', $o->id)->latest('created_at')->get()])->title($o->number);
     }

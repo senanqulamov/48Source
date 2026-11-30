@@ -10,7 +10,6 @@ use App\Models\Rfq;
 use App\Models\RfqItem;
 use App\Models\Sequence;
 use App\Models\User;
-use App\Models\WorkerTask;
 use App\Support\Audit;
 use App\Support\Money;
 use App\Support\Notifier;
@@ -45,10 +44,10 @@ class MarketService
             throw new BusinessRule("\"{$name}\" from {$offer->store->name} is no longer on sale.");
         }
         if ($qty < $offer->moq_milli) {
-            throw new BusinessRule("\"{$name}\" from {$offer->store->name}: the smallest order is " . Money::qty($offer->moq_milli) . " {$offer->product->unit}.");
+            throw new BusinessRule("\"{$name}\" from {$offer->store->name}: the smallest order is ".Money::qty($offer->moq_milli)." {$offer->product->unit}.");
         }
         if ($qty > $offer->stock_milli) {
-            throw new BusinessRule("\"{$name}\" from {$offer->store->name}: only " . Money::qty($offer->stock_milli) . " {$offer->product->unit} in stock.");
+            throw new BusinessRule("\"{$name}\" from {$offer->store->name}: only ".Money::qty($offer->stock_milli)." {$offer->product->unit} in stock.");
         }
     }
 
@@ -78,7 +77,7 @@ class MarketService
             ->map(fn (Collection $lines) => ['store' => $lines->first()->offer->store, 'lines' => $lines, 'total' => (int) $lines->sum('line_cents')])->values();
     }
 
-    /** One order per store. Stock is taken at this moment; if any line fails, nothing is ordered. @return Collection<int, MarketOrder> */
+    /** One order per store. Stock is reserved at this moment and leaves the warehouse on delivery; if any line fails, nothing is ordered. @return Collection<int, MarketOrder> */
     public function checkout(User $user, ?string $deliverTo = null, ?string $note = null): Collection
     {
         if (! $user->canShop()) {
@@ -112,11 +111,11 @@ class MarketService
                     $cents = Money::lineTotal($offer->price_cents, $line->quantity_milli);
                     $order->items()->create(['offer_id' => $offer->id, 'product_id' => $offer->product_id, 'rfq_item_id' => $line->rfq_item_id, 'name' => $offer->product->name, 'sku' => $offer->product->sku, 'unit' => $offer->product->unit,
                         'quantity_milli' => $line->quantity_milli, 'unit_price_cents' => $offer->price_cents, 'total_cents' => $cents]);
-                    $offer->decrement('stock_milli', $line->quantity_milli);
+                    app(StockService::class)->reserve($order, $offer, $line->quantity_milli, $user);
                     $total += $cents;
                 }
                 $order->update(['total_cents' => $total]);
-                Notifier::send(User::where('store_id', $group['store']->id)->where('role', 'seller')->get(), "New marketplace order {$order->number}: " . Money::format($total, $order->currency) . '.', route('market.orders.show', $order), 'Marketplace');
+                Notifier::send(User::where('store_id', $group['store']->id)->where('role', 'seller')->get(), "New marketplace order {$order->number}: ".Money::format($total, $order->currency).'.', route('market.orders.show', $order), 'Marketplace');
                 Audit::log('Marketplace', "Placed order {$order->number} with {$group['store']->name}", $order, $order->number, supplierId: $order->supplier_id);
                 $orders->push($order->fresh());
             }
@@ -151,7 +150,10 @@ class MarketService
         $step = $this->nextFor($order, $user) ?? throw new BusinessRule('You cannot move this order to its next step.');
 
         return DB::transaction(function () use ($order, $user, $step) {
-            $order->update(['status' => $step['to'], $step['to'] . '_at' => now()]);
+            $order->update(['status' => $step['to'], $step['to'].'_at' => now()]);
+            if ($step['to'] === 'delivered') {
+                app(StockService::class)->issue($order, $user);
+            }
             if ($step['to'] === 'confirmed') {
                 $order->tasks()->create(['store_id' => $order->store_id, 'type' => 'pick']);
                 Notifier::send(User::where('store_id', $order->store_id)->where('role', 'market_worker')->get(), "Pick the goods for order {$order->number}.", route('market.tasks'), 'Marketplace');
@@ -161,14 +163,14 @@ class MarketService
                     $order->tasks()->create(['store_id' => $order->store_id, 'type' => 'deliver']);
                 }
             }
-            Notifier::send($order->buyer, "Marketplace order {$order->number} is now " . mb_strtolower(MarketOrder::STATUSES[$step['to']]) . '.', route('market.orders.show', $order), 'Marketplace');
-            Audit::log('Marketplace', 'Order moved to ' . MarketOrder::STATUSES[$step['to']], $order, $order->number, supplierId: $order->supplier_id);
+            Notifier::send($order->buyer, "Marketplace order {$order->number} is now ".mb_strtolower(MarketOrder::STATUSES[$step['to']]).'.', route('market.orders.show', $order), 'Marketplace');
+            Audit::log('Marketplace', 'Order moved to '.MarketOrder::STATUSES[$step['to']], $order, $order->number, supplierId: $order->supplier_id);
 
             return $order;
         });
     }
 
-    /** The buyer may cancel until the store confirms; the store may cancel until the goods are ready. Stock goes back. */
+    /** The buyer may cancel until the store confirms; the store may cancel until the goods are ready. The reserved stock is free again. */
     public function cancel(MarketOrder $order, User $user, string $reason): MarketOrder
     {
         $buyerSide = $order->buyer_id === $user->id || ($user->role === 'supplier' && $user->supplier_id !== null && $user->supplier_id === $order->supplier_id) || $user->isAdmin();
@@ -180,14 +182,12 @@ class MarketService
             throw new BusinessRule('Give a short reason for cancelling.');
         }
 
-        return DB::transaction(function () use ($order, $user, $reason, $buyerSide) {
-            foreach ($order->items as $line) {
-                Offer::whereKey($line->offer_id)->increment('stock_milli', $line->quantity_milli);
-            }
+        return DB::transaction(function () use ($order, $user, $reason) {
+            app(StockService::class)->release($order, $user);
             $order->tasks()->where('status', 'open')->update(['status' => 'cancelled']);
             $order->update(['status' => 'cancelled', 'cancelled_at' => now(), 'cancel_reason' => trim($reason)]);
             $to = $this->sells($order, $user) ? [$order->buyer] : User::where('store_id', $order->store_id)->where('role', 'seller')->get();
-            Notifier::send($to, "Marketplace order {$order->number} was cancelled: " . trim($reason), route('market.orders.show', $order), 'Marketplace');
+            Notifier::send($to, "Marketplace order {$order->number} was cancelled: ".trim($reason), route('market.orders.show', $order), 'Marketplace');
             Audit::log('Marketplace', 'Cancelled order', $order, $order->number, supplierId: $order->supplier_id);
 
             return $order;

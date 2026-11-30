@@ -127,6 +127,7 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
         Route::get('/market/orders/{number}/pdf', [\App\Http\Controllers\PdfController::class, 'marketOrder'])->name('market.orders.pdf');
         Route::get('/market/products', Livewire\Market\Offers::class)->name('market.offers');
         Route::get('/market/tasks', Livewire\Market\Tasks::class)->name('market.tasks');
+        Route::get('/market/stock', Livewire\Market\Stock::class)->name('market.stock');
     });
     Route::get('/markets', Livewire\Market\Admin::class)->middleware('perm:catalog,A')->name('markets.index');
     Route::get('/spend', Livewire\Reports::class)->middleware('perm:spend,V')->defaults('page', 'spend')->name('spend.index');
