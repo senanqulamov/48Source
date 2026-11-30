@@ -39,6 +39,9 @@ class AppServiceProvider extends ServiceProvider
 
         Password::defaults(fn () => Password::min(10)->letters()->numbers());
 
+        // Other systems: 120 calls a minute per API key.
+        RateLimiter::for('integrations', fn (Request $r) => Limit::perMinute(120)->by(hash('sha256', (string) $r->bearerToken()) ?: $r->ip()));
+
         RateLimiter::for('login', fn (Request $r) => Limit::perMinute(5)->by(mb_strtolower((string) $r->input('email')).'|'.$r->ip()));
 
         // @perm('rfqs', 'C') ... @endperm

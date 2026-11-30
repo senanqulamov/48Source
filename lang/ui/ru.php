@@ -1893,4 +1893,6 @@ return [
     'Cancel this count? Nothing is posted and stock stays as it is.' => 'Отменить эту инвентаризацию? Ничего не проводится, остатки не меняются.',
     'Delete this approval rule?' => 'Удалить это правило согласования?',
     'Remove this stand-in?' => 'Убрать этого замещающего?',
+    'Revoke this key? The system using it is refused at once.' => 'Отозвать этот ключ? Система, которая им пользуется, сразу получит отказ.',
+    'Delete this receiver? Messages waiting for it are not sent.' => 'Удалить этого получателя? Ожидающие его сообщения не будут отправлены.',
 ];

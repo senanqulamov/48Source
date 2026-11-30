@@ -145,6 +145,7 @@ class InvoiceService
         $inv->update(['status' => 'approved', 'decided_by' => $user->id, 'decided_at' => now(), 'decision_note' => $note ?: null]);
         Notifier::supplier($inv->supplier_id, "Invoice {$inv->supplier_ref} is approved for payment.", route('invoices.show', $inv), 'Invoice');
         Audit::log('Invoice', "Approved invoice {$inv->number} for payment".($note ? ' with a note' : ''), $inv->order, $inv->order->number, supplierId: $inv->supplier_id);
+        app(IntegrationService::class)->emit('invoice.approved', IntegrationService::invoice($inv->fresh()), $inv->number);
 
         return $inv;
     }
@@ -174,6 +175,7 @@ class InvoiceService
         $inv->update(['status' => 'paid', 'paid_at' => now()]);
         Notifier::supplier($inv->supplier_id, "Invoice {$inv->supplier_ref} was paid.", route('invoices.show', $inv), 'Invoice');
         Audit::log('Invoice', "Marked invoice {$inv->number} as paid", $inv->order, $inv->order->number, supplierId: $inv->supplier_id);
+        app(IntegrationService::class)->emit('invoice.paid', IntegrationService::invoice($inv->fresh()), $inv->number);
 
         return $inv;
     }

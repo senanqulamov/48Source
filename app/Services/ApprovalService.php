@@ -244,6 +244,7 @@ class ApprovalService
                     // The last approval releases the invoice for payment.
                     $doc->update(['status' => 'approved', 'decided_by' => $user->id, 'decided_at' => now(), 'decision_note' => $step->note ?: ($comment ?: null)]);
                     Notifier::supplier($doc->supplier_id, "Invoice {$doc->supplier_ref} is approved for payment.", route('invoices.show', $doc), 'Invoice');
+                    app(IntegrationService::class)->emit('invoice.approved', IntegrationService::invoice($doc->fresh()), $doc->number);
                 }
                 if ($requester) {
                     Notifier::send($requester, "{$what} is approved. ".self::THEN[$step->subject_type], $step->url(), 'Approval');

@@ -41,6 +41,9 @@ class PurchaseOrderService
             Notifier::send($po->buyer, "{$po->supplier->name}: {$po->number} is now {$label}.", route('orders.show', $po), 'Order');
         }
         Audit::log('Order', "Order moved to {$label}", $po, supplierId: $po->supplier_id);
+        if ($step['to'] === 'issued') {
+            app(IntegrationService::class)->emit('order.issued', IntegrationService::order($po->fresh()), $po->number);
+        }
 
         return $po;
     }
@@ -63,6 +66,9 @@ class PurchaseOrderService
             Notifier::supplier($po->supplier_id, "Purchase order {$po->number} was cancelled: ".trim($reason), route('orders.show', $po), 'Order');
         }
         Audit::log('Order', 'Cancelled order: '.trim($reason), $po, supplierId: $po->supplier_id);
+        if ($wasIssued) {
+            app(IntegrationService::class)->emit('order.cancelled', ['number' => $po->number, 'reason' => trim($reason)], $po->number);
+        }
 
         return $po;
     }

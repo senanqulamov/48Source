@@ -1893,4 +1893,6 @@ return [
     'Cancel this count? Nothing is posted and stock stays as it is.' => 'Bu sayım ləğv edilsin? Heç nə yazılmır və ehtiyat olduğu kimi qalır.',
     'Delete this approval rule?' => 'Bu təsdiq qaydası silinsin?',
     'Remove this stand-in?' => 'Bu əvəzedici silinsin?',
+    'Revoke this key? The system using it is refused at once.' => 'Bu açar ləğv edilsin? Ondan istifadə edən sistem dərhal rədd ediləcək.',
+    'Delete this receiver? Messages waiting for it are not sent.' => 'Bu qəbuledici silinsin? Onu gözləyən mesajlar göndərilməyəcək.',
 ];

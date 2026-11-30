@@ -26,9 +26,9 @@ class PurchaseOrder extends Model
     ];
 
     /** Database defaults, mirrored so a fresh model has them before it is reloaded. */
-    protected $attributes = ['status' => 'draft', 'currency' => 'USD', 'total_cents' => 0, 'tax_cents' => 0, 'reverse_tax_cents' => 0, 'company_id' => null, 'site_id' => null];
+    protected $attributes = ['status' => 'draft', 'currency' => 'USD', 'total_cents' => 0, 'tax_cents' => 0, 'reverse_tax_cents' => 0, 'company_id' => null, 'site_id' => null, 'external_ref' => null, 'synced_at' => null];
 
-    protected $fillable = ['number', 'rfq_id', 'supplier_id', 'quote_id', 'buyer_id', 'status', 'currency', 'total_cents', 'tax_cents', 'reverse_tax_cents', 'payment_terms', 'delivery_location', 'expected_at', 'award_justification', 'issued_at', 'acknowledged_at', 'shipped_at', 'delivered_at', 'invoiced_at', 'cancelled_at', 'company_id', 'site_id'];
+    protected $fillable = ['number', 'rfq_id', 'supplier_id', 'quote_id', 'buyer_id', 'status', 'currency', 'total_cents', 'tax_cents', 'reverse_tax_cents', 'payment_terms', 'delivery_location', 'expected_at', 'award_justification', 'issued_at', 'acknowledged_at', 'shipped_at', 'delivered_at', 'invoiced_at', 'cancelled_at', 'company_id', 'site_id', 'external_ref', 'synced_at'];
 
     protected function casts(): array
     {

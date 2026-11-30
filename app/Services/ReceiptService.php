@@ -85,6 +85,7 @@ class ReceiptService
             $rejected = array_sum(array_column($lines, 'rejected_milli'));
             Notifier::supplier($po->supplier_id, "Receipt {$grn->number} recorded on {$po->number}: {$pct}% of the order has arrived" . ($rejected ? ', some items were rejected.' : '.'), route('orders.show', $po), 'Receipt');
             Audit::log('Receipt', "Recorded receipt {$grn->number} ({$pct}% received)", $po, $po->number, supplierId: $po->supplier_id);
+            app(IntegrationService::class)->emit('receipt.posted', IntegrationService::receipt($grn->fresh()), $grn->number);
             if ($pct >= 100 && $po->status === 'in_transit') {
                 $po->update(['status' => 'delivered', 'delivered_at' => now()]);
                 Audit::log('Order', 'Order moved to Delivered after full receipt', $po, $po->number, supplierId: $po->supplier_id);

@@ -127,3 +127,9 @@ tr.fin-sub td{padding-top:0;border-top:0}.fin-line{display:flex;gap:14px;flex-wr
 .apv-n{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--mute-soft);color:var(--text-2)}
 .apv-n.approved{background:var(--ok-soft);color:var(--ok)}.apv-n.rejected{background:var(--bad-soft);color:var(--bad)}.apv-n.pending{background:var(--warn-soft);color:var(--warn)}
 .apv-act{margin-top:16px;padding-top:16px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
+
+/* Integrations */
+.itg-key{display:flex;gap:10px;align-items:center;margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--mute-soft)}.itg-key code{flex:1;word-break:break-all;font-size:13px}
+.itg-ev{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;margin-top:6px}
+.itg-pre{margin:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--mute-soft);font:12px/1.5 var(--mono);white-space:pre-wrap;word-break:break-word;max-height:360px;overflow:auto}
+@media (max-width:700px){.itg-ev{grid-template-columns:1fr}}

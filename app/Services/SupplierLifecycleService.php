@@ -31,6 +31,9 @@ class SupplierLifecycleService
         ]);
         Notifier::supplier($supplier, 'Your supplier account is now '.mb_strtolower($supplier->statusLabel()).($reason ? ": {$reason}" : '.'), route('dashboard'), 'Supplier');
         Audit::log('Supplier', "Status changed from {$from} to {$supplier->statusLabel()}".($reason ? ": {$reason}" : ''), $supplier, supplierId: $supplier->id);
+        if ($to === 'active') {
+            app(IntegrationService::class)->emit('supplier.approved', IntegrationService::supplier($supplier->fresh()), (string) $supplier->id);
+        }
 
         return $supplier;
     }

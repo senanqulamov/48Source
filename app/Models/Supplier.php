@@ -18,9 +18,9 @@ class Supplier extends Model
     public const TRANSITIONS = ['pending' => ['active', 'blocked'], 'active' => ['inactive', 'blocked'], 'inactive' => ['active', 'blocked'], 'blocked' => ['active']];
 
     /** Database defaults, mirrored so a fresh model has them before it is reloaded. */
-    protected $attributes = ['status' => 'pending', 'rating_tenths' => 40];
+    protected $attributes = ['status' => 'pending', 'rating_tenths' => 40, 'external_ref' => null, 'synced_at' => null];
 
-    protected $fillable = ['name', 'legal_name', 'category_id', 'city', 'country', 'contact_name', 'email', 'phone', 'status', 'status_reason', 'rating_tenths', 'approved_at', 'approved_by'];
+    protected $fillable = ['name', 'legal_name', 'category_id', 'city', 'country', 'contact_name', 'email', 'phone', 'status', 'status_reason', 'rating_tenths', 'approved_at', 'approved_by', 'external_ref', 'synced_at'];
 
     protected function casts(): array
     {
