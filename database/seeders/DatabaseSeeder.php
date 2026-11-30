@@ -28,7 +28,8 @@ class DatabaseSeeder extends Seeder
         }
 
         if (DB::table('workflow_fixture_records')->where('batch', Fixture::BATCH)->exists()) {
-            Fixture::note('Safety', 'Fixture batch already exists. No business records changed.');
+            Fixture::note('Safety', 'Existing fixture batch preserved; checking extension.');
+            $this->call(ExtendedWorkflowSeeder::class);
 
             return;
         }
@@ -50,6 +51,7 @@ class DatabaseSeeder extends Seeder
                 'batch' => Fixture::BATCH, 'created_at' => now(),
             ]);
         }, attempts: 1);
+        $this->call(ExtendedWorkflowSeeder::class);
 
         Fixture::note('Complete', 'All seed phases committed successfully.');
         Fixture::note('Accounts', 'Example admin: admin@workflow.48source.test');
