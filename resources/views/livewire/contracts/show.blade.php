@@ -41,11 +41,13 @@
                 @foreach ($documents as $versions)
                     @foreach ($versions as $doc)
                         <tr wire:key="cd-{{ $doc->id }}" @class(['off' => ! $doc->is_current])>
-                            <td class="tmain"><div class="t1">{{ $doc->title }}</div><div class="t2">{{ $doc->original_name }}@if ($doc->note) <span>· {{ $doc->note }}</span>@endif</div></td>
+                            <td class="tmain"><div class="t1">{{ $doc->title }}</div><div class="t2">{{ $doc->original_name }}@if ($doc->note) <span>· {{ $doc->note }}</span>@endif</div>
+                                @if ($doc->signatures->isNotEmpty())<div class="cd-sig">@foreach ($doc->signatures as $sg)<span class="tag" title="SHA-256 {{ $sg->file_hash }}"><x-icon name="check" :size="12" /> {{ $sg->party === 'buyer' ? 'Confirmed by the buyer' : 'Confirmed by the supplier' }}: {{ $sg->name }}, {{ $sg->signed_at->format('j M Y H:i') }}</span>@endforeach</div>@endif</td>
                             <td><span class="tag">{{ \App\Models\ContractDocument::KINDS[$doc->kind] }}</span></td>
                             <td class="num mono">{{ $doc->version }}@if ($doc->is_current && $versions->count() > 1) <span class="tag">Current</span>@endif</td>
                             <td class="hide-sm">{{ $doc->created_at->format('j M Y') }}<div class="t2">{{ $doc->uploader?->name ?? '-' }}</div></td><td class="hide-md mono">{{ $doc->sizeLabel() }}</td>
                             <td class="num" style="white-space:nowrap"><a class="btn btn-sm" href="{{ route('contracts.document', ['number' => $c->number, 'document' => $doc->id]) }}" target="_blank" rel="noopener"><x-icon name="download" :size="14" />Download</a>
+                                @if ($party && $doc->is_current && in_array($doc->kind, \App\Models\ContractDocument::SHARED, true) && ! $doc->signatures->contains('party', $party))<button type="button" class="btn btn-sm btn-p" wire:click="sign({{ $doc->id }})">Confirm</button>@endif
                                 @if ($sourcing)@perm('contracts', 'E')@if ($doc->is_current)<button type="button" class="btn btn-sm" wire:click="document({{ $doc->id }})">New version</button>@endif
                                     <button type="button" class="icon-btn" wire:click="removeDocument({{ $doc->id }})" wire:confirm="Remove this version of the document?" aria-label="Remove version" title="Remove"><x-icon name="trash" :size="15" /></button>@endperm @endif</td>
                         </tr>
@@ -53,6 +55,7 @@
                 @endforeach
             </tbody></table></div></x-card>
             @if ($sourcing)<div style="margin-top:12px"><x-note kind="info">The supplier sees signed copies and annexes. Drafts and other documents stay with you.</x-note></div>@endif
+            <div style="margin-top:12px"><x-note kind="info">Both sides can confirm a signed copy or an annex here with their password. The confirmation records the name, the time and the fingerprint of the file. It is not a qualified electronic signature.</x-note></div>
         @endif
     @elseif ($tab === 'amendments')
         @if ($sourcing && $c->status === 'active')@perm('contracts', 'E')<div class="row" style="justify-content:flex-end;margin-bottom:12px"><button type="button" class="btn btn-p" wire:click="amendment"><x-icon name="edit" />Amend contract</button></div>@endperm @endif
@@ -66,6 +69,7 @@
                         <div class="tbl-wrap"><table class="tbl compact" style="min-width:0"><thead><tr><th>What changes</th><th>{{ $am->status === 'applied' ? 'Before' : 'Now' }}</th><th>{{ $am->status === 'applied' ? 'Since ' . $am->applied_at->format('j M Y') : 'New' }}</th></tr></thead><tbody>
                             @foreach ($amended[$am->id] ?? [] as [$what, $old, $new])<tr><td>{{ $what }}</td><td class="mono muted">{{ $old }}</td><td class="mono b">{{ $new }}</td></tr>@endforeach
                         </tbody></table></div>
+                        @if ($am->status === 'draft' && $sourcing)<x-approval :doc="$am" then="put in force" :compact="true" request="amendmentApproval({{ $am->id }})" approve="decideAmendment({{ $am->id }}, true)" reject="decideAmendment({{ $am->id }}, false)" />@endif
                         @if ($am->status === 'draft' && $sourcing)@perm('contracts', 'E')<div class="row" style="justify-content:flex-end;margin-top:14px"><button type="button" class="btn" wire:click="cancelAmendment({{ $am->id }})" wire:confirm="Cancel this amendment? The contract stays as it is.">Cancel amendment</button><button type="button" class="btn" wire:click="amendment({{ $am->id }})">Edit</button>
                             <button type="button" class="btn btn-p" wire:click="applyAmendment({{ $am->id }})" wire:confirm="Put this amendment in force? The supplier is told and release orders use the new values."><x-icon name="check" />Put in force</button></div>@endperm @endif
                     </x-card>
@@ -73,6 +77,7 @@
             </div>
         @endif
     @elseif ($tab === 'terms')
+        @if ($sourcing && $c->status === 'draft')@perm('contracts', 'E')<div class="row" style="justify-content:flex-end;margin-bottom:12px"><button type="button" class="btn" wire:click="template"><x-icon name="file" />Use a template</button></div>@endperm @endif
         <x-card><dl class="kv"><dt>Supplier</dt><dd>{{ $c->supplier->name }}</dd><dt>Payment terms</dt><dd>{{ $c->payment_terms ?: '-' }}</dd><dt>Currency</dt><dd>{{ $c->currency }}</dd><dt>Terms and notes</dt><dd style="white-space:pre-line">{{ $c->terms ?: '-' }}</dd></dl></x-card>
     @else
         <x-card><x-history :logs="$logs" /></x-card>
@@ -109,6 +114,23 @@
                 </tbody></table></div>
             </form>
             <x-slot:foot><button type="button" class="btn" x-on:click="bye()">Cancel</button><button type="submit" form="amForm" class="btn">Save as draft</button><button type="button" class="btn btn-p" wire:click="saveAmendment(true)" wire:loading.attr="disabled"><x-icon name="check" />Put in force</button></x-slot:foot>
+        </x-modal>
+    @elseif ($modal === 'template')
+        <x-modal title="Use a template" :wide="true">
+            @if ($templates->isEmpty())<x-empty icon="file" title="No templates yet" text="Templates are built from clauses on the Contract documents page."><a class="btn btn-p" href="{{ route('cdocs.index', ['tab' => 'templates']) }}" wire:navigate>Open templates</a></x-empty>
+            @else
+                <p class="muted" style="margin-bottom:12px">The text of the template replaces the terms of this draft. Names, dates and amounts are filled in from the contract.</p>
+                <x-field label="Template" for="ctTpl"><select id="ctTpl" class="select" wire:model.live="templateId"><option value="">Choose a template</option>@foreach ($templates as $t)<option value="{{ $t->id }}">{{ $t->name }}</option>@endforeach</select></x-field>
+                @if ($preview !== '')<div class="field" style="margin-top:12px"><label>Preview</label><div class="ct-preview">{{ $preview }}</div></div>@endif
+            @endif
+            <x-slot:foot><button type="button" class="btn" x-on:click="bye()">Cancel</button>@if ($templates->isNotEmpty())<button type="button" class="btn btn-p" wire:click="useTemplate" wire:loading.attr="disabled">Use this text</button>@endif</x-slot:foot>
+        </x-modal>
+    @elseif ($modal === 'sign' && $signDoc)
+        <x-modal title="Confirm this document">
+            <p style="margin-bottom:12px">You confirm that <b>{{ $signDoc->title }}</b>, version {{ $signDoc->version }}, is the agreed text of contract <b class="mono">{{ $c->number }}</b>. Your name, the time and the fingerprint of the file are recorded and shown to the other side.</p>
+            <form wire:submit="confirmSign" id="sgForm" novalidate><x-field label="Your password" for="sgPw"><input id="sgPw" type="password" class="input" wire:model="password" autocomplete="current-password" autofocus></x-field></form>
+            <div style="margin-top:12px"><x-note kind="warn">This is a confirmation inside 48Source. It is not a qualified electronic signature. Keep the paper or the qualified signed copy where the law asks for one.</x-note></div>
+            <x-slot:foot><button type="button" class="btn" x-on:click="bye()">Cancel</button><button type="submit" form="sgForm" class="btn btn-p" wire:loading.attr="disabled"><x-icon name="check" />Confirm</button></x-slot:foot>
         </x-modal>
     @elseif ($modal === 'end')
         <x-modal title="Terminate this contract?"><p style="margin-bottom:12px">No more release orders can be placed on <b class="mono">{{ $c->number }}</b>. This cannot be undone.</p>

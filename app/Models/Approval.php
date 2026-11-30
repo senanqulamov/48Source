@@ -47,6 +47,6 @@ class Approval extends Model
 
     public function url(): string
     {
-        return route(['purchase_order' => 'orders.show', 'contract' => 'contracts.show', 'invoice' => 'invoices.show'][$this->subject_type], $this->reference);
+        return route(['purchase_order' => 'orders.show', 'contract' => 'contracts.show', 'invoice' => 'invoices.show', 'contract_amendment' => 'contracts.show'][$this->subject_type], $this->reference);
     }
 }

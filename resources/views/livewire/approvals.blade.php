@@ -39,7 +39,7 @@
         @endif
         @foreach (ApprovalRule::DOCUMENTS as $key => $name)
             @if (isset($rules[$key]))
-                <x-card :title="$name" :sub="$key === 'purchase_order' ? 'before it is issued to the supplier' : ($key === 'contract' ? 'before it is activated' : 'before it is approved for payment')" :flush="true" style="margin-bottom:16px">
+                <x-card :title="$name" :sub="['purchase_order' => 'before it is issued to the supplier', 'contract' => 'before it is activated', 'invoice' => 'before it is approved for payment', 'contract_amendment' => 'before it is put in force'][$key]" :flush="true" style="margin-bottom:16px">
                     <x-slot:act>@if ($canRules)<button type="button" class="btn btn-sm" wire:click="rule(null, '{{ $key }}')"><x-icon name="plus" :size="14" />Add step</button>@endif</x-slot:act>
                     <div class="tbl-wrap"><table class="tbl" style="min-width:0"><thead><tr><th style="width:44px">Step</th><th>From amount</th><th>Approved by</th><th>Who</th><th>Status</th>@if ($canRules)<th style="width:190px"></th>@endif</tr></thead><tbody>
                         @foreach ($rules[$key] as $i => $r)

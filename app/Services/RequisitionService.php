@@ -57,7 +57,7 @@ class RequisitionService
             throw new BusinessRule('Add at least one item.');
         }
 
-        $place = app(CompanyService::class)->pick($data, $req?->company_id, $req?->site_id);
+        $place = app(CompanyService::class)->pick($data, $req?->company_id, $req?->site_id, $user);
 
         return DB::transaction(function () use ($user, $data, $lines, $req, $place) {
             $attrs = $place + ['title' => trim($data['title']), 'justification' => trim($data['justification'] ?? '') ?: null, 'needed_by' => ($data['needed_by'] ?? null) ?: null,

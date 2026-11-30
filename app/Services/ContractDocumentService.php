@@ -203,6 +203,8 @@ class ContractDocumentService
             throw new BusinessRule('The new end date is already in the past. Change the amendment first.');
         }
 
+        app(ApprovalService::class)->assertCleared($amendment, 'put in force');
+
         return DB::transaction(function () use ($amendment, $contract, $user, $c) {
             $before = $this->snapshot($contract);
             $set = ['version' => $contract->version + 1];

@@ -229,7 +229,7 @@ class Show extends Component
 
         return view('livewire.orders.show', [
             'hasService' => $po->items->contains('kind', 'service'),
-            'companies' => $u->isSourcing() && $po->status === 'draft' ? app(\App\Services\CompanyService::class)->options() : collect(),
+            'companies' => $u->isSourcing() && $po->status === 'draft' ? app(\App\Services\CompanyService::class)->options($u) : collect(),
             'pager' => $n === false ? null : ['n' => $n + 1, 'of' => count($ids), 'prev' => $n > 0 ? route('orders.show', $ids[$n - 1]) : null, 'next' => $n < count($ids) - 1 ? route('orders.show', $ids[$n + 1]) : null],
             'received' => $receipts->received($po), 'pct' => $receipts->percent($po), 'grns' => $po->receipts()->with('receiver', 'items')->latest('id')->get(), 'invoices' => $u->allowed('invoices') ? $po->invoices()->latest('id')->get() : collect(),
             'canReceive' => $u->isSourcing() && $u->allowed('invoices', 'C') && in_array($po->status, ['acknowledged', 'in_transit', 'delivered'], true) && ($u->isAdmin() || $po->buyer_id === $u->id),

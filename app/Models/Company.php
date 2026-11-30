@@ -22,6 +22,12 @@ class Company extends Model
         return $this->hasMany(Site::class);
     }
 
+    /** Buyers limited to this company. Nobody listed anywhere means everybody may use every company. */
+    public function users(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(User::class)->withTimestamps();
+    }
+
     /** Lines for a printed document: name, tax number, address. @return array<int, string> */
     public function printLines(): array
     {

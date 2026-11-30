@@ -6,7 +6,10 @@ use App\Livewire\Concerns\Page;
 use App\Livewire\Concerns\WithTable;
 use App\Models\Contract;
 use App\Models\ContractAmendment;
+use App\Models\ContractClause;
 use App\Models\ContractDocument;
+use App\Models\ContractTemplate;
+use App\Services\ContractTextService;
 use App\Support\Money;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -27,17 +30,92 @@ class ContractDocuments extends Component
     {
         $this->need('contracts');
         abort_unless($this->me()->isSourcing(), 403, 'Your role is not allowed to do this.');
-        $this->tab = $this->tab === 'renew' ? 'renew' : 'files';
+        $this->tab = in_array($this->tab, ['renew', 'clauses', 'templates'], true) ? $this->tab : 'files';
     }
 
     public function updatedTab(): void
     {
-        $this->tab = $this->tab === 'renew' ? 'renew' : 'files';
+        $this->tab = in_array($this->tab, ['renew', 'clauses', 'templates'], true) ? $this->tab : 'files';
         $this->q = '';
         $this->status = '';
         $this->f = [];
         $this->sort = '';
         $this->resetPage();
+    }
+
+    /** Clause and template dialogs. */
+    public array $d = [];
+
+    public ?int $editId = null;
+
+    /** Clause ids of the template being edited, in order. */
+    public array $picked = [];
+
+    public function usual(ContractTextService $texts): void
+    {
+        $this->attempt(fn () => $texts->addUsual($this->me()), 'The usual clauses and the Supply agreement template are added. Read and adjust them with your lawyer.');
+    }
+
+    public function clause(?int $id = null): void
+    {
+        $this->need('contracts', 'E');
+        $c = $id ? ContractClause::findOrFail($id) : null;
+        $this->editId = $c?->id;
+        $this->d = ['title' => $c?->title ?? '', 'category' => $c?->category ?? 'General', 'body' => $c?->body ?? ''];
+        $this->open('clause');
+    }
+
+    public function saveClause(ContractTextService $texts): void
+    {
+        if ($this->attempt(fn () => $texts->saveClause($this->me(), $this->d, $this->editId ? ContractClause::findOrFail($this->editId) : null), 'Clause saved.')) {
+            $this->close();
+        }
+    }
+
+    public function toggleClause(ContractTextService $texts, int $id): void
+    {
+        $this->attempt(fn () => $texts->toggleClause($this->me(), ContractClause::findOrFail($id)), 'Saved.');
+    }
+
+    public function deleteClause(ContractTextService $texts, int $id): void
+    {
+        $this->attempt(fn () => $texts->deleteClause($this->me(), ContractClause::findOrFail($id)), 'Clause deleted.');
+    }
+
+    public function tpl(?int $id = null): void
+    {
+        $this->need('contracts', 'E');
+        $t = $id ? ContractTemplate::findOrFail($id) : null;
+        $this->editId = $t?->id;
+        $this->d = ['name' => $t?->name ?? '', 'description' => $t?->description ?? ''];
+        $this->picked = array_map('intval', (array) ($t?->clause_ids ?? []));
+        $this->open('tpl');
+    }
+
+    public function pickClause(int $id): void
+    {
+        $this->picked = in_array($id, $this->picked, true) ? array_values(array_diff($this->picked, [$id])) : [...$this->picked, $id];
+    }
+
+    public function moveClause(int $id, int $by): void
+    {
+        $i = array_search($id, $this->picked, true);
+        $j = $i === false ? -1 : $i + $by;
+        if ($i !== false && $j >= 0 && $j < count($this->picked)) {
+            [$this->picked[$i], $this->picked[$j]] = [$this->picked[$j], $this->picked[$i]];
+        }
+    }
+
+    public function saveTpl(ContractTextService $texts): void
+    {
+        if ($this->attempt(fn () => $texts->saveTemplate($this->me(), [...$this->d, 'clause_ids' => $this->picked], $this->editId ? ContractTemplate::findOrFail($this->editId) : null), 'Template saved.')) {
+            $this->close();
+        }
+    }
+
+    public function deleteTpl(ContractTextService $texts, int $id): void
+    {
+        $this->attempt(fn () => $texts->deleteTemplate($this->me(), ContractTemplate::findOrFail($id)), 'Template deleted.');
     }
 
     protected function sortable(): array
@@ -88,7 +166,11 @@ class ContractDocuments extends Component
 
         return view('livewire.contract-documents', [
             'rows' => $this->tab === 'renew' ? $this->renewQuery()->paginate($this->perPage()) : $this->fileQuery()->paginate($this->perPage()),
-            'tabs' => ['files' => ['Documents', $current], 'renew' => ['Ending within 90 days', $ending]],
+            'tabs' => ['files' => ['Documents', $current], 'renew' => ['Ending within 90 days', $ending], 'clauses' => ['Clause library', ContractClause::count()], 'templates' => ['Templates', ContractTemplate::count()]],
+            'clauses' => in_array($this->tab, ['clauses', 'templates'], true) ? ContractClause::orderBy('category')->orderBy('title')->get() : collect(),
+            'templates' => $this->tab === 'templates' ? ContractTemplate::orderBy('name')->get() : collect(),
+            'placeholders' => ContractTextService::PLACEHOLDERS,
+            'canEdit' => $me->allowed('contracts', 'E'),
             'quick' => ['' => ['Current versions', $current], 'all' => ['Every version', $all]],
             'facets' => ['kind' => ['Kind', ContractDocument::KINDS]],
             'strip' => [

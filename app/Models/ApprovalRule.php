@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class ApprovalRule extends Model
 {
-    public const DOCUMENTS = ['purchase_order' => 'Purchase order', 'contract' => 'Contract', 'invoice' => 'Invoice'];
+    public const DOCUMENTS = ['purchase_order' => 'Purchase order', 'contract' => 'Contract', 'invoice' => 'Invoice', 'contract_amendment' => 'Contract amendment'];
 
     public const ROLES = ['buyer' => 'Buyer', 'admin' => 'Administrator'];
 

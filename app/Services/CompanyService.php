@@ -166,16 +166,43 @@ class CompanyService
         Audit::log('Company', "Deleted site {$site->code}", null, $site->code);
     }
 
-    /** Active companies with their active sites, for the selects on forms. @return Collection<int, Company> */
-    public function options(): Collection
+    /**
+     * Companies a buyer is limited to. Empty means no limit: administrators, and buyers who were not assigned to any company.
+     *
+     * @return array<int, int>
+     */
+    public function assigned(?User $user): array
     {
-        return Company::where('is_active', true)->with(['sites' => fn ($q) => $q->where('is_active', true)->orderBy('name')])->orderByDesc('is_default')->orderBy('name')->get();
+        if (! $user || $user->isAdmin()) {
+            return [];
+        }
+
+        return \Illuminate\Support\Facades\DB::table('company_user')->where('user_id', $user->id)->pluck('company_id')->map(fn ($id) => (int) $id)->all();
+    }
+
+    /** Say which buyers work for a company. A buyer assigned to at least one company can choose only among those. */
+    public function setUsers(User $admin, Company $company, array $userIds): int
+    {
+        $this->admin($admin);
+        $ids = User::whereIn('id', array_map('intval', $userIds))->where('role', 'buyer')->pluck('id')->all();
+        $company->users()->sync($ids);
+        Audit::log('Company', 'Assigned '.count($ids)." buyer(s) to {$company->code}", null, $company->code);
+
+        return count($ids);
+    }
+
+    /** Active companies with their active sites, for the selects on forms. @return Collection<int, Company> */
+    public function options(?User $user = null): Collection
+    {
+        $mine = $this->assigned($user);
+
+        return Company::where('is_active', true)->when($mine, fn ($q) => $q->whereIn('id', $mine))->with(['sites' => fn ($q) => $q->where('is_active', true)->orderBy('name')])->orderByDesc('is_default')->orderBy('name')->get();
     }
 
     /** What a new document starts with: the default company, and its site when it has only one. @return array{company_id:string,site_id:string} */
-    public function defaults(): array
+    public function defaults(?User $user = null): array
     {
-        $company = $this->options()->first();
+        $company = $this->options($user)->first();
 
         return ['company_id' => (string) ($company?->id ?? ''), 'site_id' => $company && $company->sites->count() === 1 ? (string) $company->sites->first()->id : ''];
     }
@@ -186,7 +213,7 @@ class CompanyService
      *
      * @return array{company_id:?int,site_id:?int}
      */
-    public function pick(array $data, ?int $keptCompany = null, ?int $keptSite = null): array
+    public function pick(array $data, ?int $keptCompany = null, ?int $keptSite = null, ?User $user = null): array
     {
         $companyId = (int) ($data['company_id'] ?? 0) ?: null;
         $siteId = (int) ($data['site_id'] ?? 0) ?: null;
@@ -202,6 +229,10 @@ class CompanyService
         if ($site && $site->company_id !== $companyId) {
             throw new BusinessRule("{$site->name} does not belong to {$company->name}. Choose one of its sites.");
         }
+        $mine = $this->assigned($user);
+        if ($mine && $companyId && $companyId !== $keptCompany && ! in_array($companyId, $mine, true)) {
+            throw new BusinessRule("You are not assigned to {$company->name}. Choose one of your companies.");
+        }
 
         return ['company_id' => $companyId, 'site_id' => $siteId];
     }
@@ -215,7 +246,7 @@ class CompanyService
         if ($po->status !== 'draft') {
             throw new BusinessRule('The delivery site can be changed only while the order is a draft.');
         }
-        $picked = $this->pick($data, $po->company_id, $po->site_id);
+        $picked = $this->pick($data, $po->company_id, $po->site_id, $user);
         $site = $picked['site_id'] ? Site::find($picked['site_id']) : null;
         $po->update($picked + ($site ? ['delivery_location' => mb_substr($site->line(), 0, 190)] : []));
         Audit::log('Order', 'Changed company or delivery site', $po, supplierId: $po->supplier_id);

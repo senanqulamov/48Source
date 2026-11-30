@@ -82,6 +82,25 @@ class Companies extends Component
         $this->attempt(fn () => $service->deleteCompany($this->me(), Company::findOrFail($id)), 'Deleted.');
     }
 
+    /** Buyers ticked in the "Who may use this company" dialog. */
+    public array $members = [];
+
+    public function people(int $id): void
+    {
+        $this->need('system', 'E');
+        $c = Company::findOrFail($id);
+        $this->editId = $c->id;
+        $this->members = $c->users()->pluck('users.id')->map(fn ($i) => (string) $i)->all();
+        $this->open('people');
+    }
+
+    public function savePeople(CompanyService $service): void
+    {
+        if ($this->attempt(fn () => $service->setUsers($this->me(), Company::findOrFail((int) $this->editId), $this->members), 'Saved. Buyers assigned to a company can choose only among their companies.')) {
+            $this->close();
+        }
+    }
+
     public function site(?int $id = null, ?int $companyId = null): void
     {
         $this->need('system', 'E');
@@ -132,7 +151,7 @@ class Companies extends Component
 
     public function render(CompanyService $service)
     {
-        $companies = Company::withCount('sites')->orderByDesc('is_default')->orderBy('name')->get();
+        $companies = Company::withCount('sites', 'users')->orderByDesc('is_default')->orderBy('name')->get();
         $rows = $this->tab === 'sites' ? $this->siteQuery()->paginate($this->perPage()) : null;
 
         return view('livewire.companies', [
@@ -142,6 +161,7 @@ class Companies extends Component
             'quick' => ['' => ['All', Site::count()], 'on' => ['Active', Site::where('is_active', true)->count()], 'off' => ['Switched off', Site::where('is_active', false)->count()]],
             'facets' => ['type' => ['Type', Site::TYPES], 'company' => ['Company', $companies->mapWithKeys(fn ($c) => [(string) $c->id => $c->name])->all()]],
             'canEdit' => $this->me()->allowed('system', 'E'),
+            'buyers' => $this->modal === 'people' ? \App\Models\User::where('role', 'buyer')->where('status', 'active')->orderBy('name')->get(['id', 'name', 'email']) : collect(),
             'strip' => [
                 ['l' => 'Companies', 'v' => $companies->where('is_active', true)->count(), 's' => 'legal entities that buy'],
                 ['l' => 'Delivery sites', 'v' => Site::where('is_active', true)->count(), 's' => 'active'],

@@ -7,6 +7,7 @@ use App\Models\Approval;
 use App\Models\ApprovalDelegation;
 use App\Models\ApprovalRule;
 use App\Models\Contract;
+use App\Models\ContractAmendment;
 use App\Models\Invoice;
 use App\Models\PurchaseOrder;
 use App\Models\User;
@@ -27,10 +28,10 @@ use InvalidArgumentException;
 class ApprovalService
 {
     /** Permission module per document: an approver needs "Approve" on it (administrators always have it). */
-    public const MODULES = ['purchase_order' => 'orders', 'contract' => 'contracts', 'invoice' => 'invoices'];
+    public const MODULES = ['purchase_order' => 'orders', 'contract' => 'contracts', 'invoice' => 'invoices', 'contract_amendment' => 'contracts'];
 
     /** What happens once approved, said to the requester. */
-    private const THEN = ['purchase_order' => 'It can now be issued to the supplier.', 'contract' => 'It can now be activated.', 'invoice' => 'It is approved for payment.'];
+    private const THEN = ['purchase_order' => 'It can now be issued to the supplier.', 'contract' => 'It can now be activated.', 'invoice' => 'It is approved for payment.', 'contract_amendment' => 'It can now be put in force.'];
 
     private function type(Model $doc): string
     {
@@ -46,6 +47,7 @@ class ApprovalService
     public function amount(Model $doc): int
     {
         return (int) match (true) {
+            $doc instanceof ContractAmendment => array_key_exists('ceiling_cents', $doc->changes ?? []) ? ($doc->changes['ceiling_cents'] ?? 0) : (Contract::whereKey($doc->contract_id)->value('ceiling_cents') ?? 0),
             $doc instanceof Contract => $doc->ceiling_cents ?? 0,
             default => $doc->total_cents,
         };
@@ -56,6 +58,7 @@ class ApprovalService
         return match (true) {
             $doc instanceof PurchaseOrder => $doc->buyer_id,
             $doc instanceof Contract => $doc->owner_id,
+            $doc instanceof ContractAmendment => Contract::whereKey($doc->contract_id)->value('owner_id'),
             $doc instanceof Invoice => PurchaseOrder::whereKey($doc->purchase_order_id)->value('buyer_id'),
             default => null,
         };
@@ -160,13 +163,15 @@ class ApprovalService
 
         return DB::transaction(function () use ($doc, $user, $type, $note) {
             $round = (int) Approval::where('subject_type', $type)->where('subject_id', $doc->id)->max('round') + 1;
-            $common = ['subject_type' => $type, 'subject_id' => $doc->id, 'round' => $round, 'amount_cents' => $this->amount($doc), 'currency' => $doc->currency, 'reference' => $doc->number,
-                'title' => mb_substr($this->title($doc), 0, 200), 'supplier_id' => $doc->supplier_id, 'requested_by' => $user->id, 'note' => $note ?: null];
+            // An amendment is filed under its contract: same number, currency and supplier.
+            $head = $doc instanceof ContractAmendment ? Contract::findOrFail($doc->contract_id) : $doc;
+            $common = ['subject_type' => $type, 'subject_id' => $doc->id, 'round' => $round, 'amount_cents' => $this->amount($doc), 'currency' => $head->currency, 'reference' => $head->number,
+                'title' => mb_substr($this->title($doc), 0, 200), 'supplier_id' => $head->supplier_id, 'requested_by' => $user->id, 'note' => $note ?: null];
             foreach ($this->rulesFor($doc)->values() as $i => $rule) {
                 Approval::create($common + ['step' => $i + 1, 'role' => $rule->role, 'label' => $rule->label, 'status' => $i === 0 ? 'pending' : 'waiting']);
             }
             $this->tellApprovers($doc);
-            Audit::log('Approval', 'Sent for approval', $doc, $doc->number, supplierId: $doc->supplier_id);
+            Audit::log('Approval', 'Sent for approval', $head, $head->number, supplierId: $head->supplier_id);
 
             return $this->steps($doc);
         });
@@ -176,6 +181,7 @@ class ApprovalService
     {
         return match (true) {
             $doc instanceof Contract => $doc->title,
+            $doc instanceof ContractAmendment => $doc->label().': '.Contract::whereKey($doc->contract_id)->value('title'),
             $doc instanceof Invoice => 'Invoice '.$doc->supplier_ref,
             default => (string) ($doc->rfq?->title ?? $doc->number),
         };
@@ -250,10 +256,16 @@ class ApprovalService
                     Notifier::send($requester, "{$what} is approved. ".self::THEN[$step->subject_type], $step->url(), 'Approval');
                 }
             }
-            Audit::log('Approval', ($approve ? 'Approved' : 'Rejected')." step {$step->step}: {$step->label}", $doc, $step->reference, supplierId: $step->supplier_id);
+            Audit::log('Approval', ($approve ? 'Approved' : 'Rejected')." step {$step->step}: {$step->label}", $doc instanceof ContractAmendment ? $doc->contract : $doc, $step->reference, supplierId: $step->supplier_id);
 
             return $step->fresh();
         });
+    }
+
+    /** Everyone who may decide a step right now. @return Collection<int, User> */
+    public function approvers(Approval $step): Collection
+    {
+        return User::whereIn('role', ['admin', 'buyer'])->where('status', 'active')->get()->filter(fn (User $u) => $this->canDecide($step, $u))->values();
     }
 
     private function tellApprovers(Model $doc): void
@@ -262,8 +274,7 @@ class ApprovalService
         if (! $step) {
             return;
         }
-        $who = User::whereIn('role', ['admin', 'buyer'])->where('status', 'active')->get()->filter(fn (User $u) => $this->canDecide($step, $u));
-        Notifier::send($who, "{$step->documentLabel()} {$step->reference} (".Money::format($step->amount_cents, $step->currency).") is waiting for your approval: {$step->label}.", route('approvals.index'), 'Approval');
+        Notifier::send($this->approvers($step), "{$step->documentLabel()} {$step->reference} (".Money::format($step->amount_cents, $step->currency).") is waiting for your approval: {$step->label}.", route('approvals.index'), 'Approval');
     }
 
     /** Pending steps this user may decide now. */

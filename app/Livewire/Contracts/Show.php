@@ -156,6 +156,65 @@ class Show extends Component
         $this->attempt(fn () => $docs->applyAmendment($this->contract()->amendments()->findOrFail($id), $this->me()), 'The amendment is in force. The supplier is told.');
     }
 
+    public function amendmentApproval(\App\Services\ApprovalService $approvals, int $id): void
+    {
+        if ($this->attempt(fn () => $approvals->request($this->contract()->amendments()->findOrFail($id), $this->me(), $this->approvalNote), 'Sent for approval. The approvers are told.')) {
+            $this->approvalNote = '';
+        }
+    }
+
+    public function decideAmendment(\App\Services\ApprovalService $approvals, int $id, bool $approve): void
+    {
+        $step = $approvals->steps($this->contract()->amendments()->findOrFail($id))->firstWhere('status', 'pending');
+        if ($step && $this->attempt(fn () => $approvals->decide($step, $this->me(), $approve, $this->approvalNote), $approve ? 'Approved.' : 'Rejected. The requester is told.')) {
+            $this->approvalNote = '';
+        }
+    }
+
+    public string $templateId = '';
+
+    public ?int $signId = null;
+
+    public string $password = '';
+
+    public function template(): void
+    {
+        $this->need('contracts', 'E');
+        $this->templateId = '';
+        $this->open('template');
+    }
+
+    public function useTemplate(\App\Services\ContractTextService $texts): void
+    {
+        $this->need('contracts', 'E');
+        $t = \App\Models\ContractTemplate::find((int) $this->templateId);
+        if (! $t) {
+            $this->toast('Choose a template.', 'bad');
+
+            return;
+        }
+        if ($this->attempt(fn () => $texts->applyTemplate($this->contract(), $this->me(), $t), 'The text of the template is now in the terms of the contract.')) {
+            $this->tab = 'terms';
+            $this->close();
+        }
+    }
+
+    public function sign(int $id): void
+    {
+        $this->signId = $this->contract()->documents()->findOrFail($id)->id;
+        $this->password = '';
+        $this->open('sign');
+    }
+
+    public function confirmSign(\App\Services\ContractTextService $texts): void
+    {
+        $doc = $this->contract()->documents()->findOrFail((int) $this->signId);
+        if ($this->attempt(fn () => $texts->confirm($doc, $this->me(), $this->password, request()->ip()), 'Confirmed. The other side is told.')) {
+            $this->password = '';
+            $this->close();
+        }
+    }
+
     public function cancelAmendment(\App\Services\ContractDocumentService $docs, int $id): void
     {
         $this->need('contracts', 'E');
@@ -166,11 +225,18 @@ class Show extends Component
     {
         $c = $this->contract()->load('items', 'supplier', 'owner', 'releases.items', 'releases.creator');
         $sourcingUser = $this->me()->isSourcing();
-        $documents = $c->documents()->with('uploader:id,name')->when(! $sourcingUser, fn ($q) => $q->whereIn('kind', \App\Models\ContractDocument::SHARED))->orderByDesc('is_current')->orderByDesc('version')->get();
+        $documents = $c->documents()->with('uploader:id,name', 'signatures')->when(! $sourcingUser, fn ($q) => $q->whereIn('kind', \App\Models\ContractDocument::SHARED))->orderByDesc('is_current')->orderByDesc('version')->get();
         $amendments = $c->amendments()->with('creator:id,name')->when(! $sourcingUser, fn ($q) => $q->where('status', 'applied'))->orderByDesc('sequence')->get();
         $describe = app(\App\Services\ContractDocumentService::class);
 
+        $texts = app(\App\Services\ContractTextService::class);
+        $templates = $this->modal === 'template' ? \App\Models\ContractTemplate::where('is_active', true)->orderBy('name')->get() : collect();
+        $picked = $templates->firstWhere('id', (int) $this->templateId);
+
         return view('livewire.contracts.show', ['c' => $c, 'sourcing' => $this->me()->isSourcing(),
+            'templates' => $templates, 'preview' => $picked ? $texts->compose($c, $picked) : '',
+            'party' => $documents->first() ? $texts->partyOf($documents->first()->setRelation('contract', $c), $this->me()) : null,
+            'signDoc' => $this->modal === 'sign' ? $documents->firstWhere('id', $this->signId) : null,
             'documents' => $documents->groupBy('group_id'), 'docCount' => $documents->where('is_current', true)->count(), 'amendments' => $amendments,
             'amended' => $amendments->mapWithKeys(fn ($a) => [$a->id => $describe->describe($a, $c)])->all(),
             'logs' => $this->tab === 'history' ? ActivityLog::where('subject_type', 'contract')->where('subject_id', $c->id)->latest('created_at')->get() : collect()])->title($c->number);

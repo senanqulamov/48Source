@@ -13,6 +13,7 @@ final class Setting
         'sla.award_days' => ['Award target (days after closing)', 5, 1, 60],
         'sla.po_ack_days' => ['Purchase order acknowledgement (days)', 3, 1, 30],
         'sla.requisition_days' => ['Requisition approval (days)', 2, 1, 30],
+        'sla.approval_days' => ['Approval of orders, contracts and invoices (days)', 2, 1, 30],
     ];
 
     /** @var array<string, string>|null */

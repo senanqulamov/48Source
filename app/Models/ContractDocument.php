@@ -32,6 +32,11 @@ class ContractDocument extends Model
         return $this->belongsTo(User::class, 'uploaded_by');
     }
 
+    public function signatures(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(ContractSignature::class);
+    }
+
     public function sizeLabel(): string
     {
         return $this->size >= 1048576 ? number_format($this->size / 1048576, 1).' MB' : max(1, intdiv($this->size, 1024)).' KB';

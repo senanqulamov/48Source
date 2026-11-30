@@ -187,6 +187,7 @@ class Approvals extends Component
         if ($doc) {
             $lines = match ($step->subject_type) {
                 'contract' => $doc->items()->get()->map(fn ($i) => [$i->name, $i->unit, Money::format($i->unit_price_cents, $doc->currency)]),
+                'contract_amendment' => collect(app(\App\Services\ContractDocumentService::class)->describe($doc, $doc->contract)),
                 default => $doc->items()->get()->map(fn ($i) => [$i->name, Money::qty($i->quantity_milli).' '.$i->unit, Money::format($i->total_cents, $doc->currency)]),
             };
         }

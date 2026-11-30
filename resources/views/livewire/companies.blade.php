@@ -18,11 +18,12 @@
                     <section class="card" wire:key="co-{{ $c->id }}" @class(['off' => ! $c->is_active])><div class="card-b">
                         <div class="row" style="margin-bottom:10px"><div class="grow"><div class="b">{{ $c->name }}</div><div class="muted sm"><span class="mono">{{ $c->code }}</span>@if ($c->city) <span>· {{ $c->city }}</span>@endif</div></div>
                             @if ($c->is_default)<span class="tag">Default</span>@endif<x-badge :status="$c->is_active ? 'ok' : 'mute'" :label="$c->is_active ? 'Active' : 'Switched off'" /></div>
-                        <dl class="kv"><dt>Tax number</dt><dd class="mono">{{ $c->tax_number ?? '-' }}</dd><dt>VAT payer</dt><dd>{{ $c->vat_payer ? 'Yes' : 'No' }}</dd><dt>Currency</dt><dd>{{ $c->currency }}</dd><dt>Address</dt><dd>{{ $c->address ?? '-' }}</dd><dt>Sites</dt><dd class="mono">{{ $c->sites_count }}</dd><dt>Documents</dt><dd class="mono">{{ $used[$c->id] ?? 0 }}</dd></dl>
+                        <dl class="kv"><dt>Tax number</dt><dd class="mono">{{ $c->tax_number ?? '-' }}</dd><dt>VAT payer</dt><dd>{{ $c->vat_payer ? 'Yes' : 'No' }}</dd><dt>Currency</dt><dd>{{ $c->currency }}</dd><dt>Address</dt><dd>{{ $c->address ?? '-' }}</dd><dt>Sites</dt><dd class="mono">{{ $c->sites_count }}</dd><dt>Buyers</dt><dd>{{ $c->users_count ? $c->users_count . ' assigned' : 'Everybody' }}</dd><dt>Documents</dt><dd class="mono">{{ $used[$c->id] ?? 0 }}</dd></dl>
                         @if ($canEdit)
                             <div class="row" style="margin-top:14px;flex-wrap:wrap">
                                 <button type="button" class="btn btn-sm" wire:click="company({{ $c->id }})">Edit</button>
                                 <button type="button" class="btn btn-sm" wire:click="site(null, {{ $c->id }})">Add site</button>
+                                <button type="button" class="btn btn-sm" wire:click="people({{ $c->id }})">Buyers</button>
                                 @if (! $c->is_default && $c->is_active)<button type="button" class="btn btn-sm" wire:click="defaultCompany({{ $c->id }})">Make default</button>@endif
                                 <button type="button" class="btn btn-sm" wire:click="toggleCompany({{ $c->id }})">{{ $c->is_active ? 'Switch off' : 'Switch on' }}</button>
                                 @if (! ($used[$c->id] ?? 0) && ! $c->sites_count)<button type="button" class="icon-btn" wire:click="removeCompany({{ $c->id }})" wire:confirm="Delete {{ $c->name }}? This cannot be undone." aria-label="Delete {{ $c->name }}" title="Delete"><x-icon name="trash" :size="15" /></button>@endif
@@ -79,6 +80,16 @@
                 <x-field label="Receiving hours" for="stHr" :opt="true"><input id="stHr" class="input" wire:model="form.receiving_hours" maxlength="80" placeholder="Mon-Fri 09:00-17:00"></x-field>
             </form>
             <x-slot:foot><button type="button" class="btn" wire:click="close">Cancel</button><button type="submit" form="stForm" class="btn btn-p">Save</button></x-slot:foot>
+        </x-modal>
+    @endif
+    @if ($modal === 'people')
+        <x-modal title="Who may use this company">
+            <p class="muted" style="margin-bottom:12px">Tick the buyers who work for this company. A buyer who is ticked on at least one company can choose only among those companies on requisitions, requests and orders. Buyers who are ticked nowhere, and administrators, can use every company.</p>
+            <form wire:submit="savePeople" id="coPeople" novalidate><div class="co-people">
+                @forelse ($buyers as $b)<label class="row fin-check" wire:key="cb-{{ $b->id }}"><input type="checkbox" class="chk" value="{{ $b->id }}" wire:model="members"><span>{{ $b->name }} <span class="muted sm">{{ $b->email }}</span></span></label>
+                @empty<p class="muted">There are no active buyers yet.</p>@endforelse
+            </div></form>
+            <x-slot:foot><button type="button" class="btn" wire:click="close">Cancel</button><button type="submit" form="coPeople" class="btn btn-p">Save</button></x-slot:foot>
         </x-modal>
     @endif
 </div>

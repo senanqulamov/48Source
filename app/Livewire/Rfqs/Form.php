@@ -36,7 +36,7 @@ class Form extends Component
         abort_unless($this->me()->isSourcing(), 403);
         if ($number === null) {
             $this->f['deadline_at'] = now()->addDays(10)->format('Y-m-d\T17:00');
-            $this->f = array_replace($this->f, app(\App\Services\CompanyService::class)->defaults());
+            $this->f = array_replace($this->f, app(\App\Services\CompanyService::class)->defaults($this->me()));
             $this->items = [$this->blank()];
             if ($prefill = session()->pull('assistant.rfq_prefill')) {
                 $this->f = array_replace($this->f, $prefill['f'] ?? []);
@@ -149,6 +149,6 @@ class Form extends Component
             ->when($this->find !== '', fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', "%{$this->find}%")->orWhere('city', 'like', "%{$this->find}%")))
             ->orderByRaw('case when category_id = ? then 0 else 1 end', [(int) $this->f['category_id']])->orderBy('name')->get();
 
-        return view('livewire.rfqs.form', ['categories' => Category::options(), 'companies' => app(\App\Services\CompanyService::class)->options(), 'supplierList' => $list, 'chosen' => Supplier::whereIn('id', $this->suppliers)->orderBy('name')->get()]);
+        return view('livewire.rfqs.form', ['categories' => Category::options(), 'companies' => app(\App\Services\CompanyService::class)->options($this->me()), 'supplierList' => $list, 'chosen' => Supplier::whereIn('id', $this->suppliers)->orderBy('name')->get()]);
     }
 }

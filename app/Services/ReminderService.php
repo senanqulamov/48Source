@@ -60,6 +60,11 @@ class ReminderService
                     "Reminder: requisition {$req->number} has waited too long for {$step->label}.", route('requisitions.show', $req), 'Reminder'));
             }
         }
+        // Approval steps on orders, contracts and invoices that wait longer than the SLA rule.
+        $approvals = app(ApprovalService::class);
+        foreach (\App\Models\Approval::where('status', 'pending')->where('updated_at', '<=', now()->subDays(\App\Support\Setting::int('sla.approval_days')))->get() as $step) {
+            $this->once("approval-wait:{$step->id}", fn () => Notifier::send($approvals->approvers($step), "Reminder: {$step->documentLabel()} {$step->reference} has waited too long for {$step->label}.", route('approvals.index'), 'Reminder'));
+        }
         // Supplier documents expiring within 14 days.
         foreach (SupplierDocument::whereBetween('expires_on', [now()->toDateString(), now()->addDays(14)->toDateString()])->get() as $doc) {
             $this->once("doc-exp:{$doc->id}:{$doc->expires_on->format('Ymd')}", fn () => Notifier::supplier($doc->supplier_id, "Your document \"{$doc->title}\" expires on {$doc->expires_on->format('j M Y')}. Please upload the renewed one.", route('suppliers.show', $doc->supplier_id), 'Reminder'));

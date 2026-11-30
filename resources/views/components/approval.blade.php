@@ -1,11 +1,11 @@
-@props(['doc', 'then' => 'used'])
+@props(['doc', 'then' => 'used', 'request' => 'requestApproval', 'approve' => 'decideApproval(true)', 'reject' => 'decideApproval(false)', 'compact' => false])
 {{-- The approval box of an order, contract or invoice. The page component uses the WithApproval trait. --}}
 @php
     $a = app(\App\Services\ApprovalService::class)->panel($doc, auth()->user());
     $tone = ['approved' => 'ok', 'rejected' => 'bad', 'pending' => 'warn', 'waiting' => 'mute'];
 @endphp
 @if ($a['show'])
-    <section class="card apv" style="margin-bottom:16px">
+    <section class="card apv" style="margin-{{ $compact ? 'top' : 'bottom' }}:16px">
         <div class="card-h"><h2 class="card-t">Approval</h2>
             <span class="card-s">@if ($a['status'] === 'approved')Approved @elseif ($a['status'] === 'pending')Waiting for approval @elseif ($a['status'] === 'rejected')Rejected @elseif ($a['status'] === 'changed')Amount changed after approval @else Not sent yet @endif</span><span class="sp"></span>
             <a class="btn btn-sm" href="{{ route('approvals.index') }}" wire:navigate>All approvals</a></div>
@@ -26,14 +26,14 @@
             @endif
             @if ($a['canRequest'])
                 <div class="apv-act">
-                    @if ($a['asksNote'])<x-field label="Why should this invoice be paid although it does not match?" for="apvNote"><textarea id="apvNote" class="input" rows="2" wire:model="approvalNote" maxlength="500"></textarea></x-field>
-                    @else<x-field label="Note for the approvers" for="apvNote" :opt="true"><input id="apvNote" class="input" wire:model="approvalNote" maxlength="500"></x-field>@endif
-                    <div class="row" style="justify-content:flex-end"><button type="button" class="btn btn-p" wire:click="requestApproval" wire:loading.attr="disabled"><x-icon name="send" />{{ $a['steps']->isEmpty() ? 'Send for approval' : 'Send for approval again' }}</button></div>
+                    @if ($a['asksNote'])<x-field label="Why should this invoice be paid although it does not match?" for="apvNote{{ $doc->getKey() }}"><textarea id="apvNote{{ $doc->getKey() }}" class="input" rows="2" wire:model="approvalNote" maxlength="500"></textarea></x-field>
+                    @else<x-field label="Note for the approvers" for="apvNote{{ $doc->getKey() }}" :opt="true"><input id="apvNote{{ $doc->getKey() }}" class="input" wire:model="approvalNote" maxlength="500"></x-field>@endif
+                    <div class="row" style="justify-content:flex-end"><button type="button" class="btn btn-p" wire:click="{{ $request }}" wire:loading.attr="disabled"><x-icon name="send" />{{ $a['steps']->isEmpty() ? 'Send for approval' : 'Send for approval again' }}</button></div>
                 </div>
             @elseif ($a['canDecide'])
                 <div class="apv-act">
-                    <x-field label="Comment" for="apvNote" help="Needed when you reject."><input id="apvNote" class="input" wire:model="approvalNote" maxlength="500"></x-field>
-                    <div class="row" style="justify-content:flex-end"><button type="button" class="btn btn-d" wire:click="decideApproval(false)" wire:loading.attr="disabled">Reject</button><button type="button" class="btn btn-p" wire:click="decideApproval(true)" wire:loading.attr="disabled"><x-icon name="check" />Approve</button></div>
+                    <x-field label="Comment" for="apvNote{{ $doc->getKey() }}" help="Needed when you reject."><input id="apvNote{{ $doc->getKey() }}" class="input" wire:model="approvalNote" maxlength="500"></x-field>
+                    <div class="row" style="justify-content:flex-end"><button type="button" class="btn btn-d" wire:click="{{ $reject }}" wire:loading.attr="disabled">Reject</button><button type="button" class="btn btn-p" wire:click="{{ $approve }}" wire:loading.attr="disabled"><x-icon name="check" />Approve</button></div>
                 </div>
             @endif
         </div>
