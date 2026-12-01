@@ -173,6 +173,7 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     // ---- Part 4 ----
     Route::view('/privacy', 'pages.privacy')->name('privacy');
     Route::get('/handbook', Livewire\Handbook::class)->name('handbook');
+    Route::get('/ask', Livewire\Ask::class)->name('ask');
     Route::get('/rfqs/{number}/scenarios', Livewire\Rfqs\Scenarios::class)->middleware('perm:quotes,V')->name('rfqs.scenarios');
     Route::get('/monitoring', Livewire\Monitoring::class)->middleware('perm:reports,V')->defaults('page', 'monitoring')->name('monitoring.index');
     Route::get('/sla', Livewire\Monitoring::class)->middleware('perm:reports,V')->defaults('page', 'sla')->name('sla.index');

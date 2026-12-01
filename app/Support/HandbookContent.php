@@ -1044,6 +1044,60 @@ final class HandbookContent
     /** Common questions. "process" shows the question on that process page too. */
     public const FAQ = [
         [
+            'q' => 'How do I change a contract that is already active?',
+            'roles' => ['admin', 'buyer'],
+            'a' => 'Open the contract, tab Amendments, and choose Amend contract. Enter only what changes: the end date, the ceiling, the payment terms or prices. Put the amendment in force; the contract gets a new version and keeps the old values.',
+            'process' => 'approval',
+        ],
+        [
+            'q' => 'What is a credit note and when do I use one?',
+            'roles' => ['admin', 'buyer', 'supplier'],
+            'a' => 'A credit note corrects an invoice that is too high: goods were returned or the price was wrong. Open Service acceptance, tab Credit notes, choose the invoice and the quantity or price to credit. It lowers the amount left to pay.',
+            'process' => null,
+        ],
+        [
+            'q' => 'How do I add a new user or change what a role may do?',
+            'roles' => ['admin'],
+            'a' => 'Open Users & roles. Add the person with a role, or open the Roles & permissions tab and tick what each role may view, create, edit and approve.',
+            'process' => null,
+        ],
+        [
+            'q' => 'How do I confirm a signed contract in the application?',
+            'roles' => ['admin', 'buyer', 'supplier'],
+            'a' => 'Open the contract, tab Documents. On a signed copy or an annex choose Confirm and enter your password. Your name, the time and the fingerprint of the file are recorded. It is not a qualified electronic signature.',
+            'process' => null,
+        ],
+        [
+            'q' => 'How do I get the text of a contract from a template?',
+            'roles' => ['admin', 'buyer'],
+            'a' => 'On a draft contract choose Use a template, pick the template and check the preview. The text goes into the terms. Clauses and templates are kept on the Contract documents page.',
+            'process' => null,
+        ],
+        [
+            'q' => 'An order, contract or invoice says it needs approval. What now?',
+            'roles' => ['admin', 'buyer'],
+            'a' => 'Choose Send for approval on the document. The approvers are told. When every step is approved you can issue the order, activate the contract or approve the invoice. The rules are on the Approvals page.',
+            'process' => 'approval',
+        ],
+        [
+            'q' => 'How do I connect the accounting system?',
+            'roles' => ['admin'],
+            'a' => 'Open Integrations and make an API key. The accounting system reads approved invoices and orders with it and reports back when an invoice is booked or paid. Webhooks tell it at once when something happens.',
+            'process' => null,
+        ],
+        [
+            'q' => 'How do I count the stock in a warehouse?',
+            'roles' => ['admin', 'seller'],
+            'a' => 'Open Stock control, tab Stock counts, choose the warehouse and start a count. Type what is on the shelf and post it. Every difference becomes a movement in the history.',
+            'process' => 'stock',
+        ],
+        [
+            'q' => 'Can I ask a question instead of reading the handbook?',
+            'roles' => ['admin', 'buyer', 'supplier', 'seller', 'market_worker', 'supplier_worker'],
+            'a' => 'Yes. Open Ask 48Source from the top bar and type your question in English, Azerbaijani or Russian. It answers from this handbook and from the records you can see.',
+            'process' => null,
+        ],
+        [
             'q' => 'I cannot see a page that a colleague has.',
             'roles' => ['admin', 'buyer', 'supplier', 'seller', 'market_worker', 'supplier_worker'],
             'a' => 'The menu depends on your role and on what the administrator allows that role to view. Ask your administrator to check Users & roles.',
@@ -1137,6 +1191,14 @@ final class HandbookContent
 
     /** Words used in the application. */
     public const GLOSSARY = [
+        ['Amendment', 'A recorded change to an active contract: a new end date, ceiling, payment terms or prices. The contract keeps its earlier versions.'],
+        ['Credit note', 'A document that lowers an invoice, for returned goods or a wrong price.'],
+        ['Service act', 'Proof that a service was done. The buyer accepts it instead of a goods receipt.'],
+        ['Approval rule', 'Says which document, from which amount, needs whose approval before it goes out.'],
+        ['Stand-in', 'A person who approves for someone who is away.'],
+        ['Stock count', 'Counting what is on the shelf and posting the differences to the system.'],
+        ['Webhook', 'A message 48Source sends to another system at the moment something happens.'],
+        ['API key', 'A secret that lets another system read documents from 48Source.'],
         ['RFQ', 'Request for quotation. You ask several suppliers for prices on the same list of items.'],
         ['RFI', 'Request for information. Questions to suppliers before prices are asked.'],
         ['Requisition', 'An internal request to buy something, approved before a request goes to suppliers.'],

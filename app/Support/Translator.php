@@ -112,6 +112,8 @@ class Translator
             return [];
         }
         $values = [];
+        // Text that is shown exactly as it was written is not interface text.
+        $html = (string) preg_replace('~<asis-48\b[^>]*>.*?</asis-48>~is', '', $html);
         $knownTranslations = array_fill_keys(self::dictionary($locale), true);
         preg_match_all('~(?<=>)([^<>]+)(?=<)|(?:placeholder|title|aria-label|data-tip|data-tour|data-empty)="([^"]+)"~u', $html, $matches, PREG_SET_ORDER);
         foreach ($matches as $match) {
@@ -136,7 +138,7 @@ class Translator
 
         // Script, style and typed text are set aside so they are never touched.
         $kept = [];
-        $html = (string) preg_replace_callback('~<(script|style|pre|code)\b[^>]*>.*?</\1>~is', function ($m) use (&$kept) {
+        $html = (string) preg_replace_callback('~<(script|style|pre|code|asis-48)\b[^>]*>.*?</\1>~is', function ($m) use (&$kept) {
             $kept[] = $m[0];
 
             return "\x02".(count($kept) - 1)."\x03";

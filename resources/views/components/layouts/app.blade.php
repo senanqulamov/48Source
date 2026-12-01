@@ -57,12 +57,14 @@
                         @endforeach
                     </div>
                 </div>
+                <a class="icon-btn" href="{{ route('ask') }}" wire:navigate aria-label="{{ __('Ask 48Source') }}" title="{{ __('Ask 48Source') }}"><x-icon name="star" :size="17" /></a>
                 <div class="acct-wrap hide-sm" x-data="pop({ inline: true })">
                     <button type="button" class="icon-btn" x-on:click="toggle($el)" aria-label="{{ __('Help') }}" :aria-expanded="open" title="{{ __('Help') }}"><x-icon name="info" :size="17" /></button>
                     <div class="pop acct-pop" role="menu" x-ref="p" x-show="open" x-cloak x-transition.opacity style="width:270px">
                         <div class="pop-h">{{ __('Help') }}</div>
                         <button type="button" class="pop-i" x-on:click="open = false; ui48.tour()"><x-icon name="pin" /><span style="flex:1"><b style="display:block">{{ __('Take the tour') }}</b><span class="faint xs">{{ __('Visit every page of your workspace') }}</span></span></button>
                         <button type="button" class="pop-i" x-on:click="open = false; ui48.shortcuts()"><x-icon name="sliders" /><span style="flex:1">{{ __('Keyboard shortcuts') }}</span><span class="k"><kbd>?</kbd></span></button>
+                        <a class="pop-i" href="{{ route('ask') }}" wire:navigate><x-icon name="star" /><span style="flex:1"><b style="display:block">{{ __('Ask 48Source') }}</b><span class="faint xs">{{ __('Ask a question in your own words') }}</span></span></a>
                         <a class="pop-i" href="{{ route('handbook') }}" wire:navigate><x-icon name="file" /><span style="flex:1"><b style="display:block">{{ __('Handbook') }}</b><span class="faint xs">{{ __('Every process and page, explained') }}</span></span></a>
                         <a class="pop-i" href="{{ route('privacy') }}" wire:navigate><x-icon name="shield" />{{ __('Privacy and your data') }}</a>
                         @if ($u->allowed('system'))<a class="pop-i" href="{{ route('system.index') }}" wire:navigate><x-icon name="server" />{{ __('System status') }}</a>@endif
