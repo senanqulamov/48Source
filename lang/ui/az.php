@@ -3311,4 +3311,11 @@ return [
     'Products with stock' => 'Ehtiyatı olan məhsullar',
     'Waiting now' => 'Hazırda gözləyir',
     'Related' => 'Əlaqəli',
+    'This step is done by: :who.' => 'Bu addımı icra edən: :who.',
+    'What comes after it' => 'Bundan sonra nə gəlir',
+    'That was the last step.' => 'Bu, sonuncu addım idi.',
+    'Records you can see: :n. The newest are below.' => 'Görə bildiyiniz qeydlər: :n. Ən yeniləri aşağıdadır.',
+    'There are none.' => 'Heç biri yoxdur.',
+    'Here is how' => 'Bunu belə etmək olar',
+    'Part of: :name' => 'Prosesin hissəsi: :name',
 ];

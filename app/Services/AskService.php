@@ -35,6 +35,7 @@ class AskService
 
     /** Everyday words people use for the application's own terms. Folded. */
     private const ALSO = [
+        'rfq' => 'request quotation sorgu запрос', 'rfqs' => 'request quotation sorgu запрос', 'buy' => 'buying marketplace', 'purchase' => 'buying order', 'make' => 'create', 'raise' => 'create', 'prepare' => 'create', 'start' => 'create', 'new' => 'create', 'cancel' => 'cancel stop', 'pay' => 'paid payment', 'receive' => 'receipt', 'yaratmaq' => 'yaradin yeni', 'yaradim' => 'yaradin', 'yarat' => 'yaradin', 'yeni' => 'yaradin', 'duzeltmek' => 'yaradin', 'acmaq' => 'acin', 'gondermek' => 'gonderin', 'elave' => 'elave edin', 'tesdiqlemek' => 'tesdiqleyin', 'новый' => 'создайте', 'новую' => 'создайте', 'сделать' => 'создайте', 'оформить' => 'создайте', 'завести' => 'создайте добавьте',
         'po' => 'purchase order', 'pos' => 'purchase order', 'tender' => 'request quotation rfq sorgu запрос', 'tenders' => 'request quotation rfq', 'bid' => 'quotation', 'bids' => 'quotation', 'offer' => 'quotation', 'bill' => 'invoice', 'bills' => 'invoice',
         'vendor' => 'supplier', 'vendors' => 'supplier', 'pr' => 'requisition', 'signature' => 'confirm signed', 'sign' => 'confirm signed', 'login' => 'sign in password', 'vat' => 'tax', 'warehouse' => 'stock warehouse', 'inventory' => 'stock',
         'zakaz' => 'sifaris', 'faktura' => 'hesab-faktura hesab faktura', 'anbar' => 'ehtiyat anbar', 'kontrakt' => 'muqavile', 'parol' => 'parol sifre', 'sifre' => 'parol', 'tesdiq' => 'tesdiq tesdiqle', 'edv' => 'vergi edv',
@@ -51,7 +52,20 @@ class AskService
         'market' => [MarketOrder::class, 'market.orders.show', 'market.orders.index', 'marketplace', 'Marketplace order', []],
     ];
 
+    /** Pages where something new is started, with the page that starts it: page id => [route, module, label]. */
+    private const CREATE = [
+        'rfqs' => ['rfqs.create', 'rfqs', 'New RFQ'],
+        'requisitions' => ['requisitions.create', 'requisitions', 'New requisition'],
+        'contracts' => ['contracts.create', 'contracts', 'New contract'],
+    ];
+
+    /** The main chain of buying wins a near tie against the side processes. */
+    private const MAIN = ['rfq' => 1.2, 'order' => 1.15, 'requisition' => 1.1, 'invoice' => 1.1, 'contract' => 1.05, 'rfi' => 0.85, 'field' => 0.85];
+
     private static array $index = [];
+
+    /** The question being answered, for the parts of an answer that depend on its wording. */
+    private string $asking = '';
 
     /* ---------- language ---------- */
 
@@ -81,6 +95,10 @@ class AskService
         // "orders" and "order" are one topic.
         if (mb_strlen($word) > 3 && str_ends_with($word, 's') && ! str_ends_with($word, 'ss') && preg_match('~^[a-z]+$~', $word)) {
             $word = substr($word, 0, -1);
+        }
+        // "buying" and "buy", "creating" and "create".
+        if (strlen($word) > 5 && str_ends_with($word, 'ing') && preg_match('~^[a-z]+$~', $word)) {
+            $word = substr($word, 0, -3);
         }
 
         return mb_strlen($word) > 5 ? mb_substr($word, 0, 5) : $word;
@@ -142,9 +160,20 @@ class AskService
         $topics = [];
         foreach ($book['processes'] as $p) {
             $topics['process:'.$p['id']] = ['kind' => 'process', 'title' => $p['name'], 'body' => $p['sum'].' '.implode(' ', array_column($p['steps'], 'text')).' '.implode(' ', $p['notes']), 'data' => $p];
+            // Every step is a topic of its own: "how do I record a receipt" is answered by that step, not by the whole chain.
+            foreach ($p['steps'] as $i => $step) {
+                $topics['step:'.$p['id'].':'.$i] = ['kind' => 'step', 'title' => $step['text'], 'body' => $p['name'], 'data' => ['proc' => $p, 'i' => $i]];
+            }
+            foreach ($p['notes'] as $i => $note) {
+                $topics['tip:'.$p['id'].':'.$i] = ['kind' => 'tip', 'title' => $note, 'body' => $p['name'], 'data' => ['proc' => $p, 'text' => $note]];
+            }
         }
         foreach ($book['pages'] as $p) {
             $topics['page:'.$p['id']] = ['kind' => 'page', 'title' => $p['label'] === $p['name'] ? $p['name'] : $p['label'].' '.$p['name'], 'body' => $p['what'].' '.implode(' ', $p['can']).' '.$p['tip'], 'data' => $p];
+            // Each thing a page lets you do is a topic too: "add a product" is one line of the Products page.
+            foreach ($p['can'] as $i => $can) {
+                $topics['can:'.$p['id'].':'.$i] = ['kind' => 'can', 'title' => $can, 'body' => $p['name'], 'data' => ['page' => $p, 'text' => $can]];
+            }
         }
         foreach ($book['faq'] as $i => $f) {
             $topics['faq:'.$i] = ['kind' => 'faq', 'title' => $f['q'], 'body' => $f['a'], 'data' => $f];
@@ -174,6 +203,8 @@ class AskService
         foreach ($this->topics($user) as $id => $t) {
             $title = match ($t['kind']) {
                 'process' => $tr($t['data']['name']),
+                'step' => $tr($t['data']['proc']['steps'][$t['data']['i']]['text']),
+                'tip', 'can' => $tr($t['data']['text']),
                 'page' => $tr($t['data']['label']).' '.$tr($t['data']['name']),
                 'faq' => $tr($t['data']['q']),
                 'status' => $tr($t['data']['status']).' '.$tr($t['data']['record']),
@@ -182,6 +213,8 @@ class AskService
             };
             $body = match ($t['kind']) {
                 'process' => $tr($t['data']['sum']).' '.implode(' ', array_map(fn ($s) => $tr($s['text']), $t['data']['steps'])).' '.implode(' ', array_map($tr, $t['data']['notes'])),
+                'step', 'tip' => $tr($t['data']['proc']['name']),
+                'can' => $tr($t['data']['page']['name']).' '.$tr($t['data']['page']['label']),
                 'page' => $tr($t['data']['what']).' '.implode(' ', array_map($tr, $t['data']['can'])).' '.$tr($t['data']['tip']),
                 'faq' => $tr($t['data']['a']),
                 'status' => $tr($t['data']['means']).' '.$tr('Status'),
@@ -191,6 +224,8 @@ class AskService
             $show = match ($t['kind']) {
                 'page' => $tr($t['data']['label']),
                 'status' => $tr($t['data']['record']).' - '.$tr($t['data']['status']),
+                'step', 'tip' => $tr($t['data']['proc']['name']),
+                'can' => $tr($t['data']['page']['label']),
                 default => $title,
             };
             $docs[$id] = ['kind' => $t['kind'], 'title' => $title, 'show' => $show, 'body' => $body, 'data' => $t['data']];
@@ -204,7 +239,7 @@ class AskService
         $df = [];
         foreach ($docs as $id => $d) {
             $titleStems = self::stems($d['title'], $lang);
-            $tf = array_count_values(array_merge($titleStems, $titleStems, $titleStems, self::stems($d['body'], $lang)));
+            $tf = array_count_values(in_array($d['kind'], ['step', 'tip', 'can'], true) ? array_merge($titleStems, self::stems($d['body'], $lang)) : array_merge($titleStems, $titleStems, $titleStems, self::stems($d['body'], $lang)));
             $docs[$id]['tf'] = $tf;
             $docs[$id]['len'] = array_sum($tf);
             $docs[$id]['head'] = array_flip($titleStems);
@@ -225,58 +260,126 @@ class AskService
     public function search(User $user, string $question, string $lang): array
     {
         $ix = $this->index($user, $lang);
-        $extra = '';
+        $stop = array_flip(array_merge(...array_values(self::STOP)));
+        // Each word of the question with the other words that mean the same here.
+        $groups = [];
         foreach (self::words($question) as $w) {
-            $extra .= ' '.(self::ALSO[$w] ?? '');
+            if (isset($stop[$w])) {
+                continue;
+            }
+            $own = self::stem($w);
+            // A slip of one letter ("invoce") still finds the word the handbook uses.
+            if (! isset($ix['df'][$own]) && ! isset(self::ALSO[$w]) && preg_match('~^[a-z]{4,14}$~', $w)) {
+                $own = $this->nearest($w, $ix['df']) ?? $own;
+            }
+            $groups[$own] = array_values(array_unique(array_merge($groups[$own] ?? [], array_diff(self::stems(self::ALSO[$w] ?? '', $lang), [$own]))));
         }
-        $query = array_values(array_unique(self::stems($question, $lang)));
-        $more = array_values(array_diff(array_unique(self::stems($extra, $lang)), $query));
-        if (! $query) {
+        if (! $groups) {
             return [];
         }
+        $acting = $this->acting($question);
         $folded = self::plain($question);
-        $bias = ['process' => 1.0, 'page' => 1.0, 'faq' => 1.1, 'status' => 0.75, 'term' => 0.9, 'reminders' => 1.0, 'note' => 1.35];
-        if (preg_match('~ (how|nece|ne cur|как|каким образом) ~u', $folded)) {
-            $bias['process'] = 1.5;
-            $bias['faq'] = 1.0;
-            $bias['status'] = 0.3;
-            $bias['term'] = 0.5;
+        $bias = ['process' => 1.0, 'step' => 0.95, 'tip' => 0.9, 'can' => 0.85, 'page' => 1.0, 'faq' => 1.1, 'status' => 0.75, 'term' => 0.9, 'reminders' => 1.0, 'note' => 1.35];
+        if ($acting) {
+            // Somebody who wants to do something needs the step, not a description of a page.
+            $bias = ['process' => 1.2, 'step' => 1.6, 'tip' => 1.3, 'can' => 1.15, 'page' => 0.6, 'faq' => 1.1, 'status' => 0.3, 'term' => 0.4, 'reminders' => 0.8, 'note' => 1.5];
+        }
+        if (preg_match('~ (work|works|working|overview|explain|isleyir|islemir|izah|работает|работают|объясни) ~u', $folded)) {
+            // "How do approvals work?" asks for the whole process, not one step of it.
+            $bias['process'] = 1.9;
+            $bias['step'] = $bias['can'] = 0.8;
         }
         if (preg_match('~ (what is|what does|what are|mean|means|status|statusu|nedir|ne demekdir|что такое|что значит|означает|статус) ~u', $folded)) {
             $bias['term'] = $bias['status'] = 1.4;
+            $bias['step'] = $bias['tip'] = $bias['can'] = 0.7;
         }
-        if (preg_match('~ (where|harada|hardan|hansi sehife|где|на какой странице) ~u', $folded)) {
+        if (preg_match('~ (where|harada|hardan|hansi sehife|где|на какой странице) ~u', $folded) && ! $acting) {
             $bias['page'] = 1.35;
         }
         $idf = fn (string $stem) => log(1 + ($ix['n'] - ($ix['df'][$stem] ?? 0) + 0.5) / (($ix['df'][$stem] ?? 0) + 0.5));
         // A word the handbook does not know counts half: it lowers the certainty without ruling an answer out.
-        $total = array_sum(array_map(fn ($stem) => $idf($stem) * (isset($ix['df'][$stem]) ? 1 : 0.5), $query));
+        $weight = fn (string $own, array $also) => isset($ix['df'][$own]) ? $idf($own) : ($also ? max(array_map($idf, $also)) : $idf($own) * 0.5);
+        $total = 0.0;
+        foreach ($groups as $own => $also) {
+            $total += $weight((string) $own, $also);
+        }
         $found = [];
         foreach ($ix['docs'] as $id => $d) {
             $score = 0.0;
             $cover = 0.0;
-            foreach ([[$query, 1.0], [$more, 0.6]] as [$stems, $weight]) {
-                foreach ($stems as $stem) {
-                    $tf = $d['tf'][$stem] ?? 0;
-                    if (! $tf) {
-                        continue;
-                    }
-                    $score += $weight * $idf($stem) * ($tf * 2.2) / ($tf + 1.2 * (0.25 + 0.75 * $d['len'] / max(1, $ix['avg'])));
-                    if ($weight === 1.0) {
-                        $cover += $idf($stem);
+            $inTitle = 0;
+            foreach ($groups as $own => $also) {
+                $own = (string) $own;
+                $hit = false;
+                foreach ([[[$own], 1.0], [$also, 0.8]] as [$stems, $w]) {
+                    foreach ($stems as $stem) {
+                        $tf = $d['tf'][$stem] ?? 0;
+                        if (! $tf) {
+                            continue;
+                        }
+                        $score += $w * $idf($stem) * ($tf * 2.2) / ($tf + 1.2 * (0.25 + 0.75 * $d['len'] / max(1, $ix['avg'])));
+                        $inTitle += ! $hit && isset($d['head'][$stem]) ? 1 : 0;
+                        $hit = true;
                     }
                 }
+                $cover += $hit ? $weight($own, $also) : 0;
             }
             if ($score > 0) {
                 // A title that says what was asked is the strongest sign.
-                $inTitle = count(array_intersect_key(array_flip($query), $d['head']));
-                $head = max($inTitle / max(1, count($d['head'])), $inTitle / count($query));
-                $found[] = ['id' => $id, 'score' => $score * $bias[$d['kind']] * (1 + 0.8 * $head), 'cover' => $total > 0 ? $cover / $total : 0.0];
+                $head = max($inTitle / max(1, count($d['head'])), $inTitle / count($groups));
+                $rank = in_array($d['kind'], ['step', 'tip', 'process'], true) ? (self::MAIN[$d['data']['proc']['id'] ?? $d['data']['id'] ?? ''] ?? 1.0) : 1.0;
+                // Somebody who wants to do something is asking about their own part, not about what the other side does.
+                if ($acting && $d['kind'] === 'step' && ! $d['data']['proc']['steps'][$d['data']['i']]['mine']) {
+                    $rank *= 0.65;
+                }
+                $found[] = ['id' => $id, 'score' => $score * $bias[$d['kind']] * $rank * (1 + 0.8 * $head), 'cover' => $total > 0 ? $cover / $total : 0.0];
             }
         }
         usort($found, fn ($a, $b) => $b['score'] <=> $a['score']);
 
-        return array_slice($found, 0, 6);
+        return array_slice($found, 0, 8);
+    }
+
+    /** The known word one typing slip away: a letter missing, doubled, swapped or wrong. */
+    private function nearest(string $word, array $known): ?string
+    {
+        $best = null;
+        $n = strlen($word);
+        $try = function (string $variant) use (&$best, $known) {
+            $stem = self::stem($variant);
+            if (isset($known[$stem]) && ($best === null || $known[$stem] > $known[$best])) {
+                $best = $stem;
+            }
+        };
+        for ($i = 0; $i <= $n; $i++) {
+            if ($i < $n) {
+                $try(substr($word, 0, $i).substr($word, $i + 1));
+            }
+            if ($i < $n - 1) {
+                $try(substr($word, 0, $i).$word[$i + 1].$word[$i].substr($word, $i + 2));
+            }
+            foreach (range('a', 'z') as $c) {
+                $try(substr($word, 0, $i).$c.substr($word, $i));
+                if ($i < $n) {
+                    $try(substr($word, 0, $i).$c.substr($word, $i + 1));
+                }
+            }
+        }
+
+        return $best;
+    }
+
+    /** Whether the person wants to do something: "how do I", "I want to", "create an RFQ". */
+    private function acting(string $question): bool
+    {
+        $q = self::plain($question);
+        if (preg_match('~ (how|want|wanna|need|would like|can i|could i|may i|where do i|help me|let me|trying to|nece|ne cur|isteyirem|istiyirem|isterdim|lazimdir|ede bilerem|etmek olar|как|каким образом|хочу|хотел|нужно|надо|можно ли|помоги|мне нужно) ~u', $q)) {
+            return true;
+        }
+        // A bare command: "create rfq", "new requisition", "yeni sorğu", "создать заказ".
+        $first = self::words($question)[0] ?? '';
+
+        return in_array(self::stem($first), ['creat', 'new', 'add', 'make', 'send', 'submi', 'appro', 'cance', 'invit', 'award', 'recei', 'issue', 'open', 'close', 'uploa', 'expor', 'impor', 'pay', 'rejec', 'delet', 'edit', 'chang', 'recor', 'compa', 'yeni', 'yarat', 'yarad', 'gonde', 'tesdi', 'legv', 'devet', 'elave', 'созда', 'новый', 'новая', 'добав', 'отпра', 'утвер', 'отмен', 'пригл', 'загру'], true);
     }
 
     /* ---------- answers ---------- */
@@ -304,8 +407,10 @@ class AskService
     public function answer(User $user, string $question): array
     {
         $lang = $this->language($question, (string) ($user->locale ?: 'en'));
+        $this->asking = $question;
 
-        return $this->record($user, $question, $lang) ?? $this->talk($user, $question, $lang) ?? $this->waiting($user, $question, $lang) ?? $this->count($user, $question, $lang) ?? $this->fromHandbook($user, $question, $lang);
+        return $this->record($user, $question, $lang) ?? $this->talk($user, $question, $lang) ?? $this->followUp($user, $question, $lang) ?? $this->waiting($user, $question, $lang)
+            ?? $this->count($user, $question, $lang) ?? $this->listing($user, $question, $lang) ?? $this->fromHandbook($user, $question, $lang);
     }
 
     /** "What can I do on this page?", asked from the panel on any page. */
@@ -466,6 +571,74 @@ class AskService
         return $rows;
     }
 
+    /** "And then?" after an answer about a step: the next step of the same process. */
+    private function followUp(User $user, string $question, string $lang): ?array
+    {
+        if (count(self::words($question)) > 4 || ! preg_match('~ (next|then|and then|what next|after that|what then|sonra|novbeti|daha sonra|bes sonra|дальше|что дальше|потом|затем|а потом) ~u', self::plain($question))) {
+            return null;
+        }
+        $last = AssistantMessage::where('user_id', $user->id)->where('created_at', '>=', now()->subMinutes(30))->latest('id')->first();
+        $ctx = $last?->answer['ctx'] ?? null;
+        $docs = $this->index($user, $lang)['docs'];
+        if (! $ctx || ! isset($docs['process:'.$ctx['proc']])) {
+            return null;
+        }
+        $id = 'step:'.$ctx['proc'].':'.($ctx['i'] + 1);
+        if (! isset($docs[$id])) {
+            $a = $this->blank($lang, 'talk', $this->say('That was the last step.', $lang));
+            $a['more'][] = $docs['process:'.$ctx['proc']]['show'];
+
+            return $a;
+        }
+
+        return $this->compose($user, $id, $docs[$id], $lang);
+    }
+
+    /** "Show my open RFQs": the newest records of a kind, with links. */
+    private function listing(User $user, string $question, string $lang): ?array
+    {
+        $q = self::plain($question);
+        if ($this->acting($question) || ! preg_match('~ (show|list|which|latest|recent|newest|last|my|open|goster|siyahi|hansi|son|menim|покажи|показать|список|какие|последние|мои) ~u', $q)) {
+            return null;
+        }
+        $stems = array_map(self::stem(...), self::words($question));
+        foreach (self::TYPES as $type => [$model, $show, $list, $module, $label, $words]) {
+            if (! $words || ! array_intersect($stems, $words) || ! $user->allowed($module)) {
+                continue;
+            }
+            $status = $this->statusIn($model, $stems, $lang);
+            $query = $model::visibleTo($user)->when($status, fn ($w) => $w->where('status', $status));
+            $n = (clone $query)->count();
+            $a = $this->blank($lang, 'list', $this->say($label, $lang).($status ? ' - '.$this->say($model::STATUSES[$status], $lang) : ''));
+            $a['topic'] = $type;
+            $a['text'][] = $n ? $this->say('Records you can see: :n. The newest are below.', $lang, [':n' => $n]) : $this->say('There are none.', $lang);
+            foreach ($query->latest('id')->limit(6)->get() as $row) {
+                $a['links'][] = [$row->number.' - '.$this->say($model::STATUSES[$row->status] ?? $row->status, $lang), route($show, ['number' => $row->number])];
+            }
+            $a['links'][] = [$this->say('Open the list', $lang), route($list, $status ? ['status' => $status] : [])];
+
+            return $a;
+        }
+
+        return null;
+    }
+
+    /** The status of a record type named in a question, in English or in the language of the question. */
+    private function statusIn(string $model, array $stems, string $lang): ?string
+    {
+        $status = null;
+        foreach ($model::STATUSES as $key => $name) {
+            foreach (array_unique([self::fold($name), self::fold($this->say($name, $lang))]) as $phrase) {
+                $need = array_map(self::stem(...), self::words($phrase));
+                if ($need && ! array_diff($need, $stems)) {
+                    $status = $key;
+                }
+            }
+        }
+
+        return $status;
+    }
+
     /** "What is waiting for me?" */
     private function waiting(User $user, string $question, string $lang): ?array
     {
@@ -498,15 +671,7 @@ class AskService
             if (! $words || ! array_intersect($stems, $words) || ! $user->allowed($module)) {
                 continue;
             }
-            $status = null;
-            foreach ($model::STATUSES as $key => $name) {
-                foreach (array_unique([self::fold($name), self::fold($this->say($name, $lang))]) as $phrase) {
-                    $need = array_map(self::stem(...), self::words($phrase));
-                    if ($need && ! array_diff($need, $stems)) {
-                        $status = $key;
-                    }
-                }
-            }
+            $status = $this->statusIn($model, $stems, $lang);
             $query = $model::visibleTo($user);
             $n = $status ? (clone $query)->where('status', $status)->count() : $query->count();
             $a = $this->blank($lang, 'count', $this->say($label, $lang).($status ? ' - '.$this->say($model::STATUSES[$status], $lang) : ''));
@@ -537,7 +702,7 @@ class AskService
         foreach (array_unique([$lang, ...self::LANGS]) as $try) {
             $found = $this->search($user, $question, $try);
             $top = $found[0] ?? null;
-            $ok = $top && $top['cover'] >= 0.5 && $top['score'] >= 1.2;
+            $ok = $top && $top['cover'] >= ($try === $lang ? 0.5 : 0.8) && $top['score'] >= 1.2;
             // The language of the question wins a near tie.
             $value = $top ? $top['cover'] * $top['score'] * ($try === $lang ? 1.2 : 1.0) * ($ok ? 1 : 0.1) : -1.0;
             if ($try === $lang || $value > $rank) {
@@ -592,7 +757,52 @@ class AskService
                 }
                 $a['points'] = array_map(fn ($n) => $this->say($n, $lang), $d['notes']);
                 break;
+            case 'step':
+                $proc = $d['proc'];
+                $step = $proc['steps'][$d['i']];
+                $a['title'] = $this->say('Here is how', $lang);
+                $a['from'] = $this->say('Part of: :name', $lang, [':name' => $this->say($proc['name'], $lang)]);
+                $a['text'][] = $this->say($step['text'], $lang);
+                if (! $step['mine']) {
+                    $a['text'][] = $this->say('This step is done by: :who.', $lang, [':who' => $this->say(Handbook::ACTORS[$step['who']][1] ?? $step['who'], $lang)]);
+                }
+                foreach (array_slice($proc['steps'], $d['i'] + 1, 3) as $s) {
+                    $a['steps'][] = ['who' => $this->say(Handbook::ACTORS[$s['who']][1] ?? $s['who'], $lang), 'text' => $this->say($s['text'], $lang), 'mine' => (bool) $s['mine']];
+                }
+                $a['stepsLabel'] = $a['steps'] ? $this->say('What comes after it', $lang) : null;
+                $a['ctx'] = ['proc' => $proc['id'], 'i' => $d['i']];
+                if ($link = $this->startLink($user, $step['page'], $lang)) {
+                    $a['links'][] = $link;
+                }
+                $url = $pages[$step['page']]['url'] ?? null;
+                if ($url && $step['mine']) {
+                    $a['links'][] = [$this->say('Open :name', $lang, [':name' => $this->say($pages[$step['page']]['label'], $lang)]), $url];
+                }
+                $a['more'][] = $this->say($proc['name'], $lang);
+                break;
+            case 'tip':
+                $a['title'] = $this->say($d['proc']['name'], $lang);
+                $a['text'][] = $this->say($d['text'], $lang);
+                $a['more'][] = $this->say($d['proc']['name'], $lang);
+                break;
+            case 'can':
+                $page = $d['page'];
+                $a['title'] = $this->say($page['label'], $lang);
+                $a['text'][] = $this->say($d['text'], $lang);
+                $a['text'][] = $this->say($page['what'], $lang);
+                $a['points'] = array_values(array_map(fn ($c) => $this->say($c, $lang), array_filter($page['can'], fn ($c) => $c !== $d['text'])));
+                $a['stepsLabel'] = null;
+                if ($link = $this->startLink($user, $page['id'], $lang)) {
+                    $a['links'][] = $link;
+                }
+                if ($page['url']) {
+                    $a['links'][] = [$this->say('Open :name', $lang, [':name' => $this->say($page['label'], $lang)]), $page['url']];
+                }
+                break;
             case 'page':
+                if ($link = $this->startLink($user, $d['id'], $lang)) {
+                    $a['links'][] = $link;
+                }
                 $a['title'] = $this->say($d['label'], $lang);
                 $a['text'][] = $this->say($d['what'], $lang);
                 $a['points'] = array_map(fn ($c) => $this->say($c, $lang), $d['can']);
@@ -630,6 +840,15 @@ class AskService
         $a['links'][] = [$this->say('Open the handbook', $lang), route('handbook')];
 
         return $a;
+    }
+
+    /** A button that starts the thing asked about ("New RFQ"), when the question is about making one and the person may. */
+    private function startLink(User $user, string $page, string $lang): ?array
+    {
+        [$route, $module, $label] = self::CREATE[$page] ?? [null, null, null];
+        $making = (bool) preg_match('~ (create|creating|new|make|add|start|raise|prepare|yarat\w*|yarad\w*|yeni|duzelt\w*|созда\w*|нов\w*|сдела\w*|оформ\w*|завест\w*) ~u', self::plain($this->asking));
+
+        return $route && $making && $user->allowed($module, 'C') && Route::has($route) ? [$this->say($label, $lang), route($route), 'start'] : null;
     }
 
     /* ---------- teaching ---------- */

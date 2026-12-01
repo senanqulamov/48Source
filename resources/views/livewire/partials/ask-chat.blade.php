@@ -9,10 +9,11 @@
                         <div class="ask-a" wire:key="a-{{ $m->id }}">
                             <asis-48>
                                 @if ($a['title'] !== '')<h3 class="ask-t">{{ $a['title'] }}</h3>@endif
+                                @if (! empty($a['from']))<div class="faint xs ask-from">{{ $a['from'] }}</div>@endif
                                 @foreach ($a['text'] as $t)<p>{{ $t }}</p>@endforeach
-                                @if ($a['steps'])<ol class="ask-steps">@foreach ($a['steps'] as $s)<li @class(['mine' => $s['mine']])><span class="tag">{{ $s['who'] }}</span> {{ $s['text'] }}</li>@endforeach</ol>@endif
+                                @if ($a['steps'])@if (! empty($a['stepsLabel']))<h4 class="lbl ask-then">{{ $a['stepsLabel'] }}</h4>@endif<ol class="ask-steps">@foreach ($a['steps'] as $s)<li @class(['mine' => $s['mine']])><span class="tag">{{ $s['who'] }}</span> {{ $s['text'] }}</li>@endforeach</ol>@endif
                                 @if ($a['points'])<ul class="ask-points">@foreach ($a['points'] as $p)<li>{{ $p }}</li>@endforeach</ul>@endif
-                                @if ($a['links'])<div class="row wrap ask-links">@foreach ($a['links'] as [$label, $url])<a class="btn btn-sm" href="{{ $url }}" wire:navigate>{{ $label }}</a>@endforeach</div>@endif
+                                @if ($a['links'])<div class="row wrap ask-links">@foreach ($a['links'] as $link)<a @class(['btn', 'btn-sm', 'btn-p' => ($link[2] ?? '') === 'start']) href="{{ $link[1] }}" wire:navigate>@if (($link[2] ?? '') === 'start')<x-icon name="plus" :size="14" />@endif{{ $link[0] }}</a>@endforeach</div>@endif
                                 @if ($a['more'])<div class="row wrap ask-more"><span class="faint xs ask-rel">{{ \App\Support\Translator::text('Related', $a['lang']) }}</span>@foreach ($a['more'] as $more)<button type="button" class="chip" wire:click="pick(@js($more))">{{ $more }}</button>@endforeach</div>@endif
                             </asis-48>
                             @if (! in_array($m->kind, ['talk'], true))

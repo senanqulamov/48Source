@@ -3311,4 +3311,11 @@ return [
     'Products with stock' => 'Товары с остатком',
     'Waiting now' => 'Ожидают сейчас',
     'Related' => 'По теме',
+    'This step is done by: :who.' => 'Этот шаг выполняет: :who.',
+    'What comes after it' => 'Что идёт после этого',
+    'That was the last step.' => 'Это был последний шаг.',
+    'Records you can see: :n. The newest are below.' => 'Записей, которые вы можете видеть: :n. Самые новые ниже.',
+    'There are none.' => 'Таких нет.',
+    'Here is how' => 'Вот как это сделать',
+    'Part of: :name' => 'Часть процесса: :name',
 ];

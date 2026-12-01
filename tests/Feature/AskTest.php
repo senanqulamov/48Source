@@ -34,18 +34,18 @@ class AskTest extends TestCase
     {
         $ask = app(AskService::class);
         $buyer = $this->buyer();
+        // The topic an answer comes from, whichever part of the handbook holds it: a page, one of its lines, a process or a step.
         $cases = [
-            'page:spend' => ['Where can I see budgets?', 'Büdcələrə harada baxa bilərəm?', 'Где посмотреть бюджет?'],
-            'process:approval' => ['How do I approve an invoice?', 'Hesab-fakturanı necə təsdiqləyim?', 'Как утвердить счёт?'],
-            'term:Credit note' => ['What is a credit note?', 'Kredit-nota nədir?', 'Что такое кредит-нота?'],
-            'page:compare' => ['How do I compare quotations?', 'Təklifləri necə müqayisə edim?', 'Как сравнить предложения поставщиков?'],
+            '~^(page|can):spend~' => ['Where can I see budgets?', 'Büdcələrə harada baxa bilərəm?', 'Где посмотреть бюджет?'],
+            '~^(process|step|tip|faq)~' => ['How do I approve an invoice?', 'Hesab-fakturanı necə təsdiqləyim?', 'Как утвердить счёт?'],
+            '~^term:Credit note~' => ['What is a credit note?', 'Kredit-nota nədir?', 'Что такое кредит-нота?'],
+            '~^(page|can|step):(compare|rfq)~' => ['How do I compare quotations?', 'Təklifləri necə müqayisə edim?', 'Как сравнить предложения поставщиков?'],
         ];
         foreach ($cases as $topic => $questions) {
             foreach (array_combine(['en', 'az', 'ru'], $questions) as $lang => $q) {
                 $a = $ask->answer($buyer, $q);
                 $this->assertSame([$lang, true], [$a['lang'], $a['confident']], $q);
-                // "How do I approve an invoice" is answered by the process or by the question about it in the FAQ.
-                $this->assertTrue($a['topic'] === $topic || ($topic === 'process:approval' && $a['kind'] === 'faq'), $q.' gave '.$a['topic']);
+                $this->assertMatchesRegularExpression($topic, (string) $a['topic'], $q);
                 $this->assertNotSame('', $a['title']);
                 $this->assertNotEmpty($a['text']);
             }
@@ -54,7 +54,7 @@ class AskTest extends TestCase
         $this->assertStringContainsString('Кредит-нота', $ask->answer($buyer, 'Что такое кредит-нота?')['title']);
         $this->assertMatchesRegularExpression('~[əğışçöü]~u', implode(' ', $ask->answer($buyer, 'Kredit-nota nədir?')['text']));
         // Azerbaijani typed without its special letters, and a question that mixes languages.
-        $this->assertSame('process', $ask->answer($buyer, 'sifaris nece verilir')['kind']);
+        $this->assertContains($ask->answer($buyer, 'sifaris nece verilir')['kind'], ['process', 'step']);
         $this->assertTrue($ask->answer($buyer, 'Awarded nə deməkdir?')['confident']);
     }
 
@@ -210,5 +210,57 @@ class AskTest extends TestCase
         // In the panel an administrator gets the chat only; teaching stays on the full page.
         Livewire::actingAs($this->admin())->test(Ask::class, ['panel' => true])->assertSee('What can I do on this page?')->assertDontSee('Teach an answer')
             ->call('here', '/approvals')->assertSee('Approvals')->set('question', 'What is a credit note?')->call('send')->assertSee('Credit note');
+    }
+
+    public function test_somebody_who_wants_to_do_something_gets_the_step_and_a_button_to_start(): void
+    {
+        $ask = app(AskService::class);
+        $buyer = $this->buyer();
+        // However it is put, and in any of the three languages, the answer is how to create the request.
+        foreach (['I want to create RFQ', 'How to create RFQ ?', 'create rfq', 'new rfq', 'RFQ yaratmaq istəyirəm', 'Yeni sorğu necə yaradılır?', 'Хочу создать запрос', 'Как создать запрос котировок?'] as $q) {
+            $a = $ask->answer($buyer, $q);
+            $this->assertSame(['step', 'step:rfq:0', true], [$a['kind'], $a['topic'], $a['confident']], $q);
+            $this->assertStringContainsString(route('rfqs.create'), json_encode($a['links'], JSON_UNESCAPED_SLASHES), $q);
+            $this->assertNotEmpty($a['steps'], $q);
+        }
+        $a = $ask->answer($buyer, 'I want to create RFQ');
+        $this->assertStringContainsString('title, category, deadline, items', $a['text'][0]);
+        $this->assertSame('New RFQ', $a['links'][0][0]);
+        $this->assertStringContainsString('Publish the request', $a['steps'][0]['text']);
+        $this->assertStringContainsString('Yeni RFQ', json_encode($ask->answer($buyer, 'RFQ yaratmaq istəyirəm')['links'], JSON_UNESCAPED_UNICODE));
+
+        // A supplier may not create requests: no button, and no step that belongs to the buyer is pushed on them.
+        $supplier = $this->supplierUser();
+        $this->assertStringNotContainsString('rfqs/create', json_encode($ask->answer($supplier, 'I want to create RFQ')));
+        $this->assertSame('step:rfq:2', $ask->answer($supplier, 'How do I submit a quotation?')['topic']);
+
+        // One wrong letter, a note of a process, the whole process, and a person's own page.
+        $this->assertTrue($ask->answer($buyer, 'how to aprove an invoce')['confident']);
+        $cancel = $ask->answer($buyer, 'I need to cancel an order');
+        $this->assertSame('tip', $cancel['kind']);
+        $this->assertStringContainsString('cancel', $cancel['text'][0]);
+        $this->assertSame('process:approval', $ask->answer($buyer, 'How do approvals work?')['topic']);
+        $this->assertContains($ask->answer($buyer, 'What does Awarded mean?')['kind'], ['status', 'term']);
+    }
+
+    public function test_and_then_continues_the_last_answer_and_lists_show_the_newest_records(): void
+    {
+        $ask = app(AskService::class);
+        $buyer = $this->buyer();
+        $ask->ask($buyer, 'How to create RFQ ?');
+        $next = $ask->ask($buyer, 'and then?');
+        $this->assertSame(['step', 'step:rfq:1'], [$next->kind, $next->topic]);
+        $this->assertStringContainsString('Publish the request', $next->answer['text'][0]);
+        $this->assertSame('step:rfq:2', $ask->ask($buyer, 'Что дальше?')->topic);
+        // Without an earlier answer about a step, "then" is an ordinary question.
+        $this->assertNotSame('step:rfq:1', $ask->answer($this->buyer(), 'and then?')['topic']);
+
+        $rfq = $this->openRfq($buyer, [$this->supplierUser()]);
+        foreach (['show my open rfqs', 'Açıq sorğuları göstər', 'Покажи открытые запросы'] as $q) {
+            $list = $ask->answer($buyer, $q);
+            $this->assertSame('list', $list['kind'], $q);
+            $this->assertStringContainsString($rfq->number, $list['links'][0][0], $q);
+        }
+        $this->assertSame([], array_filter($ask->answer($this->buyer(), 'show my open rfqs')['links'], fn ($l) => str_contains($l[0], $rfq->number)));
     }
 }

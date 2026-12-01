@@ -290,3 +290,6 @@ td asis-48{display:inline}
 .icon-btn.on{color:var(--primary);background:var(--primary-soft)}
 @media (max-width:760px){.ask-side{right:0;left:0;top:0;bottom:0;width:100vw;border-radius:0;border:0}.flow .card-s{display:none}}
 .ask-rel{width:100%}
+.ask-then{margin:10px 0 2px}
+.ask-a p:first-of-type{font-size:14px}
+.ask-from{margin:-4px 0 8px}
