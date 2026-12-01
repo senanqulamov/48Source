@@ -33,6 +33,105 @@ trait WithTable
     /** @var array<int, string> */
     public array $selected = [];
 
+    /** Name typed for a new saved view. */
+    public string $viewName = '';
+
+    /** What a saved view remembers. */
+    private function viewState(): array
+    {
+        $state = ['q' => $this->q, 'status' => $this->status, 'sort' => $this->sort, 'dir' => $this->dir, 'per' => $this->per, 'f' => $this->f, 'hide' => $this->hide];
+        if (property_exists($this, 'tab')) {
+            $state['tab'] = $this->tab;
+        }
+
+        return $state;
+    }
+
+    private function viewsQuery()
+    {
+        return \App\Models\SavedView::where('user_id', auth()->id())->where('page', static::class);
+    }
+
+    /** This person's saved views of this page. */
+    public function tableViews()
+    {
+        return auth()->check() ? $this->viewsQuery()->orderByDesc('is_default')->orderBy('name')->get() : collect();
+    }
+
+    /** A default view is applied when the page is opened without filters of its own. */
+    public function mountWithTable(): void
+    {
+        if (! auth()->check() || array_intersect(array_keys(request()->query()), ['q', 'status', 'sort', 'dir', 'tab', 'f'])) {
+            return;
+        }
+        $view = $this->viewsQuery()->where('is_default', true)->first();
+        if ($view) {
+            $this->useView($view->state);
+        }
+    }
+
+    private function useView(array $state): void
+    {
+        $this->q = (string) ($state['q'] ?? '');
+        $this->status = (string) ($state['status'] ?? '');
+        $this->sort = (string) ($state['sort'] ?? '');
+        $this->dir = ($state['dir'] ?? 'desc') === 'asc' ? 'asc' : 'desc';
+        $this->per = in_array((int) ($state['per'] ?? 10), [10, 25, 50, 100], true) ? (int) $state['per'] : 10;
+        $this->f = is_array($state['f'] ?? null) ? $state['f'] : [];
+        $this->hide = array_values(array_filter((array) ($state['hide'] ?? []), 'is_string'));
+        if (property_exists($this, 'tab') && isset($state['tab']) && is_string($state['tab'])) {
+            $this->tab = $state['tab'];
+            if (method_exists($this, 'updatedTab')) {
+                $this->updatedTab();
+            }
+        }
+        $this->selected = [];
+        $this->resetPage();
+    }
+
+    public function saveView(): void
+    {
+        $name = trim($this->viewName);
+        if (mb_strlen($name) < 2 || mb_strlen($name) > 60) {
+            $this->dispatch('toast', text: \App\Support\Translator::text('Name the view in 2 to 60 characters.'), kind: 'alert');
+
+            return;
+        }
+        if (! $this->viewsQuery()->where('name', $name)->exists() && $this->viewsQuery()->count() >= 20) {
+            $this->dispatch('toast', text: \App\Support\Translator::text('You can keep 20 views per page. Delete one first.'), kind: 'alert');
+
+            return;
+        }
+        \App\Models\SavedView::updateOrCreate(['user_id' => auth()->id(), 'page' => static::class, 'name' => $name], ['state' => $this->viewState()]);
+        $this->viewName = '';
+        $this->dispatch('toast', text: \App\Support\Translator::text('View saved.'), kind: 'check');
+    }
+
+    public function applyView(int $id): void
+    {
+        $view = $this->viewsQuery()->find($id);
+        if ($view) {
+            $this->useView($view->state);
+        }
+    }
+
+    /** Make a view the one this page opens with, or stop opening with it. */
+    public function defaultView(int $id): void
+    {
+        $view = $this->viewsQuery()->find($id);
+        if (! $view) {
+            return;
+        }
+        $make = ! $view->is_default;
+        $this->viewsQuery()->update(['is_default' => false]);
+        $view->update(['is_default' => $make]);
+    }
+
+    public function deleteView(int $id): void
+    {
+        $this->viewsQuery()->whereKey($id)->delete();
+    }
+
     public function sortBy(string $col): void
     {
         if (! in_array($col, $this->sortable(), true)) {

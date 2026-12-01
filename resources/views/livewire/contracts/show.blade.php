@@ -7,7 +7,38 @@
             @elseif ($c->status === 'active')@perm('contracts', 'E')<button type="button" class="btn btn-d" wire:click="open('end')">Terminate</button>@endperm @perm('contracts', 'C')<button type="button" class="btn btn-p" wire:click="open('release')"><x-icon name="plus" />Release order</button>@endperm @endif
         @endif
     </x-ph>
+    <x-flow :doc="$c" />
     <x-facts :items="[['Period', $c->starts_on->format('j M Y') . ' - ' . $c->ends_on->format('j M Y')], ['Ceiling', $c->ceiling_cents ? Money::format($c->ceiling_cents, $c->currency) : 'No ceiling', '', true], ['Released', Money::format($c->released_cents, $c->currency), $c->ceiling_cents ? '· ' . $pct . '%' : '', true], ['Left', $c->ceiling_cents ? Money::format($c->remainingCents(), $c->currency) : 'Unlimited', '', true], ['Owner', $c->owner->name]]" />
+    @if (in_array($c->status, ['active', 'expired', 'terminated'], true))
+        @php
+            // How fast the contract is being used, compared with how much of its term has passed.
+            $live = $c->releases->where('status', '!=', 'cancelled');
+            $days = max(1, (int) $c->starts_on->diffInDays($c->ends_on)); $gone = min($days, max(0, (int) $c->starts_on->diffInDays(now(), false)));
+            $timePct = (int) round($gone * 100 / $days); $usedPct = $c->ceiling_cents ? min(100, (int) round($c->released_cents * 100 / $c->ceiling_cents)) : null;
+            $perMonth = $gone > 0 ? (int) round($c->released_cents / max(1, $gone / 30)) : 0;
+            $atEnd = $gone > 0 ? (int) round($c->released_cents * $days / $gone) : 0;
+            $runsOut = $c->ceiling_cents && $c->released_cents > 0 && $gone > 0 && $atEnd > $c->ceiling_cents && $c->status === 'active' ? $c->starts_on->copy()->addDays((int) ceil($gone * $c->ceiling_cents / $c->released_cents)) : null;
+            $months = \App\Support\Chart::lastMonths();
+            $byMonth = array_map(fn ($k) => intdiv((int) $live->filter(fn ($r) => $r->created_at->format('Y-m') === $k)->sum('total_cents'), 100), array_keys($months));
+            $ahead = $usedPct !== null && $usedPct > $timePct + 10;
+        @endphp
+        <section class="use" aria-label="Consumption">
+            <div class="use-a">
+                <h2>Consumption</h2>
+                <div class="use-row"><span class="lbl">Term passed</span><div class="ful-bar"><i style="width:{{ $timePct }}%"></i></div><span class="mono sm">{{ $timePct }}%</span></div>
+                @if ($usedPct !== null)<div class="use-row"><span class="lbl">Value released</span><div class="ful-bar {{ $usedPct >= 90 ? 'bad' : ($ahead ? 'warn' : 'ok') }}"><i style="width:{{ $usedPct }}%"></i></div><span class="mono sm">{{ $usedPct }}%</span></div>@endif
+                <dl class="use-kv">
+                    <dt>Release orders</dt><dd class="mono">{{ $live->count() }}</dd>
+                    <dt>Average per month</dt><dd class="mono">{{ Money::format($perMonth, $c->currency) }}</dd>
+                    @if ($c->status === 'active')<dt>Expected by the end date</dt><dd class="mono">{{ Money::format($atEnd, $c->currency) }}</dd>@endif
+                    @if ($runsOut)<dt>Ceiling reached at this pace</dt><dd class="mono">{{ $runsOut->format('j M Y') }}</dd>@endif
+                </dl>
+                @if ($runsOut)<x-note kind="warn">At this pace the ceiling is used up before the contract ends. Raise the ceiling with an amendment, or plan a new request.</x-note>
+                @elseif ($c->status === 'active' && $usedPct !== null && $timePct >= 50 && $usedPct < $timePct / 2)<x-note kind="info">The contract is used much less than planned. Check whether orders are placed outside it.</x-note>@endif
+            </div>
+            <div class="use-b"><h3 class="lbl">Released per month</h3>{!! \App\Support\Chart::bars(array_values($months), $byMonth, null, $c->currency) !!}</div>
+        </section>
+    @endif
     @if ($sourcing && $c->status === 'draft')<x-approval :doc="$c" then="activated" />@endif
     @if ($c->status === 'terminated')<div style="margin-bottom:16px"><x-note kind="bad"><b>Terminated.</b> {{ $c->end_reason }}</x-note></div>
     @elseif ($c->status === 'active' && $c->ends_on->lte(now()->addDays(30)))<div style="margin-bottom:16px"><x-note kind="warn"><b>Ends {{ $c->ends_on->diffForHumans(['parts' => 1]) }}.</b> Start the renewal or a new request in time.</x-note></div>@endif

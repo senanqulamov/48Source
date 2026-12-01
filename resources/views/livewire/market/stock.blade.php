@@ -88,6 +88,44 @@
                 </tr>
             @endforeach
         </x-dt>
+    @elseif ($tab === 'analysis')
+        @if (! $an['products'])<x-card><x-empty icon="chart" title="Nothing to analyse yet" text="The analysis appears when products have stock." /></x-card>
+        @else
+            <div class="an-kpi">
+                <div><span class="lbl">Stock value at cost</span><b class="mono">{{ Money::format($an['total'], 'USD', false) }}</b><span class="muted xs">{{ $an['products'] }} <span>products</span></span></div>
+                <div><span class="lbl">Sold in 30 days at cost</span><b class="mono">{{ Money::format($an['sold30'], 'USD', false) }}</b><span class="muted xs">{{ $an['moving'] }} <span>products sold</span></span></div>
+                <div><span class="lbl">Days of stock</span><b class="mono">{{ $an['daysOfStock'] ?? '-' }}</b><span class="muted xs">at the pace of the last 30 days</span></div>
+                <div><span class="lbl">Not sold for 90 days</span><b class="mono" @if ($an['deadCount']) style="color:var(--warn)" @endif>{{ Money::format($an['deadValue'], 'USD', false) }}</b><span class="muted xs">{{ $an['deadCount'] }} <span>products</span></span></div>
+            </div>
+            @if ($an['noCost'])<div style="margin-bottom:16px"><x-note kind="warn"><span>Products in stock without a cost:</span> <b class="mono">{{ $an['noCost'] }}</b>. <span>Their value counts as zero. Record a receipt with a cost to value them.</span></x-note></div>@endif
+            <div class="grid g-2">
+                <x-card title="Where the value is" sub="A products carry the first 80% of the stock value, B the next 15%, C the rest">
+                    <div class="an-abc">@foreach ($an['abc'] as $class => $g)@php $w = $an['total'] > 0 ? round($g['value'] * 100 / $an['total'], 1) : 0; @endphp @if ($g['n'])<div class="an-seg an-{{ strtolower($class) }}" style="flex:{{ max(6, $w) }}" title="{{ $w }}%"><b>{{ $class }}</b><span class="mono xs">{{ $w }}%</span></div>@endif @endforeach</div>
+                    <table class="tbl compact" style="min-width:0;margin-top:10px"><thead><tr><th>Class</th><th class="num">Products</th><th class="num">Value</th></tr></thead><tbody>
+                        @foreach ($an['abc'] as $class => $g)<tr><td><span class="tag an-t-{{ strtolower($class) }}">{{ $class }}</span></td><td class="num mono">{{ $g['n'] }}</td><td class="num mono">{{ Money::format($g['value'], 'USD', false) }}</td></tr>@endforeach
+                    </tbody></table>
+                    <p class="muted sm" style="margin-top:10px">Count A products often and keep their levels tight. C products need little attention.</p>
+                </x-card>
+                <x-card title="Largest stock positions" :flush="true">
+                    <div class="tbl-wrap"><table class="tbl compact" style="min-width:0"><thead><tr><th>Product</th><th>Class</th><th class="num">On hand</th><th class="num">Value</th></tr></thead><tbody>
+                        @foreach ($an['top'] as $o)<tr><td class="t1 trunc"><asis-48>{{ $o['name'] }}</asis-48></td><td><span class="tag an-t-{{ strtolower($o['class']) }}">{{ $o['class'] }}</span></td><td class="num mono">{{ Money::qty($o['on_hand']) }} {{ $o['unit'] }}</td><td class="num mono b">{{ Money::format($o['value'], 'USD', false) }}</td></tr>@endforeach
+                    </tbody></table></div>
+                </x-card>
+                <x-card title="Runs out first" sub="Free stock divided by what sold per day in the last 30 days" :flush="true">
+                    @if (! $an['cover'])<x-empty icon="clock" title="No sales in the last 30 days" text="Days of cover appear when marketplace orders are delivered." />
+                    @else<div class="tbl-wrap"><table class="tbl compact" style="min-width:0"><thead><tr><th>Product</th><th class="num">Free</th><th class="num">Sold in 30 days</th><th class="num">Days left</th></tr></thead><tbody>
+                        @foreach ($an['cover'] as $o)<tr><td class="t1 trunc"><asis-48>{{ $o['name'] }}</asis-48></td><td class="num mono">{{ Money::qty($o['free']) }}</td><td class="num mono">{{ Money::qty($o['sold']) }}</td><td class="num"><x-badge :status="$o['days'] <= 7 ? 'bad' : ($o['days'] <= 21 ? 'warn' : 'ok')" :label="(string) $o['days']" /></td></tr>@endforeach
+                    </tbody></table></div>@endif
+                </x-card>
+                <x-card title="Not sold for 90 days" sub="Money that sits on the shelf" :flush="true">
+                    @if (! $an['dead'])<x-empty icon="check" title="Everything in stock has sold recently" text="Products with stock and no sale for 90 days are listed here." />
+                    @else<div class="tbl-wrap"><table class="tbl compact" style="min-width:0"><thead><tr><th>Product</th><th class="num">On hand</th><th class="num">Value</th></tr></thead><tbody>
+                        @foreach ($an['dead'] as $o)<tr><td class="t1 trunc"><asis-48>{{ $o['name'] }}</asis-48></td><td class="num mono">{{ Money::qty($o['on_hand']) }} {{ $o['unit'] }}</td><td class="num mono b">{{ Money::format($o['value'], 'USD', false) }}</td></tr>@endforeach
+                    </tbody></table></div>@endif
+                </x-card>
+            </div>
+            @if (count($an['byWarehouse']) > 1)<div style="margin-top:16px"><x-card title="Value by warehouse">{!! \App\Support\Chart::hbars(collect($an['byWarehouse'])->map(fn ($v, $k) => [$k, intdiv($v, 100), Money::format($v, 'USD', false)])->values()->all()) !!}</x-card></div>@endif
+        @endif
     @else
         @if ($whs->isEmpty())
             <x-card><x-empty icon="store" title="No warehouses yet" text="A warehouse is any place you keep goods: a store room, the shop floor, a depot.">@if ($canEdit)<button type="button" class="btn btn-p" wire:click="warehouse">Add warehouse</button>@endif</x-empty></x-card>

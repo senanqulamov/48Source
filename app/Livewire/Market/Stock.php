@@ -24,7 +24,7 @@ class Stock extends Component
 {
     use Page, WithTable;
 
-    public const TABS = ['levels', 'moves', 'reorder', 'counts', 'whs'];
+    public const TABS = ['levels', 'moves', 'reorder', 'counts', 'whs', 'analysis'];
 
     public const FORMS = ['receipt' => 'Receive stock', 'adjust' => 'Adjust stock', 'transfer' => 'Transfer between warehouses', 'write_off' => 'Write off stock'];
 
@@ -350,12 +350,12 @@ class Stock extends Component
         $sum = $stock->summary($this->storeId());
         $needs = $this->levelBase(true)->count();
         $tabs = ['levels' => ['Stock levels', $sum['lines']], 'moves' => ['Movements', $this->scoped(StockMove::query())->count()], 'reorder' => ['Reorder list', $needs],
-            'counts' => ['Stock counts', $this->scoped(StockCount::query())->count()], 'whs' => ['Warehouses', $whs->count()]];
+            'counts' => ['Stock counts', $this->scoped(StockCount::query())->count()], 'whs' => ['Warehouses', $whs->count()], 'analysis' => 'Analysis'];
 
         $rows = match ($this->tab) {
             'moves' => $this->moveQuery()->paginate($this->perPage()),
             'counts' => $this->countQuery()->paginate($this->perPage()),
-            'whs' => null,
+            'whs', 'analysis' => null,
             default => $this->levelQuery($this->tab === 'reorder')->paginate($this->perPage()),
         };
         $quick = match ($this->tab) {
@@ -376,6 +376,7 @@ class Stock extends Component
         $count = $this->modal === 'count' && $this->countId ? $this->scoped(StockCount::query())->with('lines.offer.product', 'warehouse', 'starter:id,name')->find($this->countId) : null;
 
         return view('livewire.market.stock', [
+            'an' => $this->tab === 'analysis' ? $stock->analysis($this->storeId()) : null,
             'admin' => $admin, 'canEdit' => $this->canEdit(), 'tabs' => $tabs, 'rows' => $rows, 'quick' => $quick, 'facets' => $facets, 'whs' => $whs,
             'strip' => [
                 ['l' => 'Stock value', 'v' => Money::format($sum['value'], 'USD', false), 's' => 'at average cost'],

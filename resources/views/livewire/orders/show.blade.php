@@ -8,6 +8,7 @@
         @if ($canCancel)<button type="button" class="btn btn-d" wire:click="open('cancel')">Cancel order</button>@endif
         @if ($next)<button type="button" class="btn btn-p" wire:click="advance" wire:loading.attr="disabled"><x-icon name="check" />{{ $next['label'] }}</button>@endif
     </x-ph>
+    <x-flow :doc="$po" />
 
     @if ($sourcing && $po->status === 'draft')<x-approval :doc="$po" then="issued" />@endif
     <x-facts :items="[
@@ -27,14 +28,34 @@
     @endif
 
     @if ($missingCc)<div style="margin-bottom:16px"><x-note kind="warn"><b>A cost centre is required before this order can be issued.</b> Missing on {{ count($missingCc) }} line(s). Use "Tax and accounts" on the items card.</x-note></div>@endif
+    @php
+        // Where the order stands in value: ordered, received, invoiced and paid.
+        $track = ! in_array($po->status, ['draft', 'cancelled'], true);
+        $billed = $track ? app(\App\Services\InvoiceService::class)->invoiced($po) : [];
+        $valOf = fn (array $qty) => (int) $po->items->sum(fn ($i) => Money::lineTotal(min((int) ($qty[$i->id] ?? 0), $i->quantity_milli), $i->unit_price_cents));
+        $recVal = $track ? $valOf($received) : 0; $invVal = $track ? $valOf($billed) : 0;
+        $paidVal = $track ? (int) $po->invoices()->where('status', 'paid')->sum('total_cents') : 0;
+        $share = fn (int $v) => $po->total_cents > 0 ? min(100, (int) round($v * 100 / $po->total_cents)) : 0;
+    @endphp
+    @if ($track)
+        <section class="ful" aria-label="Fulfilment">
+            @foreach ([['Ordered', $po->total_cents, 100, ''], ['Received', $recVal, $share($recVal), 'ok'], ['Invoiced', $invVal, $share($invVal), 'info'], ['Paid', min($paidVal, $po->total_cents), $share($paidVal), 'done']] as [$fl, $fv, $fp, $fc])
+                <div class="ful-c"><div class="ful-t"><span class="lbl">{{ $fl }}</span><span class="mono sm muted">{{ $fp }}%</span></div><div class="ful-v mono">{{ Money::format($fv, $po->currency) }}</div><div class="ful-bar {{ $fc }}"><i style="width:{{ $fp }}%"></i></div></div>
+            @endforeach
+            <div class="ful-c"><div class="ful-t"><span class="lbl">Still to receive</span></div><div class="ful-v mono">{{ Money::format(max(0, $po->total_cents - $recVal), $po->currency) }}</div><div class="muted xs">@if ($recVal > $invVal)Received and not invoiced: <span class="mono">{{ Money::format($recVal - $invVal, $po->currency) }}</span>@elseif ($invVal > $recVal)Invoiced before receipt: <span class="mono">{{ Money::format($invVal - $recVal, $po->currency) }}</span>@else Receipts and invoices agree @endif</div></div>
+        </section>
+    @endif
     <div class="grid g-2-1">
         <x-card title="Items" :sub="$po->items->count() . ' line(s)'" :flush="true">
             <x-slot:act>@if ($canAssign)<button type="button" class="btn btn-sm" wire:click="openAssign"><x-icon name="sliders" :size="14" />Tax and accounts</button>@endif</x-slot:act>
             @php $taxed = $po->items->contains(fn ($i) => $i->tax_code_id !== null); @endphp
-            <div class="tbl-wrap"><table class="tbl" style="min-width:0"><thead><tr><th>Item</th><th class="num">Quantity</th><th class="num">Unit price</th>@if ($taxed)<th class="hide-sm">Tax</th>@endif<th class="num">{{ $taxed ? 'Net' : 'Line total' }}</th></tr></thead><tbody>
+            <div class="tbl-wrap"><table class="tbl" style="min-width:0"><thead><tr><th>Item</th><th class="num">Quantity</th>@if ($track)<th class="hide-sm" style="width:150px">Received and invoiced</th>@endif<th class="num">Unit price</th>@if ($taxed)<th class="hide-sm">Tax</th>@endif<th class="num">{{ $taxed ? 'Net' : 'Line total' }}</th></tr></thead><tbody>
                 @foreach ($po->items as $i)<tr><td><div class="t1">{{ $i->name }}</div>
                     @if ($sourcing && ($i->costCenter || $i->project || $i->ledgerAccount))<div class="fin-as">@if ($i->costCenter)<span class="tag" title="Cost centre: {{ $i->costCenter->name }}">{{ $i->costCenter->code }}</span>@endif @if ($i->project)<span class="tag" title="Project: {{ $i->project->name }}">{{ $i->project->code }}</span>@endif @if ($i->ledgerAccount)<span class="tag" title="Ledger account: {{ $i->ledgerAccount->name }}">{{ $i->ledgerAccount->code }}</span>@endif</div>@endif</td>
-                    <td class="num mono">{{ Money::qty($i->quantity_milli) }} {{ $i->unit }}</td><td class="num mono">{{ Money::format($i->unit_price_cents, $po->currency) }}</td>
+                    <td class="num mono">{{ Money::qty($i->quantity_milli) }} {{ $i->unit }}</td>
+                    @if ($track)@php $rq = (int) ($received[$i->id] ?? 0); $bq = (int) ($billed[$i->id] ?? 0); $pc = fn (int $q) => $i->quantity_milli > 0 ? min(100, (int) round($q * 100 / $i->quantity_milli)) : 0; @endphp
+                        <td class="hide-sm"><div class="ful-line" title="Received {{ Money::qty($rq) }} of {{ Money::qty($i->quantity_milli) }}"><div class="ful-bar ok"><i style="width:{{ $pc($rq) }}%"></i></div><span class="mono xs">{{ Money::qty($rq) }}</span></div><div class="ful-line" title="Invoiced {{ Money::qty($bq) }} of {{ Money::qty($i->quantity_milli) }}"><div class="ful-bar info"><i style="width:{{ $pc($bq) }}%"></i></div><span class="mono xs">{{ Money::qty($bq) }}</span></div></td>@endif
+                    <td class="num mono">{{ Money::format($i->unit_price_cents, $po->currency) }}</td>
                     @if ($taxed)<td class="hide-sm">@if ($i->taxCode)<span class="tag" title="{{ $i->taxCode->name }}">{{ $i->taxCode->code }}</span> <span class="mono sm muted">{{ Money::format($i->tax_cents, $po->currency) }}</span>@else<span class="faint">-</span>@endif</td>@endif
                     <td class="num mono b">{{ Money::format($i->total_cents, $po->currency) }}</td></tr>@endforeach
             </tbody></table></div>

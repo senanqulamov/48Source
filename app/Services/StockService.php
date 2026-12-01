@@ -526,6 +526,67 @@ class StockService
     }
 
     /** Headline figures for one store, or for every store. @return array{value:int,reserved:int,low:int,out:int,lines:int} */
+    /**
+     * What the stock is worth and how it behaves: the few products that carry most of the value,
+     * how many days each product lasts at the pace of the last 30 days, and what has not sold for 90 days.
+     */
+    public function analysis(?int $storeId): array
+    {
+        $levels = StockLevel::query()->when($storeId, fn ($q) => $q->where('stock_levels.store_id', $storeId))->with('offer.product:id,name,sku,unit', 'warehouse:id,name')->get();
+        $offers = [];
+        $byWh = [];
+        foreach ($levels as $l) {
+            $o = $offers[$l->offer_id] ??= ['id' => $l->offer_id, 'name' => $l->offer->product->name, 'unit' => $l->offer->product->unit, 'on_hand' => 0, 'free' => 0, 'value' => 0, 'cost' => (int) ($l->offer->avg_cost_cents ?? 0)];
+            $o['on_hand'] += max(0, $l->on_hand_milli);
+            $o['free'] += max(0, $l->on_hand_milli - $l->reserved_milli);
+            $value = Money::lineTotal((int) ($l->offer->avg_cost_cents ?? 0), max(0, $l->on_hand_milli));
+            $o['value'] += $value;
+            $offers[$l->offer_id] = $o;
+            $byWh[$l->warehouse->name] = ($byWh[$l->warehouse->name] ?? 0) + $value;
+        }
+        $sold = fn (int $days) => StockMove::query()->when($storeId, fn ($q) => $q->where('store_id', $storeId))->where('type', 'sale')->where('created_at', '>=', now()->subDays($days))
+            ->selectRaw('offer_id, sum(-quantity_milli) as q, max(created_at) as last_at')->groupBy('offer_id')->get()->keyBy('offer_id');
+        $sold30 = $sold(30);
+        $sold90 = $sold(90);
+
+        $total = array_sum(array_column($offers, 'value'));
+        uasort($offers, fn ($a, $b) => $b['value'] <=> $a['value']);
+        $abc = ['A' => ['n' => 0, 'value' => 0], 'B' => ['n' => 0, 'value' => 0], 'C' => ['n' => 0, 'value' => 0]];
+        $run = 0;
+        foreach ($offers as $id => $o) {
+            // The class is decided by where the product starts in the running total, so the biggest one is always an A.
+            $class = $total <= 0 ? 'C' : ($run < $total * 0.8 ? 'A' : ($run < $total * 0.95 ? 'B' : 'C'));
+            $run += $o['value'];
+            $offers[$id]['class'] = $class;
+            $abc[$class]['n']++;
+            $abc[$class]['value'] += $o['value'];
+        }
+        $cover = [];
+        $dead = [];
+        $cogs30 = 0;
+        foreach ($offers as $id => $o) {
+            $q30 = (int) ($sold30[$id]->q ?? 0);
+            $cogs30 += Money::lineTotal($o['cost'], $q30);
+            if ($q30 > 0) {
+                $cover[] = $o + ['sold' => $q30, 'days' => (int) floor($o['free'] * 30 / $q30)];
+            }
+            if ($o['on_hand'] > 0 && ! isset($sold90[$id])) {
+                $dead[] = $o;
+            }
+        }
+        usort($cover, fn ($a, $b) => $a['days'] <=> $b['days']);
+        usort($dead, fn ($a, $b) => $b['value'] <=> $a['value']);
+        arsort($byWh);
+
+        return [
+            'total' => $total, 'products' => count($offers), 'abc' => $abc, 'top' => array_slice(array_values($offers), 0, 8),
+            'cover' => array_slice($cover, 0, 8), 'moving' => count($cover),
+            'dead' => array_slice($dead, 0, 8), 'deadCount' => count($dead), 'deadValue' => array_sum(array_column($dead, 'value')),
+            'sold30' => $cogs30, 'daysOfStock' => $cogs30 > 0 ? (int) round($total * 30 / $cogs30) : null,
+            'byWarehouse' => $byWh, 'noCost' => count(array_filter($offers, fn ($o) => $o['cost'] === 0 && $o['on_hand'] > 0)),
+        ];
+    }
+
     public function summary(?int $storeId): array
     {
         $levels = StockLevel::query()->when($storeId, fn ($q) => $q->where('stock_levels.store_id', $storeId))

@@ -278,6 +278,41 @@ class ApprovalService
     }
 
     /** Pending steps this user may decide now. */
+    /**
+     * How fast approvals move: decisions of the last 90 days and what is waiting now.
+     * An administrator sees everybody; a buyer sees the steps they sent or decided.
+     */
+    public function pace(User $user): array
+    {
+        $scope = fn () => Approval::query()->when(! $user->isAdmin(), fn ($q) => $q->where(fn ($w) => $w->where('requested_by', $user->id)->orWhere('approver_id', $user->id)));
+        $decided = $scope()->whereIn('status', ['approved', 'rejected'])->whereNotNull('decided_at')->where('decided_at', '>=', now()->subDays(90))->with('approver:id,name')->get();
+        $hours = fn ($rows) => $rows->isEmpty() ? null : (int) round($rows->avg(fn (Approval $a) => max(0, $a->created_at->diffInMinutes($a->decided_at))) / 60);
+        $waiting = $scope()->where('status', 'pending')->orderBy('updated_at')->get();
+        $age = fn (Approval $a) => (int) $a->updated_at->diffInHours(now());
+        $limit = \App\Support\Setting::int('sla.approval_days') * 24;
+        $steps = $decided->groupBy('label')->map(fn ($g, $label) => ['label' => $label, 'decided' => $g->count(), 'rejected' => $g->where('status', 'rejected')->count(), 'hours' => $hours($g), 'waiting' => $waiting->where('label', $label)->count()])
+            ->sortByDesc('hours')->values()->all();
+        foreach ($waiting->groupBy('label') as $label => $g) {
+            if (! collect($steps)->contains('label', $label)) {
+                $steps[] = ['label' => $label, 'decided' => 0, 'rejected' => 0, 'hours' => null, 'waiting' => $g->count()];
+            }
+        }
+        $people = $user->isAdmin() ? $decided->whereNotNull('approver_id')->groupBy('approver_id')->map(fn ($g) => ['name' => $g->first()->approver?->name ?? '-', 'decided' => $g->count(), 'hours' => $hours($g)])->sortByDesc('decided')->take(8)->values()->all() : [];
+        $weeks = [];
+        for ($i = 7; $i >= 0; $i--) {
+            $from = now()->startOfWeek()->subWeeks($i);
+            $weeks[$from->format('j M')] = $decided->filter(fn (Approval $a) => $a->decided_at->betweenIncluded($from, $from->copy()->endOfWeek()))->count();
+        }
+
+        return [
+            'decided' => $decided->count(), 'hours' => $hours($decided), 'rejected' => $decided->where('status', 'rejected')->count(),
+            'waiting' => $waiting->count(), 'late' => $waiting->filter(fn ($a) => $age($a) > $limit)->count(), 'limitDays' => intdiv($limit, 24),
+            'buckets' => ['Under a day' => $waiting->filter(fn ($a) => $age($a) < 24)->count(), '1 to 3 days' => $waiting->filter(fn ($a) => $age($a) >= 24 && $age($a) < 72)->count(), 'Over 3 days' => $waiting->filter(fn ($a) => $age($a) >= 72)->count()],
+            'steps' => $steps, 'people' => $people, 'weeks' => $weeks,
+            'oldest' => $waiting->take(6)->map(fn (Approval $a) => ['reference' => $a->reference, 'label' => $a->label, 'days' => intdiv($age($a), 24), 'url' => $a->url()])->all(),
+        ];
+    }
+
     public function inbox(User $user): Builder
     {
         $q = Approval::query()->where('status', 'pending')->where(fn ($w) => $w->whereNull('requested_by')->orWhere('requested_by', '!=', $user->id));

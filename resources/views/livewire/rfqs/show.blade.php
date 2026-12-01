@@ -29,6 +29,7 @@
             </div>
         </span>
     </x-ph>
+    <x-flow :doc="$rfq" />
 
     <x-facts :items="[
         ['Quotation deadline', $rfq->deadline_at?->format('j M Y') ?? 'Not set', $rfq->deadline_at && $rfq->status === 'open' ? '· ' . $rfq->deadline_at->diffForHumans(['parts' => 1]) : ''],

@@ -194,8 +194,8 @@ class UpdateTwelveTest extends TestCase
     {
         $admin = $this->admin();
         $pages = [
-            [\App\Livewire\Market\Stock::class, ['levels', 'moves', 'reorder', 'counts', 'whs']],
-            [\App\Livewire\Approvals::class, ['inbox', 'sent', 'all', 'rules', 'standins']],
+            [\App\Livewire\Market\Stock::class, ['levels', 'moves', 'reorder', 'counts', 'whs', 'analysis']],
+            [\App\Livewire\Approvals::class, ['inbox', 'sent', 'all', 'rules', 'standins', 'pace']],
             [Companies::class, ['companies', 'sites']],
             [\App\Livewire\Integrations::class, ['overview', 'keys', 'hooks', 'log']],
             [\App\Livewire\SupplierRegistration::class, ['apps', 'form']],

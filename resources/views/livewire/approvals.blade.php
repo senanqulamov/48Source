@@ -11,7 +11,33 @@
     @if ($reqWaiting && $tab === 'inbox')<div style="margin-bottom:16px"><x-note kind="info"><span>Requisitions waiting for your approval: {{ $reqWaiting }}.</span> <a href="{{ route('requisitions.index', ['status' => 'pending']) }}" wire:navigate>Open requisitions</a></x-note></div>@endif
     <x-tabs :on="$tab" :tabs="$tabs" />
 
-    @if ($rows !== null)
+    @if ($tab === 'pace')
+        @php $dur = fn (?int $h) => $h === null ? '-' : ($h < 48 ? $h . ' h' : round($h / 24, 1) . ' d'); @endphp
+        <div class="an-kpi">
+            <div><span class="lbl">Decided in 90 days</span><b class="mono">{{ $pace['decided'] }}</b><span class="muted xs">steps</span></div>
+            <div><span class="lbl">Average time to decide</span><b class="mono">{{ $dur($pace['hours']) }}</b><span class="muted xs">from request to decision</span></div>
+            <div><span class="lbl">Rejected</span><b class="mono">{{ $pace['decided'] ? round($pace['rejected'] * 100 / $pace['decided']) : 0 }}%</b><span class="muted xs">{{ $pace['rejected'] }} <span>steps</span></span></div>
+            <div><span class="lbl">Waiting too long</span><b class="mono" @if ($pace['late']) style="color:var(--bad)" @endif>{{ $pace['late'] }}</b><span class="muted xs"><span>of</span> {{ $pace['waiting'] }} <span>waiting now</span></span></div>
+        </div>
+        <div class="grid g-2">
+            <x-card title="Decisions per week" sub="Last 8 weeks">{!! \App\Support\Chart::bars(array_keys($pace['weeks']), array_values($pace['weeks'])) !!}</x-card>
+            <x-card title="Waiting now, by age">
+                {!! \App\Support\Chart::hbars(collect($pace['buckets'])->map(fn ($n, $l) => [\App\Support\Translator::text($l), $n, (string) $n])->values()->all()) !!}
+                @if ($pace['oldest'])<h3 class="lbl" style="margin:14px 0 6px">Waiting longest</h3><ul class="list">@foreach ($pace['oldest'] as $o)<li><a class="row grow" href="{{ $o['url'] }}" wire:navigate style="color:inherit;gap:10px"><span class="mono b"><asis-48>{{ $o['reference'] }}</asis-48></span><span class="grow trunc muted"><asis-48>{{ $o['label'] }}</asis-48></span><x-badge :status="$o['days'] > $pace['limitDays'] ? 'bad' : 'warn'" :label="$o['days'] . ' d'" /></a></li>@endforeach</ul>@endif
+            </x-card>
+            <x-card title="By step" sub="Slowest first" :flush="true">
+                @if (! $pace['steps'])<x-empty icon="check" title="No decisions yet" text="Steps appear here once documents are approved or rejected." />
+                @else<div class="tbl-wrap"><table class="tbl compact" style="min-width:0"><thead><tr><th>Step</th><th class="num">Decided</th><th class="num">Rejected</th><th class="num">Average time</th><th class="num">Waiting</th></tr></thead><tbody>
+                    @foreach ($pace['steps'] as $s)<tr><td class="t1"><asis-48>{{ $s['label'] }}</asis-48></td><td class="num mono">{{ $s['decided'] }}</td><td class="num mono">{{ $s['rejected'] }}</td><td class="num mono b">{{ $dur($s['hours']) }}</td><td class="num mono">{{ $s['waiting'] }}</td></tr>@endforeach
+                </tbody></table></div>@endif
+            </x-card>
+            @if ($pace['people'])
+                <x-card title="By approver" sub="Decisions in the last 90 days" :flush="true"><div class="tbl-wrap"><table class="tbl compact" style="min-width:0"><thead><tr><th>Approver</th><th class="num">Decided</th><th class="num">Average time</th></tr></thead><tbody>
+                    @foreach ($pace['people'] as $p)<tr><td class="t1"><asis-48>{{ $p['name'] }}</asis-48></td><td class="num mono">{{ $p['decided'] }}</td><td class="num mono b">{{ $dur($p['hours']) }}</td></tr>@endforeach
+                </tbody></table></div></x-card>
+            @endif
+        </div>
+    @elseif ($rows !== null)
         <x-dt :lw="$this" :rows="$rows" :id="'apv' . $tab" search="Search document, supplier or step" label="Search approvals" noun="approvals" :all="$tab === 'inbox' ? $tabs['inbox'][1] : null" :quick="$quick" :facets="$facets" :export="true" :cols="['supplier' => 'Supplier', 'by' => 'Sent by', 'sent' => 'Sent']">
             <x-slot:empty>
                 @if ($tab === 'inbox')<x-empty icon="check" title="Nothing is waiting for you" text="When a document reaches a step you approve, it is listed here and you are told." />

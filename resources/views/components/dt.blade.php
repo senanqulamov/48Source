@@ -36,6 +36,24 @@
                 </span>
             @endforeach
             <span class="sp"></span>{{ $tools ?? '' }}
+            @if (method_exists($lw, 'tableViews'))
+                @php $views = $lw->tableViews(); @endphp
+                <span x-data="pop({ w: 300 })" style="display:contents">
+                    <button type="button" class="fbtn {{ $views->isNotEmpty() ? 'on' : '' }}" x-on:click="toggle($el)" aria-haspopup="true"><x-icon name="eye" :size="14" />Views @if ($views->isNotEmpty())<span class="n">{{ $views->count() }}</span>@endif</button>
+                    <div class="pop" x-ref="p" x-show="open" x-cloak wire:ignore.self :style="pos">
+                        <div class="pop-h">Saved views</div>
+                        @forelse ($views as $view)
+                            <div class="pop-i dt-view" wire:key="vw-{{ $view->id }}"><button type="button" class="dt-view-n" wire:click="applyView({{ $view->id }})" x-on:click="open = false"><asis-48>{{ $view->name }}</asis-48></button>
+                                <button type="button" class="icon-btn {{ $view->is_default ? 'on' : '' }}" wire:click="defaultView({{ $view->id }})" aria-label="{{ $view->is_default ? 'Stop opening with this view' : 'Open the page with this view' }}" title="{{ $view->is_default ? 'Opens with this view' : 'Open the page with this view' }}"><x-icon name="star" :size="14" /></button>
+                                <button type="button" class="icon-btn" wire:click="deleteView({{ $view->id }})" aria-label="Delete view" title="Delete"><x-icon name="trash" :size="14" /></button></div>
+                        @empty
+                            <div class="pop-h" style="text-transform:none;font-weight:500">Set the search, filters, sorting and columns the way you need them, then save them under a name.</div>
+                        @endforelse
+                        <hr>
+                        <form class="dt-view-f" wire:submit="saveView"><input class="input" wire:model="viewName" maxlength="60" placeholder="Name of this view" aria-label="Name of this view"><button type="submit" class="btn btn-sm btn-p">Save</button></form>
+                    </div>
+                </span>
+            @endif
             @if ($guide)
                 <span x-data="pop({ w: 340 })" style="display:contents">
                     <button type="button" class="btn btn-g btn-sm" x-on:click="toggle($el)" aria-haspopup="true"><x-icon name="info" :size="14" /><span class="hide-md">Status guide</span></button>

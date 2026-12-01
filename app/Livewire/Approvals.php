@@ -23,7 +23,7 @@ class Approvals extends Component
 {
     use Page, WithTable;
 
-    public const TABS = ['inbox', 'sent', 'all', 'rules', 'standins'];
+    public const TABS = ['inbox', 'sent', 'all', 'rules', 'standins', 'pace'];
 
     #[Url(except: 'inbox')]
     public string $tab = 'inbox';
@@ -192,9 +192,10 @@ class Approvals extends Component
             };
         }
         $tabs = ['inbox' => ['Waiting for me', $mine], 'sent' => ['Sent by me', Approval::where('requested_by', $me->id)->where('status', 'pending')->count()]]
-            + ($me->isAdmin() ? ['all' => ['All approvals', Approval::count()]] : []) + ['rules' => ['Rules', ApprovalRule::where('is_active', true)->count()], 'standins' => ['Stand-ins', ApprovalDelegation::current()->count()]];
+            + ($me->isAdmin() ? ['all' => ['All approvals', Approval::count()]] : []) + ['rules' => ['Rules', ApprovalRule::where('is_active', true)->count()], 'standins' => ['Stand-ins', ApprovalDelegation::current()->count()], 'pace' => 'Performance'];
 
         return view('livewire.approvals', [
+            'pace' => $this->tab === 'pace' ? $approvals->pace($me) : null,
             'tabs' => $tabs, 'rows' => $rows, 'step' => $step, 'doc' => $doc, 'lines' => $lines,
             'steps' => $doc ? $approvals->steps($doc) : collect(),
             'canDecide' => $step ? $approvals->canDecide($step, $me) : false,

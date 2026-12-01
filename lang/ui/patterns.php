@@ -155,4 +155,8 @@ return [
     '~^New price of (.+)$~u' => ['az' => 'Yeni qiymət: {1}', 'ru' => 'Новая цена: {1}'],
     '~^Delete (.+)$~u' => ['az' => 'Sil: {1}', 'ru' => 'Удалить: {1}'],
     '~^Counted (.+)$~u' => ['az' => 'Sayılıb: {1}', 'ru' => 'Подсчитано: {1}'],
+    // Update 14: document flow, fulfilment.
+    '~^\\+(\\d+) more$~u' => ['az' => 'daha +{1}', 'ru' => 'ещё +{1}'],
+    '~^Received ([\\d.,]+) of ([\\d.,]+)$~u' => ['az' => 'Qəbul edilib: {1} / {2}', 'ru' => 'Получено: {1} из {2}'],
+    '~^Invoiced ([\\d.,]+) of ([\\d.,]+)$~u' => ['az' => 'Fakturalanıb: {1} / {2}', 'ru' => 'Выставлено: {1} из {2}'],
 ];

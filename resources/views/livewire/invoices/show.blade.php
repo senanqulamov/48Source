@@ -9,6 +9,7 @@
             @elseif ($inv->status === 'approved')@perm('invoices', 'A')<button type="button" class="btn btn-p" wire:click="pay" wire:confirm="Mark invoice {{ $inv->supplier_ref }} as paid?"><x-icon name="check" />Mark as paid</button>@endperm @endif
         @endif
     </x-ph>
+    <x-flow :doc="$inv" />
     <x-facts :items="[[$inv->tax_cents ? 'Total payable' : 'Invoice total', Money::format($inv->payableCents(), $inv->currency), $inv->tax_cents ? 'net ' . Money::format($inv->total_cents, $inv->currency) : '', true], ['Purchase order', $po->number, '', true], ['Invoice date', $inv->issued_on->format('j M Y')], ['Due', $inv->due_on?->format('j M Y') ?? 'Not stated'], ['Sent by', $inv->submitter->name]]" />
     @if ($buyerSide)<x-approval :doc="$inv" then="approved for payment" />@endif
     @if ($credits->isNotEmpty())
