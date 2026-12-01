@@ -158,8 +158,8 @@ class Monitoring extends Component
                 $due = $start->copy()->addDays(\App\Support\Setting::int('sla.award_days'));
                 $stage = 'Comparing, award due';
             }
-            $span = max(1, $start->diffInMinutes($due, false));
-            $pct = (int) max(0, min(100, intdiv($start->diffInMinutes(now(), false) * 100, $span)));
+            $span = max(1, (int) $start->diffInMinutes($due, false));
+            $pct = (int) max(0, min(100, intdiv((int) $start->diffInMinutes(now(), false) * 100, $span)));
             $late = $due->isPast();
             $risk = match (true) {
                 $late => ['bad', $r->status === 'open' ? 'Deadline passed' : 'Award overdue'],

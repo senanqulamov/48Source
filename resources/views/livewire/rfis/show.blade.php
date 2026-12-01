@@ -15,7 +15,7 @@
     @if ($rfi->description)<div style="margin-bottom:16px"><x-card title="Background"><p style="max-width:75ch;white-space:pre-line">{{ $rfi->description }}</p></x-card></div>@endif
     @if ($sourcing)
         @if ($answered->isEmpty())
-            <x-card title="Questions" :flush="true"><ul class="list">@foreach ($rfi->questions as $i => $q)<li><span class="mono muted" style="width:22px">{{ $i + 1 }}</span><div class="grow t1">{{ $q }}</div></li>@endforeach</ul>
+            <x-card title="Questions" :flush="true"><ul class="list">@foreach ($rfi->questions as $i => $q)<li><span class="mono muted" style="width:22px">{{ $loop->iteration }}</span><div class="grow t1">{{ $q }}</div></li>@endforeach</ul>
                 <div class="card-b muted" style="border-top:1px solid var(--line)">{{ $rfi->status === 'draft' ? 'Not sent yet.' : 'No supplier has answered yet. ' . $rfi->responses->count() . ' asked.' }}</div></x-card>
         @else
             <section class="card"><div class="toolbar"><span class="lbl">{{ $answered->count() }} of {{ $rfi->responses->count() }} suppliers answered</span><span class="sp"></span><span class="muted sm">Scroll sideways to compare</span></div>
@@ -28,7 +28,7 @@
         <x-card title="Your answers" :sub="$mine?->status === 'answered' ? 'Sent ' . $mine->answered_at->format('j M Y, H:i') . ' · you can change them until the deadline' : 'Answer every question'">
             <div class="stack" style="gap:16px">
                 @foreach ($rfi->questions as $i => $q)
-                    <x-field :label="($i + 1) . '. ' . $q" :for="'an-' . $i">@if ($rfi->isOpen())<textarea id="an-{{ $i }}" class="textarea" rows="2" wire:model="answers.{{ $i }}"></textarea>@else<p style="white-space:pre-line">{{ $answers[$i] ?: 'Not answered.' }}</p>@endif</x-field>
+                    <x-field :label="$loop->iteration . '. ' . $q" :for="'an-' . $i">@if ($rfi->isOpen())<textarea id="an-{{ $i }}" class="textarea" rows="2" wire:model="answers.{{ $i }}"></textarea>@else<p style="white-space:pre-line">{{ $answers[$i] ?: 'Not answered.' }}</p>@endif</x-field>
                 @endforeach
             </div>
             @if ($rfi->isOpen())<div class="row" style="margin-top:16px"><span class="sp"></span>@perm('quotes', 'E')<button type="button" class="btn btn-p" wire:click="answer" wire:loading.attr="disabled"><x-icon name="send" />{{ $mine?->status === 'answered' ? 'Send changed answers' : 'Send answers' }}</button>@endperm</div>
