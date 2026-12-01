@@ -3318,4 +3318,5 @@ return [
     'There are none.' => 'Таких нет.',
     'Here is how' => 'Вот как это сделать',
     'Part of: :name' => 'Часть процесса: :name',
+    'No release order yet' => 'Заказов-вызовов пока нет',
 ];

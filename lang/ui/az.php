@@ -3318,4 +3318,5 @@ return [
     'There are none.' => 'Heç biri yoxdur.',
     'Here is how' => 'Bunu belə etmək olar',
     'Part of: :name' => 'Prosesin hissəsi: :name',
+    'No release order yet' => 'Hələ çağırış sifarişi yoxdur',
 ];

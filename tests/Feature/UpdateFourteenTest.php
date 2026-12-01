@@ -149,4 +149,29 @@ class UpdateFourteenTest extends TestCase
 
         Livewire::actingAs($admin)->test(Approvals::class)->set('tab', 'pace')->assertSee('Average time to decide')->assertSee('Finance controller')->assertSee('30 h');
     }
+
+    public function test_the_flow_of_a_contract_shows_its_order_and_its_release_orders(): void
+    {
+        [$buyer, $win, , $po] = $this->order();
+        $contracts = app(\App\Services\ContractService::class);
+        // A contract made from an order carries that order.
+        $fromOrder = $contracts->save($buyer, ['supplier_id' => $win->supplier_id, 'title' => 'Framework from the order', 'ceiling' => '5000.00', 'starts_on' => now()->subDay()->toDateString(), 'ends_on' => now()->addYear()->toDateString()], [['name' => 'Rebar 16 mm', 'unit' => 't', 'price' => '700.00']]);
+        $fromOrder->forceFill(['purchase_order_id' => $po->id, 'rfq_id' => $po->rfq_id])->save();
+        $stages = collect(DocFlow::for($fromOrder->fresh(), $buyer)['stages'])->keyBy('label');
+        $this->assertSame($po->number, $stages['Purchase order']['nodes'][0]['number']);
+        $this->assertTrue($stages->has('Release orders'));
+        // Seen from the order, the contract is in the chain.
+        $this->assertSame($fromOrder->number, collect(DocFlow::for($po->fresh(), $buyer)['stages'])->firstWhere('label', 'Contract')['nodes'][0]['number']);
+
+        // A contract on its own has no order, receipt or invoice stage; its release orders are listed.
+        $own = $contracts->save($buyer, ['supplier_id' => $win->supplier_id, 'title' => 'Standing supply', 'ceiling' => '9000.00', 'starts_on' => now()->subDay()->toDateString(), 'ends_on' => now()->addYear()->toDateString()], [['name' => 'Cement', 'unit' => 't', 'price' => '100.00']]);
+        $own = $contracts->activate($own)->fresh()->load('items');
+        $release = $contracts->release($own, $buyer, [$own->items->first()->id => '3']);
+        $stages = collect(DocFlow::for($own->fresh(), $buyer)['stages'])->keyBy('label');
+        $this->assertFalse($stages->has('Purchase order'));
+        $this->assertFalse($stages->has('Invoice'));
+        $this->assertSame($release->number, $stages['Release orders']['nodes'][0]['number']);
+        Livewire::actingAs($buyer)->test(\App\Livewire\Contracts\Show::class, ['number' => $own->number])->assertSee('Document flow')->assertSee($release->number);
+        Livewire::actingAs($win)->test(\App\Livewire\Contracts\Show::class, ['number' => $own->number])->assertSee('Document flow');
+    }
 }

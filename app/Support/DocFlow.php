@@ -48,13 +48,14 @@ class DocFlow
         } elseif ($doc instanceof Contract) {
             $contracts = collect([$doc]);
             $rfq = $doc->rfq_id ? Rfq::visibleTo($user)->find($doc->rfq_id) : null;
-            $orders = PurchaseOrder::visibleTo($user)->whereIn('id', ContractRelease::where('contract_id', $doc->id)->whereNotNull('purchase_order_id')->select('purchase_order_id'))->orderBy('id')->get();
+            // A contract made from an order carries that order; release orders are documents of their own.
+            $orders = $doc->purchase_order_id ? PurchaseOrder::visibleTo($user)->whereKey($doc->purchase_order_id)->get() : collect();
         }
         if ($rfq) {
             if ($sourcing && $reqs->isEmpty()) {
                 $reqs = Requisition::visibleTo($user)->where('rfq_id', $rfq->id)->orderBy('id')->get();
             }
-            if ($orders->isEmpty() || $doc instanceof Rfq || $doc instanceof Requisition) {
+            if ($doc instanceof Rfq || $doc instanceof Requisition || ($orders->isEmpty() && ! $doc instanceof Contract)) {
                 $orders = PurchaseOrder::visibleTo($user)->where('rfq_id', $rfq->id)->orderBy('id')->get();
             }
             if ($contracts->isEmpty()) {
@@ -62,7 +63,7 @@ class DocFlow
             }
         }
         if ($contracts->isEmpty() && $orders->isNotEmpty()) {
-            $contracts = Contract::visibleTo($user)->whereIn('id', ContractRelease::whereIn('purchase_order_id', $orders->pluck('id'))->select('contract_id'))->get();
+            $contracts = Contract::visibleTo($user)->whereIn('purchase_order_id', $orders->pluck('id'))->orderBy('id')->get();
         }
         $orderIds = $orders->pluck('id');
         $quotes = $rfq ? Quote::where('rfq_id', $rfq->id)->whereIn('status', ['submitted', 'won', 'lost'])->when(! $sourcing, fn ($q) => $q->where('supplier_id', $user->supplier_id))->with('supplier:id,name')->get() : collect();
@@ -92,14 +93,20 @@ class DocFlow
         if ($contracts->isNotEmpty() || $doc instanceof Contract) {
             $add('Contract', $contracts->map(fn (Contract $c) => $node($c, $c->number, $c->status, $c->statusLabel(), $money($c->ceiling_cents, $c->currency), route('contracts.show', ['number' => $c->number]), (string) $c->title)), $contracts->contains(fn ($c) => in_array($c->status, ['active', 'expired'], true)));
         }
-        $add('Purchase order', $orders->map(fn (PurchaseOrder $p) => $node($p, $p->number, $p->status, $p->statusLabel(), $money($p->total_cents, $p->currency), route('orders.show', $p))), $orders->isNotEmpty() && $orders->every(fn ($p) => ! in_array($p->status, ['draft'], true)), 'No order yet');
-        $received = $receipts->map(fn ($g) => $node($g, $g->number, 'delivered', 'Received', null, null, $g->received_on ? \Illuminate\Support\Carbon::parse($g->received_on)->format('j M Y') : ''))
-            ->concat($acts->map(fn (ServiceAct $a) => $node($a, $a->number, $a->status === 'submitted' ? 'pending' : ($a->status === 'rejected' ? 'rejected' : 'delivered'), ServiceAct::STATUSES[$a->status] ?? $a->status, null, null)));
-        $add('Receipt', $received, $orders->isNotEmpty() && $orders->every(fn ($p) => in_array($p->status, ['delivered', 'invoiced'], true) || app(\App\Services\ReceiptService::class)->percent($p) >= 100), 'Nothing received yet');
-        $add('Invoice', $invoices->map(fn (Invoice $i) => $node($i, $i->number, $i->status, $i->statusLabel(), $money($i->total_cents, $i->currency), route('invoices.show', ['number' => $i->number])))
-            ->concat($credits->map(fn (CreditNote $c) => $node($c, $c->number, $c->status, CreditNote::STATUSES[$c->status] ?? $c->status, $c->total_cents ? '-'.$money($c->total_cents, $c->currency) : null, null, 'Credit note'))), $invoices->isNotEmpty() && $invoices->every(fn ($i) => in_array($i->status, ['approved', 'paid'], true)), 'No invoice yet');
-        $paid = $invoices->where('status', 'paid');
-        $add('Payment', $paid->map(fn (Invoice $i) => $node(new Invoice, $i->number, 'paid', 'Paid', $money($i->total_cents, $i->currency), null, $i->paid_at?->format('j M Y') ?? '')), $invoices->isNotEmpty() && $paid->count() === $invoices->where('status', '!=', 'rejected')->count(), 'Not paid yet');
+        if ($doc instanceof Contract) {
+            $releases = ContractRelease::where('contract_id', $doc->id)->where('status', '!=', 'cancelled')->orderByDesc('id')->get();
+            $add('Release orders', $releases->map(fn (ContractRelease $r) => $node($r, $r->number, $r->status === 'delivered' ? 'delivered' : ($r->status === 'accepted' ? 'acknowledged' : 'issued'), $r->statusLabel(), $money($r->total_cents, $doc->currency), null)), $releases->isNotEmpty() && $releases->every(fn ($r) => $r->status === 'delivered'), 'No release order yet');
+        }
+        if (! ($doc instanceof Contract && $orders->isEmpty())) {
+            $add('Purchase order', $orders->map(fn (PurchaseOrder $p) => $node($p, $p->number, $p->status, $p->statusLabel(), $money($p->total_cents, $p->currency), route('orders.show', $p))), $orders->isNotEmpty() && $orders->every(fn ($p) => ! in_array($p->status, ['draft'], true)), 'No order yet');
+            $received = $receipts->map(fn ($g) => $node($g, $g->number, 'delivered', 'Received', null, null, $g->received_on ? \Illuminate\Support\Carbon::parse($g->received_on)->format('j M Y') : ''))
+                ->concat($acts->map(fn (ServiceAct $a) => $node($a, $a->number, $a->status === 'submitted' ? 'pending' : ($a->status === 'rejected' ? 'rejected' : 'delivered'), ServiceAct::STATUSES[$a->status] ?? $a->status, null, null)));
+            $add('Receipt', $received, $orders->isNotEmpty() && $orders->every(fn ($p) => in_array($p->status, ['delivered', 'invoiced'], true) || app(\App\Services\ReceiptService::class)->percent($p) >= 100), 'Nothing received yet');
+            $add('Invoice', $invoices->map(fn (Invoice $i) => $node($i, $i->number, $i->status, $i->statusLabel(), $money($i->total_cents, $i->currency), route('invoices.show', ['number' => $i->number])))
+                ->concat($credits->map(fn (CreditNote $c) => $node($c, $c->number, $c->status, CreditNote::STATUSES[$c->status] ?? $c->status, $c->total_cents ? '-'.$money($c->total_cents, $c->currency) : null, null, 'Credit note'))), $invoices->isNotEmpty() && $invoices->every(fn ($i) => in_array($i->status, ['approved', 'paid'], true)), 'No invoice yet');
+            $paid = $invoices->where('status', 'paid');
+            $add('Payment', $paid->map(fn (Invoice $i) => $node(new Invoice, $i->number, 'paid', 'Paid', $money($i->total_cents, $i->currency), null, $i->paid_at?->format('j M Y') ?? '')), $invoices->isNotEmpty() && $paid->count() === $invoices->where('status', '!=', 'rejected')->count(), 'Not paid yet');
+        }
 
         // The first stage that is not finished says what happens next.
         $next = '';
