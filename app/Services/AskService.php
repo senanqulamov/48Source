@@ -77,13 +77,13 @@ class AskService
     }
 
     /** A question as plain folded words with a space on both sides, for phrase checks. */
-    private static function plain(string $text): string
+    public static function plain(string $text): string
     {
         return ' '.trim((string) preg_replace('~[^\pL\pN]+~u', ' ', self::fold($text))).' ';
     }
 
     /** @return array<int, string> words of a text, folded */
-    private static function words(string $text): array
+    public static function words(string $text): array
     {
         preg_match_all('~[\pL\pN]+~u', self::fold($text), $m);
 
@@ -277,7 +277,7 @@ class AskService
         if (! $groups) {
             return [];
         }
-        $acting = $this->acting($question);
+        $acting = self::acting($question);
         $folded = self::plain($question);
         $bias = ['process' => 1.0, 'step' => 0.95, 'tip' => 0.9, 'can' => 0.85, 'page' => 1.0, 'faq' => 1.1, 'status' => 0.75, 'term' => 0.9, 'reminders' => 1.0, 'note' => 1.35];
         if ($acting) {
@@ -370,7 +370,7 @@ class AskService
     }
 
     /** Whether the person wants to do something: "how do I", "I want to", "create an RFQ". */
-    private function acting(string $question): bool
+    public static function acting(string $question): bool
     {
         $q = self::plain($question);
         if (preg_match('~ (how|want|wanna|need|would like|can i|could i|may i|where do i|help me|let me|trying to|nece|ne cur|isteyirem|istiyirem|isterdim|lazimdir|ede bilerem|etmek olar|как|каким образом|хочу|хотел|нужно|надо|можно ли|помоги|мне нужно) ~u', $q)) {
@@ -409,7 +409,11 @@ class AskService
         $lang = $this->language($question, (string) ($user->locale ?: 'en'));
         $this->asking = $question;
 
-        return $this->record($user, $question, $lang) ?? $this->talk($user, $question, $lang) ?? $this->followUp($user, $question, $lang) ?? $this->waiting($user, $question, $lang)
+        // Live records first: figures, lists and comparisons the person is allowed to see.
+        $before = AssistantMessage::where('user_id', $user->id)->where('created_at', '>=', now()->subMinutes(30))->latest('id')->first()?->answer['ctx'] ?? null;
+
+        return app(AskData::class)->answer($user, $question, $lang, is_array($before) ? $before : null)
+            ?? $this->record($user, $question, $lang) ?? $this->talk($user, $question, $lang) ?? $this->followUp($user, $question, $lang) ?? $this->waiting($user, $question, $lang)
             ?? $this->count($user, $question, $lang) ?? $this->listing($user, $question, $lang) ?? $this->fromHandbook($user, $question, $lang);
     }
 
@@ -479,6 +483,26 @@ class AskService
             if (isset($row->title) && $row->title) {
                 $a['points'][] = (string) $row->title;
             }
+            // The figures a person asks about first: who, how much, by when.
+            $a['facts'] = [];
+            $cents = $row->total_cents ?? $row->ceiling_cents ?? $row->budget_cents ?? null;
+            if ($cents !== null) {
+                $a['facts'][] = [$this->say($row instanceof Contract ? 'Ceiling' : ($row instanceof Rfq ? 'Budget' : 'Amount'), $lang), \App\Support\Money::format((int) $cents, (string) ($row->currency ?? 'USD'))];
+            }
+            if (($row->supplier_id ?? null) && $user->role !== 'supplier') {
+                $a['facts'][] = [$this->say('Supplier', $lang), (string) \App\Models\Supplier::whereKey($row->supplier_id)->value('name')];
+            }
+            foreach (['deadline_at' => 'Deadline', 'expected_at' => 'Expected', 'due_on' => 'Due', 'ends_on' => 'Ends', 'needed_by' => 'Needed by'] as $column => $name) {
+                if ($row->getAttributes()[$column] ?? null) {
+                    $a['facts'][] = [$this->say($name, $lang), \Illuminate\Support\Carbon::parse($row->getAttributes()[$column])->format('d.m.Y')];
+                }
+            }
+            if (in_array($type, ['rfq', 'order', 'invoice', 'contract', 'requisition'], true)) {
+                $next = \App\Support\DocFlow::for($row, $user)['next'] ?? null;
+                if (is_string($next) && $next !== '') {
+                    $a['text'][] = $this->say('Next stage: :step', $lang, [':step' => $this->say($next, $lang)]);
+                }
+            }
             $a['points'][] = $this->say('Last change: :date', $lang, [':date' => $row->updated_at->format('d.m.Y H:i')]);
             $a['links'][] = [$this->say('Open :name', $lang, [':name' => $number]), route($show, ['number' => $number])];
 
@@ -511,7 +535,7 @@ class AskService
             $a = $this->blank($lang, 'talk', $this->say('The helper of 48Source', $lang));
             $a['text'][] = $this->say('I answer from the handbook, from answers your administrator taught me and from the records you are allowed to see.', $lang);
             $a['text'][] = $this->say('I am not an AI model. I run inside 48Source and nothing you type is sent anywhere else.', $lang);
-            $a['points'] = [$this->say('How to do something, step by step', $lang), $this->say('What a status or a term means', $lang), $this->say('Where a document is, by its number', $lang), $this->say('How many documents are in a status', $lang), $this->say('What is waiting for you', $lang)];
+            $a['points'] = [$this->say('Figures from your records: spend, invoices to pay, late orders, contracts that end, budgets, prices paid', $lang), $this->say('How to do something, step by step', $lang), $this->say('What a status or a term means', $lang), $this->say('Where a document is, by its number', $lang), $this->say('How many documents are in a status', $lang), $this->say('What is waiting for you', $lang)];
 
             return $a;
         }
@@ -527,6 +551,11 @@ class AskService
             $a['more'][] = $this->say($p['name'], $lang);
         }
         $a['more'][] = $this->say('What is waiting for me?', $lang);
+        foreach (['invoices' => 'Overdue invoices', 'orders' => 'Late orders', 'spend' => 'Spend this month', 'contracts' => 'Contracts that end soon'] as $module => $ask) {
+            if ($user->allowed($module) && ($user->isSourcing() || $user->role === 'supplier' && $module !== 'spend')) {
+                $a['more'][] = $this->say($ask, $lang);
+            }
+        }
 
         return $a;
     }
@@ -580,7 +609,7 @@ class AskService
         $last = AssistantMessage::where('user_id', $user->id)->where('created_at', '>=', now()->subMinutes(30))->latest('id')->first();
         $ctx = $last?->answer['ctx'] ?? null;
         $docs = $this->index($user, $lang)['docs'];
-        if (! $ctx || ! isset($docs['process:'.$ctx['proc']])) {
+        if (! $ctx || ! isset($ctx['proc'], $docs['process:'.$ctx['proc']])) {
             return null;
         }
         $id = 'step:'.$ctx['proc'].':'.($ctx['i'] + 1);
@@ -598,7 +627,7 @@ class AskService
     private function listing(User $user, string $question, string $lang): ?array
     {
         $q = self::plain($question);
-        if ($this->acting($question) || ! preg_match('~ (show|list|which|latest|recent|newest|last|my|open|goster|siyahi|hansi|son|menim|покажи|показать|список|какие|последние|мои) ~u', $q)) {
+        if (self::acting($question) || ! preg_match('~ (show|list|which|latest|recent|newest|last|my|open|goster|siyahi|hansi|son|menim|покажи|показать|список|какие|последние|мои) ~u', $q)) {
             return null;
         }
         $stems = array_map(self::stem(...), self::words($question));

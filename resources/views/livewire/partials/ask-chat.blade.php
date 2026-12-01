@@ -1,7 +1,7 @@
             <div @class(['ask-chat', 'card' => ! $panel]) x-data="{ down() { this.$nextTick(() => { const b = this.$refs.box; b.scrollTop = b.scrollHeight }) } }" x-init="down()" x-on:asked.window="down()">
                 <div class="bubbles ask-box" x-ref="box" aria-live="polite">
                     @if ($messages->isEmpty())
-                        <div class="ask-hello"><span class="ask-mark" aria-hidden="true"><x-icon name="star" :size="20" /></span><h2>What do you want to know?</h2><p class="muted">How to do something, what a status means, where a document is, or what is waiting for you.</p><p class="faint xs">English, Azərbaycanca, Русский</p></div>
+                        <div class="ask-hello"><span class="ask-mark" aria-hidden="true"><x-icon name="star" :size="20" /></span><h2>What do you want to know?</h2><p class="muted">Figures from your records, how to do something, what a status means, or what is waiting for you.</p><p class="faint xs">English, Azərbaycanca, Русский</p></div>
                     @endif
                     @foreach ($messages as $m)
                         @php $a = $m->answer; @endphp
@@ -11,6 +11,8 @@
                                 @if ($a['title'] !== '')<h3 class="ask-t">{{ $a['title'] }}</h3>@endif
                                 @if (! empty($a['from']))<div class="faint xs ask-from">{{ $a['from'] }}</div>@endif
                                 @foreach ($a['text'] as $t)<p>{{ $t }}</p>@endforeach
+                                @if (! empty($a['facts']))<div class="ask-facts">@foreach ($a['facts'] as $f)<div class="ask-fact"><span>{{ $f[0] }}</span><b>{{ $f[1] }}</b>@if (! empty($f[2]))<small>{{ $f[2] }}</small>@endif</div>@endforeach</div>@endif
+                                @if (! empty($a['table']['rows']))<div class="ask-tw"><table class="ask-tbl"><thead><tr>@foreach ($a['table']['head'] as $i => $h)<th @class(['r' => in_array($i, $a['table']['num'] ?? [], true)])>{{ $h }}</th>@endforeach</tr></thead><tbody>@foreach ($a['table']['rows'] as $row)<tr>@foreach ($row as $i => $cell)<td @class(['r' => in_array($i, $a['table']['num'] ?? [], true)])>@if (is_array($cell))<a class="mono" href="{{ $cell[1] }}" wire:navigate>{{ $cell[0] }}</a>@else{{ $cell }}@endif</td>@endforeach</tr>@endforeach</tbody></table></div>@endif
                                 @if ($a['steps'])@if (! empty($a['stepsLabel']))<h4 class="lbl ask-then">{{ $a['stepsLabel'] }}</h4>@endif<ol class="ask-steps">@foreach ($a['steps'] as $s)<li @class(['mine' => $s['mine']])><span class="tag">{{ $s['who'] }}</span> {{ $s['text'] }}</li>@endforeach</ol>@endif
                                 @if ($a['points'])<ul class="ask-points">@foreach ($a['points'] as $p)<li>{{ $p }}</li>@endforeach</ul>@endif
                                 @if ($a['links'])<div class="row wrap ask-links">@foreach ($a['links'] as $link)<a @class(['btn', 'btn-sm', 'btn-p' => ($link[2] ?? '') === 'start']) href="{{ $link[1] }}" wire:navigate>@if (($link[2] ?? '') === 'start')<x-icon name="plus" :size="14" />@endif{{ $link[0] }}</a>@endforeach</div>@endif

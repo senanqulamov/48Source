@@ -11,6 +11,7 @@
             <div class="stack">
                 <x-card title="What you can ask">
                     <ul class="ask-points">
+                        <li>Figures from your records: spend, unpaid invoices, late orders, contracts, budgets, prices paid</li>
                         <li>How to do something, step by step</li>
                         <li>What a status or a term means</li>
                         <li>Where a document is, by its number</li>

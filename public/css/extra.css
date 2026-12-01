@@ -293,3 +293,18 @@ td asis-48{display:inline}
 .ask-then{margin:10px 0 2px}
 .ask-a p:first-of-type{font-size:14px}
 .ask-from{margin:-4px 0 8px}
+
+/* Ask 48Source: figures and tables in an answer */
+.ask-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px;margin:8px 0 10px}
+.ask-fact{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.ask-fact span{font-size:12px;color:var(--text-2)}
+.ask-fact b{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.ask-fact small{font-size:12px;color:var(--text-2);overflow-wrap:anywhere}
+.ask-tw{overflow-x:auto;margin:6px 0 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.ask-tbl{width:100%;border-collapse:collapse;font-size:13px}
+.ask-tbl th{text-align:left;font-weight:550;font-size:12px;color:var(--text-2);padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.ask-tbl td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.ask-tbl tr:last-child td{border-bottom:0}
+.ask-tbl .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ask-tbl a{font-weight:550;white-space:nowrap}
+.ask-pn .ask-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
