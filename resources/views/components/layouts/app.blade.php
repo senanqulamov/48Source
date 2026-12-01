@@ -89,8 +89,8 @@
 </div>
 @unless (request()->routeIs('ask'))
     @persist('ask-panel')
-        <aside class="ask-side" x-data="{ open: false }" x-show="open" x-cloak x-transition.opacity.duration.150ms role="dialog" aria-label="{{ __('Ask 48Source') }}"
-            x-on:ask-toggle.window="open = ! open; if (open) { setTimeout(() => $el.querySelector('input')?.focus(), 350) }" x-on:ask-close.window="open = false" x-on:keydown.escape.window="open = false">
+        <aside class="ask-side" x-data="{ open: false }" x-show="open" x-cloak x-transition:enter="ask-e" x-transition:enter-start="ask-e0" x-transition:enter-end="ask-e1" x-transition:leave="ask-l" x-transition:leave-start="ask-e1" x-transition:leave-end="ask-e0" role="dialog" aria-label="{{ __('Ask 48Source') }}"
+            x-on:ask-toggle.window="open = ! open; if (open) { setTimeout(() => $el.querySelector('textarea')?.focus(), 350) }" x-on:ask-close.window="open = false" x-on:keydown.escape.window="open = false">
             <livewire:ask :panel="true" lazy />
         </aside>
     @endpersist

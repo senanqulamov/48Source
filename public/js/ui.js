@@ -69,7 +69,7 @@
     $$('.tbl-wrap,.cmp-wrap', root).forEach(w => { if (!w.hasAttribute('tabindex')) { w.tabIndex = 0; w.setAttribute('role', 'region'); if (!w.getAttribute('aria-label')) w.setAttribute('aria-label', 'Table, scrollable'); } edges(w); });
   }
   function edges(w) { w.classList.toggle('can-l', w.scrollLeft > 2); w.classList.toggle('can-r', w.scrollLeft + w.clientWidth < w.scrollWidth - 2); }
-  function autoGrow(t) { if (!t.offsetParent) return; t.style.height = 'auto'; t.style.height = Math.max(84, t.scrollHeight + 2) + 'px'; }
+  function autoGrow(t) { if (!t.offsetParent || t.hasAttribute('data-own')) return; t.style.height = 'auto'; t.style.height = Math.max(84, t.scrollHeight + 2) + 'px'; }
   function csOpen(b) {
     if (POP && POP.anchor === b) return closePop(); const s = b.previousElementSibling; CS = s;
     const find = s.options.length > 7 ? `<div class="cs-find"><input type="search" placeholder="${tx('Search')}" aria-label="${tx('Search options')}" autocomplete="off"></div>` : '';

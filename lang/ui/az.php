@@ -3391,4 +3391,6 @@ return [
     'Figures from your records: spend, invoices to pay, late orders, contracts that end, budgets, prices paid' => 'Qeydlərinizdən rəqəmlər: xərclər, ödəniləcək hesab-fakturalar, gecikən sifarişlər, bitən müqavilələr, büdcələr, ödənilmiş qiymətlər',
     'Figures from your records, how to do something, what a status means, or what is waiting for you.' => 'Qeydlərinizdən rəqəmlər, bir işi necə görmək, statusun mənası və ya sizi nə gözlədiyi.',
     'Figures from your records: spend, unpaid invoices, late orders, contracts, budgets, prices paid' => 'Qeydlərinizdən rəqəmlər: xərclər, ödənilməmiş hesab-fakturalar, gecikən sifarişlər, müqavilələr, büdcələr, ödənilmiş qiymətlər',
+    'Enter to send, Shift+Enter for a new line' => 'Göndərmək üçün Enter, yeni sətir üçün Shift+Enter',
+    'Go to the latest answer' => 'Son cavaba keç',
 ];

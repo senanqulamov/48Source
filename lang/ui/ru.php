@@ -3391,4 +3391,6 @@ return [
     'Figures from your records: spend, invoices to pay, late orders, contracts that end, budgets, prices paid' => 'Цифры из ваших записей: расходы, счета к оплате, просроченные заказы, истекающие договоры, бюджеты, уплаченные цены',
     'Figures from your records, how to do something, what a status means, or what is waiting for you.' => 'Цифры из ваших записей, как что-то сделать, что означает статус или что вас ждёт.',
     'Figures from your records: spend, unpaid invoices, late orders, contracts, budgets, prices paid' => 'Цифры из ваших записей: расходы, неоплаченные счета, просроченные заказы, договоры, бюджеты, уплаченные цены',
+    'Enter to send, Shift+Enter for a new line' => 'Enter - отправить, Shift+Enter - новая строка',
+    'Go to the latest answer' => 'К последнему ответу',
 ];
