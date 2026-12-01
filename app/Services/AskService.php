@@ -308,6 +308,43 @@ class AskService
         return $this->record($user, $question, $lang) ?? $this->talk($user, $question, $lang) ?? $this->waiting($user, $question, $lang) ?? $this->count($user, $question, $lang) ?? $this->fromHandbook($user, $question, $lang);
     }
 
+    /** "What can I do on this page?", asked from the panel on any page. */
+    public function aboutPage(User $user, string $path): AssistantMessage
+    {
+        $lang = in_array($user->locale, self::LANGS, true) ? $user->locale : 'en';
+        $question = $this->say('What can I do on this page?', $lang);
+        $name = null;
+        try {
+            $name = app('router')->getRoutes()->match(\Illuminate\Http\Request::create('/'.ltrim(parse_url($path, PHP_URL_PATH) ?: '/', '/'), 'GET'))->getName();
+        } catch (\Throwable) {
+            // An address that is not a page of the application.
+        }
+        $docs = $this->index($user, $lang)['docs'];
+        $routes = [];
+        foreach (\App\Support\HandbookContent::PAGES as $p) {
+            $routes[$p['route']] ??= $p['id'];
+        }
+        $id = null;
+        if ($name) {
+            // A record page is described by its list: orders.show by orders.index.
+            foreach ([$name, preg_replace('~\.[a-z_]+$~', '.index', $name), explode('.', $name)[0].'.index', explode('.', $name)[0]] as $try) {
+                if (isset($routes[$try], $docs['page:'.$routes[$try]])) {
+                    $id = 'page:'.$routes[$try];
+                    break;
+                }
+            }
+        }
+        if ($id) {
+            $answer = $this->compose($user, $id, $docs[$id], $lang);
+        } else {
+            $answer = $this->blank($lang, 'unknown', $this->say('I have no description of this page.', $lang));
+            $answer['confident'] = false;
+            $answer['links'][] = [$this->say('Open the handbook', $lang), route('handbook')];
+        }
+
+        return AssistantMessage::create(['user_id' => $user->id, 'question' => $question, 'lang' => $lang, 'kind' => $answer['kind'], 'topic' => $answer['topic'], 'confident' => $answer['confident'], 'answer' => $answer]);
+    }
+
     /** "Where is PO-2026-0007?" */
     private function record(User $user, string $question, string $lang): ?array
     {

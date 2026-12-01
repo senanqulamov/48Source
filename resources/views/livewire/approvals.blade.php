@@ -13,12 +13,13 @@
 
     @if ($tab === 'pace')
         @php $dur = fn (?int $h) => $h === null ? '-' : ($h < 48 ? $h . ' h' : round($h / 24, 1) . ' d'); @endphp
-        <div class="an-kpi">
-            <div><span class="lbl">Decided in 90 days</span><b class="mono">{{ $pace['decided'] }}</b><span class="muted xs">steps</span></div>
-            <div><span class="lbl">Average time to decide</span><b class="mono">{{ $dur($pace['hours']) }}</b><span class="muted xs">from request to decision</span></div>
-            <div><span class="lbl">Rejected</span><b class="mono">{{ $pace['decided'] ? round($pace['rejected'] * 100 / $pace['decided']) : 0 }}%</b><span class="muted xs">{{ $pace['rejected'] }} <span>steps</span></span></div>
-            <div><span class="lbl">Waiting too long</span><b class="mono" @if ($pace['late']) style="color:var(--bad)" @endif>{{ $pace['late'] }}</b><span class="muted xs"><span>of</span> {{ $pace['waiting'] }} <span>waiting now</span></span></div>
-        </div>
+        <x-facts :items="[
+            ['Decided in 90 days', $pace['decided'], '', true],
+            ['Average time to decide', $dur($pace['hours']), 'from request to decision', true],
+            ['Rejected', ($pace['decided'] ? round($pace['rejected'] * 100 / $pace['decided']) : 0) . '%', '', true],
+            ['Waiting now', $pace['waiting'], '', true],
+            ['Waiting too long', $pace['late'], '', true],
+        ]" />
         <div class="grid g-2">
             <x-card title="Decisions per week" sub="Last 8 weeks">{!! \App\Support\Chart::bars(array_keys($pace['weeks']), array_values($pace['weeks'])) !!}</x-card>
             <x-card title="Waiting now, by age">

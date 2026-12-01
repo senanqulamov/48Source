@@ -7,42 +7,7 @@
 
     @if ($tab === 'chat')
         <div class="ask-wrap">
-            <div class="card ask-chat" x-data="{ down() { this.$nextTick(() => { const b = this.$refs.box; b.scrollTop = b.scrollHeight }) } }" x-init="down()" x-on:asked.window="down()">
-                <div class="bubbles ask-box" x-ref="box" aria-live="polite">
-                    @if ($messages->isEmpty())
-                        <div class="ask-hello"><span class="ask-mark" aria-hidden="true"><x-icon name="star" :size="20" /></span><h2>What do you want to know?</h2><p class="muted">How to do something, what a status means, where a document is, or what is waiting for you.</p></div>
-                    @endif
-                    @foreach ($messages as $m)
-                        @php $a = $m->answer; @endphp
-                        <asis-48 wire:key="q-{{ $m->id }}" class="bub me"><span>{{ $m->question }}</span><time>{{ $m->created_at->format('H:i') }}</time></asis-48>
-                        <div class="ask-a" wire:key="a-{{ $m->id }}">
-                            <asis-48>
-                                @if ($a['title'] !== '')<h3 class="ask-t">{{ $a['title'] }}</h3>@endif
-                                @foreach ($a['text'] as $t)<p>{{ $t }}</p>@endforeach
-                                @if ($a['steps'])<ol class="ask-steps">@foreach ($a['steps'] as $s)<li @class(['mine' => $s['mine']])><span class="tag">{{ $s['who'] }}</span> {{ $s['text'] }}</li>@endforeach</ol>@endif
-                                @if ($a['points'])<ul class="ask-points">@foreach ($a['points'] as $p)<li>{{ $p }}</li>@endforeach</ul>@endif
-                                @if ($a['links'])<div class="row wrap ask-links">@foreach ($a['links'] as [$label, $url])<a class="btn btn-sm" href="{{ $url }}" wire:navigate>{{ $label }}</a>@endforeach</div>@endif
-                                @if ($a['more'])<div class="row wrap ask-more">@foreach ($a['more'] as $more)<button type="button" class="chip" wire:click="pick(@js($more))">{{ $more }}</button>@endforeach</div>@endif
-                            </asis-48>
-                            @if (! in_array($m->kind, ['talk'], true))
-                                <div class="ask-rate">
-                                    @if ($m->helpful === null)<span class="faint xs">Did this help?</span><button type="button" class="icon-btn" wire:click="rate({{ $m->id }}, true)" aria-label="Yes, this helped" title="Yes"><x-icon name="check" :size="14" /></button><button type="button" class="icon-btn" wire:click="rate({{ $m->id }}, false)" aria-label="No, this did not help" title="No"><x-icon name="x" :size="14" /></button>
-                                    @else<span class="faint xs">{{ $m->helpful ? 'Marked as helpful' : 'Marked as not helpful' }}</span>@endif
-                                </div>
-                            @endif
-                        </div>
-                    @endforeach
-                    <div class="ask-a ask-wait" wire:loading wire:target="send, pick"><span class="faint">Looking it up</span></div>
-                </div>
-                @if ($messages->isEmpty() && $starters)
-                    <asis-48 class="row wrap ask-start">@foreach ($starters as $s)<button type="button" class="chip" wire:click="pick(@js($s))">{{ $s }}</button>@endforeach</asis-48>
-                @endif
-                <form class="ask-form" wire:submit="send">
-                    <label class="sr" for="askQ">Your question</label>
-                    <input id="askQ" class="input" wire:model="question" maxlength="500" autocomplete="off" placeholder="Type your question" autofocus>
-                    <button type="submit" class="btn btn-p" wire:loading.attr="disabled" wire:target="send, pick"><x-icon name="send" />Ask</button>
-                </form>
-            </div>
+            @include('livewire.partials.ask-chat')
             <div class="stack">
                 <x-card title="What you can ask">
                     <ul class="ask-points">

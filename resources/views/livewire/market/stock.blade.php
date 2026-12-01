@@ -91,15 +91,17 @@
     @elseif ($tab === 'analysis')
         @if (! $an['products'])<x-card><x-empty icon="chart" title="Nothing to analyse yet" text="The analysis appears when products have stock." /></x-card>
         @else
-            <div class="an-kpi">
-                <div><span class="lbl">Stock value at cost</span><b class="mono">{{ Money::format($an['total'], 'USD', false) }}</b><span class="muted xs">{{ $an['products'] }} <span>products</span></span></div>
-                <div><span class="lbl">Sold in 30 days at cost</span><b class="mono">{{ Money::format($an['sold30'], 'USD', false) }}</b><span class="muted xs">{{ $an['moving'] }} <span>products sold</span></span></div>
-                <div><span class="lbl">Days of stock</span><b class="mono">{{ $an['daysOfStock'] ?? '-' }}</b><span class="muted xs">at the pace of the last 30 days</span></div>
-                <div><span class="lbl">Not sold for 90 days</span><b class="mono" @if ($an['deadCount']) style="color:var(--warn)" @endif>{{ Money::format($an['deadValue'], 'USD', false) }}</b><span class="muted xs">{{ $an['deadCount'] }} <span>products</span></span></div>
-            </div>
-            @if ($an['noCost'])<div style="margin-bottom:16px"><x-note kind="warn"><span>Products in stock without a cost:</span> <b class="mono">{{ $an['noCost'] }}</b>. <span>Their value counts as zero. Record a receipt with a cost to value them.</span></x-note></div>@endif
+            <x-facts :items="[
+                ['Stock value at cost', Money::format($an['total'], 'USD', false), '', true],
+                ['Sold in 30 days at cost', Money::format($an['sold30'], 'USD', false), '', true],
+                ['Days of stock', $an['daysOfStock'] ?? '-', 'at the pace of the last 30 days', true],
+                ['Not sold for 90 days', Money::format($an['deadValue'], 'USD', false), '', true],
+                ['Products with stock', $an['products'], '', true],
+            ]" />
+            @if ($an['noCost'])<div style="margin-bottom:16px"><x-note kind="warn"><span>Products in stock without a cost:</span> <b class="mono">{{ $an['noCost'] }}</b>. <span>Their value counts as zero. Record a receipt with a cost to value them.</span>@if ($canEdit) <button type="button" class="link" wire:click="move('receipt')">Receive stock</button>@endif</x-note></div>@endif
             <div class="grid g-2">
-                <x-card title="Where the value is" sub="A products carry the first 80% of the stock value, B the next 15%, C the rest">
+                <x-card title="Where the value is" sub="ABC classes">
+                    <p class="muted sm" style="margin:0 0 12px">A products carry the first 80% of the stock value, B the next 15%, C the rest</p>
                     <div class="an-abc">@foreach ($an['abc'] as $class => $g)@php $w = $an['total'] > 0 ? round($g['value'] * 100 / $an['total'], 1) : 0; @endphp @if ($g['n'])<div class="an-seg an-{{ strtolower($class) }}" style="flex:{{ max(6, $w) }}" title="{{ $w }}%"><b>{{ $class }}</b><span class="mono xs">{{ $w }}%</span></div>@endif @endforeach</div>
                     <table class="tbl compact" style="min-width:0;margin-top:10px"><thead><tr><th>Class</th><th class="num">Products</th><th class="num">Value</th></tr></thead><tbody>
                         @foreach ($an['abc'] as $class => $g)<tr><td><span class="tag an-t-{{ strtolower($class) }}">{{ $class }}</span></td><td class="num mono">{{ $g['n'] }}</td><td class="num mono">{{ Money::format($g['value'], 'USD', false) }}</td></tr>@endforeach

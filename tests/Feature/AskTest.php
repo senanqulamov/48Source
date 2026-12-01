@@ -191,4 +191,24 @@ class AskTest extends TestCase
             }
         }
     }
+
+    public function test_the_helper_opens_as_a_panel_on_any_page_and_explains_that_page(): void
+    {
+        $buyer = $this->buyer();
+        $this->actingAs($buyer)->get(route('orders.index'))->assertOk()->assertSee('ask-side', false);
+        // The full page does not carry the panel a second time.
+        $this->actingAs($buyer)->get(route('ask'))->assertOk()->assertDontSee('ask-side', false);
+
+        $ask = app(AskService::class);
+        $m = $ask->aboutPage($buyer, '/orders/PO-2026-0001');
+        $this->assertSame(['page', 'page:orders', true], [$m->kind, $m->topic, $m->confident]);
+        $this->assertSame('What can I do on this page?', $m->question);
+        $this->assertFalse($ask->aboutPage($buyer, '/no/such/page')->confident);
+        $buyer->forceFill(['locale' => 'ru'])->save();
+        $this->assertSame(['ru', 'Что я могу сделать на этой странице?'], [$ask->aboutPage($buyer->fresh(), '/contracts')->lang, $ask->aboutPage($buyer->fresh(), '/contracts')->question]);
+
+        // In the panel an administrator gets the chat only; teaching stays on the full page.
+        Livewire::actingAs($this->admin())->test(Ask::class, ['panel' => true])->assertSee('What can I do on this page?')->assertDontSee('Teach an answer')
+            ->call('here', '/approvals')->assertSee('Approvals')->set('question', 'What is a credit note?')->call('send')->assertSee('Credit note');
+    }
 }

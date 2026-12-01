@@ -3302,4 +3302,13 @@ return [
     'When you win a request, the order appears here.' => 'Когда вы выигрываете запрос, заказ появляется здесь.',
     'Your quotation is with the buyer.' => 'Ваше предложение у закупщика.',
     'no saving' => 'без экономии',
+    'Show documents' => 'Показать документы',
+    'Hide documents' => 'Скрыть документы',
+    'What can I do on this page?' => 'Что я могу сделать на этой странице?',
+    'I have no description of this page.' => 'У меня нет описания этой страницы.',
+    'Open the full page' => 'Открыть полную страницу',
+    'ABC classes' => 'Классы ABC',
+    'Products with stock' => 'Товары с остатком',
+    'Waiting now' => 'Ожидают сейчас',
+    'Related' => 'По теме',
 ];

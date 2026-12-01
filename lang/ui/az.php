@@ -3302,4 +3302,13 @@ return [
     'When you win a request, the order appears here.' => 'Sorğunu qazandıqda sifariş burada görünür.',
     'Your quotation is with the buyer.' => 'Təklifiniz alıcıdadır.',
     'no saving' => 'qənaət yoxdur',
+    'Show documents' => 'Sənədləri göstər',
+    'Hide documents' => 'Sənədləri gizlət',
+    'What can I do on this page?' => 'Bu səhifədə nə edə bilərəm?',
+    'I have no description of this page.' => 'Bu səhifənin təsviri məndə yoxdur.',
+    'Open the full page' => 'Tam səhifəni aç',
+    'ABC classes' => 'ABC sinifləri',
+    'Products with stock' => 'Ehtiyatı olan məhsullar',
+    'Waiting now' => 'Hazırda gözləyir',
+    'Related' => 'Əlaqəli',
 ];

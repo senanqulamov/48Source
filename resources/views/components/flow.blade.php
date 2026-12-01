@@ -1,23 +1,45 @@
 @props(['doc'])
-{{-- The chain this document belongs to: every stage with its documents, their status and amount. --}}
-@php $flow = \App\Support\DocFlow::for($doc, auth()->user()); @endphp
-<section class="flow" aria-label="Document flow">
-    <header class="flow-h"><h2>Document flow</h2>@if ($flow['next'])<span class="muted sm">Next:</span> <span class="tag">{{ $flow['next'] }}</span>@else<span class="tag ok">Complete</span>@endif</header>
-    <ol class="flow-row">
+{{-- The chain this document belongs to. Closed, it is one line of stages; opened, every stage lists its documents. --}}
+@php
+    $flow = \App\Support\DocFlow::for($doc, auth()->user());
+    $count = collect($flow['stages'])->sum(fn ($s) => count($s['nodes']) + $s['more']);
+@endphp
+<section class="card flow" aria-label="Document flow" x-data="{ open: localStorage.getItem('flow48') === '1', flip() { this.open = ! this.open; localStorage.setItem('flow48', this.open ? '1' : '0') } }">
+    <div class="card-h">
+        <h2 class="card-t">Document flow</h2><span class="card-s">{{ $count }} <span>documents</span></span><span class="sp"></span>
+        @if ($flow['next'])<span class="flow-next"><span class="muted sm">Next:</span> <span class="tag">{{ $flow['next'] }}</span></span>@else<span class="tag ok">Complete</span>@endif
+        <button type="button" class="btn btn-sm btn-g" x-on:click="flip()" :aria-expanded="open"><span x-show="! open">Show documents</span><span x-show="open" x-cloak>Hide documents</span><x-icon name="down" :size="14" /></button>
+    </div>
+    <ol class="flow-rail">
         @foreach ($flow['stages'] as $s)
-            <li class="flow-st {{ $s['state'] }}">
-                <div class="flow-l"><span class="flow-d" aria-hidden="true">@if ($s['state'] === 'done')<x-icon name="check" :size="11" />@endif</span><span>{{ $s['label'] }}</span></div>
-                @forelse ($s['nodes'] as $n)
-                    @if ($n['url'])<a class="flow-n" href="{{ $n['url'] }}" wire:navigate>@else<div @class(['flow-n', 'here' => $n['here']])>@endif
-                        <span class="flow-no"><asis-48>{{ $n['number'] }}</asis-48></span>
-                        @if ($n['sub'] !== '')<span class="flow-sub trunc">{{ $n['sub'] }}</span>@endif
-                        <span class="flow-m"><x-badge :status="$n['status']" :label="$n['label']" />@if ($n['amount'])<span class="mono">{{ $n['amount'] }}</span>@endif</span>
-                    @if ($n['url'])</a>@else</div>@endif
-                @empty
-                    <div class="flow-n none">{{ $s['hint'] ?: 'Nothing yet' }}</div>
-                @endforelse
-                @if ($s['more'])<span class="faint xs">+{{ $s['more'] }} more</span>@endif
+            @php $first = $s['nodes'][0] ?? null; $n = count($s['nodes']) + $s['more']; @endphp
+            <li class="{{ $s['state'] }} {{ collect($s['nodes'])->contains('here', true) ? 'here' : '' }}">
+                <span class="d" aria-hidden="true">@if ($s['state'] === 'done')<x-icon name="check" :size="11" />@else{{ $loop->iteration }}@endif</span>
+                <span class="flow-rt"><span class="flow-rl">{{ $s['label'] }}</span>
+                    @if ($first)
+                        @if ($first['url'] && $n === 1)<a class="flow-rn" href="{{ $first['url'] }}" wire:navigate><asis-48>{{ $first['number'] }}</asis-48></a>
+                        @elseif ($n === 1)<span class="flow-rn"><asis-48>{{ $first['number'] }}</asis-48></span>
+                        @else<button type="button" class="flow-rn" x-on:click="open || flip()">{{ $n }} <span>documents</span></button>@endif
+                    @else<span class="flow-rn none">-</span>@endif
+                </span>
             </li>
         @endforeach
     </ol>
+    <div class="flow-more" x-show="open" x-cloak x-transition.opacity>
+        @foreach ($flow['stages'] as $s)
+            @if ($s['nodes'])
+                <div class="flow-g">
+                    <h3 class="lbl">{{ $s['label'] }}</h3>
+                    @foreach ($s['nodes'] as $n)
+                        @if ($n['url'])<a class="flow-n" href="{{ $n['url'] }}" wire:navigate>@else<div @class(['flow-n', 'here' => $n['here']])>@endif
+                            <span class="flow-no"><asis-48>{{ $n['number'] }}</asis-48></span>
+                            @if ($n['sub'] !== '')<span class="flow-sub trunc"><asis-48>{{ $n['sub'] }}</asis-48></span>@endif
+                            <span class="flow-m"><x-badge :status="$n['status']" :label="$n['label']" />@if ($n['amount'])<span class="mono">{{ $n['amount'] }}</span>@endif</span>
+                        @if ($n['url'])</a>@else</div>@endif
+                    @endforeach
+                    @if ($s['more'])<span class="faint xs">+{{ $s['more'] }} more</span>@endif
+                </div>
+            @endif
+        @endforeach
+    </div>
 </section>

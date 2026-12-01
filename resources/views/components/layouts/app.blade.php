@@ -57,7 +57,8 @@
                         @endforeach
                     </div>
                 </div>
-                <a class="icon-btn" href="{{ route('ask') }}" wire:navigate aria-label="{{ __('Ask 48Source') }}" title="{{ __('Ask 48Source') }}"><x-icon name="star" :size="17" /></a>
+                @if (request()->routeIs('ask'))<a class="icon-btn on" href="{{ route('ask') }}" wire:navigate aria-label="{{ __('Ask 48Source') }}" title="{{ __('Ask 48Source') }}"><x-icon name="star" :size="17" /></a>
+                @else<button type="button" class="icon-btn" x-data x-on:click="$dispatch('ask-toggle')" aria-label="{{ __('Ask 48Source') }}" title="{{ __('Ask 48Source') }}" aria-haspopup="dialog"><x-icon name="star" :size="17" /></button>@endif
                 <div class="acct-wrap hide-sm" x-data="pop({ inline: true })">
                     <button type="button" class="icon-btn" x-on:click="toggle($el)" aria-label="{{ __('Help') }}" :aria-expanded="open" title="{{ __('Help') }}"><x-icon name="info" :size="17" /></button>
                     <div class="pop acct-pop" role="menu" x-ref="p" x-show="open" x-cloak x-transition.opacity style="width:270px">
@@ -86,6 +87,14 @@
         <main class="content" id="main" tabindex="-1"><div class="page enter">{{ $slot }}</div></main>
     </div>
 </div>
+@unless (request()->routeIs('ask'))
+    @persist('ask-panel')
+        <aside class="ask-side" x-data="{ open: false }" x-show="open" x-cloak x-transition.opacity.duration.150ms role="dialog" aria-label="{{ __('Ask 48Source') }}"
+            x-on:ask-toggle.window="open = ! open; if (open) { setTimeout(() => $el.querySelector('input')?.focus(), 350) }" x-on:ask-close.window="open = false" x-on:keydown.escape.window="open = false">
+            <livewire:ask :panel="true" lazy />
+        </aside>
+    @endpersist
+@endunless
 <div id="tour-t" hidden data-next="{{ __('Next') }}" data-back="{{ __('Back') }}" data-finish="{{ __('Finish') }}" data-skip="{{ __('Skip the tour') }}" data-step="{{ __('Step :n of :total') }}" data-behind="{{ __('The page behind this card is the one being described.') }}"></div>
 <template id="keys-t"><div class="modal" role="dialog" aria-modal="true" aria-label="{{ __('Keyboard shortcuts') }}"><div class="ov-h"><h2>{{ __('Keyboard shortcuts') }}</h2><span class="sp"></span><button type="button" class="icon-btn" data-x aria-label="Close"><x-icon name="x" /></button></div><div class="ov-b"><div class="keys">
     <kbd>Ctrl K</kbd><span>{{ __('Search everything') }}</span><kbd>/</kbd><span>{{ __('Search the table on this page') }}</span><kbd>Enter</kbd><span>{{ __('Open the selected row') }}</span><kbd>Esc</kbd><span>{{ __('Close a window, a menu or the tour') }}</span>

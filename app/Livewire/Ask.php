@@ -28,11 +28,27 @@ class Ask extends Component
 
     public ?int $editId = null;
 
-    public function mount(): void
+    /** Shown as the side panel that opens on any page, not as the full page. */
+    public bool $panel = false;
+
+    public function mount(bool $panel = false): void
     {
-        if (! $this->me()->isAdmin()) {
+        $this->panel = $panel;
+        if ($panel || ! $this->me()->isAdmin()) {
             $this->tab = 'chat';
         }
+    }
+
+    public function placeholder(): string
+    {
+        return '<div class="ask-load"><span class="faint">Loading...</span></div>';
+    }
+
+    /** The page the person is looking at, asked from the side panel. */
+    public function here(AskService $ask, string $path): void
+    {
+        $ask->aboutPage($this->me(), mb_substr($path, 0, 300));
+        $this->dispatch('asked');
     }
 
     public function updatedTab(): void
@@ -105,13 +121,13 @@ class Ask extends Component
     public function render(AskService $ask)
     {
         $me = $this->me();
-        $admin = $me->isAdmin();
+        $admin = $me->isAdmin() && ! $this->panel;
         $locale = in_array($me->locale, AskService::LANGS, true) ? $me->locale : 'en';
         // What people asked without getting a good answer, without their names.
         $gaps = $admin && $this->tab === 'gaps' ? AssistantMessage::where(fn ($q) => $q->where('confident', false)->orWhere('helpful', false))->where('kind', '!=', 'record')
             ->selectRaw('question, lang, count(*) as asked, max(created_at) as last_at')->groupBy('question', 'lang')->orderByDesc('last_at')->limit(60)->get() : collect();
 
-        return view('livewire.ask', [
+        return view($this->panel ? 'livewire.ask-panel' : 'livewire.ask', [
             'messages' => AssistantMessage::where('user_id', $me->id)->latest('id')->limit(30)->get()->reverse()->values(),
             'starters' => $ask->starters($me, ['more' => []], $locale)['more'],
             'admin' => $admin, 'gaps' => $gaps,
