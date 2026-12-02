@@ -70,7 +70,11 @@ class Show extends Component
     {
         $req = $this->req()->load('items.costCenter:id,code,name', 'items.project:id,code,name', 'requester', 'category', 'approvals.approver', 'rfq');
 
-        return view('livewire.requisitions.show', ['req' => $req, 'canDecide' => $service->canDecide($req, $this->me()), 'mine' => $req->requester_id === $this->me()->id || $this->me()->isAdmin(),
+        // What this request would do to the budget of its category, while that still matters.
+        $budget = in_array($req->status, ['draft', 'pending', 'approved'], true) && $req->total_cents
+            ? app(\App\Services\BudgetService::class)->look($req->category_id, (int) $req->total_cents, $req->currency) : null;
+
+        return view('livewire.requisitions.show', ['req' => $req, 'budget' => $budget, 'budgetMode' => app(\App\Services\BudgetService::class)->mode(), 'canDecide' => $service->canDecide($req, $this->me()), 'mine' => $req->requester_id === $this->me()->id || $this->me()->isAdmin(),
             'logs' => ActivityLog::where('subject_type', 'requisition')->where('subject_id', $req->id)->latest('created_at')->get()])->title($req->number);
     }
 }

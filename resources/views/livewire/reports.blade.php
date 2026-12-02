@@ -49,12 +49,14 @@
             </x-card>
         </div>
     @elseif ($tab === 'budgets')
-        <x-card title="Budgets by category" :sub="$year . ' · against committed spend'" :flush="true">
+        <x-card title="Budgets by category" :sub="$year . ' · against committed spend of the whole company'" :flush="true">
             <x-slot:act>@perm('spend', 'E')<button type="button" class="btn btn-sm" wire:click="open('budget')"><x-icon name="plus" :size="14" />Set a budget</button>@endperm</x-slot:act>
+            <div class="bud-mode"><div><b>When a requisition or an order would go over its budget</b><p class="muted sm" style="margin:2px 0 0">A budget covers its category and every category under it. Orders count from the day they are issued.</p></div>
+                <div class="seg" role="group" aria-label="Budget control">@foreach (\App\Services\BudgetService::MODES as $k => $label)<button type="button" @class(['on' => $budgetMode === $k]) @perm('spend', 'E') wire:click="budgetMode('{{ $k }}')" @else disabled @endperm aria-pressed="{{ $budgetMode === $k ? 'true' : 'false' }}">{{ $label }}</button>@endforeach</div></div>
             @if ($budgets->isEmpty())<x-empty icon="chart" title="No budgets for {{ $year }}" text="Set a yearly budget for a category to see how much of it is committed." />
             @else<div class="tbl-wrap"><table class="tbl" style="min-width:0"><thead><tr><th>Category</th><th class="num">Budget</th><th class="num">Committed</th><th class="num">Left</th><th>Used</th></tr></thead><tbody>
-                @foreach ($budgets as $b)<tr><td class="t1">{{ $b['name'] }}</td><td class="num mono">{{ Money::format($b['amount'], 'USD', false) }}</td><td class="num mono b">{{ Money::format($b['used'], 'USD', false) }}</td><td class="num mono" @if ($b['left'] < 0) style="color:var(--bad)" @endif>{{ $b['left'] < 0 ? '-' : '' }}{{ Money::format(abs($b['left']), 'USD', false) }}</td>
-                    <td style="min-width:180px"><div class="row"><span class="mono sm" style="width:44px">{{ $b['pct'] }}%</span><div class="prog {{ $b['pct'] > 100 ? 'bad' : ($b['pct'] >= 80 ? 'warn' : 'ok') }}" style="flex:1"><i style="width:{{ min(100, $b['pct']) }}%"></i></div>@if ($b['pct'] > 100)<x-badge status="bad" label="Over" />@endif</div></td></tr>@endforeach
+                @foreach ($budgets as $b)<tr><td class="tmain"><div class="t1">{{ $b['name'] }}</div>@if ($b['under'])<div class="muted xs">With <span class="mono">{{ $b['under'] }}</span> categories under it</div>@endif</td><td class="num mono">{{ Money::format($b['amount'], $b['currency'], false) }}</td><td class="num mono b">{{ Money::format($b['used'], $b['currency'], false) }}</td><td class="num mono" @if ($b['left'] < 0) style="color:var(--bad)" @endif>{{ $b['left'] < 0 ? '-' : '' }}{{ Money::format(abs($b['left']), $b['currency'], false) }}</td>
+                    <td style="min-width:180px"><div class="row"><span class="mono sm" style="width:44px">{{ $b['pct'] }}%</span><div class="prog {{ $b['pct'] > 100 ? 'bad' : ($b['pct'] >= 80 ? 'warn' : 'ok') }}" style="flex:1"><i style="width:{{ min(100, $b['pct']) }}%"></i></div>@if ($b['pct'] > 100)<x-badge status="bad" label="Over" />@elseif ($b['pct'] >= 80)<x-badge status="warn" label="Nearly used" />@endif</div></td></tr>@endforeach
             </tbody></table></div>@endif
         </x-card>
     @elseif ($tab === 'savings')
@@ -101,7 +103,7 @@
     @endif
     @if ($modal === 'budget')
         <x-modal title="Set a budget for {{ $year }}"><div class="stack" style="gap:14px"><x-field label="Category" for="bd-c"><select id="bd-c" class="select" wire:model="b.category_id"><option value="">Choose a category</option>@foreach ($categories as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</select></x-field>
-            <x-field label="Yearly budget" for="bd-a" help="Saving again for the same category replaces the amount."><input id="bd-a" class="input mono" inputmode="decimal" wire:model="b.amount" placeholder="0.00"></x-field></div>
+            <div class="fin-two"><x-field label="Yearly budget" for="bd-a" help="Saving again for the same category replaces the amount."><input id="bd-a" class="input mono" inputmode="decimal" wire:model="b.amount" placeholder="0.00"></x-field><x-field label="Currency" for="bd-u" help="Only orders in this currency count."><select id="bd-u" class="select" wire:model="b.currency"><option value="">Choose</option>@foreach ($currencies as $code)<option value="{{ $code }}">{{ $code }}</option>@endforeach</select></x-field></div></div>
             <x-slot:foot><button type="button" class="btn" x-on:click="bye()">Cancel</button><button type="button" class="btn btn-p" wire:click="saveBudget">Save budget</button></x-slot:foot></x-modal>
     @endif
 </div>

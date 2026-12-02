@@ -296,13 +296,13 @@ class AskData
             $a['text'][] = $this->say('No budget is set for this year.');
         } else {
             $over = $rows->where('left', '<', 0);
-            $a['facts'][] = [$this->say('Budget'), Money::format((int) $rows->sum('amount'))];
-            $a['facts'][] = [$this->say('Used'), Money::format((int) $rows->sum('used'))];
+            $a['facts'][] = [$this->say('Budget'), $this->sums($rows->groupBy('currency')->map(fn ($g) => (int) $g->sum('amount')))];
+            $a['facts'][] = [$this->say('Used'), $this->sums($rows->groupBy('currency')->map(fn ($g) => (int) $g->sum('used')))];
             $a['facts'][] = [$this->say('Over budget'), (string) $over->count()];
             if ($over->isNotEmpty()) {
                 $a['text'][] = $this->say('Over budget: :names.', [':names' => $over->pluck('name')->take(5)->implode(', ')]);
             }
-            $a['table'] = ['head' => [$this->say('Category'), $this->say('Budget'), $this->say('Used'), $this->say('Left'), '%'], 'num' => [1, 2, 3, 4], 'rows' => $rows->take(10)->map(fn ($r) => [$r['name'], Money::format($r['amount']), Money::format($r['used']), Money::format($r['left']), $r['pct'].'%'])->all()];
+            $a['table'] = ['head' => [$this->say('Category'), $this->say('Budget'), $this->say('Used'), $this->say('Left'), '%'], 'num' => [1, 2, 3, 4], 'rows' => $rows->take(10)->map(fn ($r) => [$r['name'], Money::format($r['amount'], $r['currency']), Money::format($r['used'], $r['currency']), Money::format($r['left'], $r['currency']), $r['pct'].'%'])->all()];
         }
         $a['links'][] = [$this->say('Open spend and budgets'), route('spend.index')];
         $a['more'] = [$this->say('Spend by category'), $this->say('Spend this year')];

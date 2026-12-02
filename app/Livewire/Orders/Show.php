@@ -114,7 +114,9 @@ class Show extends Component
     {
         $this->need('orders', 'E');
         $po = $this->order();
-        $this->attempt(fn () => $orders->advance($po, $this->me()), "{$po->number} updated.");
+        if ($this->attempt(fn () => $orders->advance($po, $this->me()), "{$po->number} updated.") && $orders->budgetWarning) {
+            $this->toast($orders->budgetWarning, 'info');
+        }
     }
 
     public function cancel(PurchaseOrderService $orders): void

@@ -61,28 +61,15 @@ class ReportService
         ];
     }
 
-    /** Budget against committed spend for each category that has a budget. */
+    /** Budget against committed spend for each category that has a budget. The figures are the company's, not one person's. */
     public function budgets(User $user, int $year): Collection
     {
-        $spent = $this->orders($user, $year)->with('rfq:id,category_id')->get(['id', 'rfq_id', 'total_cents'])->groupBy(fn ($o) => $o->rfq?->category_id)->map(fn ($g) => (int) $g->sum('total_cents'));
-
-        return Budget::where('year', $year)->with('category')->get()->map(function (Budget $b) use ($spent) {
-            $used = (int) ($spent[$b->category_id] ?? 0);
-
-            return ['budget' => $b, 'name' => $b->category->name, 'amount' => $b->amount_cents, 'used' => $used, 'left' => $b->amount_cents - $used, 'pct' => $b->amount_cents > 0 ? (int) min(999, intdiv($used * 100, $b->amount_cents)) : 0];
-        })->sortByDesc('pct')->values();
+        return app(BudgetService::class)->rows($year);
     }
 
-    public function setBudget(int $year, int $categoryId, ?int $cents): void
+    public function setBudget(int $year, int $categoryId, ?int $cents, ?string $currency = null): void
     {
-        if ($year < 2000 || $year > 2100 || ! Category::whereKey($categoryId)->exists()) {
-            throw new \App\Exceptions\BusinessRule('Choose a category and a year.');
-        }
-        if ($cents === null || $cents <= 0) {
-            throw new \App\Exceptions\BusinessRule('Enter a budget above zero.');
-        }
-        Budget::updateOrCreate(['year' => $year, 'category_id' => $categoryId], ['amount_cents' => $cents]);
-        \App\Support\Audit::log('Budget', "Set {$year} budget for category #{$categoryId}");
+        app(BudgetService::class)->set($year, $categoryId, $cents, $currency ?: (string) (Budget::where('year', $year)->where('category_id', $categoryId)->value('currency') ?? 'USD'));
     }
 
     /**

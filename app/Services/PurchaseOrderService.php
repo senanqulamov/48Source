@@ -10,6 +10,9 @@ use App\Support\Notifier;
 
 class PurchaseOrderService
 {
+    /** Set when the last issued order went over its budget in "warn" mode, so the page can say so. */
+    public ?string $budgetWarning = null;
+
     /** The next step this user may take on the order, or null. */
     public function nextFor(PurchaseOrder $po, User $user): ?array
     {
@@ -32,6 +35,7 @@ class PurchaseOrderService
         }
         if ($step['to'] === 'issued') {
             app(ApprovalService::class)->assertCleared($po, 'issued');
+            $this->budgetWarning = app(BudgetService::class)->guard($po->rfq?->category_id, (int) $po->total_cents, $po->currency, "Order {$po->number}", $po->id);
         }
         $po->update(['status' => $step['to'], $step['stamp'] => now()]);
         $label = PurchaseOrder::STATUSES[$step['to']];
@@ -42,6 +46,7 @@ class PurchaseOrderService
         }
         Audit::log('Order', "Order moved to {$label}", $po, supplierId: $po->supplier_id);
         if ($step['to'] === 'issued') {
+            app(BudgetService::class)->alert($po->rfq?->category_id, $po->currency);
             app(IntegrationService::class)->emit('order.issued', IntegrationService::order($po->fresh()), $po->number);
         }
 

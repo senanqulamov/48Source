@@ -31,7 +31,7 @@ class Reports extends Component
     /** Which of the three pages this is: spend, savings or kpis. */
     public string $page = 'spend';
 
-    public array $b = ['category_id' => '', 'amount' => ''];
+    public array $b = ['category_id' => '', 'amount' => '', 'currency' => ''];
 
     public function mount(string $page = 'spend'): void
     {
@@ -40,6 +40,13 @@ class Reports extends Component
         $this->need('spend');
         abort_unless($this->me()->isSourcing(), 403);
         $this->year = $this->year ?: (int) now()->format('Y');
+    }
+
+    /** What happens when a document would go over a budget. */
+    public function budgetMode(string $mode): void
+    {
+        $this->need('spend', 'E');
+        $this->attempt(fn () => app(\App\Services\BudgetService::class)->setMode($mode), 'Budget control updated.');
     }
 
     public function saveBudget(ReportService $reports): void
@@ -51,7 +58,7 @@ class Reports extends Component
             } catch (\InvalidArgumentException) {
                 throw new \App\Exceptions\BusinessRule('The budget is not a valid amount.');
             }
-            $reports->setBudget($this->year, (int) $this->b['category_id'], $cents);
+            $reports->setBudget($this->year, (int) $this->b['category_id'], $cents, (string) $this->b['currency']);
         }, 'Budget saved.')) {
             $this->reset('b');
             $this->modal = null;
@@ -81,7 +88,8 @@ class Reports extends Component
             'spend' => $spend, 'area' => Chart::area(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], array_map(fn ($c) => intdiv($c, 100), array_values($spend['months'])), '$'),
             'bySupplier' => $rank($spend['bySupplier']), 'byCategory' => $rank($spend['byCategory']),
             'budgets' => $this->tab === 'budgets' ? $reports->budgets($u, $this->year) : collect(), 'savings' => $this->tab === 'savings' ? $reports->savings($u, $this->year) : null,
-            'kpis' => $this->tab === 'kpis' ? $reports->kpis($u, $this->year) : [], 'categories' => $this->modal === 'budget' ? Category::options() : [],
+            'kpis' => $this->tab === 'kpis' ? $reports->kpis($u, $this->year) : [], 'categories' => $this->modal === 'budget' ? Category::options() : [], 'currencies' => $this->modal === 'budget' ? \App\Models\Currency::where('active', true)->orderBy('code')->pluck('code')->all() : [],
+            'budgetMode' => app(\App\Services\BudgetService::class)->mode(),
             'years' => range((int) now()->format('Y'), (int) now()->format('Y') - 3),
         ]);
     }

@@ -9,6 +9,14 @@
     </x-ph>
     <x-flow :doc="$req" />
     <x-facts :items="[['Estimated total', $req->total_cents ? Money::format($req->total_cents, $req->currency) : 'No prices given', '', true], ['Requester', $req->requester->name], ['Needed by', $req->needed_by?->format('j M Y') ?? 'Not set'], ['Items', $req->items->count(), '', true], ['Submitted', $req->submitted_at?->format('j M Y') ?? 'Not yet']]" />
+    @if ($budget)
+        <div @class(['bud-line', 'over' => $budget['over']])>
+            <div><b>Budget of the year <span class="mono">{{ $budget['budget']->year }}</span> · <asis-48>{{ $budget['name'] }}</asis-48></b>
+                <p class="muted sm" style="margin:2px 0 0">@if ($budget['over'])This request goes over the budget.@if ($budgetMode === 'block') It cannot be sent for approval until the budget is raised or the amount is lowered.@endif @else This request fits the budget.@endif</p></div>
+            <dl><div><dt>Budget</dt><dd>{{ Money::format($budget['amount'], $budget['currency']) }}</dd></div><div><dt>Committed</dt><dd>{{ Money::format($budget['used'], $budget['currency']) }}</dd></div><div><dt>This request</dt><dd>{{ Money::format($budget['this'], $budget['currency']) }}</dd></div><div><dt>Left after it</dt><dd @if ($budget['after'] < 0) style="color:var(--bad)" @endif>{{ $budget['after'] < 0 ? '-' : '' }}{{ Money::format(abs($budget['after']), $budget['currency']) }}</dd></div></dl>
+            <div class="prog {{ $budget['pct'] > 100 ? 'bad' : ($budget['pct'] >= 80 ? 'warn' : 'ok') }}"><i style="width:{{ min(100, $budget['pct']) }}%"></i></div>
+        </div>
+    @endif
     @if ($req->company_id || $req->site_id)
         @php $place = $req->site_id ? \App\Models\Site::with('company')->find($req->site_id) : null; $co = $place?->company ?? \App\Models\Company::find($req->company_id); @endphp
         <div class="row wrap" style="margin-bottom:16px">@if ($co)<span class="tag">Company: {{ $co->name }}</span>@endif @if ($place)<span class="tag">Deliver to: {{ $place->line() }}</span>@endif</div>

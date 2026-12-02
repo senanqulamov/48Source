@@ -98,6 +98,9 @@ class RequisitionService
             throw new BusinessRule('Choose a cost centre for: '.implode(', ', array_slice($missing, 0, 3)).(count($missing) > 3 ? ' and '.(count($missing) - 3).' more' : '').'.');
         }
 
+        // In "block" mode a request that would pass the budget of its category goes no further.
+        app(BudgetService::class)->guard($req->category_id, (int) $req->total_cents, $req->currency, "Requisition {$req->number}");
+
         return DB::transaction(function () use ($req) {
             $req->approvals()->delete();
             foreach ($this->chainFor($req->total_cents) as $i => $level) {
