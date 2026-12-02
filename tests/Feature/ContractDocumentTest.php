@@ -40,7 +40,7 @@ class ContractDocumentTest extends TestCase
 
     public function test_documents_are_kept_in_versions_and_drafts_stay_with_the_buyer(): void
     {
-        Storage::fake('local');
+        Storage::fake('files');
         [$buyer, $su, $c] = $this->contract();
         $docs = app(ContractDocumentService::class);
         $pdf = fn (string $name) => UploadedFile::fake()->create($name, 40, 'application/pdf');
@@ -100,7 +100,7 @@ class ContractDocumentTest extends TestCase
 
     public function test_the_contract_page_and_the_documents_page_work(): void
     {
-        Storage::fake('local');
+        Storage::fake('files');
         [$buyer, $su, $c] = $this->contract();
         $item = $c->items()->sole();
 

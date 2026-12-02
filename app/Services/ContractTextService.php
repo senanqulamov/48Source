@@ -192,10 +192,10 @@ class ContractTextService
         if (! $password || ! Hash::check($password, $user->password)) {
             throw new BusinessRule('The password is not correct.');
         }
-        if (! Storage::disk('local')->exists($doc->path)) {
+        if (! Storage::disk('files')->exists($doc->path)) {
             throw new BusinessRule('The file is missing. Upload the document again.');
         }
-        $sig = ContractSignature::create(['contract_document_id' => $doc->id, 'user_id' => $user->id, 'party' => $party, 'name' => $user->name, 'file_hash' => hash('sha256', Storage::disk('local')->get($doc->path)), 'ip' => $ip, 'signed_at' => now()]);
+        $sig = ContractSignature::create(['contract_document_id' => $doc->id, 'user_id' => $user->id, 'party' => $party, 'name' => $user->name, 'file_hash' => hash('sha256', Storage::disk('files')->get($doc->path)), 'ip' => $ip, 'signed_at' => now()]);
         $contract = $doc->contract;
         $text = "{$user->name} confirmed \"{$doc->title}\" on contract {$contract->number}.";
         $party === 'supplier' ? Notifier::send($contract->owner, $text, route('contracts.show', ['number' => $contract->number, 'tab' => 'documents']), 'Contract')

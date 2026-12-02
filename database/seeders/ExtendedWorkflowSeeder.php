@@ -4,8 +4,8 @@ namespace Database\Seeders;
 
 use Database\Seeders\Support\Fixture;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
@@ -14,6 +14,7 @@ use RuntimeException;
 class ExtendedWorkflowSeeder extends Seeder
 {
     private const BATCH = 'extended-workflows-v1';
+
     private array $files = [];
 
     private function tracked(string $table)
@@ -28,6 +29,7 @@ class ExtendedWorkflowSeeder extends Seeder
         DB::table('workflow_fixture_records')->insert([
             'batch' => self::BATCH, 'table_name' => $table, 'record_id' => $id, 'created_at' => now(),
         ]);
+
         return $id;
     }
 
@@ -80,7 +82,7 @@ class ExtendedWorkflowSeeder extends Seeder
             });
         } catch (\Throwable $e) {
             foreach ($this->files as $path) {
-                Storage::disk('local')->delete($path);
+                Storage::disk('files')->delete($path);
             }
             throw $e;
         }
@@ -93,7 +95,7 @@ class ExtendedWorkflowSeeder extends Seeder
         $company = $this->add('companies', ['code' => 'WF-AZ', 'name' => 'Caspian Industrial Operations MMC', 'city' => 'Bakı', 'currency' => 'AZN', 'is_default' => true]);
         $sites = [];
         foreach (['Bakı', 'Sumqayıt', 'Gəncə'] as $i => $city) {
-            $sites[$city] = $this->add('sites', ['company_id' => $company, 'code' => 'WF-S'.($i+1), 'name' => $city.' receiving centre', 'type' => 'warehouse', 'address' => $city.' industrial zone', 'receiving_hours' => '09:00-17:00']);
+            $sites[$city] = $this->add('sites', ['company_id' => $company, 'code' => 'WF-S'.($i + 1), 'name' => $city.' receiving centre', 'type' => 'warehouse', 'address' => $city.' industrial zone', 'receiving_hours' => '09:00-17:00']);
         }
         $ledger = $this->add('ledger_accounts', ['code' => 'WF-6100', 'name' => 'Operating supplies and services', 'type' => 'expense']);
         $this->add('ledger_accounts', ['code' => 'WF-1500', 'name' => 'Equipment and capital assets', 'type' => 'asset']);
@@ -101,7 +103,7 @@ class ExtendedWorkflowSeeder extends Seeder
         $centers = [];
         $projects = [];
         foreach ($buyers->groupBy('department') as $department => $group) {
-            $code = count($centers)+1;
+            $code = count($centers) + 1;
             $centers[$department] = $this->add('cost_centers', ['code' => 'WF-CC'.$code, 'name' => $department, 'owner_id' => $group->first()->id, 'budget_cents' => 150000000]);
             $projects[$department] = $this->add('projects', ['code' => 'WF-P'.$code, 'name' => $department.' annual operating programme', 'manager_id' => $group->first()->id, 'ends_on' => now()->addMonths(6)->toDateString()]);
         }
@@ -166,7 +168,7 @@ class ExtendedWorkflowSeeder extends Seeder
     {
         $questions = [];
         foreach (['Registered business and tax documentation verified?', 'Can you supply warranty and technical compliance records?', 'Do you maintain a documented delivery quality process?'] as $i => $text) {
-            $questions[$i] = ['id' => $this->add('qualification_questions', ['section' => 'Compliance', 'text' => $text, 'type' => 'yes_no', 'weight' => 1, 'position' => $i+1]), 'text' => $text];
+            $questions[$i] = ['id' => $this->add('qualification_questions', ['section' => 'Compliance', 'text' => $text, 'type' => 'yes_no', 'weight' => 1, 'position' => $i + 1]), 'text' => $text];
         }
         foreach ($this->tracked('suppliers')->orderBy('id')->get() as $i => $supplier) {
             $user = $this->tracked('users')->where('role', 'supplier')->where('supplier_id', $supplier->id)->value('id');
@@ -245,11 +247,11 @@ class ExtendedWorkflowSeeder extends Seeder
             $text = "Fixture annex - {$contract->number}\nDelivery and quality requirements for this supply agreement.\nSynthetic sample - not a legally executed document.\nAny recorded confirmation is fictional fixture history.";
             $path = 'workflow-fixtures/extended/contract-'.$contract->id.'-'.bin2hex(random_bytes(8)).'.pdf';
             $pdf = $this->pdf($text);
-            if (Storage::disk('local')->exists($path)) {
+            if (Storage::disk('files')->exists($path)) {
                 throw new RuntimeException('Fixture document path already exists.');
             }
             $this->files[] = $path;
-            if (! Storage::disk('local')->put($path, $pdf)) {
+            if (! Storage::disk('files')->put($path, $pdf)) {
                 throw new RuntimeException('Could not write fixture annex.');
             }
             $doc = $this->add('contract_documents', ['contract_id' => $contract->id, 'kind' => 'annex', 'title' => 'Delivery and quality annex', 'path' => $path, 'original_name' => 'delivery-annex.pdf', 'size' => strlen($pdf), 'uploaded_by' => $contract->owner_id]);
@@ -274,13 +276,14 @@ class ExtendedWorkflowSeeder extends Seeder
         $offsets = [];
         foreach ($objects as $i => $object) {
             $offsets[] = strlen($pdf);
-            $pdf .= ($i+1)." 0 obj\n{$object}\nendobj\n";
+            $pdf .= ($i + 1)." 0 obj\n{$object}\nendobj\n";
         }
         $xref = strlen($pdf);
         $pdf .= "xref\n0 6\n0000000000 65535 f \n";
         foreach ($offsets as $offset) {
             $pdf .= sprintf("%010d 00000 n \n", $offset);
         }
+
         return $pdf."trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n{$xref}\n%%EOF\n";
     }
 

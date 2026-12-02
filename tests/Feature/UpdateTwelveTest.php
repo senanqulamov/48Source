@@ -159,7 +159,7 @@ class UpdateTwelveTest extends TestCase
 
     public function test_both_sides_confirm_a_signed_copy_with_their_password(): void
     {
-        Storage::fake('local');
+        Storage::fake('files');
         [$buyer, $su, $c] = $this->draft();
         $c = app(ContractService::class)->activate($c)->fresh();
         $docs = app(ContractDocumentService::class);
@@ -176,7 +176,7 @@ class UpdateTwelveTest extends TestCase
         $this->refuses(fn () => $texts->confirm($signed, $this->supplierUser(), 'x'), 'Only the owner of the contract and the supplier');
 
         $sig = $texts->confirm($signed, $buyer, 'Correct-horse-1', '10.0.0.7');
-        $this->assertSame(['buyer', $buyer->name, '10.0.0.7', hash('sha256', Storage::disk('local')->get($signed->path))], [$sig->party, $sig->name, $sig->ip, $sig->file_hash]);
+        $this->assertSame(['buyer', $buyer->name, '10.0.0.7', hash('sha256', Storage::disk('files')->get($signed->path))], [$sig->party, $sig->name, $sig->ip, $sig->file_hash]);
         $this->refuses(fn () => $texts->confirm($signed, $buyer, 'Correct-horse-1'), 'already confirmed');
 
         Livewire::actingAs($su)->test(Show::class, ['number' => $c->number])->set('tab', 'documents')->assertSee('Confirmed by the buyer')->assertDontSee('draft.pdf')

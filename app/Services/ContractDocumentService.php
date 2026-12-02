@@ -62,7 +62,7 @@ class ContractDocumentService
             if ($group) {
                 ContractDocument::where('contract_id', $contract->id)->where(fn ($q) => $q->where('group_id', $group)->orWhere('id', $group))->update(['is_current' => false]);
             }
-            $doc = ContractDocument::create(['contract_id' => $contract->id, 'group_id' => $group, 'version' => $version, 'kind' => $kind, 'title' => $title, 'path' => $file->store("contracts/{$contract->id}", 'local'),
+            $doc = ContractDocument::create(['contract_id' => $contract->id, 'group_id' => $group, 'version' => $version, 'kind' => $kind, 'title' => $title, 'path' => $file->store("contracts/{$contract->id}", 'files'),
                 'original_name' => mb_substr($file->getClientOriginalName(), 0, 255), 'size' => (int) $file->getSize(), 'note' => mb_substr(trim((string) ($data['note'] ?? '')), 0, 300) ?: null, 'uploaded_by' => $user->id]);
             if (! $group) {
                 $doc->update(['group_id' => $doc->id]);
@@ -86,7 +86,7 @@ class ContractDocumentService
         }
         DB::transaction(function () use ($doc, $contract) {
             $group = $doc->group_id ?? $doc->id;
-            Storage::disk('local')->delete($doc->path);
+            Storage::disk('files')->delete($doc->path);
             $doc->delete();
             $last = ContractDocument::where('contract_id', $contract->id)->where('group_id', $group)->orderByDesc('version')->first();
             if ($last && ! ContractDocument::where('contract_id', $contract->id)->where('group_id', $group)->where('is_current', true)->exists()) {

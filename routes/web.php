@@ -104,9 +104,9 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
         $u = $request->user();
         abort_unless(($u->isSourcing() && $u->allowed('suppliers')) || ($u->role === 'supplier' && $u->supplier_id === $supplier), 403);
         $doc = \App\Models\SupplierDocument::where('supplier_id', $supplier)->findOrFail($document);
-        abort_unless($doc->path && \Illuminate\Support\Facades\Storage::disk('local')->exists($doc->path), 404);
+        abort_unless($doc->path && \Illuminate\Support\Facades\Storage::disk('files')->exists($doc->path), 404);
 
-        return \Illuminate\Support\Facades\Storage::disk('local')->download($doc->path, $doc->original_name ?? 'document');
+        return \Illuminate\Support\Facades\Storage::disk('files')->download($doc->path, $doc->original_name ?? 'document');
     })->whereNumber(['supplier', 'document'])->name('suppliers.document');
 
     Route::get('/approvals', Livewire\Approvals::class)->name('approvals.index');
@@ -140,17 +140,17 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/contracts/{number}/documents/{document}', function (Request $request, string $number, int $document) {
         $doc = \App\Models\ContractDocument::whereHas('contract', fn ($c) => $c->where('number', $number))->findOrFail($document);
         abort_unless(app(\App\Services\ContractDocumentService::class)->canSee($doc, $request->user()), 404);
-        abort_unless(\Illuminate\Support\Facades\Storage::disk('local')->exists($doc->path), 404);
+        abort_unless(\Illuminate\Support\Facades\Storage::disk('files')->exists($doc->path), 404);
 
-        return \Illuminate\Support\Facades\Storage::disk('local')->download($doc->path, $doc->original_name);
+        return \Illuminate\Support\Facades\Storage::disk('files')->download($doc->path, $doc->original_name);
     })->middleware('perm:contracts,V')->whereNumber('document')->name('contracts.document');
     Route::get('/contract-documents', Livewire\ContractDocuments::class)->middleware('perm:contracts,V')->name('cdocs.index');
     Route::get('/services', Livewire\Services::class)->middleware('perm:invoices,V')->name('services.index');
     Route::get('/services/files/{act}', function (Request $request, int $act) {
         $row = \App\Models\ServiceAct::visibleTo($request->user())->findOrFail($act);
-        abort_unless($row->path && \Illuminate\Support\Facades\Storage::disk('local')->exists($row->path), 404);
+        abort_unless($row->path && \Illuminate\Support\Facades\Storage::disk('files')->exists($row->path), 404);
 
-        return \Illuminate\Support\Facades\Storage::disk('local')->download($row->path, $row->original_name ?? 'document');
+        return \Illuminate\Support\Facades\Storage::disk('files')->download($row->path, $row->original_name ?? 'document');
     })->middleware('perm:invoices,V')->whereNumber('act')->name('services.file');
     Route::get('/supplier-registration', Livewire\SupplierRegistration::class)->middleware('perm:suppliers,V')->name('supreg.index');
     Route::get('/qualification', Livewire\Qualification::class)->name('qualification.form');
@@ -158,9 +158,9 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
         $u = $request->user();
         $a = \App\Models\QualificationAnswer::with('qualification')->findOrFail($answer);
         abort_unless(($u->isSourcing() && $u->allowed('suppliers')) || ($u->role === 'supplier' && $u->supplier_id === $a->qualification->supplier_id), 403);
-        abort_unless($a->path && \Illuminate\Support\Facades\Storage::disk('local')->exists($a->path), 404);
+        abort_unless($a->path && \Illuminate\Support\Facades\Storage::disk('files')->exists($a->path), 404);
 
-        return \Illuminate\Support\Facades\Storage::disk('local')->download($a->path, $a->original_name ?? 'document');
+        return \Illuminate\Support\Facades\Storage::disk('files')->download($a->path, $a->original_name ?? 'document');
     })->whereNumber('answer')->name('qualification.file');
     Route::get('/companies', Livewire\Companies::class)->middleware('perm:system,V')->name('companies.index');
     Route::get('/integrations', Livewire\Integrations::class)->middleware('perm:system,V')->name('integrations.index');
@@ -186,8 +186,8 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/workers', Livewire\Workers::class)->name('workers.index');
     Route::get('/files/{attachment}', function (Request $request, \App\Models\Attachment $attachment) {
         abort_unless(app(\App\Services\AttachmentService::class)->canSee($attachment, $request->user()), 404);
-        abort_unless(\Illuminate\Support\Facades\Storage::disk('local')->exists($attachment->path), 404);
+        abort_unless(\Illuminate\Support\Facades\Storage::disk('files')->exists($attachment->path), 404);
 
-        return \Illuminate\Support\Facades\Storage::disk('local')->download($attachment->path, $attachment->name);
+        return \Illuminate\Support\Facades\Storage::disk('files')->download($attachment->path, $attachment->name);
     })->whereNumber('attachment')->name('files.show');
 });

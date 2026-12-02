@@ -153,7 +153,7 @@ class OperationalHistorySeeder extends Seeder
             foreach (['registration', 'tax', 'bank'] as $type) {
                 $filename = "supplier-documents/workflow/{$supplier->id}/{$type}.txt";
                 $contents = "48SOURCE SYNTHETIC FIXTURE — NOT A LEGAL DOCUMENT\nSupplier: {$supplier->name}\nType: {$type}\nPurpose: local UI and workflow testing only.\n";
-                Storage::disk('local')->put($filename, $contents);
+                Storage::disk('files')->put($filename, $contents);
                 Fixture::insert('supplier_documents', Fixture::stamped([
                     'supplier_id' => $supplier->id, 'type' => $type,
                     'title' => ucfirst($type).' — reference sample',
@@ -311,7 +311,7 @@ class OperationalHistorySeeder extends Seeder
             if ($i % 4 === 0) {
                 $filename = "attachments/rfq/{$rfq->id}/requirements.txt";
                 $contents = "48SOURCE SYNTHETIC WORKFLOW FILE — NOT A COMMERCIAL DOCUMENT\nRFQ: {$rfq->number}\nRequirements: {$rfq->requirements}\n";
-                Storage::disk('local')->put($filename, $contents);
+                Storage::disk('files')->put($filename, $contents);
                 Fixture::insert('attachments', Fixture::stamped([
                     'attachable_type' => Rfq::class, 'attachable_id' => $rfq->id,
                     'uploaded_by' => $rfq->buyer_id, 'supplier_id' => null,

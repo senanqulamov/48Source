@@ -317,7 +317,7 @@ class PartTwoTest extends TestCase
 
     public function test_supplier_risk_rises_with_expired_documents_and_falls_when_they_are_in_order(): void
     {
-        Storage::fake('local');
+        Storage::fake('files');
         $service = app(SupplierInsightService::class);
         $buyer = $this->buyer();
         $sup = $this->supplierUser();
@@ -333,7 +333,7 @@ class PartTwoTest extends TestCase
         Auth::setUser($sup);
         $doc = $service->addDocument($sup->supplier, $sup, ['type' => 'registration', 'title' => 'Registration'], UploadedFile::fake()->create('reg.pdf', 20, 'application/pdf'));
         $this->assertSame('pending', $doc->status);
-        Storage::disk('local')->assertExists($doc->path);
+        Storage::disk('files')->assertExists($doc->path);
         $this->actingAs($this->supplierUser())->get(route('suppliers.document', [$sup->supplier_id, $doc->id]))->assertForbidden();
         $this->actingAs($sup)->get(route('suppliers.document', [$sup->supplier_id, $doc->id]))->assertOk();
         $this->refuses(fn () => $service->score($sup->supplier, $buyer, '2026', ['quality' => 5, 'delivery' => 5, 'price' => 5, 'service' => 5]), 'period');

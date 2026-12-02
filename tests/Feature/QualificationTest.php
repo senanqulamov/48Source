@@ -69,7 +69,7 @@ class QualificationTest extends TestCase
 
     public function test_a_supplier_fills_in_uploads_and_sends_the_form(): void
     {
-        Storage::fake('local');
+        Storage::fake('files');
         $admin = $this->admin();
         [$doc, $iso, $extra] = $this->form($admin);
         $su = $this->pendingSupplier();
@@ -85,7 +85,7 @@ class QualificationTest extends TestCase
         $this->service()->save($sheet, $su, [$rows[$iso->id]->id => 'yes'], [$rows[$doc->id]->id => UploadedFile::fake()->create('certificate.pdf', 120, 'application/pdf')]);
         $file = $rows[$doc->id]->fresh();
         $this->assertSame('certificate.pdf', $file->original_name);
-        Storage::disk('local')->assertExists($file->path);
+        Storage::disk('files')->assertExists($file->path);
         $sent = $this->service()->submit($sheet->fresh(), $su);
         $this->assertSame('submitted', $sent->status);
         $this->assertTrue($admin->notifications()->get()->contains(fn ($n) => str_contains(json_encode($n->data), 'sent the qualification form')));
@@ -99,7 +99,7 @@ class QualificationTest extends TestCase
 
     public function test_the_review_scores_approves_returns_and_rejects(): void
     {
-        Storage::fake('local');
+        Storage::fake('files');
         $admin = $this->admin();
         [$doc, $iso] = $this->form($admin);
         $su = $this->pendingSupplier();
@@ -164,7 +164,7 @@ class QualificationTest extends TestCase
 
     public function test_the_pages_work_for_the_supplier_and_the_reviewer(): void
     {
-        Storage::fake('local');
+        Storage::fake('files');
         $admin = $this->admin();
         $su = $this->pendingSupplier();
         Livewire::actingAs($su)->test(Qualification::class)->assertSee('Nothing to fill in');

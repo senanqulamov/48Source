@@ -100,7 +100,7 @@ class ServiceActService
         return DB::transaction(function () use ($po, $user, $lines, $data, $file, $from, $to, $buyer) {
             $act = ServiceAct::create(['number' => Sequence::next('SA'), 'purchase_order_id' => $po->id, 'supplier_id' => $po->supplier_id, 'period_from' => $from, 'period_to' => $to, 'note' => mb_substr(trim((string) ($data['note'] ?? '')), 0, 500) ?: null,
                 'submitted_by' => $user->id, 'status' => $buyer ? 'accepted' : 'submitted', 'decided_by' => $buyer ? $user->id : null, 'decided_at' => $buyer ? now() : null,
-                'path' => $file?->store("service-acts/{$po->id}", 'local'), 'original_name' => $file ? mb_substr($file->getClientOriginalName(), 0, 255) : null]);
+                'path' => $file?->store("service-acts/{$po->id}", 'files'), 'original_name' => $file ? mb_substr($file->getClientOriginalName(), 0, 255) : null]);
             $act->lines()->createMany($lines);
             if ($buyer) {
                 Notifier::supplier($po->supplier_id, "Work on {$po->number} was accepted ({$act->number}). It can now be invoiced.", route('services.index'), 'Service');

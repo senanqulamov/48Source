@@ -181,9 +181,9 @@ class QualificationService
                         throw new BusinessRule("\"{$a->question}\": upload a PDF, JPG or PNG file of up to ".intdiv((int) config('procurement.document_max_kb'), 1024).' MB.');
                     }
                     if ($a->path) {
-                        Storage::disk('local')->delete($a->path);
+                        Storage::disk('files')->delete($a->path);
                     }
-                    $a->update(['path' => $file->store("qualification/{$q->supplier_id}", 'local'), 'original_name' => mb_substr($file->getClientOriginalName(), 0, 255), 'verdict' => null]);
+                    $a->update(['path' => $file->store("qualification/{$q->supplier_id}", 'files'), 'original_name' => mb_substr($file->getClientOriginalName(), 0, 255), 'verdict' => null]);
                 }
 
                 continue;

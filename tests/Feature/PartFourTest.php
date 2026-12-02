@@ -23,7 +23,6 @@ use App\Services\AssistantService;
 use App\Services\AttachmentService;
 use App\Services\AwardService;
 use App\Services\ContractService;
-use App\Services\PurchaseOrderService;
 use App\Services\RfqToolsService;
 use App\Services\SystemService;
 use App\Support\Notifier;
@@ -53,14 +52,14 @@ class PartFourTest extends TestCase
 
     public function test_request_files_reach_invited_suppliers_only(): void
     {
-        Storage::fake('local');
+        Storage::fake('files');
         $buyer = $this->buyer();
         $invited = $this->supplierUser();
         $outsider = $this->supplierUser();
         $rfq = $this->openRfq($buyer, [$invited]);
         Livewire::actingAs($buyer)->test(RfqShow::class, ['number' => $rfq->number])->set('upload', UploadedFile::fake()->create('spec.pdf', 120, 'application/pdf'))->assertHasNoErrors();
         $file = Attachment::firstOrFail();
-        Storage::disk('local')->assertExists($file->path);
+        Storage::disk('files')->assertExists($file->path);
         $this->actingAs($invited)->get(route('files.show', $file->id))->assertOk();
         $this->actingAs($outsider)->get(route('files.show', $file->id))->assertNotFound();
         $this->actingAs($this->buyer())->get(route('files.show', $file->id))->assertNotFound();
@@ -72,7 +71,7 @@ class PartFourTest extends TestCase
 
     public function test_quotation_files_are_hidden_from_competitors_and_while_bids_are_sealed(): void
     {
-        Storage::fake('local');
+        Storage::fake('files');
         $buyer = $this->buyer();
         $a = $this->supplierUser();
         $b = $this->supplierUser();

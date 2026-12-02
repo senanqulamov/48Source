@@ -12,7 +12,7 @@ class ExtendedWorkflowSeederTest extends TestCase
 {
     public function test_extension_populates_new_modules_and_is_repeatable(): void
     {
-        Storage::fake('local');
+        Storage::fake('files');
         $this->seed(DatabaseSeeder::class);
         $tables = ['companies', 'sites', 'company_user', 'cost_centers', 'projects', 'ledger_accounts', 'warehouses', 'stock_levels', 'stock_moves', 'stock_counts', 'stock_count_lines', 'approval_rules', 'approvals', 'approval_delegations', 'qualification_questions', 'supplier_qualifications', 'qualification_answers', 'service_acts', 'service_act_lines', 'credit_notes', 'credit_note_lines', 'contract_documents', 'contract_amendments', 'contract_clauses', 'contract_templates', 'api_keys', 'webhooks', 'integration_logs'];
         $counts = [];
@@ -30,8 +30,8 @@ class ExtendedWorkflowSeederTest extends TestCase
             $this->assertSame((int) $offer->stock_milli, (int) $levels->sum('on_hand_milli') - (int) $levels->sum('reserved_milli'));
         }
         foreach (DB::table('contract_documents')->get() as $document) {
-            Storage::disk('local')->assertExists($document->path);
-            $this->assertSame((int) $document->size, strlen(Storage::disk('local')->get($document->path)));
+            Storage::disk('files')->assertExists($document->path);
+            $this->assertSame((int) $document->size, strlen(Storage::disk('files')->get($document->path)));
         }
         $original = DB::table('purchase_orders')->orderBy('id')->pluck('total_cents', 'id')->all();
         $this->seed(ExtendedWorkflowSeeder::class);
@@ -44,7 +44,7 @@ class ExtendedWorkflowSeederTest extends TestCase
 
     public function test_extension_preserves_untracked_local_contract(): void
     {
-        Storage::fake('local');
+        Storage::fake('files');
         // Reproduce a database seeded before update 13, then edited through the app.
         $this->seed([
             \Database\Seeders\ReferenceCatalogSeeder::class,

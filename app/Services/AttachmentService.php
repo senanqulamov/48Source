@@ -43,9 +43,9 @@ class AttachmentService
     private function store(Rfq|Quote $on, User $user, UploadedFile $file, ?int $supplierId, string $dir, string $label): Attachment
     {
         if ($on->attachments()->count() >= self::MAX_PER_RECORD) {
-            throw new BusinessRule('There are already ' . self::MAX_PER_RECORD . ' files here. Remove one first.');
+            throw new BusinessRule('There are already '.self::MAX_PER_RECORD.' files here. Remove one first.');
         }
-        $a = $on->attachments()->create(['uploaded_by' => $user->id, 'supplier_id' => $supplierId, 'path' => $file->store("attachments/{$dir}", 'local'), 'name' => mb_strimwidth($file->getClientOriginalName(), 0, 180, ''), 'size' => $file->getSize()]);
+        $a = $on->attachments()->create(['uploaded_by' => $user->id, 'supplier_id' => $supplierId, 'path' => $file->store("attachments/{$dir}", 'files'), 'name' => mb_strimwidth($file->getClientOriginalName(), 0, 180, ''), 'size' => $file->getSize()]);
         Audit::log($on instanceof Rfq ? 'RFQ' : 'Quotation', "Added file \"{$a->name}\"", $on instanceof Rfq ? $on : $on->rfq, $label, supplierId: $supplierId);
 
         return $a->fresh();
@@ -77,7 +77,7 @@ class AttachmentService
         if (! $ok) {
             throw new BusinessRule('This file can no longer be removed by you.');
         }
-        Storage::disk('local')->delete($a->path);
+        Storage::disk('files')->delete($a->path);
         $a->delete();
     }
 }
