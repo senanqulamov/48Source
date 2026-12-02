@@ -4,7 +4,7 @@
         <x-slot:pre><div class="row wrap" style="margin-bottom:4px"><span class="mono muted">{{ $c->number }}</span>@if ($c->version > 1)<span class="tag">Version {{ $c->version }}</span>@endif<x-badge :status="$bv[$c->status] ?? 'draft'" :label="$c->statusLabel()" /><span class="tag">{{ $c->supplier->name }}</span></div></x-slot:pre>
         @if ($sourcing)
             @if ($c->status === 'draft')@perm('contracts', 'E')<a class="btn" href="{{ route('contracts.edit', $c) }}" wire:navigate><x-icon name="edit" />Edit</a><button type="button" class="btn btn-p" wire:click="activate" wire:confirm="Activate this contract? The supplier is told and the price list is fixed."><x-icon name="check" />Activate</button>@endperm
-            @elseif ($c->status === 'active')@perm('contracts', 'E')<button type="button" class="btn btn-d" wire:click="open('end')">Terminate</button>@endperm @perm('contracts', 'C')<button type="button" class="btn btn-p" wire:click="open('release')"><x-icon name="plus" />Release order</button>@endperm @endif
+            @elseif ($c->status === 'active')@perm('contracts', 'E')<button type="button" class="btn" wire:click="editCatalogue"><x-icon name="store" />{{ $c->catalogue ? 'In the catalogue' : 'Open to the catalogue' }}</button><button type="button" class="btn btn-d" wire:click="open('end')">Terminate</button>@endperm @perm('contracts', 'C')<button type="button" class="btn btn-p" wire:click="open('release')"><x-icon name="plus" />Release order</button>@endperm @endif
         @endif
     </x-ph>
     <x-flow :doc="$c" />
@@ -113,6 +113,14 @@
         <x-card><dl class="kv"><dt>Supplier</dt><dd>{{ $c->supplier->name }}</dd><dt>Payment terms</dt><dd>{{ $c->payment_terms ?: '-' }}</dd><dt>Currency</dt><dd>{{ $c->currency }}</dd><dt>Terms and notes</dt><dd style="white-space:pre-line">{{ $c->terms ?: '-' }}</dd></dl></x-card>
     @else
         <x-card><x-history :logs="$logs" /></x-card>
+    @endif
+    @if ($modal === 'catalogue')
+        <x-modal title="Catalogue">
+            <div class="stack" style="gap:14px"><p class="muted sm" style="margin:0">When a contract is in the catalogue, everyone who may raise a requisition can order its items themselves, at the contract prices. Each order is a release order on this contract.</p>
+                <label class="row" style="gap:10px;cursor:pointer"><input type="checkbox" class="check" wire:model="cat.on"><b>Show the items of this contract in the catalogue</b></label>
+                <x-field label="Most a person can order at a time" for="ct-l" :opt="true" :help="'In ' . $c->currency . '. Empty means no limit other than the contract ceiling.'"><input id="ct-l" class="input mono" inputmode="decimal" wire:model="cat.limit" placeholder="0.00"></x-field></div>
+            <x-slot:foot><button type="button" class="btn" x-on:click="bye()">Cancel</button><button type="button" class="btn btn-p" wire:click="saveCatalogue">Save</button></x-slot:foot>
+        </x-modal>
     @endif
     @if ($modal === 'release')
         <x-modal title="New release order" :wide="true">

@@ -7,13 +7,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Project extends Model
 {
-    protected $fillable = ['code', 'name', 'manager_id', 'ends_on', 'is_active'];
+    protected $fillable = ['code', 'name', 'manager_id', 'ends_on', 'budget_cents', 'is_active'];
 
-    protected $attributes = ['manager_id' => null, 'ends_on' => null, 'is_active' => true];
+    protected $attributes = ['manager_id' => null, 'ends_on' => null, 'is_active' => true, 'budget_cents' => null];
 
     protected function casts(): array
     {
-        return ['ends_on' => 'date', 'is_active' => 'boolean'];
+        return ['ends_on' => 'date', 'is_active' => 'boolean', 'budget_cents' => 'integer'];
     }
 
     public function manager(): BelongsTo

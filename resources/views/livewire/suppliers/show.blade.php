@@ -92,8 +92,11 @@
             <x-slot:foot><button type="button" class="btn" x-on:click="bye()">Cancel</button><button type="button" class="btn btn-p" wire:click="addDocument" wire:loading.attr="disabled" wire:target="file,addDocument">Add document</button></x-slot:foot></x-modal>
     @elseif ($modal === 'card')
         <x-modal title="Scorecard"><div class="stack" style="gap:14px">
-            <x-field label="Period" for="sc-p" help="Year and quarter, for example 2026-Q4. Saving the same period again replaces it."><input id="sc-p" class="input mono" wire:model="card.period"></x-field>
+            <x-field label="Period" for="sc-p" help="Year and quarter, for example 2026-Q4. Saving the same period again replaces it."><input id="sc-p" class="input mono" wire:model.blur="card.period"></x-field>
             <div class="fgrid">@foreach (['quality' => 'Quality', 'delivery' => 'Delivery', 'price' => 'Price', 'service' => 'Service'] as $k => $l)<x-field :label="$l" :for="'sc-' . $k"><select id="sc-{{ $k }}" class="select" wire:model="card.{{ $k }}">@foreach ([5 => '5 - excellent', 4 => '4 - good', 3 => '3 - acceptable', 2 => '2 - weak', 1 => '1 - poor'] as $v => $t)<option value="{{ $v }}">{{ $t }}</option>@endforeach</select></x-field>@endforeach</div>
+            @php try { $measured = app(\App\Services\SupplierInsightService::class)->measured($s, (string) $card['period']); } catch (\Throwable) { $measured = []; } @endphp
+            @if ($measured)<div class="meas"><div class="row" style="justify-content:space-between;gap:10px"><b>What the records of this quarter say</b><button type="button" class="btn btn-sm" wire:click="useMeasured">Use these marks</button></div>
+                <div class="meas-g">@foreach ($measured as $line)<div class="meas-i"><span class="muted xs">{{ $line['label'] }}</span><b>{{ $line['figure'] }}</b><span class="muted xs">{{ $line['basis'] }}</span>@if ($line['mark'])<span class="meas-m">{{ $line['mark'] }}</span>@else<span class="meas-m none">-</span>@endif</div>@endforeach</div></div>@endif
             <x-field label="Comment" for="sc-c" :opt="true"><textarea id="sc-c" class="textarea" rows="2" wire:model="card.comment"></textarea></x-field></div>
             <x-slot:foot><button type="button" class="btn" x-on:click="bye()">Cancel</button><button type="button" class="btn btn-p" wire:click="saveCard">Save scorecard</button></x-slot:foot></x-modal>
     @elseif ($modal === 'act')

@@ -221,6 +221,31 @@ class Show extends Component
         $this->attempt(fn () => $docs->cancelAmendment($this->contract()->amendments()->findOrFail($id), $this->me()), 'Amendment cancelled.');
     }
 
+    public array $cat = ['on' => false, 'limit' => ''];
+
+    public function editCatalogue(): void
+    {
+        $this->need('contracts', 'E');
+        $c = $this->contract();
+        $this->cat = ['on' => (bool) $c->catalogue, 'limit' => $c->catalogue_limit_cents ? \App\Support\Money::input($c->catalogue_limit_cents) : ''];
+        $this->modal = 'catalogue';
+    }
+
+    public function saveCatalogue(\App\Services\CatalogueService $catalogue): void
+    {
+        $this->need('contracts', 'E');
+        if ($this->attempt(function () use ($catalogue) {
+            try {
+                $limit = trim((string) $this->cat['limit']) === '' ? null : \App\Support\Money::parse($this->cat['limit']);
+            } catch (\InvalidArgumentException) {
+                throw new \App\Exceptions\BusinessRule('The limit is not a valid amount.');
+            }
+            $catalogue->open($this->contract(), $this->me(), (bool) $this->cat['on'], $limit);
+        }, 'Catalogue setting saved.')) {
+            $this->modal = null;
+        }
+    }
+
     public function render()
     {
         $c = $this->contract()->load('items', 'supplier', 'owner', 'releases.items', 'releases.creator', 'releases.order:id,number,contract_release_id,status');

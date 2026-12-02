@@ -44,7 +44,7 @@ class Show extends Component
         // Buyers open any supplier; a supplier opens only its own company profile.
         abort_unless(($u->isSourcing() && $u->allowed('suppliers')) || ($u->role === 'supplier' && $u->supplier_id === $supplier), 403);
         $this->supplierId = Supplier::findOrFail($supplier)->id;
-        $this->card['period'] = now()->format('Y') . '-Q' . now()->quarter;
+        $this->card['period'] = now()->format('Y').'-Q'.now()->quarter;
     }
 
     protected function supplier(): Supplier
@@ -54,7 +54,7 @@ class Show extends Component
 
     public function addDocument(SupplierInsightService $service): void
     {
-        $this->validate(['file' => 'nullable|file|mimes:' . config('procurement.document_mimes') . '|max:' . config('procurement.document_max_kb')], ['file.mimes' => 'Upload a PDF, JPG or PNG file.', 'file.max' => 'The file is larger than 5 MB.']);
+        $this->validate(['file' => 'nullable|file|mimes:'.config('procurement.document_mimes').'|max:'.config('procurement.document_max_kb')], ['file.mimes' => 'Upload a PDF, JPG or PNG file.', 'file.max' => 'The file is larger than 5 MB.']);
         if ($this->attempt(fn () => $service->addDocument($this->supplier(), $this->me(), $this->doc, $this->file), 'Document added.')) {
             $this->reset('doc', 'file');
             $this->modal = null;
@@ -67,6 +67,19 @@ class Show extends Component
         abort_unless($this->me()->isSourcing(), 403);
         $service->verifyDocument(SupplierDocument::where('supplier_id', $this->supplierId)->findOrFail($id), $this->me(), $ok);
         $this->toast($ok ? 'Document verified.' : 'Document rejected. The supplier was told.');
+    }
+
+    /** Fill the four marks from what the records of the quarter say. Lines without records keep the mark already chosen. */
+    public function useMeasured(SupplierInsightService $service): void
+    {
+        $this->need('suppliers', 'E');
+        $this->attempt(function () use ($service) {
+            foreach ($service->measured($this->supplier(), (string) $this->card['period']) as $k => $line) {
+                if ($line['mark'] !== null) {
+                    $this->card[$k] = $line['mark'];
+                }
+            }
+        }, 'Marks filled from the records. Check them and save.');
     }
 
     public function saveCard(SupplierInsightService $service): void

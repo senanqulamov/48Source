@@ -110,6 +110,49 @@ class Show extends Component
         }
     }
 
+    /** @var array<int, array<int, array{due_on:string,quantity:string}>> order item id => its deliveries, while the schedule is edited */
+    public array $plan = [];
+
+    public function editSchedule(\App\Services\ScheduleService $schedules): void
+    {
+        $po = $this->order()->load('items');
+        abort_unless($schedules->canEdit($po, $this->me()), 403);
+        $this->plan = [];
+        $have = \App\Models\DeliveryScheduleLine::where('purchase_order_id', $po->id)->orderBy('due_on')->get()->groupBy('purchase_order_item_id');
+        foreach ($po->items as $item) {
+            $rows = ($have[$item->id] ?? collect())->map(fn ($l) => ['due_on' => $l->due_on->toDateString(), 'quantity' => \App\Support\Money::qty($l->quantity_milli)])->all();
+            $this->plan[$item->id] = $rows ?: [['due_on' => $po->expected_at?->toDateString() ?? '', 'quantity' => \App\Support\Money::qty($item->quantity_milli)]];
+        }
+        $this->modal = 'schedule';
+    }
+
+    public function addDelivery(int $itemId): void
+    {
+        if (isset($this->plan[$itemId]) && count($this->plan[$itemId]) < 12) {
+            $this->plan[$itemId][] = ['due_on' => '', 'quantity' => ''];
+        }
+    }
+
+    public function dropDelivery(int $itemId, int $n): void
+    {
+        unset($this->plan[$itemId][$n]);
+        $this->plan[$itemId] = array_values($this->plan[$itemId] ?? []);
+    }
+
+    public function saveSchedule(\App\Services\ScheduleService $schedules): void
+    {
+        if ($this->attempt(fn () => $schedules->save($this->order()->load('items'), $this->me(), $this->plan), 'Delivery schedule saved.')) {
+            $this->modal = null;
+        }
+    }
+
+    public function clearSchedule(\App\Services\ScheduleService $schedules): void
+    {
+        if ($this->attempt(fn () => $schedules->save($this->order()->load('items'), $this->me(), []), 'Delivery schedule removed.')) {
+            $this->modal = null;
+        }
+    }
+
     public function advance(PurchaseOrderService $orders): void
     {
         $this->need('orders', 'E');
@@ -229,7 +272,10 @@ class Show extends Component
 
         $po->load('company', 'site');
 
+        $schedules = app(\App\Services\ScheduleService::class);
+
         return view('livewire.orders.show', [
+            'schedule' => $schedules->lines($po), 'canSchedule' => $schedules->canEdit($po, $u),
             'hasService' => $po->items->contains('kind', 'service'),
             'companies' => $u->isSourcing() && $po->status === 'draft' ? app(\App\Services\CompanyService::class)->options($u) : collect(),
             'pager' => $n === false ? null : ['n' => $n + 1, 'of' => count($ids), 'prev' => $n > 0 ? route('orders.show', $ids[$n - 1]) : null, 'next' => $n < count($ids) - 1 ? route('orders.show', $ids[$n + 1]) : null],

@@ -13,3 +13,5 @@ Schedule::call(fn () => app(\App\Services\ContractService::class)->expireEnded()
 Schedule::call(fn () => app(\App\Services\IntegrationService::class)->flush())->everyMinute()->name('integrations:send')->withoutOverlapping();
 Schedule::call(fn () => app(\App\Services\ReminderService::class)->run())->hourly()->name('reminders:run')->withoutOverlapping();
 Schedule::call(fn () => \Illuminate\Support\Facades\Cache::put('scheduler:heartbeat', now()->toIso8601String(), 86400))->everyMinute()->name('scheduler:heartbeat');
+Schedule::call(fn () => app(\App\Services\ScheduleService::class)->remind())->dailyAt('07:00')->name('deliveries:remind')->withoutOverlapping();
+Schedule::call(fn () => app(\App\Services\SupplierInsightService::class)->alertRisk())->dailyAt('07:10')->name('suppliers:risk')->withoutOverlapping();

@@ -80,6 +80,34 @@
         </div>
     </div>
 
+    @if ($schedule || $canSchedule)
+        <div style="margin-top:16px"><x-card title="Delivery schedule" :sub="$schedule ? count($schedule) . ' deliveries · what has arrived is counted against the dates in order' : 'One delivery on the delivery date'" :flush="(bool) $schedule">
+            <x-slot:act>@if ($canSchedule)<button type="button" class="btn btn-sm" wire:click="editSchedule"><x-icon name="cal" :size="14" />{{ $schedule ? 'Change' : 'Split into deliveries' }}</button>@endif</x-slot:act>
+            @if ($schedule)<div class="tbl-wrap"><table class="tbl compact" style="min-width:0"><thead><tr><th>Due</th><th>Item</th><th class="num">Quantity</th><th class="num">Arrived</th><th>State</th></tr></thead><tbody>
+                @foreach ($schedule as $l)<tr><td style="white-space:nowrap" @if ($l['state'] === 'late') class="b" @endif>{{ $l['due_on']->format('j M Y') }}</td><td class="t1"><asis-48>{{ $l['item'] }}</asis-48></td><td class="num mono">{{ Money::qty($l['quantity']) }} <asis-48>{{ $l['unit'] }}</asis-48></td><td class="num mono">{{ Money::qty($l['received']) }}</td>
+                    <td>@if ($l['state'] === 'done')<x-badge status="ok" label="Delivered" />@elseif ($l['state'] === 'late')<x-badge status="bad" label="Late" /> <span class="muted xs"><span class="mono">{{ $l['days'] }}</span> days</span>@elseif ($l['state'] === 'part')<x-badge status="warn" label="Partly delivered" />@else<x-badge status="info" label="Due" />@endif</td></tr>@endforeach
+            </tbody></table></div>
+            @else<p class="muted sm" style="margin:0">Split a line into several dates when the goods should not all arrive at once. The supplier is reminded three days before each date, and you are told when one is missed.</p>@endif
+        </x-card></div>
+    @endif
+    @if ($modal === 'schedule')
+        <x-modal title="Delivery schedule" :wide="true">
+            <div class="stack" style="gap:16px">
+                @foreach ($po->items as $item)
+                    <div class="sch-i" wire:key="sch-{{ $item->id }}"><div class="row" style="justify-content:space-between;gap:10px"><b><asis-48>{{ $item->name }}</asis-48></b><span class="muted sm">Ordered: <span class="mono">{{ Money::qty($item->quantity_milli) }}</span> <asis-48>{{ $item->unit }}</asis-48></span></div>
+                        @foreach ($plan[$item->id] ?? [] as $n => $row)
+                            <div class="sch-r" wire:key="sch-{{ $item->id }}-{{ $n }}"><label class="sr" for="sd-{{ $item->id }}-{{ $n }}">Date</label><input id="sd-{{ $item->id }}-{{ $n }}" type="date" class="input" wire:model="plan.{{ $item->id }}.{{ $n }}.due_on">
+                                <label class="sr" for="sq-{{ $item->id }}-{{ $n }}">Quantity</label><input id="sq-{{ $item->id }}-{{ $n }}" class="input mono" inputmode="decimal" placeholder="0" wire:model="plan.{{ $item->id }}.{{ $n }}.quantity">
+                                <button type="button" class="icon-btn" wire:click="dropDelivery({{ $item->id }}, {{ $n }})" aria-label="Remove this delivery"><x-icon name="trash" :size="15" /></button></div>
+                        @endforeach
+                        <button type="button" class="btn btn-sm" wire:click="addDelivery({{ $item->id }})"><x-icon name="plus" :size="14" />Add a delivery</button></div>
+                @endforeach
+                <p class="muted sm" style="margin:0">The deliveries of a line must add up to the ordered quantity. A line left empty keeps the delivery date of the order.</p>
+            </div>
+            <x-slot:foot>@if ($schedule)<button type="button" class="btn btn-d" wire:click="clearSchedule" wire:confirm="Remove the delivery schedule of this order?">Remove the schedule</button>@endif<span style="flex:1"></span><button type="button" class="btn" x-on:click="bye()">Cancel</button><button type="button" class="btn btn-p" wire:click="saveSchedule" wire:loading.attr="disabled">Save schedule</button></x-slot:foot>
+        </x-modal>
+    @endif
+
     <div style="margin-top:16px"><x-card title="Receipts and invoices" sub="Goods received and the invoices checked against them">
         <x-slot:act>
             @if ($hasService && in_array($po->status, ['acknowledged', 'in_transit', 'delivered'], true))@perm('invoices', 'C')<a class="btn btn-sm" href="{{ route('services.index', ['order' => $po->number]) }}" wire:navigate><x-icon name="check" :size="14" />{{ $sourcing ? 'Record acceptance' : 'Report work done' }}</a>@endperm @endif

@@ -8,6 +8,7 @@
         @elseif ($rfq->status === 'open')
             @perm('rfqs', 'E')<button type="button" class="btn btn-p" wire:click="open('close')"><x-icon name="lock" />Close quoting</button>@endperm
         @endif
+        @if ($u->isSourcing() && $u->allowed('quotes') && $rfq->status !== 'draft')<a class="btn" href="{{ route('rfqs.audit', $rfq) }}" title="Everything about this request in one file, for auditors"><x-icon name="download" />Audit pack</a>@endif
         @if (in_array($rfq->status, ['closed', 'awarded']) && $live->count() && $u->allowed('quotes'))
             <a class="btn {{ $rfq->status === 'closed' ? 'btn-p' : '' }}" href="{{ route('rfqs.compare', $rfq) }}" wire:navigate><x-icon name="cols" />{{ $rfq->status === 'closed' ? 'Compare and award' : 'View comparison' }}</a>
         @endif

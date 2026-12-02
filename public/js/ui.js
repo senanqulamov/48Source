@@ -247,7 +247,7 @@
   document.addEventListener('livewire:init', () => {
     let keep = null;
     window.Livewire.hook('morph', () => { closePop(); closeAlpinePops(); const a = document.activeElement; keep = a && a.classList.contains('cs') && a.previousElementSibling ? a.previousElementSibling.id : null; });
-    window.Livewire.hook('morphed', () => { rows(); tabfx(); enhance(); /* Livewire fills wire:model values just after the new fields appear: read the labels again once it has. */ setTimeout(() => $$('select.native-hide').forEach(csSync), 0); setTimeout(() => $$('select.native-hide').forEach(csSync), 120); if (keep) { const s = document.getElementById(keep); if (s && s.nextElementSibling) s.nextElementSibling.focus(); keep = null; } });
+    window.Livewire.hook('morphed', () => { rows(); tabfx(); enhance(); /* Livewire fills wire:model values just after the new fields appear: read the labels again once it has. */ setTimeout(() => $$('select.native-hide,input.native-hide').forEach(csSync), 0); setTimeout(() => $$('select.native-hide,input.native-hide').forEach(csSync), 120); if (keep) { const s = document.getElementById(keep); if (s && s.nextElementSibling) s.nextElementSibling.focus(); keep = null; } });
     window.Livewire.hook('commit', ({component, commit, succeed}) => { const list = commit && ((commit.updates && Object.keys(commit.updates).some(k => /^(search|q|status|page|sort|dir|per|f$|f\.)/.test(k))) || (commit.calls || []).some(c => /^(setStatus|toggleFacet|sortBy|gotoPage|nextPage|previousPage|clearFilters|setPage)/.test(c.method))); succeed(() => queueMicrotask(() => { enhance(); rows(); if (list && component && component.el) fx(component.el); })); });
   });
   document.addEventListener('alpine:init', () => {

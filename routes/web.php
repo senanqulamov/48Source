@@ -58,6 +58,12 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::middleware('perm:quotes,V')->group(function () {
         Route::get('/compare', Livewire\Rfqs\CompareIndex::class)->name('compare.index');
         Route::get('/rfqs/{number}/compare', Livewire\Rfqs\Compare::class)->name('rfqs.compare');
+        Route::get('/rfqs/{number}/audit-pack', function (Request $request, string $number) {
+            abort_unless($request->user()->isSourcing() && $request->user()->allowed('rfqs'), 403);
+            $pack = \App\Support\AuditPack::for(\App\Models\Rfq::visibleTo($request->user())->where('number', $number)->firstOrFail(), $request->user());
+
+            return response($pack['body'], 200, ['Content-Type' => $pack['type'], 'Content-Disposition' => 'attachment; filename="'.$pack['name'].'"']);
+        })->name('rfqs.audit');
         Route::get('/quotes', Livewire\Quotes\Invitations::class)->name('quotes.invitations');
         Route::get('/quotes/{number}', Livewire\Quotes\Form::class)->name('quotes.form');
     });
@@ -146,6 +152,13 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     })->middleware('perm:contracts,V')->whereNumber('document')->name('contracts.document');
     Route::get('/contract-documents', Livewire\ContractDocuments::class)->middleware('perm:contracts,V')->name('cdocs.index');
     Route::get('/services', Livewire\Services::class)->middleware('perm:invoices,V')->name('services.index');
+    Route::get('/payment-runs', Livewire\PaymentRuns::class)->middleware('perm:invoices,V')->name('payruns.index');
+    Route::get('/payment-runs/{run}/bank-file', function (Request $request, \App\Models\PaymentRun $run) {
+        $csv = app(\App\Services\PaymentRunService::class)->bankFile($run, $request->user());
+
+        return response($csv, 200, ['Content-Type' => 'text/csv; charset=utf-8', 'Content-Disposition' => 'attachment; filename="'.$run->number.'-bank.csv"']);
+    })->middleware('perm:invoices,E')->name('payruns.file');
+    Route::get('/catalogue', Livewire\Catalogue::class)->middleware('perm:requisitions,C')->name('catalogue.index');
     Route::get('/services/files/{act}', function (Request $request, int $act) {
         $row = \App\Models\ServiceAct::visibleTo($request->user())->findOrFail($act);
         abort_unless($row->path && \Illuminate\Support\Facades\Storage::disk('files')->exists($row->path), 404);

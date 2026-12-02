@@ -55,6 +55,27 @@ class SupplierInsightService
             $add(15, $late.' order'.($late === 1 ? ' is' : 's are').' past the delivery date.');
         }
 
+        // Too much of the year's buying with one supplier is a risk of its own.
+        $rates = app(RateService::class);
+        $year = \App\Models\PurchaseOrder::whereNotIn('status', ['draft', 'cancelled'])->whereYear('created_at', (int) now()->format('Y'));
+        $all = $rates->sum((clone $year)->selectRaw('currency, sum(total_cents) as s')->groupBy('currency')->pluck('s', 'currency'))['total'];
+        $own = $rates->sum((clone $year)->where('supplier_id', $s->id)->selectRaw('currency, sum(total_cents) as s')->groupBy('currency')->pluck('s', 'currency'))['total'];
+        $share = $all > 0 ? intdiv($own * 100, $all) : 0;
+        if ($share >= 40 && \App\Models\Supplier::where('status', 'active')->count() > 2) {
+            $add($share >= 60 ? 25 : 15, $share."% of this year's spend goes to this supplier.");
+        }
+        $disputes = \App\Models\Invoice::where('supplier_id', $s->id)->where('status', 'disputed')->count();
+        if ($disputes) {
+            $add(10, $disputes.' invoice'.($disputes === 1 ? ' is' : 's are').' in dispute.');
+        }
+        $recent = $s->purchaseOrders()->whereNotNull('delivered_at')->whereNotNull('expected_at')->where('delivered_at', '>=', now()->subDays(180))->get(['id', 'delivered_at', 'expected_at']);
+        if ($recent->count() >= 3) {
+            $onTime = intdiv($recent->filter(fn ($o) => $o->delivered_at <= $o->expected_at->copy()->endOfDay())->count() * 100, $recent->count());
+            if ($onTime < 70) {
+                $add(15, "Only {$onTime}% of the deliveries of the last six months were on time.");
+            }
+        }
+
         return ['level' => $points >= 50 ? 'high' : ($points >= 20 ? 'medium' : 'low'), 'points' => $points, 'reasons' => $why];
     }
 
@@ -90,6 +111,85 @@ class SupplierInsightService
     }
 
     /** One scorecard per supplier and period (for example 2026-Q4). Marks are 1 to 5. */
+    /**
+     * What the records say about a supplier in a quarter, with a mark from 1 to 5 for each of the four scorecard lines.
+     * A line without enough records has no mark, and the person scoring decides.
+     *
+     * @return array<string, array{label:string,figure:string,basis:string,mark:?int}>
+     */
+    public function measured(Supplier $s, string $period): array
+    {
+        if (! preg_match('/^(\d{4})-Q([1-4])$/', $period, $m)) {
+            throw new BusinessRule('The period looks like 2026-Q4.');
+        }
+        $from = \Illuminate\Support\Carbon::create((int) $m[1], ((int) $m[2] - 1) * 3 + 1, 1)->startOfDay();
+        $to = $from->copy()->addMonths(3)->subSecond();
+        $scale = function (int $value, array $steps): int {
+            foreach ($steps as $mark => $min) {
+                if ($value >= $min) {
+                    return $mark;
+                }
+            }
+
+            return 1;
+        };
+        $orders = \App\Models\PurchaseOrder::where('supplier_id', $s->id)->whereNotIn('status', ['draft', 'cancelled']);
+
+        // Delivery: orders delivered in the quarter, on or before the promised day.
+        $done = (clone $orders)->whereBetween('delivered_at', [$from, $to])->whereNotNull('expected_at')->get(['id', 'delivered_at', 'expected_at']);
+        $onTime = $done->filter(fn ($o) => $o->delivered_at <= $o->expected_at->copy()->endOfDay())->count();
+        $pct = $done->count() ? intdiv($onTime * 100, $done->count()) : 0;
+        $out['delivery'] = ['label' => 'Delivery', 'figure' => $done->count() ? "{$pct}% on time" : 'No delivery', 'basis' => "{$onTime} of {$done->count()} orders", 'mark' => $done->count() ? $scale($pct, [5 => 95, 4 => 85, 3 => 70, 2 => 50]) : null];
+
+        // Quality: what was rejected at goods receipt.
+        $rec = \App\Models\GoodsReceiptItem::query()->join('goods_receipts', 'goods_receipts.id', '=', 'goods_receipt_items.goods_receipt_id')->join('purchase_orders', 'purchase_orders.id', '=', 'goods_receipts.purchase_order_id')
+            ->where('purchase_orders.supplier_id', $s->id)->whereBetween('goods_receipts.received_on', [$from->toDateString(), $to->toDateString()])
+            ->selectRaw('coalesce(sum(goods_receipt_items.accepted_milli), 0) as a, coalesce(sum(goods_receipt_items.rejected_milli), 0) as r')->first();
+        $all = (int) $rec->a + (int) $rec->r;
+        $bad = $all ? intdiv((int) $rec->r * 1000, $all) : 0;
+        $out['quality'] = ['label' => 'Quality', 'figure' => $all ? number_format($bad / 10, 1).'% rejected' : 'No receipt', 'basis' => $all ? 'of the quantity received' : '', 'mark' => $all ? $scale(1000 - $bad, [5 => 995, 4 => 980, 3 => 950, 2 => 900]) : null];
+
+        // Price: the order against the average of the other quotations on the same request.
+        $gain = [];
+        foreach ((clone $orders)->whereBetween('created_at', [$from, $to])->whereNotNull('rfq_id')->get(['id', 'rfq_id', 'quote_id', 'total_cents']) as $o) {
+            $others = \App\Models\Quote::where('rfq_id', $o->rfq_id)->whereIn('status', ['submitted', 'won', 'lost'])->where('supplier_id', '!=', $s->id)->where('total_cents', '>', 0)->pluck('total_cents');
+            if ($others->isNotEmpty() && $o->total_cents > 0) {
+                $avg = intdiv((int) $others->sum(), $others->count());
+                $gain[] = intdiv(($avg - $o->total_cents) * 1000, $avg);
+            }
+        }
+        $g = $gain ? intdiv(array_sum($gain), count($gain)) : 0;
+        $out['price'] = ['label' => 'Price', 'figure' => $gain ? number_format(abs($g) / 10, 1).'% '.($g >= 0 ? 'below' : 'above').' the other quotations' : 'No comparison', 'basis' => $gain ? count($gain).' awarded orders' : '',
+            'mark' => $gain ? $scale($g + 1000, [5 => 1050, 4 => 1000, 3 => 950, 2 => 900]) : null];
+
+        // Service: invoices that did not agree with the order and the receipts, or were rejected.
+        $inv = \App\Models\Invoice::where('supplier_id', $s->id)->whereBetween('created_at', [$from, $to])->get(['id', 'status', 'issues']);
+        $wrong = $inv->filter(fn ($i) => $i->issues || in_array($i->status, ['disputed', 'rejected'], true))->count();
+        $ok = $inv->count() ? intdiv(($inv->count() - $wrong) * 100, $inv->count()) : 0;
+        $out['service'] = ['label' => 'Service', 'figure' => $inv->count() ? "{$wrong} of {$inv->count()} invoices did not match" : 'No invoice', 'basis' => $inv->count() ? "{$ok}% clean" : '', 'mark' => $inv->count() ? $scale($ok, [5 => 95, 4 => 85, 3 => 70, 2 => 50]) : null];
+
+        return $out;
+    }
+
+    /** Run by the scheduler: administrators hear once when a supplier becomes high risk, and again if it happens anew. */
+    public function alertRisk(): int
+    {
+        $told = 0;
+        foreach (Supplier::where('status', 'active')->with('documents', 'scorecards', 'actions')->get() as $s) {
+            $key = "risk.alert.{$s->id}";
+            $high = $this->risk($s)['level'] === 'high';
+            if ($high && ! \App\Support\Setting::get($key)) {
+                \App\Support\Setting::set($key, 1);
+                \App\Support\Notifier::admins("{$s->name} is now a high-risk supplier. Open Supplier 360 to see why.", route('suppliers.show', $s), 'Supplier');
+                $told++;
+            } elseif (! $high && \App\Support\Setting::get($key)) {
+                \App\Support\Setting::set($key, 0);
+            }
+        }
+
+        return $told;
+    }
+
     public function score(Supplier $s, User $user, string $period, array $marks, ?string $comment = null): SupplierScorecard
     {
         if (! preg_match('/^\d{4}-Q[1-4]$/', $period)) {

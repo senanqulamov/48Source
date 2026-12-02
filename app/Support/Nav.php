@@ -73,6 +73,7 @@ final class Nav
             ['compare.index', 'Compare quotations', 'cols', 'quotes'],
             ['orders.index', 'Purchase orders', 'box', 'orders'],
             ['requisitions.index', 'Requisitions', 'inbox', 'requisitions'],
+            ['catalogue.index', 'Catalogue', 'store', 'requisitions'],
             ['approvals.index', 'Approvals', 'check', null],
             ['rfis.index', 'Information requests', 'info', 'rfqs'],
             ['contracts.index', 'Contracts', 'clip', 'contracts'],
@@ -81,6 +82,7 @@ final class Nav
         $finance = [
             ['invoices.index', 'Invoices & receipts', 'file', 'invoices'],
             ['services.index', 'Service acceptance', 'clip', 'invoices'],
+            ['payruns.index', 'Payment runs', 'award', 'invoices'],
             ['spend.index', 'Spend & budgets', 'chart', 'spend'],
             ['savings.index', 'Savings', 'award', 'spend'],
         ];

@@ -27,7 +27,7 @@
             ['l' => 'Paid', 'v' => $short($an['paid']), 's' => $an['paidCount'] . ' invoices'],
             ['l' => 'Budgets exceeded', 'v' => $over, 's' => 'of ' . $budgetCount . ' categories', 'c' => $over ? 'bad' : ''],
         ]" />
-        <x-tabs :on="$tab" :tabs="['spend' => 'Analysis', 'budgets' => 'Budgets']" />
+        <x-tabs :on="$tab" :tabs="['spend' => 'Analysis', 'budgets' => 'Budgets by category', 'centres' => 'Cost centres and projects', 'rates' => 'Exchange rates']" />
     @endif
     @if ($tab === 'spend')
         <div class="grid g-2">
@@ -55,7 +55,7 @@
                 <div class="seg" role="group" aria-label="Budget control">@foreach (\App\Services\BudgetService::MODES as $k => $label)<button type="button" @class(['on' => $budgetMode === $k]) @perm('spend', 'E') wire:click="budgetMode('{{ $k }}')" @else disabled @endperm aria-pressed="{{ $budgetMode === $k ? 'true' : 'false' }}">{{ $label }}</button>@endforeach</div></div>
             @if ($budgets->isEmpty())<x-empty icon="chart" title="No budgets for {{ $year }}" text="Set a yearly budget for a category to see how much of it is committed." />
             @else<div class="tbl-wrap"><table class="tbl" style="min-width:0"><thead><tr><th>Category</th><th class="num">Budget</th><th class="num">Committed</th><th class="num">Left</th><th>Used</th></tr></thead><tbody>
-                @foreach ($budgets as $b)<tr><td class="tmain"><div class="t1">{{ $b['name'] }}</div>@if ($b['under'])<div class="muted xs">With <span class="mono">{{ $b['under'] }}</span> categories under it</div>@endif</td><td class="num mono">{{ Money::format($b['amount'], $b['currency'], false) }}</td><td class="num mono b">{{ Money::format($b['used'], $b['currency'], false) }}</td><td class="num mono" @if ($b['left'] < 0) style="color:var(--bad)" @endif>{{ $b['left'] < 0 ? '-' : '' }}{{ Money::format(abs($b['left']), $b['currency'], false) }}</td>
+                @foreach ($budgets as $b)<tr><td class="tmain"><div class="t1">{{ $b['name'] }}</div>@if ($b['under'])<div class="muted xs">With <span class="mono">{{ $b['under'] }}</span> categories under it</div>@endif@if (! empty($b['missing']))<div class="xs" style="color:var(--warn)">Not counted, no exchange rate: <span class="mono">{{ implode(', ', $b['missing']) }}</span></div>@endif</td><td class="num mono">{{ Money::format($b['amount'], $b['currency'], false) }}</td><td class="num mono b">{{ Money::format($b['used'], $b['currency'], false) }}</td><td class="num mono" @if ($b['left'] < 0) style="color:var(--bad)" @endif>{{ $b['left'] < 0 ? '-' : '' }}{{ Money::format(abs($b['left']), $b['currency'], false) }}</td>
                     <td style="min-width:180px"><div class="row"><span class="mono sm" style="width:44px">{{ $b['pct'] }}%</span><div class="prog {{ $b['pct'] > 100 ? 'bad' : ($b['pct'] >= 80 ? 'warn' : 'ok') }}" style="flex:1"><i style="width:{{ min(100, $b['pct']) }}%"></i></div>@if ($b['pct'] > 100)<x-badge status="bad" label="Over" />@elseif ($b['pct'] >= 80)<x-badge status="warn" label="Nearly used" />@endif</div></td></tr>@endforeach
             </tbody></table></div>@endif
         </x-card>
@@ -68,7 +68,7 @@
                     @foreach (['vsBudget', 'vsAverage'] as $k)<td class="num mono" style="color:var({{ $r[$k] === null ? '--text-3' : ($r[$k] >= 0 ? '--ok' : '--bad') }})">{{ $r[$k] === null ? '-' : ($r[$k] < 0 ? '-' : '') . Money::format(abs($r[$k]), 'USD', false) }}</td>@endforeach</tr>@endforeach
             </tbody></table></div>@endif
         </x-card>
-    @else
+    @elseif ($tab === 'kpis')
         @php
             $pub = array_sum($kr['published']); $aw = array_sum($kr['awarded']);
             $part = $kr['invited'] ? (int) round($kr['quoted'] * 100 / $kr['invited']) : 0;
@@ -100,6 +100,42 @@
         </div>
         <h3 class="lbl" style="margin:18px 0 8px">Service figures, {{ $year }}</h3>
         <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr))">@foreach ($kpis as $name => $k)<x-card><div class="muted sm">{{ $name }}</div><div class="strip-v" style="font-size:32px;color:var(--text)" data-done="1">{{ $k['value'] }}</div><div class="muted sm">{{ $k['note'] }}</div></x-card>@endforeach</div>
+    @endif
+    @if ($page === 'spend' && $tab === 'centres')
+        @foreach (['centres' => ['Budgets by cost centre', 'No cost centre has a budget'], 'projects' => ['Budgets by project', 'No project has a budget']] as $key => [$title, $none])
+            <div style="margin-bottom:16px"><x-card :title="$title" :sub="$year . ' · order lines booked on it, in ' . $lines['currency']" :flush="true">
+                <x-slot:act>@perm('spend', 'E')<button type="button" class="btn btn-sm" wire:click="lineBudget('{{ $key === 'centres' ? 'centre' : 'project' }}')"><x-icon name="plus" :size="14" />Set a budget</button>@endperm</x-slot:act>
+                @if ($lines[$key]->isEmpty())<x-empty icon="chart" :title="$none" text="Set a budget to see how much of it the order lines have used." />
+                @else<div class="tbl-wrap"><table class="tbl" style="min-width:0"><thead><tr><th>Code</th><th>Name</th><th class="num">Budget</th><th class="num">Committed</th><th class="num">Left</th><th>Used</th></tr></thead><tbody>
+                    @foreach ($lines[$key] as $b)<tr><td class="mono b">{{ $b['code'] }}</td><td class="t1"><asis-48>{{ $b['name'] }}</asis-48></td><td class="num mono">{{ Money::format($b['amount'], $lines['currency'], false) }}</td><td class="num mono b">{{ Money::format($b['used'], $lines['currency'], false) }}</td><td class="num mono" @if ($b['left'] < 0) style="color:var(--bad)" @endif>{{ $b['left'] < 0 ? '-' : '' }}{{ Money::format(abs($b['left']), $lines['currency'], false) }}</td>
+                        <td style="min-width:180px"><div class="row"><span class="mono sm" style="width:44px">{{ $b['pct'] }}%</span><div class="prog {{ $b['pct'] > 100 ? 'bad' : ($b['pct'] >= 80 ? 'warn' : 'ok') }}" style="flex:1"><i style="width:{{ min(100, $b['pct']) }}%"></i></div>@if ($b['pct'] > 100)<x-badge status="bad" label="Over" />@elseif ($b['pct'] >= 80)<x-badge status="warn" label="Nearly used" />@endif</div></td></tr>@endforeach
+                </tbody></table></div>@endif
+            </x-card></div>
+        @endforeach
+    @elseif ($page === 'spend' && $tab === 'rates')
+        <x-card title="Exchange rates" :sub="'One unit of each currency in ' . $baseCurrency . ', the base currency. Budgets and reports add other currencies at these rates.'" :flush="true">
+            <x-slot:act>@perm('spend', 'E')<button type="button" class="btn btn-sm" wire:click="open('rate')"><x-icon name="plus" :size="14" />Set a rate</button>@endperm</x-slot:act>
+            <div class="tbl-wrap"><table class="tbl" style="min-width:0"><thead><tr><th>Currency</th><th>Name</th><th class="num">Rate</th><th>In force from</th><th></th></tr></thead><tbody>
+                @foreach ($rateRows as $r)<tr wire:key="rate-{{ $r['code'] }}"><td class="mono b">{{ $r['code'] }}</td><td class="t1">{{ $r['name'] }}</td>
+                    <td class="num mono">@if ($r['rate'])<span class="mono">1 {{ $r['code'] }} = {{ \App\Services\RateService::show($r['rate']) }} {{ $baseCurrency }}</span>@else<x-badge status="warn" label="No rate" />@endif</td>
+                    <td>@if ($r['base'])<x-badge status="ok" label="Base currency" />@else{{ $r['from']?->format('j M Y') ?? '-' }}@endif</td>
+                    <td class="num">@if (! $r['base'])@perm('spend', 'E')<button type="button" class="btn btn-sm" wire:click="baseCurrency('{{ $r['code'] }}')" wire:confirm="Make {{ $r['code'] }} the base currency? The rates of the other currencies must then be entered against it.">Make base</button>@endperm @endif</td></tr>@endforeach
+            </tbody></table></div>
+        </x-card>
+        <x-note kind="info">A currency without a rate is left out of totals in another currency, and the page says which. Amounts on documents are never changed: rates are only used to add things up.</x-note>
+    @endif
+    @if ($modal === 'rate')
+        <x-modal title="Set an exchange rate"><div class="stack" style="gap:14px">
+            <x-field label="Currency" for="rt-c"><select id="rt-c" class="select" wire:model="r.currency"><option value="">Choose</option>@foreach ($allCurrencies as $code)@if ($code !== $baseCurrency)<option value="{{ $code }}">{{ $code }}</option>@endif @endforeach</select></x-field>
+            <div class="fin-two"><x-field label="Rate" for="rt-r" :help="'How many ' . $baseCurrency . ' is one unit worth'"><input id="rt-r" class="input mono" inputmode="decimal" wire:model="r.rate" placeholder="1.70"></x-field>
+                <x-field label="In force from" for="rt-f" :opt="true" help="Empty means today."><input id="rt-f" type="date" class="input" wire:model="r.from"></x-field></div></div>
+            <x-slot:foot><button type="button" class="btn" x-on:click="bye()">Cancel</button><button type="button" class="btn btn-p" wire:click="saveRate">Save rate</button></x-slot:foot></x-modal>
+    @endif
+    @if ($modal === 'lbudget')
+        <x-modal :title="'Set a budget for ' . $year"><div class="stack" style="gap:14px">
+            <x-field :label="$lb['kind'] === 'project' ? 'Project' : 'Cost centre'" for="lb-i"><select id="lb-i" class="select" wire:model="lb.id"><option value="">Choose</option>@foreach (($lb['kind'] === 'project' ? $projectOptions : $centreOptions) as $o)<option value="{{ $o->id }}">{{ $o->code }} - {{ $o->name }}</option>@endforeach</select></x-field>
+            <x-field label="Yearly budget" for="lb-a" :help="'In ' . $baseCurrency . '. Empty removes the budget.'"><input id="lb-a" class="input mono" inputmode="decimal" wire:model="lb.amount" placeholder="0.00"></x-field></div>
+            <x-slot:foot><button type="button" class="btn" x-on:click="bye()">Cancel</button><button type="button" class="btn btn-p" wire:click="saveLineBudget">Save budget</button></x-slot:foot></x-modal>
     @endif
     @if ($modal === 'budget')
         <x-modal title="Set a budget for {{ $year }}"><div class="stack" style="gap:14px"><x-field label="Category" for="bd-c"><select id="bd-c" class="select" wire:model="b.category_id"><option value="">Choose a category</option>@foreach ($categories as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</select></x-field>

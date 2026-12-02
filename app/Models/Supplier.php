@@ -18,13 +18,13 @@ class Supplier extends Model
     public const TRANSITIONS = ['pending' => ['active', 'blocked'], 'active' => ['inactive', 'blocked'], 'inactive' => ['active', 'blocked'], 'blocked' => ['active']];
 
     /** Database defaults, mirrored so a fresh model has them before it is reloaded. */
-    protected $attributes = ['status' => 'pending', 'rating_tenths' => 40, 'external_ref' => null, 'synced_at' => null];
+    protected $attributes = ['status' => 'pending', 'rating_tenths' => 40, 'external_ref' => null, 'synced_at' => null, 'bank_account' => null, 'early_discount_bp' => null, 'early_discount_days' => null];
 
-    protected $fillable = ['name', 'legal_name', 'category_id', 'city', 'country', 'contact_name', 'email', 'phone', 'status', 'status_reason', 'rating_tenths', 'approved_at', 'approved_by', 'external_ref', 'synced_at'];
+    protected $fillable = ['name', 'legal_name', 'category_id', 'city', 'country', 'contact_name', 'email', 'phone', 'status', 'status_reason', 'rating_tenths', 'approved_at', 'approved_by', 'bank_account', 'early_discount_bp', 'early_discount_days', 'external_ref', 'synced_at'];
 
     protected function casts(): array
     {
-        return ['approved_at' => 'datetime'];
+        return ['approved_at' => 'datetime', 'early_discount_bp' => 'integer', 'early_discount_days' => 'integer'];
     }
 
     public function category(): BelongsTo

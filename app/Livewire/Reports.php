@@ -36,10 +36,56 @@ class Reports extends Component
     public function mount(string $page = 'spend'): void
     {
         $this->page = in_array($page, ['spend', 'savings', 'kpis'], true) ? $page : 'spend';
-        $this->tab = $this->page === 'spend' ? (in_array($this->tab, ['spend', 'budgets'], true) ? $this->tab : 'spend') : $this->page;
+        $this->tab = $this->page === 'spend' ? (in_array($this->tab, ['spend', 'budgets', 'centres', 'rates'], true) ? $this->tab : 'spend') : $this->page;
         $this->need('spend');
         abort_unless($this->me()->isSourcing(), 403);
         $this->year = $this->year ?: (int) now()->format('Y');
+    }
+
+    public array $r = ['currency' => '', 'rate' => '', 'from' => ''];
+
+    public array $lb = ['kind' => 'centre', 'id' => '', 'amount' => ''];
+
+    public function saveRate(\App\Services\RateService $rates): void
+    {
+        $this->need('spend', 'E');
+        if ($this->attempt(fn () => $rates->set($this->me(), (string) $this->r['currency'], $this->r['rate'], $this->r['from'] ?: null), 'Exchange rate saved.')) {
+            $this->reset('r');
+            $this->modal = null;
+        }
+    }
+
+    public function baseCurrency(\App\Services\RateService $rates, string $code): void
+    {
+        $this->need('spend', 'E');
+        $this->attempt(fn () => $rates->setBase($this->me(), $code), 'Base currency changed.');
+    }
+
+    public function lineBudget(string $kind): void
+    {
+        $this->need('spend', 'E');
+        $this->lb = ['kind' => $kind === 'project' ? 'project' : 'centre', 'id' => '', 'amount' => ''];
+        $this->modal = 'lbudget';
+    }
+
+    public function saveLineBudget(): void
+    {
+        $this->need('spend', 'E');
+        if ($this->attempt(function () {
+            try {
+                $cents = trim((string) $this->lb['amount']) === '' ? null : Money::parse($this->lb['amount']);
+            } catch (\InvalidArgumentException) {
+                throw new \App\Exceptions\BusinessRule('The budget is not a valid amount.');
+            }
+            if (! (int) $this->lb['id']) {
+                throw new \App\Exceptions\BusinessRule('Choose a cost centre or a project.');
+            }
+            $budgets = app(\App\Services\BudgetService::class);
+            $this->lb['kind'] === 'project' ? $budgets->setProjectBudget((int) $this->lb['id'], $cents) : $budgets->setCentreBudget((int) $this->lb['id'], $cents);
+        }, 'Budget saved.')) {
+            $this->reset('lb');
+            $this->modal = null;
+        }
     }
 
     /** What happens when a document would go over a budget. */
@@ -90,6 +136,11 @@ class Reports extends Component
             'budgets' => $this->tab === 'budgets' ? $reports->budgets($u, $this->year) : collect(), 'savings' => $this->tab === 'savings' ? $reports->savings($u, $this->year) : null,
             'kpis' => $this->tab === 'kpis' ? $reports->kpis($u, $this->year) : [], 'categories' => $this->modal === 'budget' ? Category::options() : [], 'currencies' => $this->modal === 'budget' ? \App\Models\Currency::where('active', true)->orderBy('code')->pluck('code')->all() : [],
             'budgetMode' => app(\App\Services\BudgetService::class)->mode(),
+            'lines' => $this->tab === 'centres' ? app(\App\Services\BudgetService::class)->lines($this->year) : null,
+            'rateRows' => $this->tab === 'rates' ? app(\App\Services\RateService::class)->table() : collect(), 'baseCurrency' => app(\App\Services\RateService::class)->base(),
+            'centreOptions' => $this->modal === 'lbudget' ? \App\Models\CostCenter::where('is_active', true)->orderBy('code')->get(['id', 'code', 'name']) : collect(),
+            'projectOptions' => $this->modal === 'lbudget' ? \App\Models\Project::where('is_active', true)->orderBy('code')->get(['id', 'code', 'name']) : collect(),
+            'allCurrencies' => $this->modal === 'rate' ? \App\Models\Currency::where('active', true)->orderBy('code')->pluck('code')->all() : [],
             'years' => range((int) now()->format('Y'), (int) now()->format('Y') - 3),
         ]);
     }

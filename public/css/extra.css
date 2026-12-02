@@ -407,3 +407,17 @@ td asis-48{display:inline}
 .bud-line.over{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 6%,var(--surface))}
 .bud-line .prog{grid-column:1/-1}.bud-line dl{display:flex;gap:22px;margin:0;flex-wrap:wrap}.bud-line dt{font-size:12px;color:var(--text-2)}.bud-line dd{margin:0;font-variant-numeric:tabular-nums;font-weight:600}
 @media (max-width:760px){.bud-line{grid-template-columns:1fr}}
+
+/* Catalogue, delivery schedule, measured scorecard */
+.cat-search{position:relative;max-width:420px;margin-bottom:16px}.cat-search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-3)}.cat-search .input{padding-left:36px;width:100%}
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.cat-item{display:flex;flex-direction:column;gap:10px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--surface);transition:border-color .15s,box-shadow .15s,transform .15s}
+.cat-item:hover,.cat-item:focus-within{border-color:var(--primary);box-shadow:var(--sh-pop);transform:translateY(-1px)}
+.cat-top{display:flex;flex-direction:column;gap:2px;min-height:44px}.cat-price{display:flex;align-items:baseline;gap:8px}.cat-price .mono{font-size:20px;font-weight:650}
+.cat-qty{display:flex;align-items:center;gap:8px}.cat-qty .input{width:110px;text-align:right}
+.sch-i{display:flex;flex-direction:column;gap:8px;padding:14px;border:1px solid var(--line);border-radius:14px;align-items:flex-start}.sch-i > .row{width:100%}
+.sch-r{display:grid;grid-template-columns:170px 130px 36px;gap:8px;align-items:center}
+.meas{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--surface-2);display:flex;flex-direction:column;gap:10px}
+.meas-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.meas-i{position:relative;display:flex;flex-direction:column;gap:1px;padding:9px 34px 9px 10px;border-radius:10px;background:var(--surface);border:1px solid var(--line);min-width:0}
+.meas-i b{font-size:13px;overflow-wrap:anywhere}.meas-m{position:absolute;right:8px;top:8px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--ink);color:#fff}.meas-m.none{background:var(--line-2);color:var(--text-2)}
+@media (max-width:760px){.meas-g{grid-template-columns:repeat(2,minmax(0,1fr))}.sch-r{grid-template-columns:1fr 100px 36px}}

@@ -35,7 +35,8 @@ class PurchaseOrderService
         }
         if ($step['to'] === 'issued') {
             app(ApprovalService::class)->assertCleared($po, 'issued');
-            $this->budgetWarning = app(BudgetService::class)->guard($po->rfq?->category_id, (int) $po->total_cents, $po->currency, "Order {$po->number}", $po->id);
+            $this->budgetWarning = app(BudgetService::class)->guard($po->rfq?->category_id, (int) $po->total_cents, $po->currency, "Order {$po->number}", $po->id)
+                ?? app(BudgetService::class)->guardLines($po);
         }
         $po->update(['status' => $step['to'], $step['stamp'] => now()]);
         $label = PurchaseOrder::STATUSES[$step['to']];
