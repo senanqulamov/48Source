@@ -105,6 +105,47 @@ class AskData
         return null;
     }
 
+    /**
+     * One tool by name, for the language model. The same permission checks apply as for typed questions.
+     *
+     * @return array an answer, or ['error' => why there is none]
+     */
+    public function run(User $user, string $tool, array $in, string $lang): array
+    {
+        $this->lang = $lang;
+        $this->q = ' ';
+        $name = trim((string) ($in['supplier'] ?? $in['name'] ?? ''));
+        $supplier = $name !== '' ? $this->supplier($user, $name) : null;
+        if ($name !== '' && ! $supplier && $user->role !== 'supplier') {
+            return ['error' => 'No supplier with a name like "'.$name.'" was found among the suppliers this person may see. Ask for the exact name.'];
+        }
+        $period = preg_match('~^(week|month|last_month|quarter|last_quarter|year|last_year|y:20\d\d|days:\d{1,3})$~', (string) ($in['period'] ?? '')) ? (string) $in['period'] : null;
+        $args = ['period' => $period, 'supplier' => $supplier?->id];
+        $mode = (string) ($in['mode'] ?? '');
+        $days = fn (int $default) => max(1, min(365, (int) ($in['days'] ?? $default)));
+        $found = match ($tool) {
+            'invoices' => $this->invoices($user, $args + ['mode' => $mode === 'overdue' ? 'overdue' : 'unpaid']),
+            'orders' => $this->orders($user, $args + ['mode' => $mode === 'coming' ? 'coming' : 'late', 'days' => $days(7)]),
+            'spend' => $this->spend($user, $args + ['mode' => in_array($mode, ['suppliers', 'categories'], true) ? $mode : 'total']),
+            'budgets' => $this->budgets($user, ['period' => preg_match('~^20\d\d$~', (string) ($in['year'] ?? '')) ? 'y:'.$in['year'] : null]),
+            'contracts' => $this->contracts($user, $args + ['mode' => $mode === 'used' ? 'used' : 'ending', 'days' => $days(60)]),
+            'quotes' => $this->quotes($user, strtoupper(trim((string) ($in['number'] ?? '')))),
+            'prices' => $this->pricesOf($user, (string) ($in['item'] ?? ''), $supplier),
+            'supplier' => $supplier ? $this->card($user, $supplier) : null,
+            default => null,
+        };
+
+        return $found ?? ['error' => 'Nothing is available: this person has no permission for it, or the record does not exist.'];
+    }
+
+    private function pricesOf(User $user, string $item, ?Supplier $supplier): ?array
+    {
+        // Asked by name, so "nothing found" is an answer too.
+        $this->q = ' how much '.trim(AskService::plain($item)).' ';
+
+        return $this->prices($user, $item, $supplier);
+    }
+
     /* ---------- tools ---------- */
 
     /** Invoices that are overdue or simply not paid yet. */

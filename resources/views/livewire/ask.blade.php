@@ -19,7 +19,11 @@
                         <li>What is waiting for you</li>
                     </ul>
                 </x-card>
-                <x-note kind="info">The helper is not an AI model. It runs inside 48Source and nothing you type is sent anywhere else. Questions are kept so an administrator can see what it could not answer, without your name.</x-note>
+                @if (app(\App\Services\AskModel::class)->on())
+                    <x-note kind="info">Answers are written by a language model your administrator connected. Your question and the figures needed to answer it are sent to that service. It can only read what you are allowed to see, and it changes nothing. Check important figures on the page itself.</x-note>
+                @else
+                    <x-note kind="info">The helper is not an AI model. It runs inside 48Source and nothing you type is sent anywhere else. Questions are kept so an administrator can see what it could not answer, without your name.</x-note>
+                @endif
             </div>
         </div>
     @elseif ($tab === 'gaps')

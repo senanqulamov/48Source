@@ -409,6 +409,14 @@ class AskService
         $lang = $this->language($question, (string) ($user->locale ?: 'en'));
         $this->asking = $question;
 
+        // With a language model connected the conversation is free; without one, or when it fails, the built-in helper answers.
+        return app(AskModel::class)->answer($user, $question, $lang, $this) ?? $this->local($user, $question, $lang);
+    }
+
+    /** The built-in helper: prepared answers from the records and the handbook, no model involved. */
+    public function local(User $user, string $question, string $lang): array
+    {
+        $this->asking = $question;
         // Live records first: figures, lists and comparisons the person is allowed to see.
         $before = AssistantMessage::where('user_id', $user->id)->where('created_at', '>=', now()->subMinutes(30))->latest('id')->first()?->answer['ctx'] ?? null;
 
@@ -455,7 +463,7 @@ class AskService
     }
 
     /** "Where is PO-2026-0007?" */
-    private function record(User $user, string $question, string $lang): ?array
+    public function record(User $user, string $question, string $lang): ?array
     {
         if (! preg_match('~\b([A-Za-z]{2,4}-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)\b~', $question, $m) || ! preg_match('~\d~', $m[1])) {
             return null;
@@ -720,7 +728,7 @@ class AskService
     }
 
     /** The best topic of the handbook, or an honest "I do not know" with the closest topics. */
-    private function fromHandbook(User $user, string $question, string $lang): array
+    public function fromHandbook(User $user, string $question, string $lang): array
     {
         // People mix languages ("Awarded nə deməkdir?"), so the other two are tried when the first is not sure.
         $hits = [];

@@ -3393,4 +3393,5 @@ return [
     'Figures from your records: spend, unpaid invoices, late orders, contracts, budgets, prices paid' => 'Цифры из ваших записей: расходы, неоплаченные счета, просроченные заказы, договоры, бюджеты, уплаченные цены',
     'Enter to send, Shift+Enter for a new line' => 'Enter - отправить, Shift+Enter - новая строка',
     'Go to the latest answer' => 'К последнему ответу',
+    'Answers are written by a language model your administrator connected. Your question and the figures needed to answer it are sent to that service. It can only read what you are allowed to see, and it changes nothing. Check important figures on the page itself.' => 'Ответы пишет языковая модель, подключённая вашим администратором. Ваш вопрос и цифры, нужные для ответа, отправляются в этот сервис. Она читает только то, что доступно вам, и ничего не меняет. Важные цифры проверяйте на самой странице.',
 ];

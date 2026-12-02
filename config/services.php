@@ -35,4 +35,17 @@ return [
         ],
     ],
 
+    /*
+     * The language model behind Ask 48Source. Any provider with an OpenAI-compatible
+     * "chat completions" API and tool calling works. Leave ASSISTANT_KEY empty to keep
+     * the built-in helper, which sends nothing outside the application.
+     */
+    'assistant' => [
+        'url' => env('ASSISTANT_URL'),
+        'key' => env('ASSISTANT_KEY'),
+        'model' => env('ASSISTANT_MODEL'),
+        'timeout' => (int) env('ASSISTANT_TIMEOUT', 20),
+        'hourly' => (int) env('ASSISTANT_HOURLY', 60),
+    ],
+
 ];
