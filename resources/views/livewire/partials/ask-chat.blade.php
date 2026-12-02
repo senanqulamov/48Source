@@ -35,6 +35,7 @@
                         <asis-48 wire:key="q-{{ $m->id }}" class="bub me"><span>{{ $m->question }}</span><time>{{ $m->created_at->format('H:i') }}</time></asis-48>
                         <div class="ask-a" wire:key="a-{{ $m->id }}">
                             <asis-48>
+                                @if (! empty($a['note']))<p class="ask-note"><x-icon name="clock" :size="13" />{{ $a['note'] }}</p>@endif
                                 @if ($a['title'] !== '')<h3 class="ask-t">{{ $a['title'] }}</h3>@endif
                                 @if (! empty($a['from']))<div class="faint xs ask-from">{{ $a['from'] }}</div>@endif
                                 @foreach ($a['text'] as $t)<p>{{ $t }}</p>@endforeach

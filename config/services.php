@@ -43,8 +43,9 @@ return [
     'assistant' => [
         'url' => env('ASSISTANT_URL'),
         'key' => env('ASSISTANT_KEY'),
+        // One model, or several separated by commas: the next one is asked when the one before is busy or over its limit.
         'model' => env('ASSISTANT_MODEL'),
-        'timeout' => (int) env('ASSISTANT_TIMEOUT', 20),
+        'timeout' => (int) env('ASSISTANT_TIMEOUT', 12),
         'hourly' => (int) env('ASSISTANT_HOURLY', 60),
         'max_tokens' => (int) env('ASSISTANT_MAX_TOKENS', 2000),
         // Optional: low, medium or high, for models that think before answering. Low is faster.

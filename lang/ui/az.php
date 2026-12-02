@@ -3394,4 +3394,5 @@ return [
     'Enter to send, Shift+Enter for a new line' => 'Göndərmək üçün Enter, yeni sətir üçün Shift+Enter',
     'Go to the latest answer' => 'Son cavaba keç',
     'Answers are written by a language model your administrator connected. Your question and the figures needed to answer it are sent to that service. It can only read what you are allowed to see, and it changes nothing. Check important figures on the page itself.' => 'Cavabları administratorunuzun qoşduğu dil modeli yazır. Sualınız və cavab üçün lazım olan rəqəmlər həmin xidmətə göndərilir. O yalnız sizin görə bildiyinizi oxuya bilir və heç nəyi dəyişmir. Vacib rəqəmləri səhifənin özündə yoxlayın.',
+    'The language model is busy right now, so this answer comes from the built-in helper. Ask again in a moment.' => 'Dil modeli hazırda məşğuldur, ona görə bu cavab daxili köməkçidəndir. Bir azdan yenidən soruşun.',
 ];

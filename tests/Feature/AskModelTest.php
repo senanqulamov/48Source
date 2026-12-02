@@ -140,4 +140,49 @@ class AskModelTest extends TestCase
         $this->assertSame('data', app(AskService::class)->answer($buyer, 'late orders')['kind']);
         Http::assertNothingSent();
     }
+
+    public function test_the_handbook_is_part_of_what_the_model_knows_and_pages_become_buttons(): void
+    {
+        [$buyer] = $this->lateOrder();
+        Http::fake(['model.test/*' => Http::response($this->says("Sorğu yaratmaq üçün Qiymət sorğuları səhifəsini açın.\nPAGES: rfqs, no-such-page, settings"))]);
+        $a = app(AskService::class)->answer($buyer, 'Sorğunu necə yaradım?');
+        $this->assertSame('model', $a['kind']);
+        $this->assertSame(['Sorğu yaratmaq üçün Qiymət sorğuları səhifəsini açın.'], $a['text']);
+        // Only pages of this person's handbook become buttons.
+        $this->assertSame([route('rfqs.index'), route('settings')], array_column($a['links'], 1));
+
+        $sent = Http::recorded()->first()[0];
+        $brief = $sent['messages'][0]['content'];
+        $this->assertStringContainsString('HANDBOOK', $brief);
+        $this->assertStringContainsString('(id: rfqs, menu:', $brief);
+        $this->assertStringContainsString('## Statuses of', $brief);
+        // A buyer's handbook has no administrator pages, so the model never learns them.
+        $this->assertStringNotContainsString('(id: users', $brief);
+        $this->assertNotContains('handbook', array_column(array_column($sent['tools'], 'function'), 'name'));
+    }
+
+    public function test_a_busy_model_is_asked_again_then_the_next_model_and_a_failure_is_said_openly(): void
+    {
+        [$buyer] = $this->lateOrder();
+        config(['services.assistant.model' => 'first-model, second-model']);
+        // Busy once, then fine.
+        Http::fakeSequence('model.test/*')->push(['error' => 'busy'], 503)->push($this->says('Now I am here.'));
+        $this->assertSame(['Now I am here.'], app(AskService::class)->answer($buyer, 'hello')['text']);
+        $this->assertSame(['first-model', 'first-model'], Http::recorded()->map(fn ($p) => $p[0]['model'])->all());
+
+        // Over its limit: the second model answers.
+        Http::swap(new \Illuminate\Http\Client\Factory);
+        Http::fakeSequence('model.test/*')->push(['error' => 'limit'], 429)->push($this->says('Second here.'));
+        $this->assertSame(['Second here.'], app(AskService::class)->answer($buyer, 'hello')['text']);
+        $this->assertSame(['first-model', 'second-model'], Http::recorded()->map(fn ($p) => $p[0]['model'])->all());
+
+        // Nobody answers: the built-in helper does, and says why.
+        Http::swap(new \Illuminate\Http\Client\Factory);
+        Http::fake(['model.test/*' => Http::response(['error' => 'busy'], 503)]);
+        $a = app(AskService::class)->answer($buyer, 'Mənə kömək et');
+        $this->assertNotSame('model', $a['kind']);
+        $this->assertStringContainsString('Dil modeli hazırda məşğuldur', $a['note']);
+        $this->assertSame('talk', $a['kind']);
+        \Livewire\Livewire::actingAs($buyer)->test(\App\Livewire\Ask::class)->set('question', 'Help me')->call('send')->assertSee('The language model is busy right now');
+    }
 }

@@ -410,7 +410,18 @@ class AskService
         $this->asking = $question;
 
         // With a language model connected the conversation is free; without one, or when it fails, the built-in helper answers.
-        return app(AskModel::class)->answer($user, $question, $lang, $this) ?? $this->local($user, $question, $lang);
+        $model = app(AskModel::class);
+        $answer = $model->answer($user, $question, $lang, $this);
+        if ($answer) {
+            return $answer;
+        }
+        $answer = $this->local($user, $question, $lang);
+        if ($model->failed) {
+            // Say so, instead of letting a prepared answer pass for the model's.
+            $answer['note'] = $this->say('The language model is busy right now, so this answer comes from the built-in helper. Ask again in a moment.', $lang);
+        }
+
+        return $answer;
     }
 
     /** The built-in helper: prepared answers from the records and the handbook, no model involved. */
@@ -539,7 +550,7 @@ class AskService
 
             return $a;
         }
-        if (preg_match('~ (who are you|what are you|what can you do|are you (an )?ai|sen kimsen|siz kimsiniz|ne ede bilirsen|ne ede bilersen|suni intellekt|кто ты|кто вы|что ты умеешь|что вы умеете|ты ии|искусственный интеллект) ~u', $q)) {
+        if (preg_match('~ (who are you|what are you|what can you do|what do you do|help me|help|i need help|sen ne bacarirsan|ne bacarirsan|mene komek et|komek et|komek|kim sen|помоги мне|помоги|помощь|что ты можешь|are you (an )?ai|sen kimsen|siz kimsiniz|ne ede bilirsen|ne ede bilersen|suni intellekt|кто ты|кто вы|что ты умеешь|что вы умеете|ты ии|искусственный интеллект) ~u', $q)) {
             $a = $this->blank($lang, 'talk', $this->say('The helper of 48Source', $lang));
             $a['text'][] = $this->say('I answer from the handbook, from answers your administrator taught me and from the records you are allowed to see.', $lang);
             $a['text'][] = $this->say('I am not an AI model. I run inside 48Source and nothing you type is sent anywhere else.', $lang);
