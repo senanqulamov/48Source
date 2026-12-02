@@ -3395,4 +3395,11 @@ return [
     'Go to the latest answer' => 'К последнему ответу',
     'Answers are written by a language model your administrator connected. Your question and the figures needed to answer it are sent to that service. It can only read what you are allowed to see, and it changes nothing. Check important figures on the page itself.' => 'Ответы пишет языковая модель, подключённая вашим администратором. Ваш вопрос и цифры, нужные для ответа, отправляются в этот сервис. Она читает только то, что доступно вам, и ничего не меняет. Важные цифры проверяйте на самой странице.',
     'The language model is busy right now, so this answer comes from the built-in helper. Ask again in a moment.' => 'Языковая модель сейчас занята, поэтому этот ответ дал встроенный помощник. Спросите ещё раз чуть позже.',
+    'This view opens first from now on.' => 'Теперь этот вид открывается первым.',
+    'No view opens first any more.' => 'Больше ни один вид не открывается первым.',
+    'View deleted.' => 'Вид удалён.',
+    'Removed from the basket.' => 'Удалено из корзины.',
+    'Question updated.' => 'Вопрос обновлён.',
+    'Currency updated.' => 'Валюта обновлена.',
+    'Nothing delivered yet' => 'Пока ничего не поставлено',
 ];

@@ -47,8 +47,8 @@ class System extends Component
         abort_unless(isset(FeatureFlag::DEFAULTS[$key]), 404);
         $on = ! FeatureFlag::isOn($key);
         FeatureFlag::updateOrCreate(['key' => $key], ['label' => FeatureFlag::DEFAULTS[$key][0], 'enabled' => $on]);
-        Audit::log('System', ($on ? 'Switched on' : 'Switched off') . ': ' . FeatureFlag::DEFAULTS[$key][0]);
-        $this->toast(FeatureFlag::DEFAULTS[$key][0] . ' is now ' . ($on ? 'on' : 'off') . '.');
+        Audit::log('System', ($on ? 'Switched on' : 'Switched off').': '.FeatureFlag::DEFAULTS[$key][0]);
+        $this->toast(FeatureFlag::DEFAULTS[$key][0].' is now '.($on ? 'on' : 'off').'.');
     }
 
     public function addCurrency(): void
@@ -81,8 +81,8 @@ class System extends Component
                 throw new BusinessRule('At least one currency has to stay active.');
             }
             $c->update(['active' => ! $c->active]);
-            Audit::log('System', ($c->active ? 'Activated' : 'Deactivated') . " currency {$code}");
-        });
+            Audit::log('System', ($c->active ? 'Activated' : 'Deactivated')." currency {$code}");
+        }, 'Currency updated.');
     }
 
     public function importSuppliers(SystemService $system): void
@@ -91,7 +91,7 @@ class System extends Component
         $this->validate(['file' => 'required|file|mimes:xlsx,csv,txt|max:2048'], ['file.required' => 'Choose a file first.', 'file.mimes' => 'Upload an Excel (.xlsx) or CSV file.', 'file.max' => 'The file is larger than 2 MB.']);
         $this->attempt(function () use ($system) {
             $this->report = $system->importSuppliers(Excel::toArray(new \stdClass, $this->file)[0] ?? []);
-            $this->toast("{$this->report['saved']} supplier(s) added, waiting for approval" . ($this->report['errors'] ? '; ' . count($this->report['errors']) . ' row(s) skipped.' : '.'), $this->report['errors'] ? 'alert' : 'check');
+            $this->toast("{$this->report['saved']} supplier(s) added, waiting for approval".($this->report['errors'] ? '; '.count($this->report['errors']).' row(s) skipped.' : '.'), $this->report['errors'] ? 'alert' : 'check');
         });
         $this->reset('file');
     }

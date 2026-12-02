@@ -48,8 +48,10 @@ class DocFlow
         } elseif ($doc instanceof Contract) {
             $contracts = collect([$doc]);
             $rfq = $doc->rfq_id ? Rfq::visibleTo($user)->find($doc->rfq_id) : null;
-            // A contract made from an order carries that order; release orders are documents of their own.
-            $orders = $doc->purchase_order_id ? PurchaseOrder::visibleTo($user)->whereKey($doc->purchase_order_id)->get() : collect();
+            // The order the contract was made from, or the orders its request gave this supplier. Release orders are documents of their own.
+            $orders = $doc->purchase_order_id
+                ? PurchaseOrder::visibleTo($user)->whereKey($doc->purchase_order_id)->get()
+                : ($doc->rfq_id ? PurchaseOrder::visibleTo($user)->where('rfq_id', $doc->rfq_id)->where('supplier_id', $doc->supplier_id)->orderBy('id')->get() : collect());
         }
         if ($rfq) {
             if ($sourcing && $reqs->isEmpty()) {
@@ -97,7 +99,11 @@ class DocFlow
             $releases = ContractRelease::where('contract_id', $doc->id)->where('status', '!=', 'cancelled')->orderByDesc('id')->get();
             $add('Release orders', $releases->map(fn (ContractRelease $r) => $node($r, $r->number, $r->status === 'delivered' ? 'delivered' : ($r->status === 'accepted' ? 'acknowledged' : 'issued'), $r->statusLabel(), $money($r->total_cents, $doc->currency), null)), $releases->isNotEmpty() && $releases->every(fn ($r) => $r->status === 'delivered'), 'No release order yet');
         }
-        if (! ($doc instanceof Contract && $orders->isEmpty())) {
+        if ($doc instanceof Contract && $orders->isEmpty()) {
+            // A contract on its own is bought through release orders, so its chain ends with their delivery.
+            $delivered = $releases->where('status', 'delivered');
+            $add('Delivery', $delivered->map(fn (ContractRelease $r) => $node(new ContractRelease, $r->number, 'delivered', 'Delivered', $money($r->total_cents, $doc->currency), null, $r->delivered_at ? \Illuminate\Support\Carbon::parse($r->delivered_at)->format('j M Y') : '')), $releases->isNotEmpty() && $delivered->count() === $releases->count(), 'Nothing delivered yet');
+        } else {
             $add('Purchase order', $orders->map(fn (PurchaseOrder $p) => $node($p, $p->number, $p->status, $p->statusLabel(), $money($p->total_cents, $p->currency), route('orders.show', $p))), $orders->isNotEmpty() && $orders->every(fn ($p) => ! in_array($p->status, ['draft'], true)), 'No order yet');
             $received = $receipts->map(fn ($g) => $node($g, $g->number, 'delivered', 'Received', null, null, $g->received_on ? \Illuminate\Support\Carbon::parse($g->received_on)->format('j M Y') : ''))
                 ->concat($acts->map(fn (ServiceAct $a) => $node($a, $a->number, $a->status === 'submitted' ? 'pending' : ($a->status === 'rejected' ? 'rejected' : 'delivered'), ServiceAct::STATUSES[$a->status] ?? $a->status, null, null)));
@@ -111,7 +117,7 @@ class DocFlow
         // The first stage that is not finished says what happens next.
         $next = '';
         foreach ($stages as $s) {
-            if ($s['state'] !== 'done' && ! in_array($s['label'], ['Requisition', 'Request for quotation', 'Contract'], true)) {
+            if ($s['state'] !== 'done' && ! in_array($s['label'], ['Requisition', 'Request for quotation', 'Contract'], true) && ! ($s['label'] === 'Release orders' && $orders->isNotEmpty())) {
                 $next = $s['label'];
                 break;
             }

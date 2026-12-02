@@ -42,6 +42,7 @@ class Basket extends Component
     {
         $service->remove($this->me(), $id);
         unset($this->qty[$id]);
+        $this->toast('Removed from the basket.');
     }
 
     public function checkout(MarketService $service)
@@ -51,7 +52,7 @@ class Basket extends Component
         if ($this->attempt(function () use ($service, &$orders) {
             $orders = $service->checkout($this->me(), $this->deliverTo, $this->note);
         })) {
-            session()->flash('toast', $orders->count() === 1 ? "Order {$orders->first()->number} placed." : $orders->count() . ' orders placed, one for each store.');
+            session()->flash('toast', $orders->count() === 1 ? "Order {$orders->first()->number} placed." : $orders->count().' orders placed, one for each store.');
 
             return $this->redirectRoute('market.orders.index', navigate: true);
         }

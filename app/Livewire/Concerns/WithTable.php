@@ -125,11 +125,14 @@ trait WithTable
         $make = ! $view->is_default;
         $this->viewsQuery()->update(['is_default' => false]);
         $view->update(['is_default' => $make]);
+        $this->dispatch('toast', text: \App\Support\Translator::text($make ? 'This view opens first from now on.' : 'No view opens first any more.'), kind: 'check');
     }
 
     public function deleteView(int $id): void
     {
-        $this->viewsQuery()->whereKey($id)->delete();
+        if ($this->viewsQuery()->whereKey($id)->delete()) {
+            $this->dispatch('toast', text: \App\Support\Translator::text('View deleted.'), kind: 'check');
+        }
     }
 
     public function sortBy(string $col): void

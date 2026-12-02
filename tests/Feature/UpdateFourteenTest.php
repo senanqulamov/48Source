@@ -171,6 +171,22 @@ class UpdateFourteenTest extends TestCase
         $this->assertFalse($stages->has('Purchase order'));
         $this->assertFalse($stages->has('Invoice'));
         $this->assertSame($release->number, $stages['Release orders']['nodes'][0]['number']);
+        // Its chain ends with the delivery of the release orders.
+        $this->assertSame('todo', $stages['Delivery']['state']);
+        $release->forceFill(['status' => 'delivered', 'delivered_at' => now()])->save();
+        $stages = collect(DocFlow::for($own->fresh(), $buyer)['stages'])->keyBy('label');
+        $this->assertSame($release->number, $stages['Delivery']['nodes'][0]['number']);
+        $this->assertSame('done', $stages['Delivery']['state']);
+
+        // A contract that came out of a request shows the same chain as the request does: order, receipt, invoice, payment.
+        $linked = $contracts->save($buyer, ['supplier_id' => $win->supplier_id, 'title' => 'From the request', 'ceiling' => '5000.00', 'starts_on' => now()->subDay()->toDateString(), 'ends_on' => now()->addYear()->toDateString()], [['name' => 'Rebar 16 mm', 'unit' => 't', 'price' => '700.00']]);
+        $linked->forceFill(['rfq_id' => $po->rfq_id])->save();
+        $labels = array_column(DocFlow::for($linked->fresh(), $buyer)['stages'], 'label');
+        $this->assertSame(array_column(DocFlow::for($po->rfq, $buyer)['stages'], 'label'), array_values(array_diff($labels, ['Release orders'])));
+        $this->assertSame($po->number, collect(DocFlow::for($linked->fresh(), $buyer)['stages'])->firstWhere('label', 'Purchase order')['nodes'][0]['number']);
+        // An order the same request gave another supplier is not part of this contract.
+        $linked->forceFill(['supplier_id' => \App\Models\Supplier::where('id', '!=', $win->supplier_id)->value('id')])->save();
+        $this->assertNotContains('Purchase order', array_column(DocFlow::for($linked->fresh(), $buyer)['stages'], 'label'));
         Livewire::actingAs($buyer)->test(\App\Livewire\Contracts\Show::class, ['number' => $own->number])->assertSee('Document flow')->assertSee($release->number);
         Livewire::actingAs($win)->test(\App\Livewire\Contracts\Show::class, ['number' => $own->number])->assertSee('Document flow');
     }

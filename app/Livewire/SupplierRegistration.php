@@ -121,7 +121,7 @@ class SupplierRegistration extends Component
 
     public function toggleQuestion(QualificationService $service, int $id): void
     {
-        $this->attempt(fn () => $service->toggleQuestion($this->me(), QualificationQuestion::findOrFail($id)));
+        $this->attempt(fn () => $service->toggleQuestion($this->me(), QualificationQuestion::findOrFail($id)), 'Question updated.');
     }
 
     public function removeQuestion(QualificationService $service, int $id): void

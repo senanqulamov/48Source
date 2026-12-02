@@ -179,9 +179,29 @@
   /* ---------- toasts ---------- */
   function toast(text, kind = 'check') {
     const box = $('#toasts'); if (!box || !text) return;
-    const t = document.createElement('div'); t.className = 'toast' + (kind === 'alert' ? ' bad' : ''); t.setAttribute('role', 'status');
-    t.innerHTML = `${ic(kind === 'alert' ? 'alert' : 'check')}<div>${esc(text)}</div>`;
-    box.appendChild(t); setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 220); }, 4400);
+    const bad = kind === 'alert', type = bad ? 'bad' : (kind === 'info' ? 'info' : 'ok');
+    // The same message again does not stack: the one on screen starts over.
+    const same = [...box.children].find(x => x.dataset.text === text && !x.classList.contains('out'));
+    if (same) { same.classList.remove('again'); void same.offsetWidth; same.classList.add('again'); same._arm(); return; }
+    const t = document.createElement('div'); t.className = 'tst tst-' + type; t.dataset.text = text; t.setAttribute('role', bad ? 'alert' : 'status');
+    const life = bad ? 6500 : Math.min(7000, 3200 + text.length * 35);
+    const mark = bad ? '<path d="M12 7.5v5.5"/><path d="M12 16.6v.1"/>' : (type === 'info' ? '<path d="M12 11v5.5"/><path d="M12 7.4v.1"/>' : '<path class="tst-tick" d="M7.5 12.4l3 3 6-6.6"/>');
+    t.innerHTML = `<span class="tst-ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${mark}</svg></span><div class="tst-tx">${esc(text)}</div><button type="button" class="tst-x" aria-label="${esc(tx('Close'))}">${ic('x', 14)}</button><i class="tst-bar" style="animation-duration:${life}ms"></i>`;
+    let timer = null, left = life, since = 0;
+    const close = () => {
+      if (t.classList.contains('out')) return; clearTimeout(timer);
+      // The height closes too, so the messages below move up instead of jumping.
+      t.style.height = t.offsetHeight + 'px'; void t.offsetHeight; t.classList.add('out'); t.style.height = '0px';
+      setTimeout(() => t.remove(), 320);
+    };
+    const run = () => { since = Date.now(); clearTimeout(timer); timer = setTimeout(close, left); t.classList.remove('hold'); };
+    const hold = () => { clearTimeout(timer); left = Math.max(900, left - (Date.now() - since)); t.classList.add('hold'); };
+    t._arm = () => { left = life; const b = $('.tst-bar', t); b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; b.style.animationDuration = life + 'ms'; run(); };
+    t.addEventListener('mouseenter', hold); t.addEventListener('mouseleave', run);
+    t.addEventListener('focusin', hold); t.addEventListener('focusout', run);
+    t.addEventListener('click', e => { if (e.target.closest('.tst-x') || !window.getSelection().toString()) close(); });
+    box.prepend(t); run();
+    [...box.children].filter(x => !x.classList.contains('out')).slice(4).forEach(x => x.click());
   }
   window.addEventListener('toast', e => { const d = Array.isArray(e.detail) ? e.detail[0] : e.detail; if (d) toast(d.text, d.kind); });
 

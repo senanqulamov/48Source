@@ -3395,4 +3395,11 @@ return [
     'Go to the latest answer' => 'Son cavaba keç',
     'Answers are written by a language model your administrator connected. Your question and the figures needed to answer it are sent to that service. It can only read what you are allowed to see, and it changes nothing. Check important figures on the page itself.' => 'Cavabları administratorunuzun qoşduğu dil modeli yazır. Sualınız və cavab üçün lazım olan rəqəmlər həmin xidmətə göndərilir. O yalnız sizin görə bildiyinizi oxuya bilir və heç nəyi dəyişmir. Vacib rəqəmləri səhifənin özündə yoxlayın.',
     'The language model is busy right now, so this answer comes from the built-in helper. Ask again in a moment.' => 'Dil modeli hazırda məşğuldur, ona görə bu cavab daxili köməkçidəndir. Bir azdan yenidən soruşun.',
+    'This view opens first from now on.' => 'Bundan sonra əvvəlcə bu görünüş açılacaq.',
+    'No view opens first any more.' => 'Artıq heç bir görünüş əvvəlcə açılmır.',
+    'View deleted.' => 'Görünüş silindi.',
+    'Removed from the basket.' => 'Səbətdən çıxarıldı.',
+    'Question updated.' => 'Sual yeniləndi.',
+    'Currency updated.' => 'Valyuta yeniləndi.',
+    'Nothing delivered yet' => 'Hələ heç nə çatdırılmayıb',
 ];
