@@ -61,13 +61,22 @@ class AskModel
                         'messages' => $messages,
                         'tools' => $this->tools($user),
                         'temperature' => 0.2,
-                        'max_tokens' => 700,
-                    ])->throw()->json('choices.0.message');
+                        // Models that think before they answer spend part of this on thinking, so it is generous.
+                        'max_tokens' => max(300, (int) config('services.assistant.max_tokens', 2000)),
+                    ] + ((string) config('services.assistant.effort') !== '' ? ['reasoning_effort' => (string) config('services.assistant.effort')] : []))->throw()->json('choices.0');
+                $finish = (string) ($reply['finish_reason'] ?? '');
+                $reply = (array) ($reply['message'] ?? []);
                 $calls = (array) ($reply['tool_calls'] ?? []);
                 if (! $calls) {
                     $text = trim((string) ($reply['content'] ?? ''));
 
-                    return $text === '' ? null : $this->compose($lang, $topic, $text, $card);
+                    if ($text === '') {
+                        Log::warning('Ask 48Source: the language model returned no text, the built-in helper is used.', ['finish_reason' => $finish, 'round' => $round]);
+
+                        return null;
+                    }
+
+                    return $this->compose($lang, $topic, $text, $card);
                 }
                 // A web request may not run long: stop asking for more when the time is nearly used.
                 if ($round === 4 || microtime(true) - $started > 22) {

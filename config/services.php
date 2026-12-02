@@ -46,6 +46,9 @@ return [
         'model' => env('ASSISTANT_MODEL'),
         'timeout' => (int) env('ASSISTANT_TIMEOUT', 20),
         'hourly' => (int) env('ASSISTANT_HOURLY', 60),
+        'max_tokens' => (int) env('ASSISTANT_MAX_TOKENS', 2000),
+        // Optional: low, medium or high, for models that think before answering. Low is faster.
+        'effort' => env('ASSISTANT_EFFORT'),
     ],
 
 ];

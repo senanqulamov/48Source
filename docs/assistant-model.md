@@ -35,6 +35,8 @@ Locally, put the three lines into `.env` and run `php artisan config:clear`.
 Optional:
 
 - `ASSISTANT_TIMEOUT` - seconds to wait for one reply (default 20).
+- `ASSISTANT_EFFORT` - `low`, `medium` or `high` for models that think before answering. `low` answers faster. Leave it out for providers that do not accept it.
+- `ASSISTANT_MAX_TOKENS` - the most the model may write and think in one reply (default 2000).
 - `ASSISTANT_HOURLY` - questions per person per hour that go to the model (default 60). Above it the built-in helper answers.
 
 ## When the model does not answer

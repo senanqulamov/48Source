@@ -126,6 +126,13 @@ class AskModelTest extends TestCase
         $this->assertSame('model', app(AskService::class)->answer($buyer, 'hello')['kind']);
         $this->assertNotSame('model', app(AskService::class)->answer($buyer, 'late orders')['kind']);
 
+        // A reply without text falls back too, and the optional thinking effort is sent only when set.
+        Http::swap(new \Illuminate\Http\Client\Factory);
+        Http::fake(['model.test/*' => Http::response(['choices' => [['finish_reason' => 'length', 'message' => ['role' => 'assistant', 'content' => '']]]])]);
+        config(['services.assistant.hourly' => 60, 'services.assistant.effort' => 'low']);
+        $this->assertSame('data', app(AskService::class)->answer($buyer, 'late orders')['kind']);
+        Http::assertSent(fn ($r) => $r['reasoning_effort'] === 'low' && $r['max_tokens'] === 2000);
+
         // No key: nothing leaves the application.
         Http::swap(new \Illuminate\Http\Client\Factory);
         Http::fake();
