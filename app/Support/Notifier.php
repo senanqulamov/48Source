@@ -21,7 +21,9 @@ final class Notifier
         Notification::send($users, new SystemNotice($text, $url, $area));
         if (FeatureFlag::isOn('email_notifications')) {
             foreach ($users->filter(fn (User $u) => $u->email_notices) as $u) {
-                self::deliver(OutboxEmail::create(['user_id' => $u->id, 'to' => $u->email, 'subject' => mb_strimwidth($text, 0, 140, '...'), 'body' => $text, 'url' => $url, 'area' => $area]));
+                // The email is written in the language of the person who receives it.
+                $own = Translator::text($text, $u->locale ?: 'en');
+                self::deliver(OutboxEmail::create(['user_id' => $u->id, 'to' => $u->email, 'subject' => mb_strimwidth($own, 0, 140, '...'), 'body' => $own, 'url' => $url, 'area' => $area]));
             }
         }
     }
@@ -30,8 +32,9 @@ final class Notifier
     public static function deliver(OutboxEmail $mail): OutboxEmail
     {
         try {
-            $link = $mail->url ? "\n\nOpen in 48Source: " . url($mail->url) : '';
-            Mail::raw($mail->body . $link, fn ($m) => $m->to($mail->to)->subject('[48Source] ' . $mail->subject));
+            $locale = $mail->user_id ? (string) (User::whereKey($mail->user_id)->value('locale') ?: 'en') : 'en';
+            $link = $mail->url ? "\n\n".Translator::text('Open in 48Source', $locale).': '.url($mail->url) : '';
+            Mail::raw($mail->body.$link, fn ($m) => $m->to($mail->to)->subject('[48Source] '.$mail->subject));
             $mail->update(['status' => 'sent', 'sent_at' => now(), 'error' => null]);
         } catch (Throwable $e) {
             $mail->update(['status' => 'failed', 'error' => mb_strimwidth($e->getMessage(), 0, 250, '...')]);
