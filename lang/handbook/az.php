@@ -638,4 +638,6 @@ return [
     'Webhook' => 'Vebhuk',
     'What is a credit note and when do I use one?' => 'Kredit-nota nədir və nə vaxt istifadə olunur?',
     'Yes. Open Ask 48Source from the top bar and type your question in English, Azerbaijani or Russian. It answers from this handbook and from the records you can see.' => 'Bəli. Yuxarı paneldən "48Source-dan soruş" bölməsini açın və sualınızı ingilis, Azərbaycan və ya rus dilində yazın. O, bu təlimatdan və görə bildiyiniz qeydlərdən cavab verir.',
+    'Accept the release order on the contract page. It becomes a purchase order, which you ship and invoice like any other order.' => 'Çağırış sifarişini müqavilə səhifəsində qəbul edin. O, satınalma sifarişinə çevrilir; onu hər hansı digər sifariş kimi göndərir və hesab-faktura yazırsınız.',
+    'Record the goods receipt on that purchase order. When everything has arrived the release order shows Delivered, and the invoice is checked and paid as usual.' => 'Həmin satınalma sifarişində mal qəbulunu qeyd edin. Hər şey çatanda çağırış sifarişi "Çatdırılıb" göstərir, hesab-faktura isə adi qaydada yoxlanılır və ödənilir.',
 ];

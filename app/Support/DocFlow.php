@@ -52,6 +52,8 @@ class DocFlow
             $orders = $doc->purchase_order_id
                 ? PurchaseOrder::visibleTo($user)->whereKey($doc->purchase_order_id)->get()
                 : ($doc->rfq_id ? PurchaseOrder::visibleTo($user)->where('rfq_id', $doc->rfq_id)->where('supplier_id', $doc->supplier_id)->orderBy('id')->get() : collect());
+            // Accepted release orders are purchase orders of their own.
+            $orders = $orders->concat(PurchaseOrder::visibleTo($user)->where('contract_id', $doc->id)->orderBy('id')->get())->unique('id')->values();
         }
         if ($rfq) {
             if ($sourcing && $reqs->isEmpty()) {
@@ -65,7 +67,7 @@ class DocFlow
             }
         }
         if ($contracts->isEmpty() && $orders->isNotEmpty()) {
-            $contracts = Contract::visibleTo($user)->whereIn('purchase_order_id', $orders->pluck('id'))->orderBy('id')->get();
+            $contracts = Contract::visibleTo($user)->where(fn ($w) => $w->whereIn('purchase_order_id', $orders->pluck('id'))->orWhereIn('id', $orders->pluck('contract_id')->filter()))->orderBy('id')->get();
         }
         $orderIds = $orders->pluck('id');
         $quotes = $rfq ? Quote::where('rfq_id', $rfq->id)->whereIn('status', ['submitted', 'won', 'lost'])->when(! $sourcing, fn ($q) => $q->where('supplier_id', $user->supplier_id))->with('supplier:id,name')->get() : collect();

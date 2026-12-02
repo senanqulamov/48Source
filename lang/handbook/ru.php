@@ -638,4 +638,6 @@ return [
     'Webhook' => 'Вебхук',
     'What is a credit note and when do I use one?' => 'Что такое кредит-нота и когда её использовать?',
     'Yes. Open Ask 48Source from the top bar and type your question in English, Azerbaijani or Russian. It answers from this handbook and from the records you can see.' => 'Да. Откройте «Спросить 48Source» в верхней панели и введите вопрос на английском, азербайджанском или русском. Ответ берётся из этого справочника и из записей, которые вы можете видеть.',
+    'Accept the release order on the contract page. It becomes a purchase order, which you ship and invoice like any other order.' => 'Примите заказ по договору на странице договора. Он становится заказом на закупку, который вы отгружаете и по которому выставляете счёт, как по любому другому заказу.',
+    'Record the goods receipt on that purchase order. When everything has arrived the release order shows Delivered, and the invoice is checked and paid as usual.' => 'Оформите приёмку по этому заказу на закупку. Когда всё поступило, заказ по договору получает статус «Поставлен», а счёт проверяется и оплачивается как обычно.',
 ];

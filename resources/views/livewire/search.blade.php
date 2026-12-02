@@ -12,7 +12,7 @@
                 <li><a class="row grow" style="color:inherit;gap:12px" href="{{ auth()->user()->isSourcing() ? route('rfqs.show', $r) : route('quotes.form', $r) }}" wire:navigate><div class="grow"><div class="t1">{{ $r->title }}</div><div class="muted sm mono">{{ $r->number }}</div></div><x-badge :status="$r->status" :label="$r->statusLabel()" /></a></li>
             @endforeach</ul></x-card>@endif
             @if ($orders->isNotEmpty())<x-card title="Purchase orders" :flush="true"><ul class="list">@foreach ($orders as $p)
-                <li><a class="row grow" style="color:inherit;gap:12px" href="{{ route('orders.show', $p) }}" wire:navigate><div class="grow"><div class="t1">{{ $p->supplier->name }}</div><div class="muted sm"><span class="mono">{{ $p->number }}</span> · {{ $p->rfq->title }}</div></div><x-badge :status="$p->status" :label="$p->statusLabel()" /></a></li>
+                <li><a class="row grow" style="color:inherit;gap:12px" href="{{ route('orders.show', $p) }}" wire:navigate><div class="grow"><div class="t1">{{ $p->supplier->name }}</div><div class="muted sm"><span class="mono">{{ $p->number }}</span> · {{ $p->subject() }}</div></div><x-badge :status="$p->status" :label="$p->statusLabel()" /></a></li>
             @endforeach</ul></x-card>@endif
             @if ($suppliers->isNotEmpty())<x-card title="Suppliers" :flush="true"><ul class="list">@foreach ($suppliers as $s)
                 <li><a class="row grow" style="color:inherit;gap:12px" href="{{ route('suppliers.index', ['q' => $s->name]) }}" wire:navigate><div class="grow"><div class="t1">{{ $s->name }}</div><div class="muted sm">{{ $s->city }}</div></div><x-badge :status="$s->status" :label="$s->statusLabel()" /></a></li>

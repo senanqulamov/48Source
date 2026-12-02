@@ -26,9 +26,9 @@ class PurchaseOrder extends Model
     ];
 
     /** Database defaults, mirrored so a fresh model has them before it is reloaded. */
-    protected $attributes = ['status' => 'draft', 'currency' => 'USD', 'total_cents' => 0, 'tax_cents' => 0, 'reverse_tax_cents' => 0, 'company_id' => null, 'site_id' => null, 'external_ref' => null, 'synced_at' => null];
+    protected $attributes = ['status' => 'draft', 'currency' => 'USD', 'total_cents' => 0, 'tax_cents' => 0, 'reverse_tax_cents' => 0, 'company_id' => null, 'site_id' => null, 'external_ref' => null, 'synced_at' => null, 'rfq_id' => null, 'quote_id' => null, 'contract_id' => null, 'contract_release_id' => null];
 
-    protected $fillable = ['number', 'rfq_id', 'supplier_id', 'quote_id', 'buyer_id', 'status', 'currency', 'total_cents', 'tax_cents', 'reverse_tax_cents', 'payment_terms', 'delivery_location', 'expected_at', 'award_justification', 'issued_at', 'acknowledged_at', 'shipped_at', 'delivered_at', 'invoiced_at', 'cancelled_at', 'company_id', 'site_id', 'external_ref', 'synced_at'];
+    protected $fillable = ['contract_id', 'contract_release_id', 'number', 'rfq_id', 'supplier_id', 'quote_id', 'buyer_id', 'status', 'currency', 'total_cents', 'tax_cents', 'reverse_tax_cents', 'payment_terms', 'delivery_location', 'expected_at', 'award_justification', 'issued_at', 'acknowledged_at', 'shipped_at', 'delivered_at', 'invoiced_at', 'cancelled_at', 'company_id', 'site_id', 'external_ref', 'synced_at'];
 
     protected function casts(): array
     {
@@ -49,6 +49,29 @@ class PurchaseOrder extends Model
     public function rfq(): BelongsTo
     {
         return $this->belongsTo(Rfq::class)->withTrashed();
+    }
+
+    /** The contract a release order was placed on; empty for orders that came from a request. */
+    public function contract(): BelongsTo
+    {
+        return $this->belongsTo(Contract::class);
+    }
+
+    public function release(): BelongsTo
+    {
+        return $this->belongsTo(ContractRelease::class, 'contract_release_id');
+    }
+
+    /** What the order is for: the title of its request, or of its contract. */
+    public function subject(): string
+    {
+        return (string) ($this->rfq?->title ?? $this->contract?->title ?? $this->number);
+    }
+
+    /** The number of the document the order came from. */
+    public function sourceNumber(): string
+    {
+        return (string) ($this->rfq?->number ?? $this->release?->number ?? '-');
     }
 
     public function supplier(): BelongsTo

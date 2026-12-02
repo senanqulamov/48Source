@@ -30,7 +30,7 @@ class ReportService
         $group = fn (callable $key) => $orders->groupBy($key)->map(fn ($g, $k) => ['name' => $k, 'cents' => (int) $g->sum('total_cents'), 'orders' => $g->count()])->sortByDesc('cents')->values();
 
         return ['total' => (int) $orders->sum('total_cents'), 'count' => $orders->count(), 'months' => $months,
-            'byCategory' => $group(fn ($o) => $o->rfq->category?->name ?? 'No category'), 'bySupplier' => $group(fn ($o) => $o->supplier->name)];
+            'byCategory' => $group(fn ($o) => $o->rfq?->category?->name ?? 'No category'), 'bySupplier' => $group(fn ($o) => $o->supplier->name)];
     }
 
     /**
@@ -52,7 +52,7 @@ class ReportService
 
         return [
             'total' => (int) $orders->sum('total_cents'), 'count' => $orders->count(), 'months' => $months,
-            'byCategory' => $group(fn ($o) => $o->rfq->category?->name ?? 'No category'),
+            'byCategory' => $group(fn ($o) => $o->rfq?->category?->name ?? 'No category'),
             'bySupplier' => $group(fn ($o) => $o->supplier->name),
             'byDepartment' => $group(fn ($o) => $o->buyer?->department ?: 'No department'),
             'covered' => (int) $orders->whereIn('supplier_id', $withContract)->sum('total_cents'),
@@ -64,7 +64,7 @@ class ReportService
     /** Budget against committed spend for each category that has a budget. */
     public function budgets(User $user, int $year): Collection
     {
-        $spent = $this->orders($user, $year)->with('rfq:id,category_id')->get(['id', 'rfq_id', 'total_cents'])->groupBy(fn ($o) => $o->rfq->category_id)->map(fn ($g) => (int) $g->sum('total_cents'));
+        $spent = $this->orders($user, $year)->with('rfq:id,category_id')->get(['id', 'rfq_id', 'total_cents'])->groupBy(fn ($o) => $o->rfq?->category_id)->map(fn ($g) => (int) $g->sum('total_cents'));
 
         return Budget::where('year', $year)->with('category')->get()->map(function (Budget $b) use ($spent) {
             $used = (int) ($spent[$b->category_id] ?? 0);
@@ -167,7 +167,7 @@ class ReportService
             'labels' => array_values($keys), 'published' => array_values($published), 'awarded' => array_values($awarded), 'participation' => $participation,
             'volume' => array_values($volume), 'invited' => array_sum($invited), 'quoted' => array_sum($quoted),
             'total' => (int) $orders->sum('total_cents'), 'orders' => $orders->count(), 'cycle' => $cycle,
-            'byCategory' => $orders->groupBy(fn ($o) => $o->rfq->category?->name ?? 'No category')->map(fn ($g, $k) => ['name' => (string) $k, 'cents' => (int) $g->sum('total_cents')])->sortByDesc('cents')->values(),
+            'byCategory' => $orders->groupBy(fn ($o) => $o->rfq?->category?->name ?? 'No category')->map(fn ($g, $k) => ['name' => (string) $k, 'cents' => (int) $g->sum('total_cents')])->sortByDesc('cents')->values(),
             'suppliers' => $suppliers,
         ];
     }
@@ -183,14 +183,14 @@ class ReportService
         $invited = (int) $rfqs->sum('invitations_count');
         $invoices = Invoice::visibleTo($user)->whereYear('created_at', $year)->get(['status', 'issues']);
         $clean = $invoices->filter(fn ($i) => $i->issues === null && $i->status !== 'rejected')->count();
-        $pct = fn (int $a, int $b) => $b ? intdiv($a * 100, $b) . '%' : 'n/a';
+        $pct = fn (int $a, int $b) => $b ? intdiv($a * 100, $b).'%' : 'n/a';
 
         return [
-            'Request to award' => ['value' => $cycle === null ? 'n/a' : ($cycle >= 48 ? intdiv($cycle, 24) . ' days' : $cycle . ' hours'), 'note' => $awarded->count() . ' awarded requests'],
-            'On-time delivery' => ['value' => $pct($onTime, $delivered->count()), 'note' => $delivered->count() . ' delivered orders'],
-            'Supplier response rate' => ['value' => $pct(min($invited, (int) $rfqs->sum('live_quotes_count')), $invited), 'note' => $invited . ' invitations sent'],
-            'Quotations per request' => ['value' => $rfqs->count() ? number_format($rfqs->sum('live_quotes_count') / $rfqs->count(), 1) : 'n/a', 'note' => $rfqs->count() . ' published requests'],
-            'Invoices matching first time' => ['value' => $pct($clean, $invoices->count()), 'note' => $invoices->count() . ' invoices'],
+            'Request to award' => ['value' => $cycle === null ? 'n/a' : ($cycle >= 48 ? intdiv($cycle, 24).' days' : $cycle.' hours'), 'note' => $awarded->count().' awarded requests'],
+            'On-time delivery' => ['value' => $pct($onTime, $delivered->count()), 'note' => $delivered->count().' delivered orders'],
+            'Supplier response rate' => ['value' => $pct(min($invited, (int) $rfqs->sum('live_quotes_count')), $invited), 'note' => $invited.' invitations sent'],
+            'Quotations per request' => ['value' => $rfqs->count() ? number_format($rfqs->sum('live_quotes_count') / $rfqs->count(), 1) : 'n/a', 'note' => $rfqs->count().' published requests'],
+            'Invoices matching first time' => ['value' => $pct($clean, $invoices->count()), 'note' => $invoices->count().' invoices'],
         ];
     }
 
@@ -203,8 +203,8 @@ class ReportService
         foreach ($invoices as $i) {
             $amount = number_format($i->total_cents / 100, 2, '.', '');
             $text = "{$i->supplier->name} {$i->supplier_ref} / {$i->order->number}";
-            $rows[] = [$i->issued_on->format('Y-m-d'), $i->number, $i->supplier_ref, $i->supplier->name, $i->order->number, $i->order->rfq->category?->name ?? '', 'Expense', $amount, '', $i->currency, $i->due_on?->format('Y-m-d'), $i->status, $text];
-            $rows[] = [$i->issued_on->format('Y-m-d'), $i->number, $i->supplier_ref, $i->supplier->name, $i->order->number, $i->order->rfq->category?->name ?? '', 'Accounts payable', '', $amount, $i->currency, $i->due_on?->format('Y-m-d'), $i->status, $text];
+            $rows[] = [$i->issued_on->format('Y-m-d'), $i->number, $i->supplier_ref, $i->supplier->name, $i->order->number, $i->order->rfq?->category?->name ?? '', 'Expense', $amount, '', $i->currency, $i->due_on?->format('Y-m-d'), $i->status, $text];
+            $rows[] = [$i->issued_on->format('Y-m-d'), $i->number, $i->supplier_ref, $i->supplier->name, $i->order->number, $i->order->rfq?->category?->name ?? '', 'Accounts payable', '', $amount, $i->currency, $i->due_on?->format('Y-m-d'), $i->status, $text];
         }
 
         return [['Date', 'Document', 'Supplier invoice', 'Supplier', 'Purchase order', 'Category', 'Account', 'Debit', 'Credit', 'Currency', 'Due', 'Status', 'Text'], $rows, $invoices];

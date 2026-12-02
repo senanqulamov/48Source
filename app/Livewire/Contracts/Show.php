@@ -223,7 +223,7 @@ class Show extends Component
 
     public function render()
     {
-        $c = $this->contract()->load('items', 'supplier', 'owner', 'releases.items', 'releases.creator');
+        $c = $this->contract()->load('items', 'supplier', 'owner', 'releases.items', 'releases.creator', 'releases.order:id,number,contract_release_id,status');
         $sourcingUser = $this->me()->isSourcing();
         $documents = $c->documents()->with('uploader:id,name', 'signatures')->when(! $sourcingUser, fn ($q) => $q->whereIn('kind', \App\Models\ContractDocument::SHARED))->orderByDesc('is_current')->orderByDesc('version')->get();
         $amendments = $c->amendments()->with('creator:id,name')->when(! $sourcingUser, fn ($q) => $q->where('status', 'applied'))->orderByDesc('sequence')->get();

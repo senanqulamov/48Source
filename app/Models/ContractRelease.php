@@ -38,4 +38,10 @@ class ContractRelease extends Model
     {
         return self::STATUSES[$this->status] ?? $this->status;
     }
+
+    /** The purchase order made when the supplier accepted this release. */
+    public function order(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(PurchaseOrder::class, 'contract_release_id');
+    }
 }

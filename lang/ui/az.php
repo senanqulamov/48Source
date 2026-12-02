@@ -3402,4 +3402,6 @@ return [
     'Question updated.' => 'Sual yeniləndi.',
     'Currency updated.' => 'Valyuta yeniləndi.',
     'Nothing delivered yet' => 'Hələ heç nə çatdırılmayıb',
+    'This order already belongs to a contract.' => 'Bu sifariş artıq bir müqaviləyə aiddir.',
+    'Stock found on the price list' => 'Qiymət siyahısında tapılan ehtiyat',
 ];

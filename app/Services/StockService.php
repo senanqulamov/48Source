@@ -30,6 +30,8 @@ class StockService
     /** True while this service writes offers.stock_milli itself, so the write is not read as a manual change. */
     private static bool $syncing = false;
 
+    private static bool $adopting = false;
+
     /** Sellers manage the stock of their own store; an administrator may manage any store. */
     public function canManage(User $user, int $storeId): bool
     {
@@ -158,9 +160,39 @@ class StockService
     /** The stock row of a product in a warehouse, locked for the running transaction. */
     private function level(Offer $offer, Warehouse $warehouse): StockLevel
     {
+        $this->adopt($offer);
         StockLevel::firstOrCreate(['offer_id' => $offer->id, 'warehouse_id' => $warehouse->id], ['store_id' => $offer->store_id]);
 
         return StockLevel::where('offer_id', $offer->id)->where('warehouse_id', $warehouse->id)->lockForUpdate()->first();
+    }
+
+    /**
+     * Stock that was written straight onto the offer (an import, a script) has no warehouse row.
+     * Before anything is posted it gets one in the main warehouse, so a first receipt adds to it.
+     */
+    private function adopt(Offer $offer): void
+    {
+        $have = (int) Offer::whereKey($offer->id)->value('stock_milli');
+        if (self::$adopting || $have <= 0 || StockLevel::where('offer_id', $offer->id)->exists()) {
+            return;
+        }
+        $main = $this->mainWarehouse($offer->store_id);
+        $level = StockLevel::create(['offer_id' => $offer->id, 'warehouse_id' => $main->id, 'store_id' => $offer->store_id, 'on_hand_milli' => $have]);
+        StockMove::create(['store_id' => $offer->store_id, 'offer_id' => $offer->id, 'warehouse_id' => $main->id, 'type' => 'opening', 'quantity_milli' => $have,
+            'reserved_milli' => 0, 'balance_milli' => $level->on_hand_milli, 'reason' => 'Stock found on the price list', 'user_id' => null]);
+    }
+
+    /** Every product with stock on its offer and no warehouse row gets one. Returns how many were fixed. */
+    public function adoptMissing(?int $storeId): int
+    {
+        $n = 0;
+        Offer::where('stock_milli', '>', 0)->when($storeId, fn ($q) => $q->where('store_id', $storeId))
+            ->whereNotIn('id', StockLevel::select('offer_id'))->orderBy('id')->get()->each(function (Offer $offer) use (&$n) {
+                DB::transaction(fn () => $this->adopt($offer));
+                $n++;
+            });
+
+        return $n;
     }
 
     /** Change a stock row and write the ledger line for it. */
@@ -218,6 +250,19 @@ class StockService
     public function setAvailable(Offer $offer, int $target, ?User $user = null, string $reason = 'Stock set on the price list'): void
     {
         DB::transaction(function () use ($offer, $target, $user, $reason) {
+            // The number being set is the new truth, so nothing is adopted from the offer here.
+            self::$adopting = true;
+            try {
+                $this->setTo($offer, $target, $user, $reason);
+            } finally {
+                self::$adopting = false;
+            }
+        });
+    }
+
+    private function setTo(Offer $offer, int $target, ?User $user, string $reason): void
+    {
+        (function () use ($offer, $target, $user, $reason) {
             $levels = StockLevel::where('offer_id', $offer->id)->lockForUpdate()->get();
             $diff = $target - (int) $levels->sum(fn (StockLevel $l) => $l->available());
             // The very first stock of a product is its opening stock; later changes are corrections.
@@ -248,7 +293,7 @@ class StockService
                 }
             }
             $this->sync($offer->id);
-        });
+        })();
     }
 
     /** Goods that arrived from the store's own supplier. A cost updates the average cost of the product. */

@@ -1,10 +1,10 @@
 @php use App\Support\Money; use App\Models\PurchaseOrder; $at = array_search($po->status, PurchaseOrder::FLOW, true); $sourcing = auth()->user()->isSourcing(); @endphp
 <div>
-    <x-ph :title="$sourcing ? $po->supplier->name : $po->rfq->title" :crumbs="[['Purchase orders', route('orders.index')], [$po->number]]" :recent="$po->number" :recent-sub="$po->supplier->name" :pager="$pager">
+    <x-ph :title="$sourcing ? $po->supplier->name : $po->subject()" :crumbs="[['Purchase orders', route('orders.index')], [$po->number]]" :recent="$po->number" :recent-sub="$po->supplier->name" :pager="$pager">
         <x-slot:pre><div class="row wrap" style="margin-bottom:4px"><span class="mono muted">{{ $po->number }}</span><x-badge :status="$po->status" :label="$po->statusLabel()" /><span class="tag">{{ $po->currency }}</span></div></x-slot:pre>
         <a class="btn" href="{{ route('orders.pdf', $po) }}" target="_blank" rel="noopener"><x-icon name="download" />PDF</a>
         @if (auth()->user()->isSourcing() || auth()->user()->role === 'supplier')<button type="button" class="btn" wire:click="open('message')"><x-icon name="mail" />Message</button>@endif
-        @if ($sourcing && in_array($po->status, ['delivered', 'invoiced']))@perm('contracts', 'C')<button type="button" class="btn" wire:click="toContract" wire:confirm="Start a draft framework contract with {{ $po->supplier->name }} from this order's items and prices?"><x-icon name="clip" />Make contract</button>@endperm @endif
+        @if ($sourcing && ! $po->contract_id && in_array($po->status, ['delivered', 'invoiced']))@perm('contracts', 'C')<button type="button" class="btn" wire:click="toContract" wire:confirm="Start a draft framework contract with {{ $po->supplier->name }} from this order's items and prices?"><x-icon name="clip" />Make contract</button>@endperm @endif
         @if ($canCancel)<button type="button" class="btn btn-d" wire:click="open('cancel')">Cancel order</button>@endif
         @if ($next)<button type="button" class="btn btn-p" wire:click="advance" wire:loading.attr="disabled"><x-icon name="check" />{{ $next['label'] }}</button>@endif
     </x-ph>
@@ -16,12 +16,12 @@
         [$sourcing ? 'Supplier' : 'Buyer', $sourcing ? $po->supplier->name : $po->buyer->name],
         ['Issued', $po->issued_at?->format('j M Y') ?? 'Not issued'],
         ['Delivery due', $po->expected_at?->format('j M Y') ?? 'Not set', $po->expected_at && in_array($po->status, ['issued', 'acknowledged', 'in_transit']) ? '· ' . $po->expected_at->diffForHumans(['parts' => 1]) : ''],
-        ['Related RFQ', $po->rfq->number, '', true],
+        $po->rfq ? ['Related RFQ', $po->rfq->number, '', true] : ['Contract', $po->contract?->number ?? '-', $po->release?->number ?? '', true],
     ]" />
 
     @if ($po->status !== 'cancelled')
         <x-life label="Order progress" :steps="array_map(fn ($k) => PurchaseOrder::STATUSES[$k], PurchaseOrder::FLOW)" :at="$at" :final="$at === count(PurchaseOrder::FLOW) - 1" :next="$waiting">
-            <a class="btn btn-sm" href="{{ $sourcing ? route('rfqs.show', $po->rfq) : route('quotes.form', $po->rfq) }}" wire:navigate>Open {{ $po->rfq->number }}</a>
+            @if ($po->rfq)<a class="btn btn-sm" href="{{ $sourcing ? route('rfqs.show', $po->rfq) : route('quotes.form', $po->rfq) }}" wire:navigate>Open {{ $po->rfq->number }}</a>@elseif ($po->contract)<a class="btn btn-sm" href="{{ route('contracts.show', $po->contract) }}" wire:navigate>Open {{ $po->contract->number }}</a>@endif
         </x-life>
     @else
         <div style="margin-bottom:16px"><x-note kind="bad"><b>Cancelled.</b> {{ $waiting }}</x-note></div>

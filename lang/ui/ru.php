@@ -3402,4 +3402,6 @@ return [
     'Question updated.' => 'Вопрос обновлён.',
     'Currency updated.' => 'Валюта обновлена.',
     'Nothing delivered yet' => 'Пока ничего не поставлено',
+    'This order already belongs to a contract.' => 'Этот заказ уже относится к договору.',
+    'Stock found on the price list' => 'Остаток, найденный в прайс-листе',
 ];

@@ -12,9 +12,7 @@ use App\Livewire\Requisitions\Show as RequisitionShow;
 use App\Livewire\Rfqs\Auction as AuctionPage;
 use App\Models\Contract;
 use App\Models\FieldAssessment;
-use App\Models\PurchaseOrder;
 use App\Models\Requisition;
-use App\Models\Rfq;
 use App\Models\Supplier;
 use App\Models\User;
 use App\Services\AssessmentService;
@@ -207,7 +205,8 @@ class PartTwoTest extends TestCase
         $this->assertSame('accepted', $service->moveRelease($ro, $sup, 'accepted')->status);
         $this->refuses(fn () => $service->moveRelease($ro, $sup, 'delivered'), 'cannot');
         Auth::setUser($buyer);
-        $this->assertSame('delivered', $service->moveRelease($ro, $buyer, 'delivered')->status);
+        // The accepted release is a purchase order now, so it is delivered through the receipt of that order.
+        $this->refuses(fn () => $service->moveRelease($ro, $buyer, 'delivered'), 'cannot');
 
         $this->actingAs($stranger)->get(route('contracts.show', $c))->assertNotFound();
         Livewire::actingAs($sup)->test(ContractShow::class, ['number' => $c->number])->assertSee('Steel framework')->call('activate')->assertForbidden();

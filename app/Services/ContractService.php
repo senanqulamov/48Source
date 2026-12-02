@@ -136,12 +136,12 @@ class ContractService
         return DB::transaction(function () use ($contract, $user, $lines, $total, $neededBy, $note) {
             $fresh = Contract::whereKey($contract->id)->lockForUpdate()->first();
             if ($fresh->ceiling_cents !== null && $fresh->released_cents + $total > $fresh->ceiling_cents) {
-                throw new BusinessRule('This release of ' . Money::format($total, $fresh->currency) . ' goes over the contract ceiling. ' . Money::format($fresh->remainingCents(), $fresh->currency) . ' is left.');
+                throw new BusinessRule('This release of '.Money::format($total, $fresh->currency).' goes over the contract ceiling. '.Money::format($fresh->remainingCents(), $fresh->currency).' is left.');
             }
             $ro = ContractRelease::create(['number' => Sequence::next('RO'), 'contract_id' => $fresh->id, 'created_by' => $user->id, 'total_cents' => $total, 'needed_by' => $neededBy ?: null, 'note' => trim((string) $note) ?: null]);
             $ro->items()->createMany($lines);
             $fresh->increment('released_cents', $total);
-            Notifier::supplier($fresh->supplier_id, "Release order {$ro->number} on contract {$fresh->number}: " . Money::format($total, $fresh->currency) . '.', route('contracts.show', $fresh), 'Contract');
+            Notifier::supplier($fresh->supplier_id, "Release order {$ro->number} on contract {$fresh->number}: ".Money::format($total, $fresh->currency).'.', route('contracts.show', $fresh), 'Contract');
             Audit::log('Contract', "Placed release order {$ro->number}", $fresh, $fresh->number, ['total_cents' => $total], $fresh->supplier_id);
 
             return $ro->fresh();
@@ -154,7 +154,8 @@ class ContractService
         $contract = $ro->contract;
         $ok = match ($to) {
             'accepted' => $ro->status === 'issued' && $user->role === 'supplier' && $user->supplier_id === $contract->supplier_id,
-            'delivered' => $ro->status === 'accepted' && $user->isSourcing(),
+            // A release with a purchase order is delivered through the receipt of that order.
+            'delivered' => $ro->status === 'accepted' && $user->isSourcing() && ! $ro->order()->exists(),
             'cancelled' => $ro->status === 'issued' && $user->isSourcing(),
             default => false,
         };
@@ -168,14 +169,42 @@ class ContractService
                 $contract->decrement('released_cents', $ro->total_cents);
             }
             if ($to === 'accepted') {
+                $this->orderFor($ro, $contract);
                 Notifier::send($contract->owner, "{$contract->supplier->name} accepted release order {$ro->number}.", route('contracts.show', $contract), 'Contract');
             } else {
-                Notifier::supplier($contract->supplier_id, "Release order {$ro->number} is now " . mb_strtolower(ContractRelease::STATUSES[$to]) . '.', route('contracts.show', $contract), 'Contract');
+                Notifier::supplier($contract->supplier_id, "Release order {$ro->number} is now ".mb_strtolower(ContractRelease::STATUSES[$to]).'.', route('contracts.show', $contract), 'Contract');
             }
-            Audit::log('Contract', "Release order {$ro->number} " . mb_strtolower(ContractRelease::STATUSES[$to]), $contract, $contract->number, supplierId: $contract->supplier_id);
+            Audit::log('Contract', "Release order {$ro->number} ".mb_strtolower(ContractRelease::STATUSES[$to]), $contract, $contract->number, supplierId: $contract->supplier_id);
 
             return $ro;
         });
+    }
+
+    /** The accepted release as a purchase order, so it is received, invoiced and paid like any other order. */
+    private function orderFor(ContractRelease $ro, Contract $contract): \App\Models\PurchaseOrder
+    {
+        $po = \App\Models\PurchaseOrder::create([
+            'number' => Sequence::next('PO'), 'contract_id' => $contract->id, 'contract_release_id' => $ro->id,
+            'supplier_id' => $contract->supplier_id, 'buyer_id' => $contract->owner_id, 'status' => 'acknowledged', 'currency' => $contract->currency,
+            'total_cents' => $ro->total_cents, 'payment_terms' => $contract->payment_terms, 'expected_at' => $ro->needed_by,
+            'issued_at' => $ro->created_at, 'acknowledged_at' => now(),
+        ]);
+        foreach ($ro->items as $line) {
+            $po->items()->create(['name' => $line->name, 'quantity_milli' => $line->quantity_milli, 'unit' => $line->unit, 'unit_price_cents' => $line->unit_price_cents, 'total_cents' => $line->total_cents]);
+        }
+        $po = app(FinanceService::class)->applyDefaults($po);
+        Audit::log('Order', "Purchase order {$po->number} made from release order {$ro->number}", $po, $po->number, supplierId: $po->supplier_id);
+        app(IntegrationService::class)->emit('order.issued', IntegrationService::order($po->fresh()), $po->number);
+
+        return $po;
+    }
+
+    /** Called when the order of a release is fully received. */
+    public function releaseDelivered(\App\Models\PurchaseOrder $po): void
+    {
+        if ($po->contract_release_id) {
+            ContractRelease::whereKey($po->contract_release_id)->where('status', 'accepted')->update(['status' => 'delivered', 'delivered_at' => now()]);
+        }
     }
 
     /** Run by the scheduler: contracts past their end date stop accepting releases. */
@@ -195,6 +224,9 @@ class ContractService
     /** Start a draft contract from a delivered order: same supplier, the order's items as the price list. */
     public function fromOrder(\App\Models\PurchaseOrder $po, User $user): Contract
     {
+        if ($po->contract_id) {
+            throw new BusinessRule('This order already belongs to a contract.');
+        }
         if (! in_array($po->status, ['delivered', 'invoiced'], true)) {
             throw new BusinessRule('A contract can be started from an order once it is delivered.');
         }
@@ -203,7 +235,7 @@ class ContractService
         }
 
         return DB::transaction(function () use ($po, $user) {
-            $c = Contract::create(['number' => Sequence::next('CT'), 'supplier_id' => $po->supplier_id, 'owner_id' => $user->id, 'rfq_id' => $po->rfq_id, 'purchase_order_id' => $po->id, 'title' => mb_strimwidth($po->rfq->title, 0, 220, '') . ' - framework',
+            $c = Contract::create(['number' => Sequence::next('CT'), 'supplier_id' => $po->supplier_id, 'owner_id' => $user->id, 'rfq_id' => $po->rfq_id, 'purchase_order_id' => $po->id, 'title' => mb_strimwidth($po->rfq->title, 0, 220, '').' - framework',
                 'currency' => $po->currency, 'starts_on' => now()->toDateString(), 'ends_on' => now()->addYear()->toDateString(), 'payment_terms' => $po->payment_terms]);
             foreach ($po->items as $it) {
                 $c->items()->create(['name' => $it->name, 'unit' => $it->unit, 'unit_price_cents' => $it->unit_price_cents]);

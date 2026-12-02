@@ -202,9 +202,10 @@ final class HandbookContent
                 ],
                 [
                     'who' => 'supplier',
-                    'text' => 'Deliver the release order. The contract page shows how much of the contract value has been used.',
+                    'text' => 'Accept the release order on the contract page. It becomes a purchase order, which you ship and invoice like any other order.',
                     'page' => 'contracts',
                 ],
+                ['who' => 'buyer', 'text' => 'Record the goods receipt on that purchase order. When everything has arrived the release order shows Delivered, and the invoice is checked and paid as usual.', 'page' => 'orders'],
             ],
             'notes' => ['A contract that reaches its end date becomes Expired. It can also be terminated early.'],
         ],

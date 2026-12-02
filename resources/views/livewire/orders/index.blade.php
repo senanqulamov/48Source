@@ -16,8 +16,8 @@
             <tr wire:key="p-{{ $p->id }}" class="click {{ in_array($p->number, $selected, true) ? 'sel' : '' }}" data-href="{{ route('orders.show', $p) }}" tabindex="0">
                 <td class="hide-sm"><input type="checkbox" class="chk" value="{{ $p->number }}" wire:model.live="selected" aria-label="Select row"></td>
                 <td class="mono b" style="white-space:nowrap">{{ $p->number }}</td>
-                <td class="tmain"><div class="t1">{{ $supplierSide ? config('app.org', 'Buyer organisation') : $p->supplier->name }}</div><div class="t2 trunc">{{ $p->rfq->title }}</div></td>
-                <td class="hide-md mono" data-c="rfq">{{ $p->rfq->number }}</td><td class="hide-lg" data-c="buyer">{{ $p->buyer->name }}</td>
+                <td class="tmain"><div class="t1">{{ $supplierSide ? config('app.org', 'Buyer organisation') : $p->supplier->name }}</div><div class="t2 trunc">{{ $p->subject() }}</div></td>
+                <td class="hide-md mono" data-c="rfq">{{ $p->sourceNumber() }}</td><td class="hide-lg" data-c="buyer">{{ $p->buyer->name }}</td>
                 <td class="num mono b">{{ Money::format($p->total_cents, $p->currency) }}</td>
                 <td class="hide-sm" data-c="created_at" style="white-space:nowrap">{{ $p->created_at->format('j M Y') }}</td><td class="hide-md" data-c="expected_at" style="white-space:nowrap">{{ $p->expected_at?->format('j M Y') ?? '-' }}</td>
                 <td><x-badge :status="$p->status" :label="$p->statusLabel()" /></td>

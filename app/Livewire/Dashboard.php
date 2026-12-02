@@ -121,7 +121,7 @@ class Dashboard extends Component
                 ['l' => 'Requests won', 'v' => Quote::where('supplier_id', $sid)->where('status', 'won')->count(), 's' => 'all time', 'href' => route('orders.index')],
             ],
             'todo' => $todo->take(6),
-            'orders' => PurchaseOrder::visibleTo($u)->with('rfq')->latest()->limit(5)->get(),
+            'orders' => PurchaseOrder::visibleTo($u)->with('rfq', 'contract:id,number,title', 'release:id,number')->latest()->limit(5)->get(),
         ];
     }
 
@@ -143,7 +143,7 @@ class Dashboard extends Component
         $monthlyLabel = $currencies->count() > 1
             ? 'Mixed currencies'
             : \App\Support\Money::format((int) $monthlyOrders->sum('total_cents'), $currencies->first() ?? 'AZN', false);
-        $sc = [[route('market.tasks'), 'check', 'Tasks', $tasks . ' to pick or deliver'], [route('market.orders.index'), 'truck', 'Sales', 'Every order placed with the store']];
+        $sc = [[route('market.tasks'), 'check', 'Tasks', $tasks.' to pick or deliver'], [route('market.orders.index'), 'truck', 'Sales', 'Every order placed with the store']];
         if ($u->role === 'seller') {
             array_unshift($sc, [route('market.offers'), 'box', 'My products', 'Prices, stock and price list import']);
             $sc[] = [route('market.shop'), 'store', 'Marketplace', 'See how your prices compare'];

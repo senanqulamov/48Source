@@ -41,7 +41,7 @@
                 @if ($an['records']->isEmpty())<x-empty icon="chart" title="No spend in {{ $year }}" text="Issued purchase orders appear here." />
                 @else<div class="tbl-wrap"><table class="tbl compact"><thead><tr><th>Record</th><th class="hide-sm">Type</th><th>Supplier</th><th class="hide-md">Category</th><th class="hide-md">Department</th><th>Date</th><th class="num">Amount</th></tr></thead><tbody>
                     @foreach ($an['records']->take(100) as $o)
-                        <tr class="click" data-href="{{ route('orders.show', $o) }}" tabindex="0"><td class="mono b">{{ $o->number }}</td><td class="hide-sm">Purchase order</td><td class="t1">{{ $o->supplier->name }}</td><td class="hide-md">{{ $o->rfq->category?->name ?? 'No category' }}</td><td class="hide-md">{{ $o->buyer?->department ?: 'No department' }}</td><td style="white-space:nowrap">{{ $o->created_at->format('j M') }}</td><td class="num mono b">{{ Money::format($o->total_cents, $o->currency, false) }}</td></tr>
+                        <tr class="click" data-href="{{ route('orders.show', $o) }}" tabindex="0"><td class="mono b">{{ $o->number }}</td><td class="hide-sm">Purchase order</td><td class="t1">{{ $o->supplier->name }}</td><td class="hide-md">{{ $o->rfq?->category?->name ?? 'No category' }}</td><td class="hide-md">{{ $o->buyer?->department ?: 'No department' }}</td><td style="white-space:nowrap">{{ $o->created_at->format('j M') }}</td><td class="num mono b">{{ Money::format($o->total_cents, $o->currency, false) }}</td></tr>
                     @endforeach
                 </tbody></table></div>
                 @if ($an['count'] > 100)<div class="pager">Showing the latest 100 of {{ $an['count'] }} records. Export for the full list.</div>@endif

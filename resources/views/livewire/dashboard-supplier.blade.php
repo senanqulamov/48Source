@@ -23,7 +23,7 @@
                 <x-empty icon="award" title="No orders yet" text="When you win a request, the purchase order appears here." />
             @else
                 <ul class="list">@foreach ($orders as $p)
-                    <li><a class="row grow" href="{{ route('orders.show', $p) }}" wire:navigate style="color:inherit;gap:12px"><div class="grow" style="min-width:0"><div class="t1">{{ $p->rfq->title }}</div><div class="muted sm"><span class="mono">{{ $p->number }}</span></div></div><b class="mono">{{ \App\Support\Money::format($p->total_cents, $p->currency, false) }}</b><x-badge :status="$p->status" :label="$p->statusLabel()" /></a></li>
+                    <li><a class="row grow" href="{{ route('orders.show', $p) }}" wire:navigate style="color:inherit;gap:12px"><div class="grow" style="min-width:0"><div class="t1">{{ $p->subject() }}</div><div class="muted sm"><span class="mono">{{ $p->number }}</span></div></div><b class="mono">{{ \App\Support\Money::format($p->total_cents, $p->currency, false) }}</b><x-badge :status="$p->status" :label="$p->statusLabel()" /></a></li>
                 @endforeach</ul>
             @endif
         </x-card>

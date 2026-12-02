@@ -345,6 +345,8 @@ class Stock extends Component
 
     public function render(StockService $stock)
     {
+        // Stock written straight into the database gets its warehouse row before the page counts anything.
+        $stock->adoptMissing($this->storeId());
         $admin = ! $this->storeId();
         $whs = $this->warehouses();
         $sum = $stock->summary($this->storeId());

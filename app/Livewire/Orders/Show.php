@@ -208,7 +208,7 @@ class Show extends Component
 
     public function render(PurchaseOrderService $orders)
     {
-        $po = $this->order()->load('items.taxCode:id,code,name', 'items.costCenter:id,code,name', 'items.project:id,code,name', 'items.ledgerAccount:id,code,name', 'supplier', 'rfq', 'buyer');
+        $po = $this->order()->load('items.taxCode:id,code,name', 'items.costCenter:id,code,name', 'items.project:id,code,name', 'items.ledgerAccount:id,code,name', 'supplier', 'rfq', 'contract', 'release', 'buyer');
         $finance = app(\App\Services\FinanceService::class);
         $assigning = $this->modal === 'assign';
         $u = $this->me();

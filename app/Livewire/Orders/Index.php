@@ -22,8 +22,8 @@ class Index extends Component
 
     protected function exportData(): array
     {
-        $rows = $this->picked(PurchaseOrder::visibleTo($this->me()), 'number')->with('supplier', 'rfq', 'buyer')->when($this->status !== '' && ! $this->onlySelected, fn ($q) => $q->where('status', $this->status))->orderByDesc('id')->get()
-            ->map(fn (PurchaseOrder $p) => [$p->number, $p->supplier->name, $p->rfq->number, $p->buyer->name, \App\Support\Money::input($p->total_cents), $p->currency, $p->statusLabel(), $p->created_at->format('Y-m-d'), $p->expected_at?->format('Y-m-d')]);
+        $rows = $this->picked(PurchaseOrder::visibleTo($this->me()), 'number')->with('supplier', 'rfq', 'contract:id,number,title', 'release:id,number', 'buyer')->when($this->status !== '' && ! $this->onlySelected, fn ($q) => $q->where('status', $this->status))->orderByDesc('id')->get()
+            ->map(fn (PurchaseOrder $p) => [$p->number, $p->supplier->name, $p->sourceNumber(), $p->buyer->name, \App\Support\Money::input($p->total_cents), $p->currency, $p->statusLabel(), $p->created_at->format('Y-m-d'), $p->expected_at?->format('Y-m-d')]);
 
         return ['purchase-orders', ['Order', 'Supplier', 'RFQ', 'Buyer', 'Amount', 'Currency', 'Status', 'Issued', 'Delivery due'], $rows];
     }
@@ -33,7 +33,7 @@ class Index extends Component
         $u = $this->me();
         $base = fn () => PurchaseOrder::visibleTo($u);
         $sups = $this->facet('sup', \App\Models\Supplier::pluck('id')->all());
-        $rows = $base()->with('supplier', 'rfq', 'buyer')->when($sups && $u->role !== 'supplier', fn ($q) => $q->whereIn('supplier_id', $sups))
+        $rows = $base()->with('supplier', 'rfq', 'contract:id,number,title', 'release:id,number', 'buyer')->when($sups && $u->role !== 'supplier', fn ($q) => $q->whereIn('supplier_id', $sups))
             ->when($this->q !== '', fn ($q) => $q->where(fn ($w) => $w->where('number', 'like', "%{$this->q}%")->orWhereHas('supplier', fn ($s) => $s->where('name', 'like', "%{$this->q}%"))->orWhereHas('rfq', fn ($r) => $r->where('title', 'like', "%{$this->q}%")->orWhere('number', 'like', "%{$this->q}%"))))
             ->when($this->status !== '', fn ($q) => $q->where('status', $this->status))
             ->orderBy($this->sortCol('created_at'), $this->sortDir())->orderByDesc('id')
