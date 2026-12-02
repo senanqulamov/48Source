@@ -30,6 +30,7 @@ final class Handbook
         'contract' => ['Draft', 'Active', 'Expired'],
         'supplier' => ['Pending approval', 'Active'],
         'market' => ['Placed', 'Confirmed', 'Ready', 'Delivered'],
+        'payrun' => ['Draft', 'Approved', 'Paid'],
     ];
 
     /** Same list as the shortcuts window of the application. */

@@ -2,6 +2,7 @@
 
 // Sentences with a changing part. {1} is copied as it is, {t1} is looked up in the dictionary first.
 return [
+    '~^Payment run (\\S+)$~u' => ['az' => '{1} ödəniş paketi', 'ru' => 'Платёжный пакет {1}'],
     // Scorecard figures, risk reasons, schedules, catalogue and rates.
     '~^(\\d+)% on time$~u' => ['az' => '{1}% vaxtında', 'ru' => '{1}% вовремя'],
     '~^(\\d+) of (\\d+) orders$~u' => ['az' => '{2} sifarişdən {1}', 'ru' => '{1} из {2} заказов'],

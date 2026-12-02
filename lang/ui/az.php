@@ -3543,4 +3543,6 @@ return [
     'of the quantity received' => 'qəbul edilmiş miqdardan',
     'Supplier and invoice' => 'Təchizatçı və hesab-faktura',
     'due' => 'son tarix',
+    'Payment run' => 'Ödəniş paketi',
+    'Catalogue orders' => 'Kataloq sifarişləri',
 ];

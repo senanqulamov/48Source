@@ -76,7 +76,7 @@ for the same default pipeline. See [database guidance](docs/DATABASE.md).
 
 ### Scheduler and mail
 
-- Requests close automatically at their deadline. Run the scheduler: `* * * * * php /path/artisan schedule:run`.
+- Requests close automatically at their deadline. Run the scheduler: `* * * * * php /path/artisan schedule:run`. The same scheduler sends reminders hourly, expires contracts, reminds suppliers of scheduled deliveries (07:00) and alerts administrators about supplier risk (07:10).
 - `MAIL_MAILER=log` by default: invitation, confirmation and reset emails are written to `storage/logs/laravel.log`. Set real SMTP settings in `.env` for production.
 
 ## Tests
@@ -85,7 +85,7 @@ for the same default pipeline. See [database guidance](docs/DATABASE.md).
 php artisan test
 ```
 
-125 tests cover sign-in, registration, password reset, permissions, the RFQ lifecycle, quotations, scoring, award rules, split awards, the purchase order lifecycle, supplier lifecycle, data isolation and a render check of every page for every role, plus everything in part 2: approval chains, contract ceilings, receipts, the three-way match, supplier risk, field assessments, information requests, questions and answers, best-and-final rounds, the reverse auction and messages, and part 3: marketplace basket and checkout, store steps, item-by-item sourcing, price list import, Excel and CSV export, reports, accounting export, email outbox, reminders, languages and PDF documents.
+About 280 tests cover sign-in, registration, password reset, permissions, the RFQ lifecycle, quotations, scoring, award rules, split awards, the purchase order lifecycle, supplier lifecycle, data isolation and a render check of every page for every role, plus everything in part 2: approval chains, contract ceilings, receipts, the three-way match, supplier risk, field assessments, information requests, questions and answers, best-and-final rounds, the reverse auction and messages, and part 3: marketplace basket and checkout, store steps, item-by-item sourcing, price list import, Excel and CSV export, reports, accounting export, email outbox, reminders, languages and PDF documents. Later parts add: release orders and stock, budget control, exchange rates, payment runs, the catalogue, delivery schedules, scorecards from records, the audit pack, the handbook, the assistant tools and the seeders. The suite is also run against MySQL/MariaDB, which reports column errors SQLite lets through.
 
 ## What is in part 1
 
@@ -174,13 +174,31 @@ Set `MAIL_MAILER` and the SMTP details in `.env` to deliver real email; with the
 | Award scenarios | Lowest single supplier, best overall score and cheapest supplier per item, side by side against the budget. Buyer side only. | `/rfqs/{number}/scenarios` |
 | Monitoring and SLA | Every active request against its deadline and the 5-day award target, everything that is overdue, and the reminder rules with a "run now" button. | `/monitoring` |
 | System | Service checks (database, cache, storage, mail, scheduler), feature flags, currencies and supplier import from Excel or CSV. | `/system` |
-| Assistant | Three rule-based helpers: draft a request from a sentence, read the quotations of a request in plain sentences, suggest suppliers for a category. No AI model is involved and nothing is saved until the user confirms. | `/assistant`, `AssistantService` |
+| Assistant | Ask 48Source answers questions from live records (spend, invoices to pay, late orders, contracts, budgets, quotations) through read-only tools that respect the reader's permissions. Without a model it answers a fixed set of questions; with `ASSISTANT_URL`, `ASSISTANT_KEY` and `ASSISTANT_MODEL` set it talks through an OpenAI-compatible model, which may only call those tools and has the handbook in its prompt. It never changes a record. The three helpers (draft a request from a sentence, read the quotations of a request, suggest suppliers) remain. | `/assistant`, `AskData`, `AskModel`, `docs/assistant-model.md` |
 | Workers | A seller adds and deactivates the market workers of the store; a supplier does the same for field workers and assigns open field assessments to them. | `/workers` |
 | Sign-in code | Optional six-digit code by email after the password. Stored as a hash for ten minutes, usable once, rate limited. | Settings, `Auth\TwoFactor` |
 | Preferences | Each user can switch email copies of notifications off. | Settings |
 | Linked actions | Start a draft contract from a delivered order; send a message about an order from its page. | order page |
 | Supplier qualification | A six-step checklist on the supplier page, computed from status, contact details, verified documents and scorecards. | supplier page |
 | Status guide, search, pages | A status legend on the main lists, global search over every kind of record, a privacy page and a public landing page at `/welcome`. | |
+
+## What is in part 5 (finance depth)
+
+| Area | What it does | Where |
+| --- | --- | --- |
+| Release orders become purchase orders | A release order accepted by the supplier creates a purchase order, so receipts, invoices and the three-way match work as for any order. The release shows Delivered when its order is fully received. | contract page, `ContractService` |
+| Stock | Goods receipts and marketplace steps post stock moves; levels that were never opened are adopted from the offers. | `/stock`, `StockService` |
+| Budget control | Per category and year, in any currency. An administrator chooses: only show, warn, or refuse a requisition or an order that would exceed the budget. Cost centres and projects have budgets too, checked when an order is issued. | `/spend`, `BudgetService` |
+| Exchange rates | A base currency and dated rates per currency (one unit in the base currency, six decimals). Totals and budgets across currencies use them; a currency without a rate is left out and named. Amounts on documents never change. | `/spend?tab=rates`, `RateService` |
+| Payment runs | Approved invoices that are due are collected into a run, approved by a second person, exported as a bank file (CSV) and marked paid. Supplier bank account and early-payment discount are kept per supplier. | `/payment-runs`, `PaymentRunService` |
+| Catalogue | A buyer opens an active contract to the catalogue with an optional limit per order. Everyone who may raise a requisition orders its items at contract prices; each order is a release order. | `/catalogue`, `CatalogueService` |
+| Delivery schedules | An order line can be split into several dates and quantities. The supplier is reminded three days before each date, the buyer is told when one is missed. | order page, `ScheduleService` |
+| Scorecards from records | The scorecard window proposes marks from the quarter's records: deliveries on time, rejected quantity, price against other quotations, invoices that did not match. A person checks and saves. | supplier page, `SupplierInsightService` |
+| Supplier risk | Adds spend concentration (40% or more of the year), invoices in dispute and fewer than 70% of deliveries on time over six months. Administrators get a daily alert. | Supplier 360 |
+| Audit pack | Everything about one request (need, invited suppliers, quotations, award, orders, receipts, invoices, files) as one ZIP with an HTML page. | request page, `App\Support\AuditPack` |
+| Notifications in three languages | Notifications are shown in the reader's language and emails are written in the recipient's language. | `Notifier`, `lang/ui/patterns.php` |
+| File storage | Every uploaded file goes through the `files` disk: local `storage/app/private` by default, S3-compatible storage with `FILES_DISK=s3`. | `config/filesystems.php`, `docs/heroku.md` |
+| Handbook | An in-app handbook per role: processes step by step, pages, statuses, questions and a glossary, in three languages. | `/handbook`, `HandbookContent` |
 
 Not carried over from the prototype on purpose: the role switcher, the "States" preview and the simple-view toggle, which only make sense in a demo.
 
@@ -189,14 +207,14 @@ Not carried over from the prototype on purpose: the role switcher, the "States" 
 The views are written in English. For Azerbaijani and Russian the finished page is translated on its way out:
 
 - `app/Support/Translator.php` replaces every text between tags and every hint attribute (`placeholder`, `title`, `aria-label`, `data-tip`) that it finds in the dictionary. Livewire updates pass through the same step (`app/Http/Middleware/TranslatePage.php`).
-- `lang/ui/az.php` and `lang/ui/ru.php` hold about 1,440 texts each, keyed by the English text. `lang/ui/patterns.php` holds sentences with a changing part, such as "Sort by ..." or "3 of 5 items".
+- `lang/ui/az.php` and `lang/ui/ru.php` hold about 3,500 texts each, keyed by the English text. `lang/ui/patterns.php` holds about 300 sentences with a changing part, such as "Sort by ..." or "3 of 5 items", and the notification texts. `lang/handbook/` holds the handbook.
 - Text that is not in the dictionary is never changed. Names, references, titles, notes, anything typed into a field and the contents of text areas stay exactly as entered.
 - To add or correct a translation, edit the line in both dictionary files. No code change is needed. `tests/Feature/LanguageTest.php` fails if a key exists in one language only.
 
-Still English in every language: notification and email texts, messages built in PHP with a name or number inside them (for example "Order moved to ...", some toasts and validation messages), the activity log entries, PDF documents and exports. The translations were written without a native reviewer and should be read by one before customers see them.
+Still English in every language: free text that a person typed, the activity log entries, the audit pack, PDF documents and exports. The translations were written without a native reviewer and should be read by one before customers see them.
 
 ## Still to do before production
 
 - The four audit reports on the current 48Source code base and its database, and a data migration plan from it. They need read access to that repository.
-- Uploaded supplier documents are stored on the `local` disk under `storage/app/private/supplier-documents`. Include that folder in backups, or point the disk at object storage.
+- Uploaded files are stored on the `files` disk: `storage/app/private` by default. Include that folder in backups, or set `FILES_DISK=s3` for object storage (required on Heroku, see `docs/heroku.md`).
 - Review `config/session.php`, HTTPS, queue worker and backups for the target server.

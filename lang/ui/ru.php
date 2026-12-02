@@ -3543,4 +3543,6 @@ return [
     'of the quantity received' => 'от принятого количества',
     'Supplier and invoice' => 'Поставщик и счёт',
     'due' => 'срок',
+    'Payment run' => 'Платёжный пакет',
+    'Catalogue orders' => 'Заказы из каталога',
 ];

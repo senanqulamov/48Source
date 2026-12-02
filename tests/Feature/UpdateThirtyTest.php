@@ -337,4 +337,13 @@ class UpdateThirtyTest extends TestCase
         $this->assertSame(1, \App\Models\ExchangeRate::where('currency', 'USD')->count());
         $this->assertSame(1710000, $rates->rate('USD', '2026-11-02'));
     }
+
+    public function test_search_finds_a_payment_run_for_the_buyer_side_only(): void
+    {
+        $admin = \App\Models\User::factory()->create(['role' => 'admin']);
+        \App\Models\PaymentRun::create(['number' => 'PR-2026-0042', 'pay_on' => now()->addDay()->toDateString(), 'currency' => 'AZN', 'created_by' => $admin->id, 'total_cents' => 125000]);
+        \Livewire\Livewire::actingAs($admin)->test(\App\Livewire\Search::class)->set('q', 'PR-2026-0042')->assertSee('Payment run PR-2026-0042');
+        $supplier = \App\Models\User::factory()->create(['role' => 'supplier', 'supplier_id' => \App\Models\Supplier::factory()->create()->id]);
+        \Livewire\Livewire::actingAs($supplier)->test(\App\Livewire\Search::class)->set('q', 'PR-2026-0042')->assertDontSee('Payment run PR-2026-0042');
+    }
 }

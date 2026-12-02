@@ -40,7 +40,7 @@ Keep `SESSION_DRIVER=database`, `CACHE_STORE=database` and `QUEUE_CONNECTION=dat
 
 ## Scheduled work
 
-Reminders, contract expiry and deadline closing run from the scheduler. Add the Heroku Scheduler add-on and let it run this every ten minutes:
+Reminders, contract expiry, deadline closing, delivery schedule reminders (07:00) and supplier risk alerts (07:10) run from the scheduler. Add the Heroku Scheduler add-on and let it run this every ten minutes:
 
 ```
 php artisan schedule:run

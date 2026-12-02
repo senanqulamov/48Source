@@ -102,6 +102,7 @@ final class HandbookContent
                 'Sealed quotations: when sealing is on, prices stay hidden from the buyer until quoting has closed.',
                 'A request with fewer than two quotations is flagged as a risk in RFQ monitoring.',
                 'The time allowed between closing and award is tracked in the SLA tracker.',
+                'The Audit pack button on a request downloads everything about it in one file: the need, invited suppliers, quotations, the award, orders, receipts and invoices.',
             ],
         ],
         [
@@ -143,6 +144,7 @@ final class HandbookContent
                 'An order can be cancelled with a reason while it is not yet delivered.',
                 'The order can be printed or saved as a PDF from its page.',
                 'When the delivery date has passed, the buyer and the supplier are told at once.',
+                'A line can be split into several delivery dates with Split into deliveries. The supplier is reminded three days before each date, and the buyer is told when a date is missed.',
             ],
         ],
         [
@@ -176,6 +178,7 @@ final class HandbookContent
                 ],
             ],
             'notes' => [
+                'Approved invoices can be paid together in a payment run.',
                 'The tax on an invoice line comes from the order line. The supplier does not type it.',
                 'An approved invoice is flagged 3 days before it is due.',
                 'Invoices and receipts are on the same page, in two tabs.',
@@ -207,7 +210,7 @@ final class HandbookContent
                 ],
                 ['who' => 'buyer', 'text' => 'Record the goods receipt on that purchase order. When everything has arrived the release order shows Delivered, and the invoice is checked and paid as usual.', 'page' => 'orders'],
             ],
-            'notes' => ['A contract that reaches its end date becomes Expired. It can also be terminated early.'],
+            'notes' => ['A contract that reaches its end date becomes Expired. It can also be terminated early.', 'A contract opened to the catalogue lets colleagues order its items themselves, at the contract prices.'],
         ],
         [
             'id' => 'supplier',
@@ -251,6 +254,8 @@ final class HandbookContent
             'notes' => [
                 'A supplier can be set to Inactive or Blocked. A blocked supplier cannot be invited or awarded.',
                 'Supplier 360 shows risk, documents, scorecards and open actions for all suppliers in one list.',
+                'The scorecard window shows what the records of the quarter say: deliveries on time, quantity rejected, price against other quotations, invoices that did not match. Use these marks fills them in; you check and save.',
+                'Risk also counts a supplier that takes 40% or more of the year\'s spend, invoices in dispute, and fewer than 70% of deliveries on time over six months.',
             ],
         ],
         [
@@ -395,6 +400,41 @@ final class HandbookContent
             ],
             'notes' => ['A write-off and an adjustment need a reason.', 'Stock moves between warehouses with a transfer.'],
         ],
+        [
+            'id' => 'payrun',
+            'name' => 'Paying invoices in a payment run',
+            'short' => 'Payment runs',
+            'icon' => 'award',
+            'roles' => ['admin', 'buyer'],
+            'sum' => 'Approved invoices are collected into one run, a second person approves it, and one bank file pays them together.',
+            'steps' => [
+                ['who' => 'buyer', 'text' => 'Open Payment runs and choose New payment run. Pick the day of payment and the currency. The list shows the approved invoices that are due.', 'page' => 'payruns'],
+                ['who' => 'buyer', 'text' => 'Tick the invoices to pay and choose Create the run. An early-payment discount is taken off when the supplier offers one and the payment day is inside its term.', 'page' => 'payruns'],
+                ['who' => 'approver', 'text' => 'Open the run and choose Approve. The person who created a run cannot approve it.', 'page' => 'payruns'],
+                ['who' => 'buyer', 'text' => 'Choose Bank file and upload the file to your bank. Then choose Mark as paid: every invoice in the run becomes Paid.', 'page' => 'payruns'],
+            ],
+            'notes' => [
+                'A run can be cancelled while it is not paid. Its invoices can then go into another run.',
+                'Bank accounts and early-payment terms of suppliers are kept on the second tab of Payment runs.',
+            ],
+        ],
+        [
+            'id' => 'catalogue',
+            'name' => 'Ordering from the catalogue',
+            'short' => 'Catalogue orders',
+            'icon' => 'store',
+            'roles' => ['admin', 'buyer', 'supplier'],
+            'sum' => 'Items under a contract can be ordered straight from the catalogue. The price and the supplier are already agreed, so no new request is needed.',
+            'steps' => [
+                ['who' => 'buyer', 'text' => 'On an active contract choose Open to the catalogue. You can set the most a person may order at a time.', 'page' => 'contracts'],
+                ['who' => 'buyer', 'text' => 'Open Catalogue, enter quantities next to the items you need and choose Order. Add the date you need them by and a note for the supplier.', 'page' => 'catalogue'],
+                ['who' => 'supplier', 'text' => 'Accept the release order on the contract page. It becomes a purchase order.', 'page' => 'contracts'],
+                ['who' => 'buyer', 'text' => 'Record the goods receipt on the purchase order when the goods arrive.', 'page' => 'orders'],
+            ],
+            'notes' => [
+                'An order above the limit, or above what is left of the contract, is refused with the reason.',
+            ],
+        ],
     ];
 
     /** One entry per page. "route" ties it to the menu; "sub" marks a page reached from another one. */
@@ -477,6 +517,7 @@ final class HandbookContent
                 'Quotations: every quotation received, and Accept leading to the comparison',
                 'Questions: supplier questions and your answers',
                 'Files: documents attached to the request, with Upload',
+                'Audit pack: everything about the request in one file',
             ],
             'tip' => 'Administrators also get admin controls: change status or type, and a price adjustment tool for quotations.',
         ],
@@ -513,6 +554,7 @@ final class HandbookContent
                 'Buyer: issue, record goods receipts, confirm delivery, cancel with a reason',
                 'Supplier: acknowledge, mark as in transit, invoice',
                 'Buyer: set tax code, cost centre, project and account per line with Tax and accounts',
+                'Buyer: split a line into several delivery dates',
                 'Print or save as PDF',
             ],
             'tip' => 'Totals show net, tax and total payable when a tax code is set.',
@@ -552,6 +594,7 @@ final class HandbookContent
             'can' => [
                 'Create and activate a contract',
                 'Place release orders against it',
+                'Open a contract to the catalogue, with a limit per order',
                 'See how much of the contract has been used and when it ends',
             ],
             'tip' => '',
@@ -620,10 +663,13 @@ final class HandbookContent
             'route' => 'spend.index',
             'sub' => null,
             'name' => 'Spend & budgets',
-            'what' => 'Committed spend by month, supplier, category and department, with a yearly budget per category.',
+            'what' => 'Committed spend by month, supplier, category and department, with budgets per category, cost centre and project, and the exchange rates used to add currencies up.',
             'can' => [
                 'Set or change a budget for a category',
                 'See how much of each budget is used',
+                'Choose what happens when a budget would be exceeded: only show, warn, or refuse',
+                'Set a budget for a cost centre or a project',
+                'Keep exchange rates and choose the base currency',
                 'Open the spend records behind the charts',
             ],
             'tip' => '',
@@ -788,6 +834,7 @@ final class HandbookContent
                 'Change status: Pending approval, Active, Inactive, Blocked',
                 'See documents and their expiry dates',
                 'Record scorecards',
+                'See what the records of the quarter say before you score',
                 'See requests, orders and contracts with this supplier',
             ],
             'tip' => '',
@@ -954,6 +1001,33 @@ final class HandbookContent
             'can' => ['Find any contract file and its versions', 'See contracts that end within 90 days', 'Write clauses and build templates from them', 'Export the lists'],
             'tip' => 'On a draft contract, Use a template puts the text into the terms.',
         ],
+        [
+            'id' => 'payruns',
+            'route' => 'payruns.index',
+            'sub' => null,
+            'name' => 'Payment runs',
+            'what' => 'Approved invoices paid together on one day.',
+            'can' => [
+                'Put a run together from approved invoices that are due',
+                'Approve a run created by someone else',
+                'Export the bank file and mark the run as paid',
+                'Keep the bank account and early-payment discount of each supplier',
+            ],
+            'tip' => 'The bank file is a CSV with supplier, account, amount and reference.',
+        ],
+        [
+            'id' => 'catalogue',
+            'route' => 'catalogue.index',
+            'sub' => null,
+            'name' => 'Catalogue',
+            'what' => 'Items your company has under contract, ready to order at the agreed price.',
+            'can' => [
+                'Search the items of all contracts open to the catalogue',
+                'Enter quantities and place the order in one step',
+                'See the limit per order under each item',
+            ],
+            'tip' => 'A buyer decides on the contract page which contracts appear here.',
+        ],
     ];
 
     /** Record types and their statuses, in the usual order. */
@@ -1038,6 +1112,15 @@ final class HandbookContent
                 ['Ready', 'Picked and ready to hand over.'],
                 ['Delivered', 'Handed over.'],
                 ['Cancelled', 'Stopped.'],
+            ],
+        ],
+        [
+            'name' => 'Payment run',
+            'rows' => [
+                ['Draft', 'Put together and waiting for a second person to approve.'],
+                ['Approved', 'Approved. Export the bank file and pay.'],
+                ['Paid', 'Paid. Every invoice in it is Paid.'],
+                ['Cancelled', 'Stopped. Its invoices are free for another run.'],
             ],
         ],
     ];
@@ -1188,6 +1271,36 @@ final class HandbookContent
             'a' => 'Finance, Tax & accounts. A tax code that is already used on orders cannot change its rate: add a new code and switch the old one off.',
             'process' => null,
         ],
+        [
+            'q' => 'What happens when an order goes over the budget?',
+            'roles' => ['admin', 'buyer'],
+            'a' => 'It depends on the budget control on Spend & budgets, tab Budgets by category. Only show the figures: nothing happens. Warn, and let it through: you see a warning and the order goes out. Refuse until the budget is raised: the order is not issued. The same control covers the budgets of cost centres and projects.',
+            'process' => null,
+        ],
+        [
+            'q' => 'How are amounts in different currencies added up?',
+            'roles' => ['admin', 'buyer'],
+            'a' => 'With the exchange rates on Spend & budgets, tab Exchange rates. Each rate has a start date and says what one unit is worth in the base currency. A currency with no rate is left out of the total, and the page names it. Amounts on documents never change.',
+            'process' => null,
+        ],
+        [
+            'q' => 'How do I pay several invoices at once?',
+            'roles' => ['admin', 'buyer'],
+            'a' => 'Open Payment runs, choose New payment run, tick the approved invoices and create the run. A colleague approves it, then you export the bank file and mark the run as paid.',
+            'process' => 'payrun',
+        ],
+        [
+            'q' => 'Can I order without a request for quotation?',
+            'roles' => ['admin', 'buyer'],
+            'a' => 'Yes, when the item is under a contract that is open to the catalogue. Open Catalogue, enter the quantity and choose Order. The supplier accepts it and it becomes a purchase order.',
+            'process' => 'catalogue',
+        ],
+        [
+            'q' => 'What is in the audit pack of a request?',
+            'roles' => ['admin', 'buyer'],
+            'a' => 'One page with the need and its approval, the request, the invited suppliers, every quotation, the award and its reason, the orders, receipts and invoices, with the attached files next to it. Choose Audit pack on the request page to download it.',
+            'process' => null,
+        ],
     ];
 
     /** Words used in the application. */
@@ -1217,6 +1330,12 @@ final class HandbookContent
         ['Tax code', 'Says which tax applies to a line and at what rate.'],
         ['Reverse charge', 'Tax the buyer declares instead of paying it to the supplier.'],
         ['Net / total payable', 'Net is the amount without tax. Total payable is net plus tax.'],
+        ['Payment run', 'A set of approved invoices paid together on one day, approved by a second person.'],
+        ['Catalogue', 'Items under contract that colleagues can order themselves at the agreed price.'],
+        ['Base currency', 'The currency in which totals and budgets across currencies are added up.'],
+        ['Delivery schedule', 'The dates and quantities in which one order line arrives in parts.'],
+        ['Audit pack', 'Everything about one request in one file, for auditors.'],
+        ['Early-payment discount', 'A percentage the supplier takes off when the invoice is paid within an agreed number of days.'],
     ];
 
     /** A first-day checklist per role: [text, target view]. */

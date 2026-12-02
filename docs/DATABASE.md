@@ -38,6 +38,18 @@ and take a verified backup.
    quotation Q&A, auctions/bids, BAFO rounds, messages and read markers,
    attachment files, activity logs, notifications, email outbox records,
    budgets, reminders and document/numbering references.
+6. **ExtendedWorkflowSeeder:** one company with receiving sites, cost
+   centres, projects and ledger accounts assigned to the existing lines,
+   warehouses and stock levels, supplier qualification, approval rules and
+   stand-ins, service acts and credit notes, contract clauses, templates,
+   documents and amendments, and inactive integration examples.
+7. **FinanceDepthSeeder:** two dated exchange rates per foreign currency
+   (illustrative figures, not market rates), a budget for every project,
+   two category budgets brought close to what is committed, fictional bank
+   accounts and early-payment terms for suppliers, three payment runs
+   (paid, approved, draft), four contracts opened to the catalogue and
+   delivery schedules on open orders. It changes no amount and no status
+   of an existing document.
 
 Each stage reports its progress in the console. The default Laravel
 `migrate:fresh --seed` output also lists each migration as it runs.
@@ -74,6 +86,9 @@ synthetic, not authentic supplier documentation.
 - `ReferenceCatalogSeeder.php`, `BusinessIdentitySeeder.php`,
   `MarketplaceInventorySeeder.php`, `ProcurementTransactionSeeder.php`,
   `OperationalHistorySeeder.php`: one clear phase per functional area.
+- `ExtendedWorkflowSeeder.php`, `FinanceDepthSeeder.php`: additive
+  extensions of the tracked dataset. Each runs once, also on a database
+  that was seeded before it existed (`php artisan db:seed`).
 - `Support/Fixture.php`: shared money, IDs, test passwords, timestamps
   and fixture bookkeeping.
 - `database/factories/`: isolated factories for model tests. Never
@@ -109,6 +124,7 @@ php artisan test --filter=RealisticWorkflowSeederTest
 php artisan test
 ```
 
-Never add currencies together without verified exchange rates. The
-dashboard reports actual AZN values, and identifies mixed-currency
-reporting without silently assuming exchange rates.
+Currencies are only added together with the exchange rates kept on
+Spend & budgets. A currency without a rate is left out of the total and
+named on the page. The seeded rates are illustrative and must be replaced
+before any real reporting.
