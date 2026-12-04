@@ -30,7 +30,7 @@ class AppServiceProvider extends ServiceProvider
         Model::preventAccessingMissingAttributes(! $this->app->isProduction());
 
         Relation::enforceMorphMap([
-            'user' => User::class, 'supplier' => Supplier::class, 'category' => Category::class,
+            'user' => User::class, 'demo_request' => \App\Models\DemoRequest::class, 'supplier' => Supplier::class, 'category' => Category::class,
             'rfq' => Rfq::class, 'quote' => Quote::class, 'purchase_order' => PurchaseOrder::class,
             'requisition' => \App\Models\Requisition::class, 'contract' => \App\Models\Contract::class, 'invoice' => \App\Models\Invoice::class, 'goods_receipt' => \App\Models\GoodsReceipt::class,
             'field_assessment' => \App\Models\FieldAssessment::class, 'rfi' => \App\Models\Rfi::class, 'conversation' => \App\Models\Conversation::class, 'contract_release' => \App\Models\ContractRelease::class, 'market_order' => \App\Models\MarketOrder::class, 'product' => \App\Models\Product::class,

@@ -19,7 +19,7 @@ class AuthTest extends TestCase
 {
     public function test_guests_are_sent_to_the_sign_in_page(): void
     {
-        $this->get('/')->assertRedirect('/login');
+        $this->get('/dashboard')->assertRedirect('/login');
         $this->get('/rfqs')->assertRedirect('/login');
         $this->get('/login')->assertOk()->assertSee('Sign in');
     }
@@ -57,9 +57,9 @@ class AuthTest extends TestCase
     public function test_an_account_deactivated_mid_session_is_signed_out(): void
     {
         $user = $this->buyer();
-        $this->actingAs($user)->get('/')->assertOk();
+        $this->actingAs($user)->get('/dashboard')->assertOk();
         $user->update(['status' => 'disabled']);
-        $this->get('/')->assertRedirect('/login');
+        $this->get('/dashboard')->assertRedirect('/login');
         $this->assertGuest();
     }
 
@@ -76,7 +76,7 @@ class AuthTest extends TestCase
         Notification::assertSentTo($user, VerifyEmail::class);
         Notification::assertSentTo($admin, \App\Notifications\SystemNotice::class);
         // until the email is confirmed the workspace stays closed
-        $this->actingAs($user)->get('/')->assertRedirect(route('verification.notice'));
+        $this->actingAs($user)->get('/dashboard')->assertRedirect(route('verification.notice'));
     }
 
     public function test_registration_rejects_weak_passwords_and_duplicate_emails(): void

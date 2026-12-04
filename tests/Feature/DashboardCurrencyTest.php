@@ -15,12 +15,12 @@ class DashboardCurrencyTest extends TestCase
         $this->seed(RealisticWorkflowSeeder::class);
         $buyer = User::where('email', 'workflow.buyer.0@example.test')->firstOrFail();
 
-        $this->actingAs($buyer)->get('/')->assertOk()->assertSee('₼');
+        $this->actingAs($buyer)->get('/dashboard')->assertOk()->assertSee('₼');
         $order = PurchaseOrder::where('buyer_id', $buyer->id)
             ->where('status', '!=', 'cancelled')->firstOrFail();
         DB::table('purchase_orders')->where('id', $order->id)->update(['currency' => 'EUR']);
 
-        $this->actingAs($buyer)->get('/')->assertOk()
+        $this->actingAs($buyer)->get('/dashboard')->assertOk()
             ->assertSee('Mixed currencies: amounts cannot be totaled');
     }
 }

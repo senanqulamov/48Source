@@ -29,7 +29,7 @@ class PagesTest extends TestCase
         $po = PurchaseOrder::firstOrFail();
 
         $sourcing = [
-            '/', '/rfqs', '/rfqs?status=open&q=steel', '/rfqs/create',
+            '/dashboard', '/rfqs', '/rfqs?status=open&q=steel', '/rfqs/create',
             "/rfqs/{$open->number}", "/rfqs/{$open->number}?tab=quotes",
             "/rfqs/{$open->number}?tab=suppliers", "/rfqs/{$open->number}?tab=items",
             "/rfqs/{$open->number}?tab=activity", "/rfqs/{$draft->number}/edit",
@@ -42,7 +42,7 @@ class PagesTest extends TestCase
         }
 
         $buyer = User::findOrFail($open->buyer_id);
-        foreach (['/', '/rfqs', '/rfqs/create', "/rfqs/{$open->number}",
+        foreach (['/dashboard', '/rfqs', '/rfqs/create', "/rfqs/{$open->number}",
             '/compare', '/orders', '/suppliers', '/categories', '/notifications',
             '/settings', '/search?q=steel'] as $page) {
             $this->actingAs($buyer)->get($page)->assertOk();
@@ -50,7 +50,7 @@ class PagesTest extends TestCase
 
         $supplierId = $open->invitations->firstOrFail()->supplier_id;
         $supplier = User::where('role', 'supplier')->where('supplier_id', $supplierId)->firstOrFail();
-        $supplierPages = ['/', '/quotes', '/quotes?tab=sent', '/quotes?tab=closed',
+        $supplierPages = ['/dashboard', '/quotes', '/quotes?tab=sent', '/quotes?tab=closed',
             "/quotes/{$open->number}", '/orders', '/notifications',
             '/settings', '/search?q=rebar'];
         $supplierClosed = Rfq::where('status', 'closed')
@@ -75,11 +75,11 @@ class PagesTest extends TestCase
         $fieldWorker = User::factory()->create(['role' => 'supplier_worker', 'supplier_id' => $supplierId])->fresh();
 
         foreach ([$pending, $seller, $marketWorker, $fieldWorker] as $account) {
-            foreach (['/', '/notifications', '/settings'] as $page) {
+            foreach (['/dashboard', '/notifications', '/settings'] as $page) {
                 $this->actingAs($account)->get($page)->assertOk();
             }
         }
-        $this->actingAs($pending)->get('/')->assertSee('waiting for approval');
+        $this->actingAs($pending)->get('/dashboard')->assertSee('waiting for approval');
 
         $otherBuyer = User::where('role', 'buyer')->whereKeyNot($buyer->id)->firstOrFail();
         $this->actingAs($otherBuyer)->get("/rfqs/{$open->number}")->assertNotFound();

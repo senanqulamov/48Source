@@ -7,8 +7,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-// The landing page is public: signed-in people can return to it too.
+// The public page. A visitor sees it at the address of the site; someone who is signed in goes to their workspace.
+Route::get('/', fn (Request $request) => $request->user() ? redirect()->route('dashboard') : response()->view('pages.landing'))->name('home');
+// The same page at its old address, also for people who are signed in.
 Route::view('/welcome', 'pages.landing')->name('landing');
+Route::post('/demo-request', \App\Http\Controllers\DemoRequestController::class)->middleware('throttle:6,10')->name('demo.store');
 
 Route::middleware('guest')->group(function () {
     Route::get('/two-factor', Livewire\Auth\TwoFactor::class)->name('two-factor');
@@ -24,7 +27,7 @@ Route::middleware('auth')->group(function () {
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login');
+        return redirect()->route('home');
     })->name('logout');
 
     Route::get('/email/verify', Livewire\Auth\VerifyEmail::class)->name('verification.notice');
@@ -36,7 +39,7 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::middleware(['auth', 'active', 'verified'])->group(function () {
-    Route::get('/', Livewire\Dashboard::class)->name('dashboard');
+    Route::get('/dashboard', Livewire\Dashboard::class)->name('dashboard');
     Route::get('/search', Livewire\Search::class)->name('search');
     Route::get('/search/quick', \App\Http\Controllers\QuickSearchController::class)->name('search.quick');
     Route::get('/search/suggest', SearchSuggestionController::class)->name('search.suggest');
@@ -179,6 +182,7 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/integrations', Livewire\Integrations::class)->middleware('perm:system,V')->name('integrations.index');
     Route::get('/accounting', Livewire\Accounting::class)->middleware('perm:invoices,A')->name('accounting.index');
     Route::get('/outbox', Livewire\Outbox::class)->middleware('perm:system,V')->name('outbox.index');
+    Route::get('/demo-requests', Livewire\DemoRequests::class)->middleware('perm:system,V')->name('demos.index');
     Route::get('/orders/{number}/pdf', [\App\Http\Controllers\PdfController::class, 'order'])->middleware('perm:orders,V')->name('orders.pdf');
     Route::get('/rfqs/{number}/pdf', [\App\Http\Controllers\PdfController::class, 'rfq'])->middleware('perm:rfqs,V')->name('rfqs.pdf');
     Route::get('/invoices/{number}/pdf', [\App\Http\Controllers\PdfController::class, 'invoice'])->middleware('perm:invoices,V')->name('invoices.pdf');

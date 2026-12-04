@@ -16,7 +16,7 @@
 <body>
 <div class="login">
     <main class="login-form" style="max-width:520px">
-        <div style="margin-bottom:8px"><div class="row"><span class="mark" aria-hidden="true">48</span><span style="font-size:18px;font-weight:600;letter-spacing:-.01em">48Source</span></div><x-attribution /></div>
+        <div style="margin-bottom:8px"><div class="row"><a href="{{ route('home') }}" class="row" style="text-decoration:none;color:inherit" aria-label="48Source, main page"><span class="mark" aria-hidden="true">48</span><span style="font-size:18px;font-weight:600;letter-spacing:-.01em">48Source</span></a></div><x-attribution /></div>
         {{ $slot }}
     </main>
     <aside class="login-side">

@@ -2,6 +2,7 @@
 
 // Sentences with a changing part. {1} is copied as it is, {t1} is looked up in the dictionary first.
 return [
+    '~^(.+) from (.+) asked for a demo\\.$~u' => ['az' => '{1} ({2}) demo istədi.', 'ru' => '{1} ({2}) просит показать систему.'],
     '~^Payment run (\\S+)$~u' => ['az' => '{1} ödəniş paketi', 'ru' => 'Платёжный пакет {1}'],
     // Scorecard figures, risk reasons, schedules, catalogue and rates.
     '~^(\\d+)% on time$~u' => ['az' => '{1}% vaxtında', 'ru' => '{1}% вовремя'],

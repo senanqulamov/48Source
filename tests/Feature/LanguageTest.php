@@ -85,8 +85,8 @@ class LanguageTest extends TestCase
 
     public function test_a_visitor_can_read_the_landing_page_in_another_language(): void
     {
-        $this->get(route('landing'))->assertOk()->assertSee('every purchase on one accountable record.');
-        $this->get(route('landing', ['lang' => 'ru']))->assertOk()->assertSee('каждая закупка в одной подотчётной записи.');
+        $this->get(route('landing'))->assertOk()->assertSee('Procurement software for companies that buy every day.');
+        $this->get(route('landing', ['lang' => 'ru']))->assertOk()->assertSee('Программа для компаний, которые закупают каждый день.');
         $this->get(route('landing'))->assertOk()->assertSee('Войти');
         $this->get(route('landing', ['lang' => 'en']))->assertOk()->assertSee('Sign in');
     }
@@ -96,7 +96,7 @@ class LanguageTest extends TestCase
         $this->actingAs($this->person('en'))
             ->get(route('landing'))
             ->assertOk()
-            ->assertSee('every purchase on one accountable record.');
+            ->assertSee('Procurement software for companies that buy every day.');
     }
 
     public function test_every_dictionary_entry_has_both_languages(): void
