@@ -2,7 +2,7 @@
 
 ## Database
 
-48Source is developed and tested on MySQL (and MariaDB). Heroku has no MySQL of its own, so add a MySQL add-on from the Heroku marketplace and point the application at it:
+48Source runs on MySQL or MariaDB. Add a MySQL add-on from the Heroku marketplace and set:
 
 ```
 heroku config:set DB_CONNECTION=mysql DB_HOST=... DB_PORT=3306 DB_DATABASE=... DB_USERNAME=... DB_PASSWORD=...
@@ -16,15 +16,15 @@ heroku run php artisan migrate --force
 
 ## Uploaded files
 
-A Heroku dyno forgets everything written to its disk whenever it restarts, which happens at least once a day. Uploaded documents (attachments, contract documents, supplier documents, service acts) must therefore live outside the dyno, in an S3 bucket or a service with the same API.
+A Heroku dyno loses its disk on every restart, at least once a day. Uploaded documents have to be kept in an S3 bucket or a service with the same API.
 
-1. Add the storage library to the project, once, on your own machine, then commit and push:
+1. Add the storage library, commit and push:
 
 ```
 composer require league/flysystem-aws-s3-v3 "^3.0"
 ```
 
-2. Tell the application to use the bucket:
+2. Point the application at the bucket:
 
 ```
 heroku config:set FILES_DISK=s3 AWS_ACCESS_KEY_ID=... AWS_SECRET_ACCESS_KEY=... AWS_DEFAULT_REGION=... AWS_BUCKET=...
@@ -32,7 +32,7 @@ heroku config:set FILES_DISK=s3 AWS_ACCESS_KEY_ID=... AWS_SECRET_ACCESS_KEY=... 
 
 For a service that is not Amazon, also set `AWS_ENDPOINT` and, when the service asks for it, `AWS_USE_PATH_STYLE_ENDPOINT=true`.
 
-Without `FILES_DISK=s3` the files stay in `storage/app/private`, as they do on your own computer. Files uploaded there before the switch are not copied to the bucket by themselves.
+Without `FILES_DISK=s3` files stay in `storage/app/private`. Files uploaded before the switch are not copied to the bucket.
 
 ## Sessions, cache and the queue
 

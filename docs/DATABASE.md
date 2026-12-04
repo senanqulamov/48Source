@@ -1,130 +1,60 @@
-# 48Source database and complete local workflow fixtures
+# Database and seed data
 
-## One command (local or test database only)
+## Reset a local database
 
 ```bash
 php artisan migrate:fresh --seed
 ```
 
-This **destroys every table** in the configured database, recreates migrations,
-and executes `DatabaseSeeder` in a dependency-safe order. Never use it on
-production, on a shared database, or where you have records to keep.
-Before running, confirm `APP_ENV`, `DB_CONNECTION`, `DB_DATABASE`,
-and take a verified backup.
+This drops every table, runs all migrations and then `DatabaseSeeder`. Check `APP_ENV` and `DB_DATABASE` before you run it. Do not use it on production or on a shared database.
 
-### What is seeded
+`php artisan db:seed` on an already seeded local database adds nothing twice. If the database holds records that did not come from the seeder, the workflow seeders stop and say so.
 
-1. **ReferenceCatalogSeeder:** 12 groups, 72 subcategories, 288 detailed
-   real-world product types, 3 currency definitions, default feature flags
-   and the full role-permission matrix.
-2. **BusinessIdentitySeeder:** one local administrator, 105 separate buyers,
-   130 supplier businesses and one login for each. 120 approved supplier
-   accounts; 10 pending approval for realistic onboarding screens.
-3. **MarketplaceInventorySeeder:** 105 markets, 105 associated stores and
-   separate seller accounts, 783 offer rows—5 to 10 different catalog products
-   per seller—with AZN prices, lead time and available inventory.
-   Additional market-worker users are assigned to stores.
-4. **ProcurementTransactionSeeder:** 240 approved/draft requisitions and
-   product-based RFQs, each with 3 requisition and RFQ lines; supplier
-   invitations are matched by the supplier's specialty group. Supplier
-   quotations have the same actual items and mathematically correct totals.
-   The auction/award cycle leads to ~184 POs, with realistic draft/issued/
-   acknowledged/in-transit/delivered/invoiced states, receipts and invoice
-   lines linked to their PO lines.
-5. **OperationalHistorySeeder:** 170 market orders with real store offer
-   lines, pick/deliver worker tasks, 47 frame contracts and releases,
-   supplier document files (plain-text synthetic placeholders with disclaimers),
-   scorecards/actions, field assessments and workers, RFIs/responses,
-   quotation Q&A, auctions/bids, BAFO rounds, messages and read markers,
-   attachment files, activity logs, notifications, email outbox records,
-   budgets, reminders and document/numbering references.
-6. **ExtendedWorkflowSeeder:** one company with receiving sites, cost
-   centres, projects and ledger accounts assigned to the existing lines,
-   warehouses and stock levels, supplier qualification, approval rules and
-   stand-ins, service acts and credit notes, contract clauses, templates,
-   documents and amendments, and inactive integration examples.
-7. **FinanceDepthSeeder:** two dated exchange rates per foreign currency
-   (illustrative figures, not market rates), a budget for every project,
-   two category budgets brought close to what is committed, fictional bank
-   accounts and early-payment terms for suppliers, three payment runs
-   (paid, approved, draft), four contracts opened to the catalogue and
-   delivery schedules on open orders. It changes no amount and no status
-   of an existing document.
+In production and staging only the reference data is loaded (categories, currencies, feature flags, permissions).
 
-Each stage reports its progress in the console. The default Laravel
-`migrate:fresh --seed` output also lists each migration as it runs.
-The seeder is idempotent and refuses to mix synthetic records with an
-existing business dataset. A failure rolls back inserted database rows.
+## What the seeders create
 
-### Accounts
+All names, prices and documents are made up.
 
-Set `WORKFLOW_SEED_PASSWORD` only in your isolated local `.env` if you
-want a fixed testing password; otherwise the seed command generates one
-and prints it only in a local terminal (never in CI).
+| Seeder | Creates |
+|---|---|
+| `ReferenceCatalogSeeder` | 12 category groups, 72 subcategories, 288 product types, 3 currencies, feature flags, the permission table |
+| `BusinessIdentitySeeder` | 1 administrator, 105 buyers, 130 suppliers with one login each (120 approved, 10 pending) |
+| `MarketplaceInventorySeeder` | 105 markets and stores with seller accounts, 783 offers (5 to 10 products per store), market workers |
+| `ProcurementTransactionSeeder` | 240 requisitions and requests with 3 lines each, invitations by supplier specialty, quotations, awards, about 184 purchase orders in every status, receipts and invoices |
+| `OperationalHistorySeeder` | 170 marketplace orders with tasks, 47 contracts with releases, supplier documents, scorecards, field assessments, information requests, Q&A, auctions, best-and-final rounds, messages, attachments, logs, notifications, budgets |
+| `ExtendedWorkflowSeeder` | A company with sites, cost centres, projects and ledger accounts on the existing lines, warehouses and stock, supplier qualification, approval rules and stand-ins, service acts, credit notes, contract clauses, documents and amendments, integration examples |
+| `FinanceDepthSeeder` | Exchange rates, project budgets, two category budgets near their limit, supplier bank accounts and early-payment terms, three payment runs (paid, approved, draft), catalogue contracts, delivery schedules |
+
+The last two extend the dataset of the first five. Each runs once, also on a database that was seeded before the seeder existed. They do not change amounts or statuses of existing documents.
+
+The seeded exchange rates and bank accounts are placeholders. Replace them before any real use.
+
+## Accounts
+
+One password is shared by all seeded accounts. It is printed to the terminal, or taken from `WORKFLOW_SEED_PASSWORD` in `.env`. It is not printed in CI.
 
 - Admin: `admin@workflow.48source.test`
-- Buyer: `workflow.buyer.0@example.test` to `workflow.buyer.104@example.test`
-- Supplier: `workflow.supplier.0@example.test` to `.129`
-- Seller: `workflow.seller.0@example.test` to `.104`
-- Store worker: `workflow.market-worker.0@example.test` (even store indexes)
-- Field worker: `workflow.field-worker.0@example.test` (every 3rd supplier)
+- Buyers: `workflow.buyer.0@example.test` to `workflow.buyer.104@example.test`
+- Suppliers: `workflow.supplier.0@example.test` to `.129`
+- Sellers: `workflow.seller.0@example.test` to `.104`
+- Market workers: `workflow.market-worker.0@example.test` (stores with an even index)
+- Field workers: `workflow.field-worker.0@example.test` (every third supplier)
 
-### Important distinction
+## Files
 
-These are test *scenarios*, not real verified commercial transactions.
-Catalog descriptions correspond to identifiable physical product types,
-but company names, employee identities, prices, supplier certifications
-and purchase/payment events are fictional and internally consistent.
-Actual business records require permissioned CRM, accounting or ERP imports.
-Files generated under `storage/app/private/` explicitly say they are
-synthetic, not authentic supplier documentation.
+- `database/seeders/DatabaseSeeder.php` is the entry point and calls the seeders above in order.
+- `database/seeders/Support/Fixture.php` holds shared helpers: money, numbering, passwords, timestamps and the record of what was seeded.
+- `workflow_fixture_records` lists every seeded row by batch. The extension seeders use it to find the records they build on.
+- `database/factories/` is for tests only.
+- `DemoSeeder`, `LargeDemoSeeder` and `RealisticWorkflowSeeder` are old names that call `DatabaseSeeder`. The tables `demo_records` and `demo_data_runs` are left over from them and are not used.
 
-## Files and responsibilities
+## Migrations
 
-- `database/migrations/`: historical immutable Laravel schema changes.
-- `database/seeders/DatabaseSeeder.php`: **the only canonical entry point**.
-- `ReferenceCatalogSeeder.php`, `BusinessIdentitySeeder.php`,
-  `MarketplaceInventorySeeder.php`, `ProcurementTransactionSeeder.php`,
-  `OperationalHistorySeeder.php`: one clear phase per functional area.
-- `ExtendedWorkflowSeeder.php`, `FinanceDepthSeeder.php`: additive
-  extensions of the tracked dataset. Each runs once, also on a database
-  that was seeded before it existed (`php artisan db:seed`).
-- `Support/Fixture.php`: shared money, IDs, test passwords, timestamps
-  and fixture bookkeeping.
-- `database/factories/`: isolated factories for model tests. Never
-  mistake Faker output for external business records.
-- `RealisticWorkflowSeeder`, `DemoSeeder`, `LargeDemoSeeder`: legacy
-  aliases that call the same canonical pipeline. Bulk random generation and
-  destructive `--fresh` cleanup are deliberately retired.
-- `workflow_fixture_records`: fixture batch tracking.
-- `demo_records` / `demo_data_runs`: obsolete legacy tables left in the
-  migration history for compatibility. New fixtures never use them.
+Migrations that have run on a live database are not renamed, merged or deleted. Add a new migration for every change.
 
-## Historical migration consolidation
+Squashing the history into one schema file is possible later, but only after comparing the migration tables of all environments and testing both a new install and an upgrade.
 
-Do **not** delete/rename or manually merge migrations already applied in a
-live database. Laravel tracks filenames and rollback batches. This PR
-delivers a clean `migrate:fresh --seed` experience through the existing
-migration chain and a consolidated seeder pipeline.
+## Currencies
 
-For a separate future physical schema baseline: back up every live database,
-review migration histories and drift across environments, generate a
-supported schema dump from a disposable migrated database, verify
-new-install and upgrade paths, and only then consider prune under a
-separate reviewed migration-baseline PR.
-
-## Verification
-
-The pull request tests this exact command in isolated SQLite databases
-under PHP 8.3 and 8.4:
-
-```bash
-php artisan migrate:fresh --seed --force
-php artisan test --filter=RealisticWorkflowSeederTest
-php artisan test
-```
-
-Currencies are only added together with the exchange rates kept on
-Spend & budgets. A currency without a rate is left out of the total and
-named on the page. The seeded rates are illustrative and must be replaced
-before any real reporting.
+Amounts in different currencies are added together only through the exchange rates kept on Spend & budgets. A currency without a rate is left out of the total and the page names it.

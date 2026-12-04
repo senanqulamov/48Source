@@ -15,7 +15,7 @@ Ask 48Source works in two ways.
 - The question, the last few questions and answers of the same person, the name and role of the person, and the handbook text of that role.
 - The results of the tools the model calls: figures and rows the person is allowed to see.
 
-Nothing else is sent. The model cannot change anything: all tools only read, and each one runs with the permissions of the person asking.
+Nothing else is sent. All tools are read-only and run with the permissions of the person asking.
 
 ## Set it up
 
