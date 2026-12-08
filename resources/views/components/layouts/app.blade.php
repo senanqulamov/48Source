@@ -89,10 +89,15 @@
 </div>
 @unless (request()->routeIs('ask'))
     @persist('ask-panel')
-        <aside class="ask-side" x-data="{ open: false }" x-show="open" x-cloak x-transition:enter="ask-e" x-transition:enter-start="ask-e0" x-transition:enter-end="ask-e1" x-transition:leave="ask-l" x-transition:leave-start="ask-e1" x-transition:leave-end="ask-e0" role="dialog" aria-label="{{ __('Ask 48Source') }}"
-            x-on:ask-toggle.window="open = ! open; if (open) { setTimeout(() => $el.querySelector('textarea')?.focus(), 350) }" x-on:ask-close.window="open = false" x-on:keydown.escape.window="open = false">
-            <livewire:ask :panel="true" lazy />
-        </aside>
+        <div class="ask-dock" x-data="{ open: false, wide: false, set(v) { this.open = v; document.body.classList.toggle('ask-on', v); if (v) { setTimeout(() => this.$refs.side.querySelector('textarea')?.focus({ preventScroll: true }), 320) } } }"
+            x-bind:class="{ on: open, wide: open && wide }" x-on:ask-toggle.window="set(! open)" x-on:ask-close.window="set(false)" x-on:ask-wide.window="wide = ! wide"
+            x-on:keydown.window="if (($event.ctrlKey || $event.metaKey) && $event.key.toLowerCase() === 'j') { $event.preventDefault(); set(! open) } else if ($event.key === 'Escape' && open && ! document.querySelector('.scrim')) { set(false) }">
+            <button type="button" class="ask-fab" x-on:click="set(true)" aria-label="{{ __('Ask 48Source') }}" aria-haspopup="dialog"><span class="ask-orb" aria-hidden="true"><x-icon name="spark" :size="15" /></span><span class="ask-fab-t">{{ __('Ask') }}</span><kbd>Ctrl J</kbd></button>
+            <div class="ask-veil" x-on:click="set(false)"></div>
+            <aside class="ask-side" x-ref="side" role="dialog" aria-label="{{ __('Ask 48Source') }}" x-bind:aria-hidden="(! open).toString()" x-bind:inert="! open">
+                <livewire:ask :panel="true" lazy />
+            </aside>
+        </div>
     @endpersist
 @endunless
 <div id="tour-t" hidden data-next="{{ __('Next') }}" data-back="{{ __('Back') }}" data-finish="{{ __('Finish') }}" data-skip="{{ __('Skip the tour') }}" data-step="{{ __('Step :n of :total') }}" data-behind="{{ __('The page behind this card is the one being described.') }}"></div>

@@ -1,6 +1,6 @@
 <div>
     <x-ph title="Ask 48Source" desc="Ask in English, Azerbaijani or Russian. The helper answers in the language of your question, from the handbook and from the records you can see." :crumbs="[['Ask 48Source']]">
-        @if ($messages->isNotEmpty() && $tab === 'chat')<button type="button" class="btn" wire:click="clear" wire:confirm="Clear this conversation?"><x-icon name="trash" />Clear conversation</button>@endif
+        @if ($messages->isNotEmpty() && $tab === 'chat')<button type="button" class="btn" x-data x-on:click="$dispatch('ask-clear')"><x-icon name="compose" />New chat</button>@endif
         @if ($admin)<button type="button" class="btn btn-p" wire:click="teach"><x-icon name="plus" />Teach an answer</button>@endif
     </x-ph>
     @if ($tabs)<x-tabs :tabs="$tabs" :on="$tab" model="tab" />@endif
