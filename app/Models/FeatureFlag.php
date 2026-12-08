@@ -10,6 +10,7 @@ class FeatureFlag extends Model
         'split_awards' => ['Split awards: award one request item by item to several suppliers', true],
         'supplier_registration' => ['Suppliers can register themselves', true],
         'email_notifications' => ['Send every notification by email as well (see the email outbox)', true],
+        'feedback' => ['A double click on any page opens the feedback window', true],
     ];
 
     /** Database defaults, mirrored so a fresh model has them before it is reloaded. */

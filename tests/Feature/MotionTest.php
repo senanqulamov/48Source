@@ -14,7 +14,7 @@ class MotionTest extends TestCase
         foreach (["matchMedia('(prefers-reduced-motion: reduce)')", "hook('morph.added'", "hook('morph.updating'", "hook('commit'", "'--ox'", '.tabs,.seg'] as $part) {
             $this->assertStringContainsString($part, $js);
         }
-        foreach (['.tabs.mo::before', '.seg.mo::before', '@keyframes mgrow', 'html.theming', 'transform-origin:var(--ox'] as $part) {
+        foreach (['.tabs.mo::before', '.seg.mo::before', '@keyframes mgrow', 'vt-theme', 'transform-origin:var(--ox'] as $part) {
             $this->assertStringContainsString($part, $css);
         }
         // Every animated part has a calm version for people who asked for less motion.

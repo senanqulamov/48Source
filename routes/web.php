@@ -183,6 +183,12 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/accounting', Livewire\Accounting::class)->middleware('perm:invoices,A')->name('accounting.index');
     Route::get('/outbox', Livewire\Outbox::class)->middleware('perm:system,V')->name('outbox.index');
     Route::get('/demo-requests', Livewire\DemoRequests::class)->middleware('perm:system,V')->name('demos.index');
+    Route::get('/feedback', Livewire\FeedbackInbox::class)->middleware('perm:system,V')->name('feedback.index');
+    Route::get('/feedback/{feedback}/file', function (\App\Models\Feedback $feedback) {
+        abort_unless($feedback->file_path && \Illuminate\Support\Facades\Storage::disk('local')->exists($feedback->file_path), 404);
+
+        return response()->file(\Illuminate\Support\Facades\Storage::disk('local')->path($feedback->file_path), ['X-Content-Type-Options' => 'nosniff', 'Content-Disposition' => ($feedback->isImage() ? 'inline' : 'attachment').'; filename="feedback-'.$feedback->id.'.'.pathinfo($feedback->file_path, PATHINFO_EXTENSION).'"']);
+    })->middleware('perm:system,V')->name('feedback.file');
     Route::get('/orders/{number}/pdf', [\App\Http\Controllers\PdfController::class, 'order'])->middleware('perm:orders,V')->name('orders.pdf');
     Route::get('/rfqs/{number}/pdf', [\App\Http\Controllers\PdfController::class, 'rfq'])->middleware('perm:rfqs,V')->name('rfqs.pdf');
     Route::get('/invoices/{number}/pdf', [\App\Http\Controllers\PdfController::class, 'invoice'])->middleware('perm:invoices,V')->name('invoices.pdf');
@@ -197,7 +203,7 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/supplier-360', Livewire\Suppliers\Insight::class)->middleware('perm:suppliers,V')->name('sup360.index');
     Route::get('/system/health', Livewire\System::class)->middleware('perm:system,V')->defaults('page', 'health')->name('health.index');
     Route::get('/system/flags', Livewire\System::class)->middleware('perm:system,V')->defaults('page', 'flags')->name('flags.index');
-    Route::get('/import-export', Livewire\System::class)->middleware('perm:system,V')->defaults('page', 'impex')->name('impex.index');
+    Route::get('/import-export', Livewire\DataTransfer::class)->middleware('perm:system,V')->name('impex.index');
     Route::get('/system', fn (Request $request) => redirect()->route(['flags' => 'flags.index', 'data' => 'impex.index'][$request->query('tab')] ?? 'health.index', $request->query('tab') === 'currencies' ? ['tab' => 'currencies'] : []))->middleware('perm:system,V')->name('system.index');
     Route::get('/assistant', Livewire\Assistant::class)->middleware('perm:rfqs,V')->name('assistant.index');
     Route::get('/workers', Livewire\Workers::class)->name('workers.index');

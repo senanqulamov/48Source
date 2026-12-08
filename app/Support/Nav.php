@@ -60,6 +60,7 @@ final class Nav
         'market.places' => 'The markets, what is sold in each, and how many stores and workers they have.',
         'market.basket' => 'Products you picked in the marketplace. One order is placed per store.',
         'demos.index' => 'People who asked for a demonstration on the public page.',
+        'feedback.index' => 'What people sent with a double click on a page.',
         'system.index' => 'Service status, feature switches, currencies and supplier import.',
         'ask' => 'The built-in helper. Review its answers, see what it could not answer and teach it.',
     ];
@@ -127,6 +128,7 @@ final class Nav
                     ['impex.index', 'Import / export', 'download', 'system'],
                     ['outbox.index', 'Email outbox', 'mail', 'system'],
                     ['demos.index', 'Demo requests', 'inbox', 'system'],
+                    ['feedback.index', 'Feedback', 'flag', 'system'],
                     ['accounting.index', 'Accounting export', 'download', 'invoices'],
                 ]],
             ],
@@ -313,6 +315,7 @@ final class Nav
             'services.index' => $user->isSourcing() ? \App\Models\ServiceAct::visibleTo($user)->where('status', 'submitted')->count() : ($user->role === 'supplier' && $user->supplier_id ? \App\Models\CreditNote::visibleTo($user)->where('status', 'requested')->count() : 0),
             'supreg.index' => $user->allowed('suppliers', 'A') ? \App\Models\SupplierQualification::where('status', 'submitted')->count() : 0,
             'demos.index' => $user->role === 'admin' ? \App\Models\DemoRequest::where('status', 'new')->count() : 0,
+            'feedback.index' => $user->role === 'admin' ? \App\Models\Feedback::where('status', 'new')->count() : 0,
             'approvals.index' => $user->isSourcing() ? app(\App\Services\ApprovalService::class)->inbox($user)->count() : 0,
             'market.stock' => $user->role === 'seller' && $user->store_id ? \App\Models\StockLevel::where('store_id', $user->store_id)->whereNotNull('reorder_milli')->whereRaw('on_hand_milli - reserved_milli < reorder_milli')->count() : 0,
             'market.basket' => $user->canShop() ? \App\Models\CartItem::where('user_id', $user->id)->count() : 0,

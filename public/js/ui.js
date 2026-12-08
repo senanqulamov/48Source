@@ -396,7 +396,8 @@
 /* ================= motion: the same movement for every part of the interface =================
    Windows and menus grow out of the place that was clicked, the marker of the tabs slides, cards and windows change
    their height smoothly when their content changes, new rows and blocks rise in, sections open and close with their
-   height, and the theme changes colour softly. Everything is skipped when the person asked for reduced motion. */
+   height, the theme changes with one soft cross-fade, pages show a small loader, and a double click opens the feedback
+   window. Everything is skipped when the person asked for reduced motion. */
 (() => {
   'use strict';
   const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -474,11 +475,45 @@
         reveal(el);
       }
     }).observe(document.body, {subtree: true, childList: true, attributes: true, attributeFilter: ['style'], attributeOldValue: true});
-    /* the theme changes colour softly */
-    new MutationObserver(() => { if (calm()) return; const h = document.documentElement; h.classList.add('theming'); clearTimeout(h._th); h._th = setTimeout(() => h.classList.remove('theming'), 450); })
-      .observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
   }
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+
+  /* ---------- the theme: one cross-fade of the whole picture, drawn by the browser, instead of a transition on every element ---------- */
+  window.ui48.theme = t => {
+    const set = () => { document.documentElement.dataset.theme = t; };
+    if (calm() || !document.startViewTransition) return set();
+    document.documentElement.classList.add('vt-theme');
+    const v = document.startViewTransition(set);
+    v.finished.finally(() => document.documentElement.classList.remove('vt-theme'));
+  };
+
+  /* ---------- opening a page: the old page steps back at once, and a small loader shows when the answer takes a moment ---------- */
+  let navTimer = 0;
+  function loader() { let l = document.getElementById('nav-load'); if (!l) { l = document.createElement('div'); l.id = 'nav-load'; l.setAttribute('aria-hidden', 'true'); l.innerHTML = '<i></i><span></span>'; document.body.appendChild(l); } return l; }
+  document.addEventListener('livewire:navigate', () => {
+    document.body.classList.add('nav-go'); clearTimeout(navTimer);
+    navTimer = setTimeout(() => loader().classList.add('on'), 140);
+  });
+  document.addEventListener('livewire:navigated', () => {
+    clearTimeout(navTimer); document.body.classList.remove('nav-go');
+    const l = document.getElementById('nav-load'); if (l && l.classList.contains('on')) { l.classList.add('end'); setTimeout(() => l.classList.remove('on', 'end'), 260); }
+  });
+
+  /* ---------- feedback: a double click on a page opens the window, with the place that was pointed at ----------
+     Buttons, links, fields and rows that open something keep their own click: there the double click does nothing. */
+  document.addEventListener('dblclick', e => {
+    const host = document.querySelector('.fb-host'); if (!host || host.dataset.on !== '1' || !window.Livewire) return;
+    const el = e.target; if (!el || !el.closest || el.closest('input,textarea,select,button,a,label,summary,[contenteditable],[role=button],[role=tab],tr.click,[data-go],[wire\\:click],[onclick],.scrim,.pop,.ask-dock,.toasts,.seg,.tabs,th,#tour')) return;
+    const sel = window.getSelection && window.getSelection(); if (sel && sel.removeAllRanges) sel.removeAllRanges();
+    const block = el.closest('tr,li,.card,.strip > *,.note,.field,section,header,aside,main') || el;
+    const text = s => (s || '').replace(/\s+/g, ' ').trim();
+    const head = block.closest('.card') && block.closest('.card').querySelector('.card-t');
+    const path = []; for (let n = el; n && n !== document.body && path.length < 4; n = n.parentElement) path.unshift(n.tagName.toLowerCase() + (n.id ? '#' + n.id : (n.classList[0] ? '.' + n.classList[0] : '')));
+    window.Livewire.dispatch('feedback-at', {ctx: {
+      url: location.pathname + location.search, title: text(document.title), element: text((head ? text(head.textContent) + ': ' : '') + text(block.innerText || el.innerText).slice(0, 220)),
+      path: path.join(' > '), x: Math.round(e.clientX), y: Math.round(e.clientY), w: window.innerWidth, h: window.innerHeight, scroll: Math.round((document.getElementById('main') || document.documentElement).scrollTop),
+      theme: document.documentElement.dataset.theme || '', agent: navigator.userAgent}});
+  });
   document.addEventListener('livewire:navigated', () => requestAnimationFrame(pills));
 
   /* ---------- content that changes after an answer of the server ---------- */
