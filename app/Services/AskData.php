@@ -9,6 +9,7 @@ use App\Models\PurchaseOrderItem;
 use App\Models\Rfq;
 use App\Models\Supplier;
 use App\Models\User;
+use App\Support\AskTemplates;
 use App\Support\Money;
 use App\Support\Translator;
 use Carbon\CarbonImmutable;
@@ -29,6 +30,15 @@ class AskData
     /** Orders that are on their way. */
     private const MOVING = ['issued', 'acknowledged', 'in_transit'];
 
+    /** The subject of figures given before, added to a follow-up that names none ("and the overdue ones?"). */
+    private const CARRY_NOUN = [
+        'spend' => ['' => 'spend'],
+        'invoices' => ['' => 'invoices', 'unpaid' => 'unpaid invoices', 'overdue' => 'overdue invoices'],
+        'orders' => ['' => 'orders', 'late' => 'late orders', 'coming' => 'upcoming orders'],
+        'contracts' => ['' => 'contracts', 'ending' => 'contracts expiring', 'used' => 'contracts remaining'],
+        'budgets' => ['' => 'budget'],
+    ];
+
     private const W = [
         'invoice' => 'invoic|bill |bills |faktura|qaime|счет|инвойс',
         'overdue' => 'overdue|past due|late |delay|gecik|vaxti kec|vaxti ot|muddeti kec|muddeti ot|просроч|опозда|опазд|задерж',
@@ -37,7 +47,8 @@ class AskData
         'upcoming' => 'arriv|expected|coming|upcoming|gelecek|gozlenil|catacaq|прибуд|ожида|придет|придут|приедет',
         'spend' => 'spend|spent|expens|purchased|bought|buy from|xerc|потрат|расход|затрат|закупили|закупки на',
         'top' => 'top |biggest|largest|most |main |en cox|en boyuk|esas|крупнейш|больше всего|топ|основн|главн',
-        'supplier' => 'supplier|vendor|techizatci|поставщик',
+        // "From whom do we buy most?" asks for suppliers too.
+        'supplier' => 'supplier|vendor|techizatci|поставщик|kimden |kimlerden |у кого |from whom|who do we buy|who we buy',
         'category' => 'categor|kateqoriya|категори',
         'budget' => 'budget|budce|бюджет',
         'contract' => 'contract|agreement|muqavile|договор|контракт',
@@ -46,6 +57,8 @@ class AskData
         'quote' => 'quot|offer|bid |bids |compar|cheap|lowest|best |teklif|muqayise|ucuz|предложен|котиров|сравн|дешев|лучш',
         'price' => 'price|pay for|paid for|cost|qiymet|цена|цену|цены|стоил|стоит|платили|почем',
         'about' => 'about|tell me|info|profile|who is|haqqinda|melumat|kimdir|о поставщике|расскажи|информаци|кто так',
+        'compare' => 'compar|muqayise|сравн|versus|vs ',
+        'share' => 'share|percent|faiz|payi|payini|paylar|доля|долю|доли|процент',
     ];
 
     /** Words that never name a product or a supplier. */
@@ -58,6 +71,22 @@ class AskData
 
     private string $q = '';
 
+    /** The plain word starts of the keywords (five letters or more), for putting a slip right ("eding", "склае"). */
+    public static function stems(): array
+    {
+        $out = [];
+        foreach (self::W as $alts) {
+            foreach (explode('|', $alts) as $w) {
+                $w = trim($w);
+                if (mb_strlen($w) >= 5 && preg_match('~^\pL+$~u', $w)) {
+                    $out[$w] = true;
+                }
+            }
+        }
+
+        return array_keys($out);
+    }
+
     private string $lang = 'en';
 
     /** @param  array{tool?:string,args?:array}|null  $before what the previous answer was about, for "and last month?" */
@@ -69,25 +98,20 @@ class AskData
         $supplier = $this->supplier($user, $question);
         // "How do I pay an invoice?" is a question for the handbook, not for the records.
         if ($this->has('how do|how to|how can|how does|how should|what does|what is a |what is an |what is the difference|where do i|where can i|как |где |что такое|что означает|harada|ne demekdir|nedir')
-            || (str_contains($this->q, ' nece ') && ! preg_match('~neç[əe]~iu', $question))) {
+            || (str_contains($this->q, ' nece ') && ! preg_match('~neç[əe]~iu', $question))
+            // "What should I do if…", "nə edim", "что делать": what to do, a question for the handbook. "nce" is "necə" typed short.
+            || $this->has('ne edim|ne edek|ne etmeli|ne elemeli|what should i do|what do i do|what to do|что делать|что мне делать|nce ')
+            // "Tell me about budgets", "büdcələr haqqında məlumat ver": the subject, not its figures; a supplier named is its profile.
+            || (! $supplier && $this->has('haqqinda|tell me about|what can you tell|расскажи|что ты знаешь'))) {
             return null;
         }
         $args = ['period' => $period, 'supplier' => $supplier?->id];
+        // Rankings first: best and worst products, most ordered, growth and fall, low and unused stock (AskRank).
+        if ($rank = app(AskRank::class)->answer($user, $this->q, $lang, $before)) {
+            return $rank;
+        }
 
-        $found = match (true) {
-            $this->rfqNumber($question) !== null && $this->is('quote') => $this->quotes($user, (string) $this->rfqNumber($question)),
-            $this->is('budget') => $this->budgets($user, $args),
-            $this->is('contract') && $this->is('expire') => $this->contracts($user, $args + ['mode' => 'ending', 'days' => $this->days(60)]),
-            $this->is('contract') && $this->is('remain') => $this->contracts($user, $args + ['mode' => 'used']),
-            $this->is('overdue') && ! $this->is('invoice') && $this->is('order') => $this->orders($user, $args + ['mode' => 'late']),
-            $this->is('upcoming') => $this->orders($user, $args + ['mode' => 'coming', 'days' => $this->days(7)]),
-            $this->is('overdue') && ($this->is('invoice') || $this->has('pay|oden|плат|оплат')) => $this->invoices($user, $args + ['mode' => 'overdue']),
-            $this->is('unpaid') => $this->invoices($user, $args + ['mode' => 'unpaid']),
-            $this->is('top') && $this->is('supplier') => $this->spend($user, $args + ['mode' => 'suppliers']),
-            $this->is('spend') => $this->spend($user, $args + ['mode' => $this->is('category') ? 'categories' : ($this->is('supplier') && ! $supplier ? 'suppliers' : 'total')]),
-            $this->is('price') && ! $this->has('cost cent|price list') => $this->prices($user, $question, $supplier),
-            default => null,
-        };
+        $found = $this->found($user, $question, $args, $supplier, $period);
         if ($found) {
             return $found;
         }
@@ -98,11 +122,59 @@ class AskData
 
             return $this->{$before['tool']}($user, $merged);
         }
+        // Part B Step 9: "kateqoriyalar üzrə?", "and the overdue ones?", "bəs 90 gündə?" change the figures before in
+        // another way: read with the subject of those figures, and their period and supplier unless new ones are named.
+        $own = $this->is('spend') || $this->is('order') || $this->is('invoice') || $this->is('contract') || $this->is('budget');
+        if ($short && ! $own && $before && isset(self::CARRY_NOUN[$before['tool'] ?? '']) && config('services.assistant.thread', true)) {
+            $prev = (array) ($before['args'] ?? []);
+            $nouns = self::CARRY_NOUN[$before['tool']];
+            $keep = $this->q;
+            $this->q = ' '.trim($this->q).' '.($nouns[$prev['mode'] ?? ''] ?? $nouns['']).' ';
+            $again = $this->found($user, $question, ['period' => $period ?? ($prev['period'] ?? null), 'supplier' => $supplier?->id ?? ($prev['supplier'] ?? null)], $supplier, $period ?? ($prev['period'] ?? null));
+            $this->q = $keep;
+            if ($again && (($again['ctx']['tool'] ?? null) !== $before['tool'] || ($again['ctx']['args'] ?? []) != $prev)) {
+                return $again;
+            }
+        }
+        // "And with Caspian Steel?" after figures, and no supplier of that name can be seen: say so, never other figures.
+        if ($short && ! $supplier && $before && isset(self::CARRY_NOUN[$before['tool'] ?? '']) && $user->isSourcing() && $user->allowed('suppliers')
+            && (preg_match('~^\s*(?:and |but |bəs |bes |а |и )?(?:with|for|from|для|по|у|от|с)\s+(\p{Lu}[\p{L}\-]*(?:\s+\p{Lu}[\p{L}\-]*)*)~u', trim($question), $m)
+                || preg_match('~^\s*(?:bəs |bes )?(\p{Lu}[\p{L}\-]*(?:\s+\p{Lu}[\p{L}\-]*)*)\s*(?:ilə|ile|-?(?:la|lə|le|dan|dən|den))(?!\pL)~u', trim($question), $m))) {
+            $a = $this->blank($before['tool'], (array) ($before['args'] ?? []), $this->say('No such supplier'));
+            $a['text'][] = $this->say('I found no supplier named ":name" among the suppliers you can see.', [':name' => $m[1]]);
+            $a['text'][] = $this->say('Check the name on the Suppliers page, or ask again with the name as it is written there.');
+            $a['links'][] = [$this->say('Open the list'), route('suppliers.index')];
+
+            return $a;
+        }
         if ($supplier && ! AskService::acting($question) && ($short || $this->is('about'))) {
             return $this->card($user, $supplier);
         }
 
         return null;
+    }
+
+    /** The figures a question asks for, by its words; null when it names none. */
+    private function found(User $user, string $question, array $args, ?Supplier $supplier, ?string $period): ?array
+    {
+        return match (true) {
+            $this->rfqNumber($question) !== null && $this->is('quote') => $this->quotes($user, (string) $this->rfqNumber($question)),
+            $this->is('budget') => $this->budgets($user, $args),
+            $this->is('contract') && $this->is('expire') => $this->contracts($user, $args + ['mode' => 'ending', 'days' => $this->days(60)]),
+            $this->is('contract') && $this->is('remain') => $this->contracts($user, $args + ['mode' => 'used']),
+            $this->is('overdue') && ! $this->is('invoice') && $this->is('order') => $this->orders($user, $args + ['mode' => 'late']),
+            $this->is('upcoming') => $this->orders($user, $args + ['mode' => 'coming', 'days' => $this->days(7)]),
+            $this->is('overdue') && ($this->is('invoice') || $this->has('pay|oden|плат|оплат')) => $this->invoices($user, $args + ['mode' => 'overdue']),
+            $this->is('unpaid') => $this->invoices($user, $args + ['mode' => 'unpaid']),
+            $this->is('top') && $this->is('supplier') => $this->spend($user, $args + ['mode' => 'suppliers']),
+            // "The share of each supplier in %": the spend by supplier, with the share of each.
+            $this->is('share') && $this->is('supplier') && ! $supplier => $this->spend($user, $args + ['mode' => 'suppliers']),
+            // "Compare this year with last year": the spend, which is always shown against the period before.
+            $this->is('compare') && $period !== null && ! $this->has('quot|offer|bid |bids |teklif|предложен|котиров') && ! $this->is('contract') && ! $this->is('invoice') && ! $this->is('order') => $this->spend($user, $args + ['mode' => 'total']),
+            $this->is('spend') => $this->spend($user, $args + ['mode' => $this->is('category') ? 'categories' : ($this->is('supplier') && ! $supplier ? 'suppliers' : 'total')]),
+            $this->is('price') && ! $this->has('cost cent|price list') => $this->prices($user, $question, $supplier),
+            default => null,
+        };
     }
 
     /**
@@ -166,8 +238,12 @@ class AskData
             $a['text'][] = $this->say($overdue ? 'No invoice is overdue.' : 'Every invoice is paid.');
         } else {
             $late = $all->filter(fn (Invoice $i) => $i->due_on && $i->due_on->isPast() && ! $i->due_on->isToday());
+            $toPay = $this->sums($all->groupBy('currency')->map(fn ($g) => (int) $g->sum(fn (Invoice $i) => $i->payableCents())));
             $a['facts'][] = [$this->say('Invoices'), (string) $all->count()];
-            $a['facts'][] = [$this->say($own ? 'To be paid to you' : 'To pay'), $this->sums($all->groupBy('currency')->map(fn ($g) => (int) $g->sum(fn (Invoice $i) => $i->payableCents())))];
+            $a['facts'][] = [$this->say($own ? 'To be paid to you' : 'To pay'), $toPay];
+            if (! $overdue && ($line = AskTemplates::fill('invoices.unpaid', $this->lang, ['n' => $all->count(), 'to_pay' => $toPay] + ($late->count() ? ['overdue' => $late->count()] : ['none_overdue' => ''])))) {
+                $a['text'][] = $line;
+            }
             if (! $overdue) {
                 $a['facts'][] = [$this->say('Overdue'), $late->count().($late->count() ? ' - '.$this->sums($late->groupBy('currency')->map(fn ($g) => (int) $g->sum(fn (Invoice $i) => $i->payableCents()))) : '')];
             }
@@ -198,15 +274,25 @@ class AskData
         $own = $user->role === 'supplier';
         $supplier = $own ? null : $this->supplierById($args['supplier'] ?? null);
         $base = PurchaseOrder::visibleTo($user)->whereIn('status', self::MOVING)->whereNotNull('expected_at')
-            ->when($late, fn ($w) => $w->where('expected_at', '<', now()->startOfDay()), fn ($w) => $w->whereBetween('expected_at', [now()->startOfDay(), now()->addDays($days)->endOfDay()]))
+            // Dates are compared as dates, as the pages do: an order due today is not late yet, and it is expected this week.
+            ->when($late, fn ($w) => $w->whereDate('expected_at', '<', now()->toDateString()), fn ($w) => $w->whereDate('expected_at', '>=', now()->toDateString())->whereDate('expected_at', '<=', now()->addDays($days)->toDateString()))
             ->when($supplier, fn ($w) => $w->where('supplier_id', $supplier->id));
         $n = (clone $base)->count();
         $a = $this->blank('orders', $args, ($late ? $this->say('Late orders') : $this->say('Orders expected in the next :n days', [':n' => $days])).($supplier ? ' - '.$supplier->name : ''));
         if ($n === 0) {
             $a['text'][] = $this->say($late ? 'No order is late.' : 'No order is expected in that time.');
         } else {
+            $value = $this->sums((clone $base)->selectRaw('currency, sum(total_cents) as s')->groupBy('currency')->pluck('s', 'currency')->map(fn ($s) => (int) $s));
             $a['facts'][] = [$this->say('Orders'), (string) $n];
-            $a['facts'][] = [$this->say('Value'), $this->sums((clone $base)->selectRaw('currency, sum(total_cents) as s')->groupBy('currency')->pluck('s', 'currency')->map(fn ($s) => (int) $s))];
+            $a['facts'][] = [$this->say('Value'), $value];
+            if ($late) {
+                // Days late counted as the table counts them: whole days from the expected date to today.
+                $oldest = CarbonImmutable::parse((clone $base)->min('expected_at'))->startOfDay();
+                $line = AskTemplates::fill('orders.late', $this->lang, ['n' => $n, 'value' => $value, 'max_days' => max(1, (int) $oldest->diffInDays(now()->startOfDay()))]);
+                if ($line) {
+                    $a['text'][] = $line;
+                }
+            }
             $rows = (clone $base)->with('supplier:id,name')->orderBy('expected_at')->limit(8)->get();
             $a['table'] = ['head' => array_values(array_filter([$this->say('Order'), $own ? null : $this->say('Supplier'), $this->say('Expected'), $late ? $this->say('Days late') : null, $this->say('Status'), $this->say('Amount')])), 'num' => [], 'rows' => []];
             foreach ($rows as $o) {
@@ -221,6 +307,12 @@ class AskData
         $a['more'] = [$this->say($late ? 'Orders expected this week' : 'Late orders'), $this->say('Overdue invoices')];
 
         return $a;
+    }
+
+    /** A part of a whole in whole percent, rounded half up like the spend page (28.8% is 29%, not 28%). */
+    public static function share(int $part, int $whole): int
+    {
+        return $whole > 0 ? (int) round($part * 100 / $whole) : 0;
     }
 
     /** Committed spend of a period: in total, by supplier or by category. */
@@ -252,18 +344,23 @@ class AskData
         $totals = $orders->groupBy('currency')->map(fn ($g) => (int) $g->sum('total_cents'));
         $a['facts'][] = [$this->say('Spend'), $this->sums($totals)];
         $a['facts'][] = [$this->say('Orders'), (string) $orders->count()];
+        $a['text'][] = (string) AskTemplates::fill('spend.summary', $this->lang, ['spend' => $this->sums($totals), 'n' => $orders->count(), 'from' => $from->format('d.m.Y'), 'to' => $to->format('d.m.Y')]);
         $before = (int) $query($prevFrom, $prevTo)->where('currency', $main)->sum('total_cents');
         if ($before > 0) {
-            $diff = ($totals[$main] ?? 0) - $before;
-            $a['facts'][] = [$this->say('Against the period before'), ($diff >= 0 ? '+' : '-').intdiv(abs($diff) * 100, $before).'% ('.Money::format($before, $main).')'];
+            // Rounded to the nearest whole percent; a change that rounds to nothing has no sign.
+            $pct = (int) round((($totals[$main] ?? 0) - $before) * 100 / $before);
+            $change = ($pct > 0 ? '+' : '').$pct.'%';
+            $a['facts'][] = [$this->say('Against the period before'), $change.' ('.Money::format($before, $main).')', $prevFrom->format('d.m.Y').' - '.$prevTo->format('d.m.Y')];
+            $a['text'][] = (string) AskTemplates::fill('spend.change', $this->lang, ['change' => $change, 'before' => Money::format($before, $main), 'prev_from' => $prevFrom->format('d.m.Y'), 'prev_to' => $prevTo->format('d.m.Y')]);
         }
+        $a['text'] = array_values(array_filter($a['text']));
         $inMain = $orders->where('currency', $main);
         $total = max(1, (int) $inMain->sum('total_cents'));
         $rank = function (callable $key, string $head) use ($inMain, $total, $main, &$a) {
             $groups = $inMain->groupBy($key)->map(fn (Collection $g, $name) => [(string) $name, $g->count(), (int) $g->sum('total_cents')])->sortByDesc(fn ($r) => $r[2])->values();
-            $a['table'] = ['head' => [$head, $this->say('Orders'), $this->say('Amount'), $this->say('Share')], 'num' => [1, 2, 3], 'rows' => $groups->take(8)->map(fn ($r) => [$r[0], (string) $r[1], Money::format($r[2], $main), intdiv($r[2] * 100, $total).'%'])->all()];
+            $a['table'] = ['head' => [$head, $this->say('Orders'), $this->say('Amount'), $this->say('Share')], 'num' => [1, 2, 3], 'rows' => $groups->take(8)->map(fn ($r) => [$r[0], (string) $r[1], Money::format($r[2], $main), self::share($r[2], $total).'%'])->all()];
             if ($groups->count() > 1) {
-                $a['text'][] = $this->say(':name takes :pct% of the spend.', [':name' => $groups[0][0], ':pct' => intdiv($groups[0][2] * 100, $total)]);
+                $a['text'][] = $this->say(':name takes :pct% of the spend.', [':name' => $groups[0][0], ':pct' => self::share($groups[0][2], $total)]);
             }
         };
         if ($supplier) {
@@ -275,6 +372,10 @@ class AskData
         }
         if ($totals->count() > 1 && ! $supplier) {
             $a['text'][] = $this->say('The table counts orders in :currency only.', [':currency' => $main]);
+        }
+        if (! $supplier && in_array($mode, ['suppliers', 'categories'], true)) {
+            // Suppliers or categories by spend: a ranking, from the spend report.
+            $a['kind'] = 'rank';
         }
         $a['links'][] = [$this->say('Open spend and budgets'), route('spend.index')];
         $a['more'] = array_values(array_diff([$this->say('Spend by category'), $this->say('Spend last month'), $this->say('Budgets this year')], [$title]));
@@ -461,7 +562,7 @@ class AskData
         if ($user->allowed('orders')) {
             $a['facts'][] = [$this->say('Spend this year'), $this->sums((clone $orders)->where('created_at', '>=', $year)->selectRaw('currency, sum(total_cents) as s')->groupBy('currency')->pluck('s', 'currency')->map(fn ($v) => (int) $v)), $this->say('Orders: :n', [':n' => (clone $orders)->where('created_at', '>=', $year)->count()])];
             $open = (clone $orders)->whereIn('status', self::MOVING);
-            $late = (clone $open)->whereNotNull('expected_at')->where('expected_at', '<', now()->startOfDay())->count();
+            $late = (clone $open)->whereNotNull('expected_at')->whereDate('expected_at', '<', now()->toDateString())->count();
             $a['facts'][] = [$this->say('Open orders'), (string) (clone $open)->count(), $late ? $this->say('Late: :n', [':n' => $late]) : ''];
             $done = (clone $orders)->whereNotNull('delivered_at')->whereNotNull('expected_at')->get(['id', 'delivered_at', 'expected_at']);
             if ($done->isNotEmpty()) {
@@ -535,15 +636,24 @@ class AskData
         if (preg_match('~ (?:last|past|son|последни\w+|за) (\d{1,3}) (?:day|gun|дн|ден)~u', $this->q, $m)) {
             return 'days:'.max(1, min(730, (int) $m[1]));
         }
+        // "son 3 ayın", "last 2 weeks", "за последние 3 месяца": as that many days, the dates said in the answer.
+        if (preg_match('~ (?:last|past|son|последни\w+|за) (\d{1,2}) (?:month|ay|месяц|мес)~u', $this->q, $m)) {
+            return 'days:'.max(1, min(730, 30 * (int) $m[1]));
+        }
+        if (preg_match('~ (?:last|past|son|последни\w+|за) (\d{1,2}) (?:week|hefte|недел)~u', $this->q, $m)) {
+            return 'days:'.max(1, min(730, 7 * (int) $m[1]));
+        }
 
         return match (true) {
             $this->has('this week|bu hefte|на этой недел|эт\w+ недел|текущ\w+ недел') => 'week',
-            $this->has('last month|previous month|kecen ay|oten ay|прошл\w+ месяц|предыдущ\w+ месяц') => 'last_month',
+            // "This month compared with last month" is about this month: the answer compares it with the one before.
             $this->has('this month|bu ay |bu ayda|bu ayin|в этом месяц|эт\w+ месяц|текущ\w+ месяц') => 'month',
+            $this->has('last month|previous month|kecen ay|oten ay|прошл\w+ месяц|предыдущ\w+ месяц') => 'last_month',
+            $this->has('this quarter|bu rub|bu kvartal|в этом квартал|эт\w+ квартал|текущ\w+ квартал') => 'quarter',
             $this->has('last quarter|previous quarter|kecen rub|oten rub|kecen kvartal|oten kvartal|прошл\w+ квартал|предыдущ\w+ квартал') => 'last_quarter',
-            $this->has('this quarter|bu rub|bu kvartal|в этом квартал|эт\w+ квартал|текущ\w+ квартал|quarter|kvartal|квартал') => 'quarter',
+            $this->has('quarter|kvartal|квартал') => 'quarter',
+            $this->has('this year|bu il |bu ili |bu ilde|bu ilin|в этом году|эт\w+ год|текущ\w+ год|ytd') => 'year',
             $this->has('last year|previous year|kecen il|oten il|прошл\w+ год|предыдущ\w+ год') => 'last_year',
-            $this->has('this year|bu il |bu ilde|bu ilin|в этом году|эт\w+ год|текущ\w+ год|ytd') => 'year',
             (bool) preg_match('~ (20\d\d) ~', $this->q, $m) => 'y:'.$m[1],
             default => null,
         };

@@ -396,6 +396,23 @@ td asis-48{display:inline}
 @media (max-width:760px){#toasts{width:calc(100vw - 20px);top:calc(8px + env(safe-area-inset-top))}.tst{width:100%;font-size:14px}}
 @media (prefers-reduced-motion:reduce){.tst,.tst-ic,.tst-tx,.tst.again{animation:none}.tst-tick{animation:none;stroke-dashoffset:0}.tst{transition:opacity .15s}.tst.out{transform:none}}
 @media print{#toasts{display:none!important}}
+/* A saying under an answer: back after some days, a goodbye, a long session. */
+.ask-saying{margin:10px 0 4px;padding:9px 12px;border-left:3px solid var(--brand);background:var(--brand-soft);border-radius:0 10px 10px 0}
+.ask-saying blockquote{margin:0;font-style:italic;font-size:14px;line-height:1.45}
+.ask-saying .ask-saying-lead{margin:0 0 4px;font-size:12.5px;color:var(--text-2)}
+.ask-saying .ask-saying-m{margin:3px 0 0;font-size:12.5px;color:var(--text-2)}
+.ask-saying figcaption{margin-top:4px}
+/* Comments under an answer, and the administrator's reviews */
+.ask-cmt{margin-top:6px}
+.ask-cmt-in{display:flex;align-items:center;gap:4px}
+.ask-cmt-in .input{height:32px;font-size:13px;flex:1;min-width:0}
+.ask-cmt-saved{font-size:13px;margin:0}
+.ask-rv-a{white-space:pre-line;margin:3px 0}
+.ask-rv-c{margin-top:4px;font-size:13px}
+.ask-rv-s{display:flex;flex-direction:column;gap:2px;font-size:13px}
+.ask-rv-q{margin-bottom:14px}
+.ask-rv-q p{margin:2px 0 8px}
+.ask-rv-pre{white-space:pre-wrap;font:inherit;font-size:13px;margin:2px 0 6px;padding:8px 10px;background:var(--brand-soft);border-radius:8px;max-height:260px;overflow:auto}
 
 /* Budgets: what happens on an overrun, and the budget line on a requisition */
 .bud-mode{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:14px 18px;border-bottom:1px solid var(--line)}

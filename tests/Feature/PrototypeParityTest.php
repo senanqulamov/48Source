@@ -25,7 +25,7 @@ class PrototypeParityTest extends TestCase
             'Overview' => ['Dashboard'],
             'Sourcing' => ['RFQs', 'Compare quotations', 'Purchase orders', 'Requisitions', 'Catalogue', 'Approvals', 'Information requests', 'Contracts', 'Contract documents'],
             'Finance' => ['Invoices & receipts', 'Service acceptance', 'Payment runs', 'Spend & budgets', 'Savings', 'Tax & accounts'],
-            'Insight' => ['Supplier 360', 'Assistant'],
+            'Insight' => ['Supplier 360', 'Assistant', 'Ask 48Source'],
             'Marketplace' => ['Products', 'Stock control', 'Categories', 'Markets', 'Marketplace orders'],
             'People' => ['Suppliers', 'Supplier registration', 'Users & roles', 'Messages'],
             'Monitoring' => ['RFQ monitoring', 'SLA tracker', 'KPI reports'],

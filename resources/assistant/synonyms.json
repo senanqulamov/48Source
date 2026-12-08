@@ -1,0 +1,65 @@
+{
+    "about": "Words that mean the same thing for Ask 48Source, grouped by meaning, in Azerbaijani, English and Russian. Reviewed by people: add a word to the group it belongs to; a word in two groups is read as both. Azerbaijani words are written in their dictionary form, with their letters; Ask also finds them without the letters (ohdelik) and with their endings (öhdəliklərim, tapşırığı, bacarırsan). A phrase of several words matches the words in that order. English and Russian words match as written or as the start of a word when they end in '*'. Test wordings never go here: only words and short phrases.",
+    "meanings": {
+        "can_do": {
+            "note": "Being able to do something: 'what can you do?', 'nə bacarırsan?'",
+            "az": ["bacarmaq", "edə bilmək", "kömək etmək", "qadir", "qabiliyyət", "imkan"],
+            "en": ["can you do", "capable", "able to", "capabilities", "abilities", "good at"],
+            "ru": ["уме*", "можешь", "можете", "способ*", "возможност*"]
+        },
+        "you": {
+            "note": "The helper itself, addressed.",
+            "az": ["sən", "siz", "sənin", "sizin"],
+            "en": ["you", "your"],
+            "ru": ["ты", "вы", "тебя", "вас"]
+        },
+        "duty": {
+            "note": "Work someone has to do.",
+            "az": ["öhdəlik", "tapşırıq", "vəzifə", "iş", "görüləcək iş", "borc"],
+            "en": ["duty", "duties", "task*", "responsibilit*", "obligation*", "to do", "todo", "to-do", "chores"],
+            "ru": ["обязанност*", "задач*", "дела", "поручени*", "обязательств*"]
+        },
+        "important": {
+            "note": "Important or urgent.",
+            "az": ["vacib", "əsas", "təcili", "mühüm", "prioritet", "zəruri", "ən vacib"],
+            "en": ["important", "urgent*", "priorit*", "main", "critical", "pressing"],
+            "ru": ["важн*", "срочн*", "главн*", "приоритет*", "первоочередн*"]
+        },
+        "today": {
+            "note": "Now or today.",
+            "az": ["bu gün", "bugün", "indi", "hazırda", "bu səhər"],
+            "en": ["today", "now", "right now", "this morning"],
+            "ru": ["сегодня", "сейчас", "на сегодня"]
+        },
+        "waiting": {
+            "note": "Something waiting for the person.",
+            "az": ["gözləmək", "qalmaq", "yığılmaq"],
+            "en": ["waiting", "pending", "left to", "outstanding", "on my plate"],
+            "ru": ["ждёт", "ждет", "ожида*", "осталось", "висит"]
+        },
+        "mine": {
+            "note": "Belonging to the person asking.",
+            "az": ["mənim", "mənə", "məni", "məndən"],
+            "en": ["my", "me", "mine", "for me"],
+            "ru": ["мои", "мой", "мне", "меня", "моё", "моих"]
+        },
+        "other": {
+            "note": "Something else, more of it.",
+            "az": ["başqa", "daha", "əlavə", "digər", "qeyri"],
+            "en": ["else", "other", "another", "more"],
+            "ru": ["ещё", "еще", "друг*", "кроме"]
+        },
+        "understand": {
+            "note": "Understanding what is said.",
+            "az": ["başa düşmək", "anlamaq", "qanmaq"],
+            "en": ["understand*", "get me", "follow me"],
+            "ru": ["понима*", "понял*", "понятно"]
+        },
+        "here": {
+            "note": "Being here, present.",
+            "az": ["burada", "orada", "burda", "orda", "var", "eşitmək", "eşidmək"],
+            "en": ["there", "here", "around", "online", "hear*"],
+            "ru": ["здесь", "тут", "на связи", "слыш*"]
+        }
+    }
+}

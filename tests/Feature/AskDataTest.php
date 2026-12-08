@@ -88,6 +88,86 @@ class AskDataTest extends TestCase
         $this->assertSame('Caspian Steel Works LLC', collect($a['facts'])->keyBy(0)['Supplier'][1]);
     }
 
+    /** Figures follow the calendar as the pages do, include tax, and round a change honestly. */
+    public function test_figures_follow_the_calendar_and_round_honestly(): void
+    {
+        [$buyer, , , $po, , $invoice] = $this->world();
+        $ask = app(AskService::class);
+
+        // An order due today is not late yet, and it is expected this week.
+        // Stored as a plain date, as the records of the running system are.
+        \Illuminate\Support\Facades\DB::table('purchase_orders')->where('id', $po->id)->update(['expected_at' => now()->toDateString()]);
+        $this->assertSame([], $ask->answer($buyer, 'Which orders are late?')['facts']);
+        $a = $ask->answer($buyer, 'Orders arriving this week');
+        $this->assertSame($po->number, $a['table']['rows'][0][0][0]);
+        $this->assertNotSame('Late: 1', collect($ask->answer($buyer, 'Tell me about Caspian Steel')['facts'])->keyBy(0)['Open orders'][2] ?? '');
+
+        // What is to be paid includes the tax, as the invoice page shows it.
+        $invoice->forceFill(['total_cents' => 150000, 'tax_cents' => 27000, 'due_on' => now()->toDateString()])->save();
+        $a = $ask->answer($buyer, 'Which invoices are not paid yet?');
+        $this->assertStringContainsString('1,770.00', collect($a['facts'])->keyBy(0)['To pay'][1]);
+        $this->assertSame('0', collect($a['facts'])->keyBy(0)['Overdue'][1]);
+
+        // The change against the same stretch of last year: rounded, never "-0%".
+        $before = $po->replicate()->forceFill(['number' => 'PO-T-PREV']);
+        $before->total_cents = (int) round($po->total_cents / 1.2349);
+        $before->created_at = now()->subYear()->startOfYear()->addDay();
+        $before->save();
+        $want = (int) round(($po->total_cents - $before->total_cents) * 100 / $before->total_cents);
+        $a = $ask->answer($buyer, 'How much did we spend this year?');
+        $this->assertStringStartsWith('+'.$want.'%', collect($a['facts'])->keyBy(0)['Against the period before'][1]);
+        $before->forceFill(['total_cents' => $po->total_cents + 1])->save();
+        $this->assertStringStartsWith('0%', collect($ask->answer($buyer, 'How much did we spend this year?')['facts'])->keyBy(0)['Against the period before'][1]);
+    }
+
+    public function test_budgets_count_orders_of_the_categories_below_and_shares_round_like_the_spend_page(): void
+    {
+        [$buyer, , $lose, $po, $rfq] = $this->world();
+        $ask = app(AskService::class);
+        // The budget is set on the parent category; the order is booked on the category below it.
+        $parent = \App\Models\Category::create(['name' => 'Construction materials', 'slug' => 'construction-materials-t']);
+        $child = \App\Models\Category::create(['name' => 'Rebar & structural steel', 'slug' => 'rebar-t', 'parent_id' => $parent->id]);
+        \App\Models\Rfq::whereKey($rfq->id)->update(['category_id' => $child->id]);
+        app(\App\Services\ReportService::class)->setBudget((int) now()->format('Y'), $parent->id, $po->total_cents * 2);
+        $row = app(\App\Services\ReportService::class)->budgets($buyer, (int) now()->format('Y'))->firstWhere('name', 'Construction materials');
+        $this->assertSame([$po->total_cents, 50], [$row['used'], $row['pct']]);
+        $a = $ask->answer($buyer, 'Budgets this year');
+        $this->assertSame(\App\Support\Money::format($po->total_cents, $po->currency), collect($a['facts'])->keyBy(0)['Used'][1]);
+
+        // 71.17% and 28.83%: shown as 71% and 29%, as the spend page rounds them.
+        $po->forceFill(['total_cents' => 8763810, 'created_at' => now()])->save();
+        $other = $po->replicate()->forceFill(['number' => 'PO-T-OTHER', 'supplier_id' => $lose->supplier_id, 'total_cents' => 3550120]);
+        $other->save();
+        $a = $ask->answer($buyer, 'Spend by supplier this year');
+        $this->assertSame(['71%', '29%'], array_column($a['table']['rows'], 3));
+        $this->assertSame(71, \App\Services\AskData::share(8763810, 12313930));
+
+        // "This month compared with last month" is about this month, compared with the same days of last month.
+        $a = $ask->answer($buyer, 'How much have we spent this month compared with last month?');
+        $this->assertStringEndsWith(__('this month'), $a['title']);
+    }
+
+    public function test_figure_answers_open_with_a_sentence_from_the_templates_and_never_with_a_gap(): void
+    {
+        [$buyer, , , $po] = $this->world();
+        $ask = app(AskService::class);
+        $late = $ask->answer($buyer, 'Which orders are late?');
+        $this->assertSame('1 order is late, worth '.\App\Support\Money::format($po->total_cents, $po->currency).'. The longest is 5 days late.', $late['text'][0]);
+        $unpaid = $ask->answer($buyer, 'Which invoices are not paid yet?');
+        $this->assertStringContainsString('1 invoice is not paid yet', $unpaid['text'][0]);
+        $this->assertStringContainsString('and 1 is overdue', $unpaid['text'][0]);
+        $ru = $ask->answer($buyer, 'Какие заказы опаздывают?');
+        $this->assertStringStartsWith('1 заказ опаздывает', $ru['text'][0]);
+        $this->assertStringContainsString('5 дней', $ru['text'][0]);
+
+        // Russian agreement, and a wording that needs a slot nobody gave is never used.
+        $this->assertSame(['заказ', 'заказа', 'заказов', 'заказ', 'заказов'], array_map(fn ($n) => \App\Support\AskTemplates::plural($n, ['заказ', 'заказа', 'заказов'], 'ru'), [1, 3, 5, 21, 12]));
+        $this->assertNull(\App\Support\AskTemplates::fill('orders.late', 'en', ['n' => 2, 'value' => '₼1.00']));
+        $none = \App\Support\AskTemplates::fill('invoices.unpaid', 'en', ['n' => 2, 'to_pay' => '₼1.00', 'none_overdue' => '']);
+        $this->assertSame('2 invoices are not paid yet, ₼1.00 in total. None is overdue.', $none);
+        $this->assertStringNotContainsString('{', (string) \App\Support\AskTemplates::fill('invoices.unpaid', 'az', ['n' => 2, 'to_pay' => '₼1.00', 'overdue' => 1]));
+    }
+
     public function test_the_handbook_still_answers_how_to_questions(): void
     {
         [$buyer] = $this->world();
@@ -141,7 +221,9 @@ class AskDataTest extends TestCase
         foreach ($cases as $tool => $questions) {
             foreach ($questions as $q) {
                 $a = $ask->answer($buyer, $q);
-                $this->assertSame(['data', $tool], [$a['kind'], $a['topic']], $q);
+                // Top suppliers by spend is a ranking: kind "rank" since Step 4, still from the spend report.
+                $kind = in_array($q, ['top suppliers', 'ən böyük təchizatçılar', 'крупнейшие поставщики'], true) ? 'rank' : 'data';
+                $this->assertSame([$kind, $tool], [$a['kind'], $a['topic']], $q);
             }
         }
         $this->assertSame(90, $ask->answer($buyer, '90 gün ərzində bitən müqavilələr')['ctx']['args']['days']);
@@ -169,7 +251,8 @@ class AskDataTest extends TestCase
                 if ($lang !== 'en') {
                     $this->assertNotSame($chip, $said, 'Not translated: '.$chip);
                 }
-                $this->assertSame('data', $ask->answer($buyer, $said)['kind'], $said);
+                // Spend by category (and by supplier) is a ranking: kind "rank" since Step 4, still from the spend report.
+                $this->assertContains($ask->answer($buyer, $said)['kind'], $chip === 'Spend by category' ? ['rank'] : ['data'], $said);
             }
         }
     }

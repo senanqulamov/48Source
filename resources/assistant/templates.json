@@ -1,0 +1,60 @@
+{
+ "_about": "Answer templates of Ask 48Source. {slot} is filled from the records; {?slot} only requires the slot (it prints nothing), for wordings that state a fact such as none is overdue; {n:one|other} (English) and {n:one|few|many} (Russian) agree with the number n. A wording is used only when every slot it names is known, so a missing figure never leaves a gap: another wording, or none, is taken. Of the wordings that fit, those that use the most known slots win. Several wordings of one need are picked at random (the first in tests). 'shapes' tells the language model how answers of each kind are laid out.",
+ "fill": {
+  "spend.summary": {
+   "en": [
+    "From {from} to {to} you committed {spend} in {n} {n:order|orders}.",
+    "{n} {n:order|orders} for {spend} between {from} and {to}."
+   ],
+   "az": [
+    "{from} - {to} tarixləri arasında {n} sifariş üzrə {spend} öhdəlik götürülüb.",
+    "{from} - {to}: {n} sifariş, cəmi {spend}."
+   ],
+   "ru": [
+    "С {from} по {to} оформлено {n} {n:заказ|заказа|заказов} на {spend}.",
+    "{n} {n:заказ|заказа|заказов} на {spend} за период с {from} по {to}."
+   ]
+  },
+  "spend.change": {
+   "en": ["That is {change} against the same days of the period before, {prev_from} to {prev_to} ({before})."],
+   "az": ["Bu, əvvəlki dövrün eyni günləri ilə ({prev_from} - {prev_to}, {before}) müqayisədə {change} deməkdir."],
+   "ru": ["Это {change} к тем же дням предыдущего периода, с {prev_from} по {prev_to} ({before})."]
+  },
+  "orders.late": {
+   "en": [
+    "{n} {n:order is|orders are} late, worth {value}. The longest is {max_days} {max_days:day|days} late.",
+    "{n} late {n:order|orders} for {value}; the oldest is {max_days} {max_days:day|days} past its date."
+   ],
+   "az": [
+    "{n} sifariş gecikir, dəyəri {value}. Ən çox gecikən {max_days} gündür gözlənilir.",
+    "Gecikən sifarişlər: {n}, cəmi {value}. Ən uzun gecikmə {max_days} gündür."
+   ],
+   "ru": [
+    "{n} {n:заказ опаздывает|заказа опаздывают|заказов опаздывают} на сумму {value}. Дольше всех ждём {max_days} {max_days:день|дня|дней}.",
+    "Просрочено {n} {n:заказ|заказа|заказов} на {value}; самый старый опаздывает на {max_days} {max_days:день|дня|дней}."
+   ]
+  },
+  "invoices.unpaid": {
+   "en": [
+    "{n} {n:invoice is|invoices are} not paid yet, {to_pay} in total, and {overdue} {overdue:is|are} overdue.",
+    "{?none_overdue}{n} {n:invoice is|invoices are} not paid yet, {to_pay} in total. None is overdue."
+   ],
+   "az": [
+    "{n} hesab-faktura hələ ödənilməyib, cəmi {to_pay}; onlardan {overdue} ödəmə müddətini keçib.",
+    "{?none_overdue}{n} hesab-faktura hələ ödənilməyib, cəmi {to_pay}. Müddəti keçən yoxdur."
+   ],
+   "ru": [
+    "Не оплачено {n} {n:счёт|счёта|счетов} на {to_pay}, из них просрочено {overdue}.",
+    "{?none_overdue}Не оплачено {n} {n:счёт|счёта|счетов} на {to_pay}. Просроченных нет."
+   ]
+  }
+ },
+ "shapes": {
+  "steps": "Title: what is being done. Then the first thing to open and press, then numbered steps, the person's own steps first. Name the page as the menu shows it.",
+  "figure": "One sentence with the figure and the period it covers (dates), then what deserves attention: the biggest item, what is late, the change against the period before. Never a figure that a tool did not return.",
+  "status": "What the status means in one sentence, then what usually comes next and who acts.",
+  "not_found": "Say plainly that the handbook or the records do not have it, then offer the two or three closest things that can be asked.",
+  "clarify": "One short question back that names the two likely meanings.",
+  "role": "What this role is for in one sentence, then the first three things to do, each with its page."
+ }
+}
