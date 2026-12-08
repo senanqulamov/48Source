@@ -528,3 +528,36 @@ body:has(.ask-fab) .toasts{bottom:88px}
 }
 @media (prefers-reduced-motion:reduce){.ask-side,.ask-fab,.ask-sug,.ask-w1,.ask-tools,.ask-step,.ask-hello{animation:none!important;transition-duration:.01s!important;opacity:1}.ask-side{opacity:0}.ask-dock.on .ask-side{opacity:1}}
 @media print{.ask-dock{display:none}}
+
+/* Motion: one way of moving for the whole interface.
+   Windows and menus grow out of the place that was clicked, sizes change smoothly, new content rises in, and
+   everything shares one curve. public/js/ui.js (the motion part at its end) sets the positions. */
+:root{--m1:.16s;--m2:.24s;--m3:.36s;--m4:.42s}
+.modal{transform-origin:var(--ox,50%) var(--oy,50%);animation:mgrow var(--m3) var(--ease)}
+.scrim.closing .modal{animation:mshrink .17s ease-in forwards}
+.drawer{animation:slide var(--m3) var(--ease)}
+.drawer .ov-b{animation:rise var(--m4) .05s var(--ease) backwards}
+.pop{transform-origin:var(--ox,100%) var(--oy,0);animation:pgrow .22s var(--ease)}
+.pop > *{animation:fade .24s .04s ease-out backwards}
+@keyframes mgrow{from{opacity:0;transform:scale(.72)}}
+@keyframes mshrink{to{opacity:0;transform:scale(.86)}}
+@keyframes pgrow{from{opacity:0;transform:scale(.8)}}
+.tabs{position:relative}
+.tabs .tab{position:relative;z-index:1;transition:color .2s,transform .15s var(--ease)}
+.tabs .tab:active{transform:scale(.96)}
+.tabs.mo::before{content:'';position:absolute;left:0;top:0;width:var(--tw,0);height:var(--th,0);transform:translate(var(--tx,0),var(--ty,0));border-radius:999px;background:var(--ink);transition:transform var(--m3) var(--ease),width var(--m3) var(--ease)}
+.tabs.mo .tab.on,[data-theme=dark] .tabs.mo .tab.on{background:none}
+[data-theme=dark] .tabs.mo::before{background:var(--brand)}
+.seg{position:relative}
+.seg > button{position:relative;z-index:1;transition:color .2s,transform .15s var(--ease)}
+.seg > button:active{transform:scale(.96)}
+.seg.mo::before{content:'';position:absolute;left:0;top:0;width:var(--tw,0);height:var(--th,0);transform:translate(var(--tx,0),var(--ty,0));border-radius:999px;background:var(--surface);box-shadow:var(--sh);transition:transform var(--m3) var(--ease),width var(--m3) var(--ease)}
+.seg.mo > button.on{background:none;box-shadow:none}
+.chip,.badge,.pg,.radio-card,.pick,.task,.sb-item,.input,.select,.textarea{transition:background .15s,color .15s,border-color .15s,box-shadow .2s,transform .18s var(--ease)}
+button.chip:active,a.chip:active,.pg:active{transform:scale(.95)}
+a.card,.card.click,.card[data-go],.tile{transition:transform var(--m2) var(--ease),box-shadow var(--m2),border-color .15s}
+a.card:hover,.card.click:hover,.card[data-go]:hover,.tile:hover{transform:translateY(-2px);box-shadow:var(--sh-pop)}
+a.card:active,.card.click:active,.card[data-go]:active,.tile:active{transform:scale(.99)}
+.sb-item span,.sb-group,.brand-t{transition:opacity .2s}
+html.theming,html.theming *,html.theming *::before,html.theming *::after{transition:background-color .35s ease,color .35s ease,border-color .35s ease,fill .35s ease,stroke .35s ease,box-shadow .35s ease!important}
+@media (prefers-reduced-motion:reduce){.modal,.drawer,.drawer .ov-b,.pop,.pop > *{animation:none}.tabs.mo::before,.seg.mo::before{transition:none}a.card:hover,.card.click:hover,.card[data-go]:hover,.tile:hover{transform:none}}

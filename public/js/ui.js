@@ -392,3 +392,122 @@
   document.addEventListener('keydown', e => { const a = document.activeElement; if (e.key === '?' && !(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) && !e.ctrlKey && !e.metaKey) shortcuts(); });
   window.ui48 = {enhance, toast, tour, shortcuts};
 })();
+
+/* ================= motion: the same movement for every part of the interface =================
+   Windows and menus grow out of the place that was clicked, the marker of the tabs slides, cards and windows change
+   their height smoothly when their content changes, new rows and blocks rise in, sections open and close with their
+   height, and the theme changes colour softly. Everything is skipped when the person asked for reduced motion. */
+(() => {
+  'use strict';
+  const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const EASE = 'cubic-bezier(.2,.8,.2,1)';
+  const seen = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < window.innerHeight; };
+
+  /* ---------- where the person clicked or pressed Enter: windows and menus open out of that place ---------- */
+  let px = null, py = null, pt = 0;
+  document.addEventListener('pointerdown', e => { px = e.clientX; py = e.clientY; pt = Date.now(); }, true);
+  document.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; const a = document.activeElement; if (!a || a === document.body) return; const r = a.getBoundingClientRect(); px = r.left + r.width / 2; py = r.top + r.height / 2; pt = Date.now(); }, true);
+  function origin(el) {
+    if (!el || px === null || Date.now() - pt > 2500) return;
+    const own = el.style.animation; el.style.animation = 'none';
+    const r = el.getBoundingClientRect(); el.style.animation = own;
+    if (!r.width || !r.height) return;
+    const lim = (v, size) => Math.max(-.15 * size, Math.min(1.15 * size, v));
+    el.style.setProperty('--ox', lim(px - r.left, r.width).toFixed(0) + 'px');
+    el.style.setProperty('--oy', lim(py - r.top, r.height).toFixed(0) + 'px');
+  }
+
+  /* ---------- the marker of the tabs slides to the chosen tab ---------- */
+  function pill(t) {
+    const on = t.querySelector(':scope > .on');
+    if (!on || calm()) { t.classList.remove('mo'); return; }
+    t.style.setProperty('--tx', on.offsetLeft + 'px'); t.style.setProperty('--ty', on.offsetTop + 'px');
+    t.style.setProperty('--tw', on.offsetWidth + 'px'); t.style.setProperty('--th', on.offsetHeight + 'px');
+    if (!t.classList.contains('mo')) requestAnimationFrame(() => t.classList.add('mo'));
+  }
+  const pills = () => document.querySelectorAll('.tabs,.seg').forEach(pill);
+  // The marker moves at once, before the server answers.
+  document.addEventListener('click', e => {
+    const tab = e.target.closest('.tabs > .tab,.seg > button'); if (!tab || calm() || tab.disabled) return;
+    const t = tab.parentElement; if (!t.classList.contains('mo')) return;
+    t.style.setProperty('--tx', tab.offsetLeft + 'px'); t.style.setProperty('--ty', tab.offsetTop + 'px'); t.style.setProperty('--tw', tab.offsetWidth + 'px');
+    // When the choice changes nothing on the server, the marker goes back to the chosen one.
+    setTimeout(() => t.isConnected && pill(t), 1500);
+  });
+  window.addEventListener('resize', pills);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(pills);
+
+  /* ---------- sections open and close with their height ---------- */
+  document.addEventListener('click', e => {
+    const s = e.target.closest('summary'); if (!s || calm() || e.defaultPrevented) return;
+    const d = s.parentElement; if (!d || d.tagName !== 'DETAILS' || e.target.closest('a,button,input,select,label')) return;
+    e.preventDefault(); if (d._moving) return;
+    const from = d.offsetHeight, opening = !d.open;
+    d.open = !opening ? false : true; const to = d.offsetHeight; if (!opening) d.open = true;
+    if (Math.abs(to - from) < 4) { d.open = opening; return; }
+    const keep = d.style.overflow; d.style.overflow = 'hidden'; d._moving = true;
+    const a = d.animate([{height: from + 'px'}, {height: to + 'px'}], {duration: opening ? 300 : 220, easing: EASE});
+    a.onfinish = a.oncancel = () => { d.open = opening; d.style.overflow = keep; d._moving = false; };
+  });
+
+  /* ---------- what appears: windows, menus and parts shown by a condition ---------- */
+  function reveal(el) {
+    if (calm() || !seen(el)) return;
+    el.animate([{opacity: 0, transform: 'translateY(-6px)'}, {opacity: 1, transform: 'none'}], {duration: 240, easing: EASE});
+  }
+  function start() {
+    pills();
+    new MutationObserver(list => {
+      for (const m of list) {
+        if (m.type === 'childList') {
+          m.addedNodes.forEach(n => { if (n.nodeType !== 1) return;
+            if (n.matches('.scrim')) origin(n.querySelector('.modal')); else if (n.matches('.pop')) origin(n);
+            else if (n.querySelector) { const w = n.querySelector('.scrim .modal'); if (w) origin(w); if (n.querySelector('.tabs,.seg')) requestAnimationFrame(pills); } });
+          continue;
+        }
+        const el = m.target;
+        if (el === document.documentElement) continue;
+        const was = /display:\s*none/.test(m.oldValue || ''), now = el.style.display === 'none';
+        if (!was || now || !el.hasAttribute('x-show')) continue;
+        if (el.matches('.pop')) { origin(el); continue; }
+        if ([...el.attributes].some(a => a.name.startsWith('x-transition')) || el.closest('.ask-dock,.ask-chat,.pop,svg') || el.offsetHeight < 22) continue;
+        reveal(el);
+      }
+    }).observe(document.body, {subtree: true, childList: true, attributes: true, attributeFilter: ['style'], attributeOldValue: true});
+    /* the theme changes colour softly */
+    new MutationObserver(() => { if (calm()) return; const h = document.documentElement; h.classList.add('theming'); clearTimeout(h._th); h._th = setTimeout(() => h.classList.remove('theming'), 450); })
+      .observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+  }
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+  document.addEventListener('livewire:navigated', () => requestAnimationFrame(pills));
+
+  /* ---------- content that changes after an answer of the server ---------- */
+  document.addEventListener('livewire:init', () => {
+    const L = window.Livewire, fresh = new WeakSet(); let count = 0, reset = 0;
+    // The marker of the tabs keeps its place while the page is redrawn.
+    L.hook('morph.updating', ({el, toEl}) => { if (el.classList && (el.classList.contains('tabs') || el.classList.contains('seg')) && el.classList.contains('mo') && toEl && toEl.classList) { toEl.classList.add('mo'); toEl.style.cssText = el.style.cssText; } });
+    L.hook('morphed', () => requestAnimationFrame(pills));
+    // New rows and blocks rise in, a few at a time.
+    L.hook('morph.added', ({el}) => {
+      if (!el || el.nodeType !== 1 || calm()) return;
+      const inside = el.parentElement && fresh.has(el.parentElement); fresh.add(el);
+      if (inside || !el.matches('tr,li,.card,.note,.field,.empty,.kv,.chip,.stack > *,.grid > *') || el.closest('.ask-box,.pop,.toasts')) return;
+      const i = count++; clearTimeout(reset); reset = setTimeout(() => { count = 0; }, 400);
+      if (i > 30 || !seen(el)) return;
+      el.animate([{opacity: 0, transform: 'translateY(8px)'}, {opacity: 1, transform: 'none'}], {duration: 320, delay: Math.min(i, 10) * 26, easing: EASE, fill: 'backwards'});
+    });
+    // Cards and windows change their height smoothly when their content changes.
+    L.hook('commit', ({component, succeed}) => {
+      if (calm() || !component || !component.el) return;
+      const before = [...component.el.querySelectorAll('.card,.modal,.note')].filter(seen).slice(0, 16).map(e => [e, e.offsetHeight]);
+      if (!before.length) return;
+      succeed(() => queueMicrotask(() => requestAnimationFrame(() => before.forEach(([e, h]) => {
+        if (!e.isConnected || e._sizing) return; const n = e.offsetHeight;
+        if (!h || !n || Math.abs(n - h) < 8 || Math.abs(n - h) > 1200) return;
+        const keep = e.style.overflow; e.style.overflow = 'hidden'; e._sizing = true;
+        const a = e.animate([{height: h + 'px'}, {height: n + 'px'}], {duration: 300, easing: EASE});
+        a.onfinish = a.oncancel = () => { e.style.overflow = keep; e._sizing = false; };
+      }))));
+    });
+  });
+})();
