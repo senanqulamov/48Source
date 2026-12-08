@@ -22,3 +22,13 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Local Azerbaijani reference index built from the PDF books (tools/assistant/az_corpus.py)
+/storage/app/az-corpus.sqlite
+/storage/eval-baseline
+
+/tools/ask_ml/.venv
+/storage/app/ask-ml
+
+# Python bytecode
+__pycache__/

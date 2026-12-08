@@ -1,0 +1,7708 @@
+{
+ "_about": "300 Azerbaijani proverbs and quotations for Ask 48Source, from 'atalar-sozleri.pdf' and 'sitatlar ve aforizmler.pdf' only. Chosen and reviewed by hand (tools/ask_ml/sayings_selection.py); book, page, kind and author read from the PDFs by tools/ask_ml/build_sayings_json.py. Meanings in English and Russian are free renderings for customers who do not read Azerbaijani. book_text: the text as the PDF gives it, where a reading slip was corrected.",
+ "count": 300,
+ "items": [
+  {
+   "id": "p-001",
+   "kind": "proverb",
+   "text": "Yavaş gedən çox gedər.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 418,
+   "themes": [
+    "patience"
+   ],
+   "occasions": [
+    "wait",
+    "frustration",
+    "long_session"
+   ],
+   "moods": [
+    "frustrated",
+    "hurried"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Who goes slowly goes far.",
+    "ru": "Тише едешь — дальше будешь."
+   }
+  },
+  {
+   "id": "p-002",
+   "kind": "proverb",
+   "text": "Adam gözləməklə səbirli olar.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 22,
+   "themes": [
+    "patience"
+   ],
+   "occasions": [
+    "wait",
+    "frustration",
+    "long_session"
+   ],
+   "moods": [
+    "frustrated",
+    "hurried"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Patience is learned by waiting.",
+    "ru": "Терпению учатся, ожидая."
+   }
+  },
+  {
+   "id": "p-003",
+   "kind": "proverb",
+   "text": "Səbir acıdı, meyvəsi şirin.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 357,
+   "themes": [
+    "patience"
+   ],
+   "occasions": [
+    "wait",
+    "frustration",
+    "long_session"
+   ],
+   "moods": [
+    "frustrated",
+    "hurried"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Patience is bitter, but its fruit is sweet.",
+    "ru": "Терпение горько, но плод его сладок."
+   }
+  },
+  {
+   "id": "p-004",
+   "kind": "proverb",
+   "text": "Səbir eylə işinə, xeyir gələr başına.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 357,
+   "themes": [
+    "patience"
+   ],
+   "occasions": [
+    "wait",
+    "frustration",
+    "long_session"
+   ],
+   "moods": [
+    "frustrated",
+    "hurried"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Be patient with your work, and good will come to you.",
+    "ru": "Будь терпелив в деле — и придёт к тебе добро."
+   }
+  },
+  {
+   "id": "p-005",
+   "kind": "proverb",
+   "text": "Səbir edən muradına yetişər.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 357,
+   "themes": [
+    "patience"
+   ],
+   "occasions": [
+    "wait",
+    "frustration",
+    "long_session"
+   ],
+   "moods": [
+    "frustrated",
+    "hurried"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "The patient reach their goal.",
+    "ru": "Терпеливый достигает цели."
+   }
+  },
+  {
+   "id": "p-006",
+   "kind": "proverb",
+   "text": "Səbir edən salamat olar.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 357,
+   "themes": [
+    "patience"
+   ],
+   "occasions": [
+    "wait",
+    "frustration",
+    "long_session"
+   ],
+   "moods": [
+    "frustrated",
+    "hurried"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "The patient stay safe.",
+    "ru": "Терпеливый остаётся невредим."
+   }
+  },
+  {
+   "id": "p-007",
+   "kind": "proverb",
+   "text": "Gül istəyən səbr edər.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 197,
+   "themes": [
+    "patience"
+   ],
+   "occasions": [
+    "wait",
+    "frustration",
+    "long_session"
+   ],
+   "moods": [
+    "frustrated",
+    "hurried"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Whoever wants a rose has to be patient.",
+    "ru": "Кто хочет розу, тот терпит."
+   }
+  },
+  {
+   "id": "p-008",
+   "kind": "proverb",
+   "text": "Tələsən yolda qalar.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 384,
+   "themes": [
+    "patience"
+   ],
+   "occasions": [
+    "wait",
+    "frustration",
+    "long_session"
+   ],
+   "moods": [
+    "frustrated",
+    "hurried"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Whoever hurries gets stuck on the way.",
+    "ru": "Кто спешит, тот застрянет в пути."
+   }
+  },
+  {
+   "id": "p-009",
+   "kind": "proverb",
+   "text": "Tələsən gecəyə düşər.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 383,
+   "themes": [
+    "patience"
+   ],
+   "occasions": [
+    "wait",
+    "frustration",
+    "long_session"
+   ],
+   "moods": [
+    "frustrated",
+    "hurried"
+   ],
+   "time_of_day": [
+    "evening",
+    "night"
+   ],
+   "meaning": {
+    "en": "Whoever hurries is caught by the night.",
+    "ru": "Спешащего застаёт ночь."
+   }
+  },
+  {
+   "id": "p-010",
+   "kind": "proverb",
+   "text": "Tələsən təndirə düşər.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 383,
+   "themes": [
+    "patience"
+   ],
+   "occasions": [
+    "wait",
+    "frustration",
+    "long_session"
+   ],
+   "moods": [
+    "frustrated",
+    "hurried"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Whoever rushes falls into the oven: haste brings trouble.",
+    "ru": "Поспешишь — в тандыр упадёшь: спешка до добра не доводит."
+   }
+  },
+  {
+   "id": "p-011",
+   "kind": "proverb",
+   "text": "Səbir bir ömürlük xəzinədi.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 357,
+   "themes": [
+    "patience"
+   ],
+   "occasions": [
+    "wait",
+    "frustration",
+    "long_session"
+   ],
+   "moods": [
+    "frustrated",
+    "hurried"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Patience is a treasure for a lifetime.",
+    "ru": "Терпение — сокровище на всю жизнь."
+   }
+  },
+  {
+   "id": "p-012",
+   "kind": "proverb",
+   "text": "Yavaş gedən yorulmaz.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 418,
+   "themes": [
+    "patience"
+   ],
+   "occasions": [
+    "wait",
+    "frustration",
+    "long_session"
+   ],
+   "moods": [
+    "frustrated",
+    "hurried"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Who walks at a steady pace does not tire.",
+    "ru": "Кто идёт не спеша, не устаёт."
+   }
+  },
+  {
+   "id": "p-013",
+   "kind": "proverb",
+   "text": "Hər şeyin öz vaxtı var.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 216,
+   "themes": [
+    "patience"
+   ],
+   "occasions": [
+    "wait",
+    "frustration",
+    "long_session"
+   ],
+   "moods": [
+    "frustrated",
+    "hurried"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Everything has its time.",
+    "ru": "Всему своё время."
+   }
+  },
+  {
+   "id": "p-014",
+   "kind": "proverb",
+   "text": "Yaman günə səbr edən yaxşı günə tez düşər.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 415,
+   "themes": [
+    "patience"
+   ],
+   "occasions": [
+    "wait",
+    "frustration",
+    "long_session"
+   ],
+   "moods": [
+    "frustrated",
+    "hurried"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Who is patient on a bad day soon reaches a good one.",
+    "ru": "Кто терпит в плохой день, скоро дождётся хорошего."
+   }
+  },
+  {
+   "id": "p-015",
+   "kind": "proverb",
+   "text": "Hər şey öz vaxtında bitər.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 216,
+   "themes": [
+    "patience"
+   ],
+   "occasions": [
+    "wait",
+    "frustration",
+    "long_session"
+   ],
+   "moods": [
+    "frustrated",
+    "hurried"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Everything ripens in its own time.",
+    "ru": "Всё созревает в своё время."
+   }
+  },
+  {
+   "id": "p-016",
+   "kind": "proverb",
+   "text": "Gec olsun, güc olsun.",
+   "author": null,
+   "source": "sitatlar ve aforizmler.pdf",
+   "page": 138,
+   "themes": [
+    "patience"
+   ],
+   "occasions": [
+    "wait",
+    "frustration",
+    "long_session"
+   ],
+   "moods": [
+    "frustrated",
+    "hurried"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Better late, but solid.",
+    "ru": "Пусть поздно, да прочно."
+   }
+  },
+  {
+   "id": "p-017",
+   "kind": "proverb",
+   "text": "Bərk gedən tez yorular.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 75,
+   "themes": [
+    "patience"
+   ],
+   "occasions": [
+    "wait",
+    "frustration",
+    "long_session"
+   ],
+   "moods": [
+    "frustrated",
+    "hurried"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Who goes too fast tires quickly.",
+    "ru": "Кто быстро идёт, быстро устаёт."
+   }
+  },
+  {
+   "id": "q-018",
+   "kind": "quote",
+   "text": "Gözləyə bilənə hər şey öz vaxtında gəlir.",
+   "author": "Balzak",
+   "source": "sitatlar ve aforizmler.pdf",
+   "page": 135,
+   "themes": [
+    "patience"
+   ],
+   "occasions": [
+    "wait",
+    "frustration",
+    "long_session"
+   ],
+   "moods": [
+    "frustrated",
+    "hurried"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Everything comes in time to the one who can wait.",
+    "ru": "Всё приходит вовремя к тому, кто умеет ждать."
+   }
+  },
+  {
+   "id": "p-019",
+   "kind": "proverb",
+   "text": "Yaz var, qış var, nə tələsik iş var.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 420,
+   "themes": [
+    "patience"
+   ],
+   "occasions": [
+    "wait",
+    "frustration",
+    "long_session"
+   ],
+   "moods": [
+    "frustrated",
+    "hurried"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "There is spring and there is winter: why rush?",
+    "ru": "Есть весна, есть зима — к чему спешка?"
+   }
+  },
+  {
+   "id": "p-020",
+   "kind": "proverb",
+   "text": "Çıxış yolu olmayanın çıxış yolu səbrdir.",
+   "author": null,
+   "source": "sitatlar ve aforizmler.pdf",
+   "page": 178,
+   "themes": [
+    "patience"
+   ],
+   "occasions": [
+    "wait",
+    "frustration",
+    "long_session"
+   ],
+   "moods": [
+    "frustrated",
+    "hurried"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "When there is no way out, patience is the way out.",
+    "ru": "Когда нет выхода, выход — терпение."
+   }
+  },
+  {
+   "id": "q-021",
+   "kind": "quote",
+   "text": "Dözümə əsaslanan səbr tükənə bilər, ümidə əsaslanan səbr – tükənməz.",
+   "author": "Əbu Turxan",
+   "source": "sitatlar ve aforizmler.pdf",
+   "page": 176,
+   "themes": [
+    "patience"
+   ],
+   "occasions": [
+    "wait",
+    "frustration",
+    "long_session"
+   ],
+   "moods": [
+    "frustrated",
+    "hurried"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Patience built on endurance can run out; patience built on hope never does.",
+    "ru": "Терпение, основанное на выносливости, может иссякнуть, а основанное на надежде — никогда."
+   }
+  },
+  {
+   "id": "p-022",
+   "kind": "proverb",
+   "text": "Vaxtdan gileylənmə, vaxtın gedər.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 400,
+   "themes": [
+    "patience"
+   ],
+   "occasions": [
+    "wait",
+    "frustration",
+    "long_session"
+   ],
+   "moods": [
+    "frustrated",
+    "hurried"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Do not complain about time, or your time will be gone.",
+    "ru": "Не жалуйся на время — уйдёт твоё время."
+   }
+  },
+  {
+   "id": "p-023",
+   "kind": "proverb",
+   "text": "Tez ələ gələn tez də ayağa düşər.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 382,
+   "themes": [
+    "patience"
+   ],
+   "occasions": [
+    "wait",
+    "frustration",
+    "long_session"
+   ],
+   "moods": [
+    "frustrated",
+    "hurried"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "What comes quickly is lost quickly.",
+    "ru": "Что быстро достаётся, то быстро и теряется."
+   }
+  },
+  {
+   "id": "p-024",
+   "kind": "proverb",
+   "text": "Bişincə gözləyən, düşüncə də gözləyər.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 88,
+   "themes": [
+    "patience"
+   ],
+   "occasions": [
+    "wait",
+    "frustration",
+    "long_session"
+   ],
+   "moods": [
+    "frustrated",
+    "hurried"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Who waited for it to cook can wait for it to cool.",
+    "ru": "Кто ждал, пока сварится, подождёт и пока остынет."
+   }
+  },
+  {
+   "id": "p-025",
+   "kind": "proverb",
+   "text": "İş bir-bir olur.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 237,
+   "themes": [
+    "patience"
+   ],
+   "occasions": [
+    "wait",
+    "frustration",
+    "long_session"
+   ],
+   "moods": [
+    "frustrated",
+    "hurried"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Work is done one thing at a time.",
+    "ru": "Дела делаются по одному."
+   }
+  },
+  {
+   "id": "q-026",
+   "kind": "quote",
+   "text": "Özünü ələ almağı bacaran insan hamıdan güclüdür.",
+   "author": "Seneka",
+   "source": "sitatlar ve aforizmler.pdf",
+   "page": 515,
+   "themes": [
+    "patience"
+   ],
+   "occasions": [
+    "wait",
+    "frustration",
+    "long_session"
+   ],
+   "moods": [
+    "frustrated",
+    "hurried"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Whoever can master themselves is the strongest of all.",
+    "ru": "Сильнее всех тот, кто умеет владеть собой."
+   }
+  },
+  {
+   "id": "q-027",
+   "kind": "quote",
+   "text": "Düşüncə və zəhmətin barı tez yetişmir.",
+   "author": "Vovenarq",
+   "source": "sitatlar ve aforizmler.pdf",
+   "page": 507,
+   "themes": [
+    "patience"
+   ],
+   "occasions": [
+    "wait",
+    "frustration",
+    "long_session"
+   ],
+   "moods": [
+    "frustrated",
+    "hurried"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "The fruit of thought and labour does not ripen quickly.",
+    "ru": "Плоды мысли и труда созревают не быстро."
+   }
+  },
+  {
+   "id": "p-028",
+   "kind": "proverb",
+   "text": "Bağban bir gül üçün min xara xidmətkar olar.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 64,
+   "themes": [
+    "patience"
+   ],
+   "occasions": [
+    "wait",
+    "frustration",
+    "long_session"
+   ],
+   "moods": [
+    "frustrated",
+    "hurried"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "For one rose the gardener tends a thousand thorns.",
+    "ru": "Ради одной розы садовник ухаживает за тысячей шипов."
+   }
+  },
+  {
+   "id": "p-029",
+   "kind": "proverb",
+   "text": "Yüz ölç, bir biç.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 432,
+   "themes": [
+    "careful_choice"
+   ],
+   "occasions": [
+    "compare",
+    "long_session"
+   ],
+   "moods": [
+    "hurried",
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Measure a hundred times, cut once.",
+    "ru": "Семь раз отмерь, один раз отрежь."
+   }
+  },
+  {
+   "id": "p-030",
+   "kind": "proverb",
+   "text": "Əvvəl düşün, sonra danış.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 181,
+   "themes": [
+    "careful_choice"
+   ],
+   "occasions": [
+    "compare",
+    "long_session"
+   ],
+   "moods": [
+    "hurried",
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Think first, then speak.",
+    "ru": "Сначала подумай, потом говори."
+   }
+  },
+  {
+   "id": "p-031",
+   "kind": "proverb",
+   "text": "Bir işi başlayandan əvvəl axırını fikir eylə.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 83,
+   "themes": [
+    "careful_choice"
+   ],
+   "occasions": [
+    "compare",
+    "long_session"
+   ],
+   "moods": [
+    "hurried",
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Before you start something, think of how it ends.",
+    "ru": "Прежде чем начать дело, подумай о его конце."
+   }
+  },
+  {
+   "id": "p-032",
+   "kind": "proverb",
+   "text": "İki düşün, bir danış.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 228,
+   "themes": [
+    "careful_choice"
+   ],
+   "occasions": [
+    "compare",
+    "long_session"
+   ],
+   "moods": [
+    "hurried",
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Think twice, speak once.",
+    "ru": "Дважды подумай, раз скажи."
+   }
+  },
+  {
+   "id": "p-033",
+   "kind": "proverb",
+   "text": "Gəlməkdən əvvəl gedəcəyini də düşün.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 189,
+   "themes": [
+    "careful_choice"
+   ],
+   "occasions": [
+    "compare",
+    "long_session"
+   ],
+   "moods": [
+    "hurried",
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Before you come in, think about how you will leave.",
+    "ru": "Прежде чем войти, подумай, как выйдешь."
+   }
+  },
+  {
+   "id": "p-034",
+   "kind": "proverb",
+   "text": "Bir işin əvvəlinə bax, bir də axırına.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 83,
+   "themes": [
+    "careful_choice"
+   ],
+   "occasions": [
+    "compare",
+    "long_session"
+   ],
+   "moods": [
+    "hurried",
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Look at the beginning of a matter, and at its end.",
+    "ru": "Смотри и на начало дела, и на его конец."
+   }
+  },
+  {
+   "id": "p-035",
+   "kind": "proverb",
+   "text": "İşi əndazədə gör.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 239,
+   "themes": [
+    "careful_choice"
+   ],
+   "occasions": [
+    "compare",
+    "long_session"
+   ],
+   "moods": [
+    "hurried",
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Do things in due measure.",
+    "ru": "Делай всё в меру."
+   }
+  },
+  {
+   "id": "p-036",
+   "kind": "proverb",
+   "text": "Ehtiyat igidin yaraşığıdı.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 150,
+   "themes": [
+    "careful_choice"
+   ],
+   "occasions": [
+    "compare",
+    "long_session"
+   ],
+   "moods": [
+    "hurried",
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Caution becomes the brave.",
+    "ru": "Осторожность — украшение смелого."
+   }
+  },
+  {
+   "id": "p-037",
+   "kind": "proverb",
+   "text": "Bir iş tut ki, aqibəti xeyir olsun.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 83,
+   "themes": [
+    "careful_choice"
+   ],
+   "occasions": [
+    "compare",
+    "long_session"
+   ],
+   "moods": [
+    "hurried",
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Take on work whose outcome will be good.",
+    "ru": "Берись за дело, у которого добрый исход."
+   }
+  },
+  {
+   "id": "p-038",
+   "kind": "proverb",
+   "text": "Yeyəndə çeynə, danışanda fikirləş.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 424,
+   "themes": [
+    "careful_choice"
+   ],
+   "occasions": [
+    "compare",
+    "long_session"
+   ],
+   "moods": [
+    "hurried",
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Chew when you eat, think when you speak.",
+    "ru": "Ешь — жуй, говоришь — думай."
+   }
+  },
+  {
+   "id": "p-039",
+   "kind": "proverb",
+   "text": "Min eşit, bir söylə.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 316,
+   "themes": [
+    "careful_choice"
+   ],
+   "occasions": [
+    "compare",
+    "long_session"
+   ],
+   "moods": [
+    "hurried",
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Hear a thousand, say one.",
+    "ru": "Тысячу выслушай, одно скажи."
+   }
+  },
+  {
+   "id": "p-040",
+   "kind": "proverb",
+   "text": "Yüz eşitməkdən bir görmək yaxşıdı.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 432,
+   "themes": [
+    "careful_choice"
+   ],
+   "occasions": [
+    "compare",
+    "long_session"
+   ],
+   "moods": [
+    "hurried",
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Better to see once than to hear a hundred times.",
+    "ru": "Лучше один раз увидеть, чем сто раз услышать."
+   }
+  },
+  {
+   "id": "p-041",
+   "kind": "proverb",
+   "text": "Az danış, yaxşı danış.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 61,
+   "themes": [
+    "careful_choice"
+   ],
+   "occasions": [
+    "compare",
+    "long_session"
+   ],
+   "moods": [
+    "hurried",
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Speak little, speak well.",
+    "ru": "Говори мало, но хорошо."
+   }
+  },
+  {
+   "id": "p-042",
+   "kind": "proverb",
+   "text": "Adamı dindir, sonra qiymətini ver.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 24,
+   "themes": [
+    "careful_choice"
+   ],
+   "occasions": [
+    "compare",
+    "long_session"
+   ],
+   "moods": [
+    "hurried",
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Talk with a person first, then judge their worth.",
+    "ru": "Сначала поговори с человеком, потом оценивай."
+   }
+  },
+  {
+   "id": "p-043",
+   "kind": "proverb",
+   "text": "Qulaq iki, dil birdi, bir söylə, iki eşit.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 300,
+   "themes": [
+    "careful_choice"
+   ],
+   "occasions": [
+    "compare",
+    "long_session"
+   ],
+   "moods": [
+    "hurried",
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Two ears, one tongue: say once, listen twice.",
+    "ru": "Ушей два, язык один: скажи раз, выслушай дважды."
+   }
+  },
+  {
+   "id": "p-044",
+   "kind": "proverb",
+   "text": "Ağlınla gör, qəlbinlə eşit.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 31,
+   "themes": [
+    "careful_choice"
+   ],
+   "occasions": [
+    "compare",
+    "long_session"
+   ],
+   "moods": [
+    "hurried",
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "See with your mind, listen with your heart.",
+    "ru": "Смотри умом, слушай сердцем."
+   }
+  },
+  {
+   "id": "p-045",
+   "kind": "proverb",
+   "text": "Məsləhətsiz görülən işdən xeyir olmaz.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 315,
+   "themes": [
+    "careful_choice"
+   ],
+   "occasions": [
+    "compare",
+    "long_session"
+   ],
+   "moods": [
+    "hurried",
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "No good comes of work done without advice.",
+    "ru": "Без совета дело добра не принесёт."
+   }
+  },
+  {
+   "id": "p-046",
+   "kind": "proverb",
+   "text": "Həddindən ötən ziyan çəkər.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 207,
+   "themes": [
+    "careful_choice"
+   ],
+   "occasions": [
+    "compare",
+    "long_session"
+   ],
+   "moods": [
+    "hurried",
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Who goes beyond measure suffers a loss.",
+    "ru": "Кто переходит меру, терпит убыток."
+   }
+  },
+  {
+   "id": "p-047",
+   "kind": "proverb",
+   "text": "Kənardan baxan yaxşı görər.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 253,
+   "themes": [
+    "careful_choice"
+   ],
+   "occasions": [
+    "compare",
+    "long_session"
+   ],
+   "moods": [
+    "hurried",
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Someone looking from outside sees better.",
+    "ru": "Со стороны виднее."
+   }
+  },
+  {
+   "id": "p-048",
+   "kind": "proverb",
+   "text": "Yoldaşın sözünə inan, özünkündə dayan.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 428,
+   "themes": [
+    "careful_choice"
+   ],
+   "occasions": [
+    "compare",
+    "long_session"
+   ],
+   "moods": [
+    "hurried",
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Trust your companion's word, but stand by your own.",
+    "ru": "Верь слову спутника, но стой на своём."
+   }
+  },
+  {
+   "id": "p-049",
+   "kind": "proverb",
+   "text": "Ziyanlığın yarısından dönmək hələ qazancdı.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 436,
+   "themes": [
+    "careful_choice"
+   ],
+   "occasions": [
+    "compare",
+    "long_session"
+   ],
+   "moods": [
+    "hurried",
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Turning back halfway through a loss is still a gain.",
+    "ru": "Вернуться с полпути к убытку — уже выгода."
+   }
+  },
+  {
+   "id": "p-050",
+   "kind": "proverb",
+   "text": "Dilini saxlayan salamat olur.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 134,
+   "themes": [
+    "careful_choice"
+   ],
+   "occasions": [
+    "compare",
+    "long_session"
+   ],
+   "moods": [
+    "hurried",
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Who holds their tongue stays safe.",
+    "ru": "Кто держит язык за зубами, остаётся невредим."
+   }
+  },
+  {
+   "id": "p-051",
+   "kind": "proverb",
+   "text": "Gücün çatan işdən yapış.",
+   "author": null,
+   "source": "sitatlar ve aforizmler.pdf",
+   "page": 500,
+   "themes": [
+    "careful_choice"
+   ],
+   "occasions": [
+    "compare",
+    "long_session"
+   ],
+   "moods": [
+    "hurried",
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Take on work that is within your strength.",
+    "ru": "Берись за дело по силам."
+   }
+  },
+  {
+   "id": "p-052",
+   "kind": "proverb",
+   "text": "Məqsədsiz iş tutma.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 313,
+   "themes": [
+    "careful_choice"
+   ],
+   "occasions": [
+    "compare",
+    "long_session"
+   ],
+   "moods": [
+    "hurried",
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Do not take on work without a purpose.",
+    "ru": "Не берись за дело без цели."
+   }
+  },
+  {
+   "id": "p-053",
+   "kind": "proverb",
+   "text": "Dərilməmiş güldən dəstə bağlamaq olmaz.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 127,
+   "themes": [
+    "careful_choice"
+   ],
+   "occasions": [
+    "compare",
+    "long_session"
+   ],
+   "moods": [
+    "hurried",
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "You cannot make a bouquet of roses not yet picked.",
+    "ru": "Из несорванных роз букет не соберёшь."
+   }
+  },
+  {
+   "id": "p-054",
+   "kind": "proverb",
+   "text": "Bir gül ilə bahar olmaz.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 83,
+   "themes": [
+    "careful_choice"
+   ],
+   "occasions": [
+    "compare",
+    "long_session"
+   ],
+   "moods": [
+    "hurried",
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "One flower does not make a spring.",
+    "ru": "Один цветок весны не делает."
+   }
+  },
+  {
+   "id": "p-055",
+   "kind": "proverb",
+   "text": "Min gün yaraq, bir gün gərək.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 316,
+   "themes": [
+    "careful_choice"
+   ],
+   "occasions": [
+    "compare",
+    "long_session"
+   ],
+   "moods": [
+    "hurried",
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Prepare for a thousand days for the one day you need it.",
+    "ru": "Тысячу дней готовься ради одного дня, когда понадобится."
+   }
+  },
+  {
+   "id": "p-056",
+   "kind": "proverb",
+   "text": "Zəhmətsiz iş olmaz.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 434,
+   "themes": [
+    "work"
+   ],
+   "occasions": [
+    "long_session",
+    "greet"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "There is no work without effort.",
+    "ru": "Без труда нет дела."
+   }
+  },
+  {
+   "id": "p-057",
+   "kind": "proverb",
+   "text": "Zəhmət çəkməyən rahat görməz.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 434,
+   "themes": [
+    "work"
+   ],
+   "occasions": [
+    "long_session",
+    "greet"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Who does not toil will not know rest.",
+    "ru": "Кто не трудится, тот не знает покоя."
+   }
+  },
+  {
+   "id": "p-058",
+   "kind": "proverb",
+   "text": "Çəkilən zəhmət hədər getməz.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 107,
+   "themes": [
+    "work"
+   ],
+   "occasions": [
+    "long_session",
+    "greet"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Effort is never wasted.",
+    "ru": "Труд не пропадает даром."
+   }
+  },
+  {
+   "id": "p-059",
+   "kind": "proverb",
+   "text": "Zəhmətsiz bal yeməzlər.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 434,
+   "themes": [
+    "work"
+   ],
+   "occasions": [
+    "long_session",
+    "greet"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "No honey without effort.",
+    "ru": "Без труда мёда не поешь."
+   }
+  },
+  {
+   "id": "p-060",
+   "kind": "proverb",
+   "text": "Əmək insanın ziynətidir.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 173,
+   "themes": [
+    "work"
+   ],
+   "occasions": [
+    "long_session",
+    "greet"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Work is a person's adornment.",
+    "ru": "Труд — украшение человека."
+   }
+  },
+  {
+   "id": "p-061",
+   "kind": "proverb",
+   "text": "Əmək insana şöhrət gətirir.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 173,
+   "themes": [
+    "work"
+   ],
+   "occasions": [
+    "long_session",
+    "greet"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Work brings a person renown.",
+    "ru": "Труд приносит человеку славу."
+   }
+  },
+  {
+   "id": "p-062",
+   "kind": "proverb",
+   "text": "İş bilən müşküldə qalmaz.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 237,
+   "themes": [
+    "work"
+   ],
+   "occasions": [
+    "long_session",
+    "greet"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Who knows the job is never stuck.",
+    "ru": "Знающий дело не останется в затруднении."
+   }
+  },
+  {
+   "id": "p-063",
+   "kind": "proverb",
+   "text": "Əmək sərvət mənbəyidir.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 173,
+   "themes": [
+    "work"
+   ],
+   "occasions": [
+    "long_session",
+    "greet"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Work is the source of wealth.",
+    "ru": "Труд — источник богатства."
+   }
+  },
+  {
+   "id": "p-064",
+   "kind": "proverb",
+   "text": "İş düzələndə uğur qənşər gələr.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 237,
+   "themes": [
+    "work"
+   ],
+   "occasions": [
+    "long_session",
+    "greet"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "When the work goes right, success comes to meet you.",
+    "ru": "Когда дело ладится, удача сама идёт навстречу."
+   }
+  },
+  {
+   "id": "p-065",
+   "kind": "proverb",
+   "text": "Qızıl atəşdə, insan zəhmətdə bəlli olar.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 288,
+   "themes": [
+    "work"
+   ],
+   "occasions": [
+    "long_session",
+    "greet"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Gold is tested in fire, a person in work.",
+    "ru": "Золото проверяется огнём, человек — трудом."
+   }
+  },
+  {
+   "id": "p-066",
+   "kind": "proverb",
+   "text": "İnsan səy və qeyrəti ilə tanınar, bəzəyi ilə tanınmaz.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 234,
+   "themes": [
+    "work"
+   ],
+   "occasions": [
+    "long_session",
+    "greet"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A person is known by effort and zeal, not by finery.",
+    "ru": "Человека узнают по усердию, а не по нарядам."
+   }
+  },
+  {
+   "id": "p-067",
+   "kind": "proverb",
+   "text": "Əvvəl zəhmət çəkən sonra rahat olur.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 181,
+   "themes": [
+    "work"
+   ],
+   "occasions": [
+    "long_session",
+    "greet"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Who works first rests later.",
+    "ru": "Кто сначала потрудится, потом отдохнёт."
+   }
+  },
+  {
+   "id": "p-068",
+   "kind": "proverb",
+   "text": "Əmək qızıl bilərzikdir.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 173,
+   "themes": [
+    "work"
+   ],
+   "occasions": [
+    "long_session",
+    "greet"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A trade is a golden bracelet.",
+    "ru": "Ремесло — золотой браслет."
+   }
+  },
+  {
+   "id": "p-069",
+   "kind": "proverb",
+   "text": "Çalışqan hər nəyə əl vursa qızıl olar.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 106,
+   "themes": [
+    "work"
+   ],
+   "occasions": [
+    "long_session",
+    "greet"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Whatever a hard worker touches turns to gold.",
+    "ru": "За что ни возьмётся трудолюбивый, всё становится золотом."
+   }
+  },
+  {
+   "id": "p-070",
+   "kind": "proverb",
+   "text": "Səs-küy ilə iş aşmaz.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 361,
+   "themes": [
+    "work"
+   ],
+   "occasions": [
+    "long_session",
+    "greet"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Noise does not get the job done.",
+    "ru": "Шумом дела не сделаешь."
+   }
+  },
+  {
+   "id": "p-071",
+   "kind": "proverb",
+   "text": "İş insanın cövhəridi.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 237,
+   "themes": [
+    "work"
+   ],
+   "occasions": [
+    "long_session",
+    "greet"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Work is the essence of a person.",
+    "ru": "Дело — суть человека."
+   }
+  },
+  {
+   "id": "p-072",
+   "kind": "proverb",
+   "text": "Zəhmət çəkən bal yeyər.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 434,
+   "themes": [
+    "work"
+   ],
+   "occasions": [
+    "long_session",
+    "greet"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Who works hard eats honey.",
+    "ru": "Кто трудится, тот ест мёд."
+   }
+  },
+  {
+   "id": "q-073",
+   "kind": "quote",
+   "text": "Qabiliyyətli adam işləyir, dahi yaradır.",
+   "author": "R.Şuman",
+   "source": "sitatlar ve aforizmler.pdf",
+   "page": 356,
+   "themes": [
+    "work"
+   ],
+   "occasions": [
+    "long_session",
+    "greet"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A talented person works; a genius creates.",
+    "ru": "Способный работает, гений творит."
+   }
+  },
+  {
+   "id": "p-074",
+   "kind": "proverb",
+   "text": "Aş bişirənə, iş bacarana.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 49,
+   "themes": [
+    "work"
+   ],
+   "occasions": [
+    "long_session",
+    "greet"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Leave the cooking to the cook and the job to the one who can do it.",
+    "ru": "Плов — тому, кто варит, дело — тому, кто умеет."
+   }
+  },
+  {
+   "id": "p-075",
+   "kind": "proverb",
+   "text": "İş işi açar.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 237,
+   "themes": [
+    "work"
+   ],
+   "occasions": [
+    "long_session",
+    "greet"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "One job opens the next.",
+    "ru": "Дело открывает дело."
+   }
+  },
+  {
+   "id": "p-076",
+   "kind": "proverb",
+   "text": "Az işdən çox iş çıxar.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 61,
+   "themes": [
+    "work"
+   ],
+   "occasions": [
+    "long_session",
+    "greet"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Much work grows from a little.",
+    "ru": "Из малого дела выходит большое."
+   }
+  },
+  {
+   "id": "p-077",
+   "kind": "proverb",
+   "text": "İş olan yerdə nöqsan da olar.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 238,
+   "themes": [
+    "work"
+   ],
+   "occasions": [
+    "long_session",
+    "greet"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Where there is work, there are mistakes.",
+    "ru": "Где работа, там и ошибки."
+   }
+  },
+  {
+   "id": "p-078",
+   "kind": "proverb",
+   "text": "Əmək xoşbəxtliyin açarıdır.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 173,
+   "themes": [
+    "work"
+   ],
+   "occasions": [
+    "long_session",
+    "greet"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Work is the key to happiness.",
+    "ru": "Труд — ключ к счастью."
+   }
+  },
+  {
+   "id": "p-079",
+   "kind": "proverb",
+   "text": "Böyük insan işindən tanınar.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 93,
+   "themes": [
+    "work"
+   ],
+   "occasions": [
+    "long_session",
+    "greet"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A great person is known by their work.",
+    "ru": "Великого человека узнают по делам."
+   }
+  },
+  {
+   "id": "q-080",
+   "kind": "quote",
+   "text": "Ən şirin meyvə öz zəhmətimizin meyvəsidir.",
+   "author": "Vovenarq",
+   "source": "sitatlar ve aforizmler.pdf",
+   "page": 507,
+   "themes": [
+    "work"
+   ],
+   "occasions": [
+    "long_session",
+    "greet"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "The sweetest fruit is the fruit of our own work.",
+    "ru": "Самый сладкий плод — плод собственного труда."
+   }
+  },
+  {
+   "id": "p-081",
+   "kind": "proverb",
+   "text": "Zəhməti sevəni hamı sevər.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 434,
+   "themes": [
+    "work"
+   ],
+   "occasions": [
+    "long_session",
+    "greet"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Everybody loves the one who loves work.",
+    "ru": "Того, кто любит труд, любят все."
+   }
+  },
+  {
+   "id": "p-082",
+   "kind": "proverb",
+   "text": "Keçmişin qazancı bu günün rahatlığıdı.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 252,
+   "themes": [
+    "work"
+   ],
+   "occasions": [
+    "long_session",
+    "greet"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Yesterday's earnings are today's comfort.",
+    "ru": "Вчерашний заработок — сегодняшний покой."
+   }
+  },
+  {
+   "id": "p-083",
+   "kind": "proverb",
+   "text": "Əməyə hörmət et ki, hörmətini artırsın.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 173,
+   "themes": [
+    "work"
+   ],
+   "occasions": [
+    "long_session",
+    "greet"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Respect work, and it will raise your standing.",
+    "ru": "Уважай труд — и он прибавит тебе уважения."
+   }
+  },
+  {
+   "id": "p-084",
+   "kind": "proverb",
+   "text": "Söz vermək asandır, yerinə yetirmək çətin.",
+   "author": null,
+   "source": "sitatlar ve aforizmler.pdf",
+   "page": 401,
+   "themes": [
+    "honest_word"
+   ],
+   "occasions": [
+    "thanks",
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "It is easy to promise, hard to keep the promise.",
+    "ru": "Обещать легко, выполнять трудно."
+   }
+  },
+  {
+   "id": "p-085",
+   "kind": "proverb",
+   "text": "Düz söz daşdan da keçər.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 149,
+   "themes": [
+    "honest_word"
+   ],
+   "occasions": [
+    "thanks",
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A true word passes even through stone.",
+    "ru": "Правдивое слово и сквозь камень пройдёт."
+   }
+  },
+  {
+   "id": "p-086",
+   "kind": "proverb",
+   "text": "Doğru dil daş yarar.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 137,
+   "themes": [
+    "honest_word"
+   ],
+   "occasions": [
+    "thanks",
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "An honest tongue splits stone.",
+    "ru": "Честный язык камень раскалывает."
+   }
+  },
+  {
+   "id": "p-087",
+   "kind": "proverb",
+   "text": "Sözün cavabı söz olar.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 367,
+   "themes": [
+    "honest_word"
+   ],
+   "occasions": [
+    "thanks",
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A word is answered with a word.",
+    "ru": "На слово отвечают словом."
+   }
+  },
+  {
+   "id": "p-088",
+   "kind": "proverb",
+   "text": "Sözün yalanı olmaz, yanlışı olar.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 367,
+   "themes": [
+    "honest_word"
+   ],
+   "occasions": [
+    "thanks",
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A word may be mistaken, but must not be a lie.",
+    "ru": "Слово может быть ошибочным, но не лживым."
+   }
+  },
+  {
+   "id": "p-089",
+   "kind": "proverb",
+   "text": "Düz söz poladı kəsər.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 149,
+   "themes": [
+    "honest_word"
+   ],
+   "occasions": [
+    "thanks",
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A true word cuts steel.",
+    "ru": "Правдивое слово режет сталь."
+   }
+  },
+  {
+   "id": "p-090",
+   "kind": "proverb",
+   "text": "Sözün qanadı var.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 367,
+   "themes": [
+    "honest_word"
+   ],
+   "occasions": [
+    "thanks",
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Words have wings.",
+    "ru": "У слова есть крылья."
+   }
+  },
+  {
+   "id": "p-091",
+   "kind": "proverb",
+   "text": "Söz həm məlhəmdi, həm də yara.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 365,
+   "themes": [
+    "honest_word"
+   ],
+   "occasions": [
+    "thanks",
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A word is both a balm and a wound.",
+    "ru": "Слово — и бальзам, и рана."
+   }
+  },
+  {
+   "id": "q-092",
+   "kind": "quote",
+   "text": "Sözü işə çevirmək, işi sözə çevirməkdən qat-qat çətindir.",
+   "author": "M.Qorki",
+   "source": "sitatlar ve aforizmler.pdf",
+   "page": 501,
+   "themes": [
+    "honest_word"
+   ],
+   "occasions": [
+    "thanks",
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Turning words into deeds is far harder than turning deeds into words.",
+    "ru": "Превратить слово в дело куда труднее, чем дело в слово."
+   }
+  },
+  {
+   "id": "p-093",
+   "kind": "proverb",
+   "text": "Söz quşdu, buraxarsan, uçar, gedər.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 365,
+   "themes": [
+    "honest_word"
+   ],
+   "occasions": [
+    "thanks",
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A word is a bird: let it go and it flies away.",
+    "ru": "Слово — птица: выпустишь — улетит."
+   }
+  },
+  {
+   "id": "p-094",
+   "kind": "proverb",
+   "text": "İnsanın bir özü, bir sözü.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 235,
+   "themes": [
+    "honest_word"
+   ],
+   "occasions": [
+    "thanks",
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A person has one self and one word.",
+    "ru": "У человека одно лицо и одно слово."
+   }
+  },
+  {
+   "id": "p-095",
+   "kind": "proverb",
+   "text": "Sözün qısası, hörüyün uzunu.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 367,
+   "themes": [
+    "honest_word"
+   ],
+   "occasions": [
+    "thanks",
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Keep the word short and the braid long: brevity is best.",
+    "ru": "Слово — покороче, косу — подлиннее: краткость лучше всего."
+   }
+  },
+  {
+   "id": "p-096",
+   "kind": "proverb",
+   "text": "Sözü çox desən, qiymətdən düşər.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 367,
+   "themes": [
+    "honest_word"
+   ],
+   "occasions": [
+    "thanks",
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A word said too often loses its value.",
+    "ru": "Слово, сказанное слишком часто, теряет цену."
+   }
+  },
+  {
+   "id": "q-097",
+   "kind": "quote",
+   "text": "İş ilə öyüd verən söz ilə öyüd verəndən yaxşıdır.",
+   "author": "Mövlana",
+   "source": "sitatlar ve aforizmler.pdf",
+   "page": 501,
+   "themes": [
+    "honest_word"
+   ],
+   "occasions": [
+    "thanks",
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Who teaches by deeds is better than who teaches by words.",
+    "ru": "Кто учит делом, лучше того, кто учит словом."
+   }
+  },
+  {
+   "id": "p-098",
+   "kind": "proverb",
+   "text": "Sözü məqamında de.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 367,
+   "themes": [
+    "honest_word"
+   ],
+   "occasions": [
+    "thanks",
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Say the word at the right moment.",
+    "ru": "Говори слово к месту."
+   }
+  },
+  {
+   "id": "p-099",
+   "kind": "proverb",
+   "text": "Dadlı söz dinlənər, dadsız söz əsnədər.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 113,
+   "themes": [
+    "honest_word"
+   ],
+   "occasions": [
+    "thanks",
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A pleasant word is listened to; a dull one makes people yawn.",
+    "ru": "Приятное слово слушают, пресное — нагоняет зевоту."
+   }
+  },
+  {
+   "id": "q-100",
+   "kind": "quote",
+   "text": "Həqiqəti söyləmək yox, başa salmaq çətindir.",
+   "author": "Mövlana",
+   "source": "sitatlar ve aforizmler.pdf",
+   "page": 456,
+   "themes": [
+    "honest_word"
+   ],
+   "occasions": [
+    "thanks",
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "It is not telling the truth that is hard, but making it understood.",
+    "ru": "Трудно не сказать правду, а объяснить её."
+   }
+  },
+  {
+   "id": "p-101",
+   "kind": "proverb",
+   "text": "Sözün ilə işin bir olsun.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 367,
+   "themes": [
+    "honest_word"
+   ],
+   "occasions": [
+    "thanks",
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Let your word and your deed be one.",
+    "ru": "Пусть слово и дело будут едины."
+   }
+  },
+  {
+   "id": "p-102",
+   "kind": "proverb",
+   "text": "Sözün yaxşısı qısa olar, işin yaxşısı – uzun.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 368,
+   "themes": [
+    "honest_word"
+   ],
+   "occasions": [
+    "thanks",
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "The best word is short, the best work lasts long.",
+    "ru": "Лучшее слово — короткое, лучшее дело — долгое."
+   }
+  },
+  {
+   "id": "p-103",
+   "kind": "proverb",
+   "text": "Bacarmadığın bir işi «bacararam!» demə.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 63,
+   "themes": [
+    "honest_word"
+   ],
+   "occasions": [
+    "thanks",
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Do not say \"I can\" about a job you cannot do.",
+    "ru": "Не говори «смогу» о деле, которое тебе не по силам."
+   }
+  },
+  {
+   "id": "p-104",
+   "kind": "proverb",
+   "text": "Doğru söz etiraz götürməz.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 137,
+   "themes": [
+    "honest_word"
+   ],
+   "occasions": [
+    "thanks",
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A true word admits no objection.",
+    "ru": "Правдивое слово возражений не терпит."
+   }
+  },
+  {
+   "id": "p-105",
+   "kind": "proverb",
+   "text": "Elin sözü əvvəl-axır düz olar.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 155,
+   "themes": [
+    "honest_word"
+   ],
+   "occasions": [
+    "thanks",
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "What people say comes true sooner or later.",
+    "ru": "Слово народа рано или поздно сбывается."
+   }
+  },
+  {
+   "id": "p-106",
+   "kind": "proverb",
+   "text": "Söz var iş bitirər, söz var baş itirər.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 366,
+   "themes": [
+    "honest_word"
+   ],
+   "occasions": [
+    "thanks",
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "One word finishes a job, another loses a head.",
+    "ru": "Одно слово дело решит, другое — голову погубит."
+   }
+  },
+  {
+   "id": "p-107",
+   "kind": "proverb",
+   "text": "Dildən acı, dildən şirin şey yoxdu.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 133,
+   "themes": [
+    "honest_word"
+   ],
+   "occasions": [
+    "thanks",
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Nothing is more bitter or sweeter than the tongue.",
+    "ru": "Нет ничего горше и слаще языка."
+   }
+  },
+  {
+   "id": "p-108",
+   "kind": "proverb",
+   "text": "Acı danışan şirin söz eşitməz.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 20,
+   "themes": [
+    "honest_word"
+   ],
+   "occasions": [
+    "thanks",
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Who speaks bitterly hears no sweet words.",
+    "ru": "Кто говорит горько, сладкого слова не услышит."
+   }
+  },
+  {
+   "id": "p-109",
+   "kind": "proverb",
+   "text": "Yaxşı yoldaş uzun yolu qısaldır.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 411,
+   "themes": [
+    "partnership"
+   ],
+   "occasions": [
+    "return",
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A good companion makes a long road short.",
+    "ru": "Хороший спутник сокращает долгий путь."
+   }
+  },
+  {
+   "id": "p-110",
+   "kind": "proverb",
+   "text": "Dost dar gündə tanınar.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 139,
+   "themes": [
+    "partnership"
+   ],
+   "occasions": [
+    "return",
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A friend is known in hard times.",
+    "ru": "Друг познаётся в беде."
+   }
+  },
+  {
+   "id": "p-111",
+   "kind": "proverb",
+   "text": "Birlikdən qüvvət doğar.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 88,
+   "themes": [
+    "partnership"
+   ],
+   "occasions": [
+    "return",
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Strength is born of unity.",
+    "ru": "В единстве — сила."
+   }
+  },
+  {
+   "id": "q-112",
+   "kind": "quote",
+   "text": "Dostluq birgə keçirilən vaxtın səmərəsini artırır.",
+   "author": "Əbu Turxan",
+   "source": "sitatlar ve aforizmler.pdf",
+   "page": 253,
+   "themes": [
+    "partnership"
+   ],
+   "occasions": [
+    "return",
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Friendship makes time spent together more fruitful.",
+    "ru": "Дружба делает совместное время плодотворнее."
+   }
+  },
+  {
+   "id": "p-113",
+   "kind": "proverb",
+   "text": "Dostun dostu da dostdur.",
+   "author": null,
+   "source": "sitatlar ve aforizmler.pdf",
+   "page": 260,
+   "themes": [
+    "partnership"
+   ],
+   "occasions": [
+    "return",
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A friend's friend is a friend too.",
+    "ru": "Друг друга — тоже друг."
+   }
+  },
+  {
+   "id": "p-114",
+   "kind": "proverb",
+   "text": "Dost – dost, müamilə rast.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 139,
+   "themes": [
+    "partnership"
+   ],
+   "occasions": [
+    "return",
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Friends are friends, but dealings must be straight.",
+    "ru": "Дружба дружбой, а дела — по-честному."
+   }
+  },
+  {
+   "id": "p-115",
+   "kind": "proverb",
+   "text": "Dostun dost olsun, hesabın dürüst.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 141,
+   "themes": [
+    "partnership"
+   ],
+   "occasions": [
+    "return",
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Be friends, but keep the accounts straight.",
+    "ru": "Дружи, но счёт держи верным."
+   }
+  },
+  {
+   "id": "p-116",
+   "kind": "proverb",
+   "text": "Doğru dostluq qərəzsiz olur.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 137,
+   "themes": [
+    "partnership"
+   ],
+   "occasions": [
+    "return",
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "True friendship is selfless.",
+    "ru": "Настоящая дружба бескорыстна."
+   }
+  },
+  {
+   "id": "p-117",
+   "kind": "proverb",
+   "text": "Dost dosta arxa olar.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 139,
+   "themes": [
+    "partnership"
+   ],
+   "occasions": [
+    "return",
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Friends are each other's support.",
+    "ru": "Друг другу — опора."
+   }
+  },
+  {
+   "id": "p-118",
+   "kind": "proverb",
+   "text": "Birlik harda, dirilik orda.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 88,
+   "themes": [
+    "partnership"
+   ],
+   "occasions": [
+    "return",
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Where there is unity, there is life.",
+    "ru": "Где единство, там и жизнь."
+   }
+  },
+  {
+   "id": "p-119",
+   "kind": "proverb",
+   "text": "Dostun yoxsa axtar, tapdın – qoru.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 141,
+   "themes": [
+    "partnership"
+   ],
+   "occasions": [
+    "return",
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "If you have no friend, look for one; once you find one, keep them.",
+    "ru": "Нет друга — ищи, а нашёл — береги."
+   }
+  },
+  {
+   "id": "p-120",
+   "kind": "proverb",
+   "text": "Günəş havanı isidər, dostluq qəlbi.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 199,
+   "themes": [
+    "partnership"
+   ],
+   "occasions": [
+    "return",
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "The sun warms the air, friendship warms the heart.",
+    "ru": "Солнце греет воздух, а дружба — сердце."
+   }
+  },
+  {
+   "id": "p-121",
+   "kind": "proverb",
+   "text": "Şirin dil adama dost qazandırar.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 377,
+   "themes": [
+    "partnership"
+   ],
+   "occasions": [
+    "return",
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A kind tongue wins friends.",
+    "ru": "Ласковое слово приобретает друзей."
+   }
+  },
+  {
+   "id": "q-122",
+   "kind": "quote",
+   "text": "Dostluq iki bədəndə yaşayan bir nəfsdir.",
+   "author": "Aristotel",
+   "source": "sitatlar ve aforizmler.pdf",
+   "page": 251,
+   "themes": [
+    "partnership"
+   ],
+   "occasions": [
+    "return",
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Friendship is one soul living in two bodies.",
+    "ru": "Дружба — одна душа, живущая в двух телах."
+   }
+  },
+  {
+   "id": "p-123",
+   "kind": "proverb",
+   "text": "Yaxşı qonşu qardaşdan irəlidi.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 410,
+   "themes": [
+    "partnership"
+   ],
+   "occasions": [
+    "return",
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A good neighbour comes before a brother.",
+    "ru": "Хороший сосед лучше брата."
+   }
+  },
+  {
+   "id": "q-124",
+   "kind": "quote",
+   "text": "Dostluq sevinci ikiqat edir, dərdi isə yarı bölür.",
+   "author": "F.Bekon",
+   "source": "sitatlar ve aforizmler.pdf",
+   "page": 253,
+   "themes": [
+    "partnership"
+   ],
+   "occasions": [
+    "return",
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Friendship doubles joy and halves sorrow.",
+    "ru": "Дружба удваивает радость и делит горе пополам."
+   }
+  },
+  {
+   "id": "p-125",
+   "kind": "proverb",
+   "text": "Qardaş olaq, yarı bölək.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 272,
+   "themes": [
+    "partnership"
+   ],
+   "occasions": [
+    "return",
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Let us be brothers and share it half and half.",
+    "ru": "Будем братьями — поделим пополам."
+   }
+  },
+  {
+   "id": "p-126",
+   "kind": "proverb",
+   "text": "Yaxşı yoldaş gec tapılar.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 411,
+   "themes": [
+    "partnership"
+   ],
+   "occasions": [
+    "return",
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A good companion is hard to find.",
+    "ru": "Хорошего спутника найти непросто."
+   }
+  },
+  {
+   "id": "p-127",
+   "kind": "proverb",
+   "text": "Bir dost min ildə qazanılar.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 81,
+   "themes": [
+    "partnership"
+   ],
+   "occasions": [
+    "return",
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A true friend takes a thousand years to win.",
+    "ru": "Друга обретают за тысячу лет."
+   }
+  },
+  {
+   "id": "p-128",
+   "kind": "proverb",
+   "text": "Könüldən könülə yol var.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 263,
+   "themes": [
+    "partnership"
+   ],
+   "occasions": [
+    "return",
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "There is a road from heart to heart.",
+    "ru": "От сердца к сердцу есть дорога."
+   }
+  },
+  {
+   "id": "p-129",
+   "kind": "proverb",
+   "text": "Alış-veriş misqalla, dostluq – xalvarla.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 37,
+   "themes": [
+    "partnership"
+   ],
+   "occasions": [
+    "return",
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Trade by the gram, friendship by the sackful.",
+    "ru": "Торговля — на граммы, дружба — мешками."
+   }
+  },
+  {
+   "id": "p-130",
+   "kind": "proverb",
+   "text": "İş danışıqdan keçər.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 237,
+   "themes": [
+    "partnership"
+   ],
+   "occasions": [
+    "return",
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Business gets done by talking it through.",
+    "ru": "Дело решается переговорами."
+   }
+  },
+  {
+   "id": "p-131",
+   "kind": "proverb",
+   "text": "Bir verməyincə iki almaq olmaz.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 86,
+   "themes": [
+    "partnership"
+   ],
+   "occasions": [
+    "return",
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "You cannot get two without giving one.",
+    "ru": "Не отдав одного, двух не получишь."
+   }
+  },
+  {
+   "id": "p-132",
+   "kind": "proverb",
+   "text": "İş görənlə iş gördürən yarıdır.",
+   "author": null,
+   "source": "sitatlar ve aforizmler.pdf",
+   "page": 512,
+   "themes": [
+    "partnership"
+   ],
+   "occasions": [
+    "return",
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "The one who does the work and the one who has it done share it equally.",
+    "ru": "Тот, кто делает, и тот, кто поручает, — равные доли."
+   }
+  },
+  {
+   "id": "p-133",
+   "kind": "proverb",
+   "text": "Bir adamla dost olmaq istəyirsənsə, onun dostuna bax.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 79,
+   "themes": [
+    "partnership"
+   ],
+   "occasions": [
+    "return",
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "If you want to befriend someone, look at their friends.",
+    "ru": "Хочешь подружиться с человеком — посмотри на его друзей."
+   }
+  },
+  {
+   "id": "p-134",
+   "kind": "proverb",
+   "text": "Don tapmaq asandı, dost tapmaq çətin.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 138,
+   "themes": [
+    "partnership"
+   ],
+   "occasions": [
+    "return",
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A coat is easy to find, a friend is hard.",
+    "ru": "Одежду найти легко, друга — трудно."
+   }
+  },
+  {
+   "id": "p-135",
+   "kind": "proverb",
+   "text": "Ağıllı dostunu hər zaman xatırlar, ağılsız isə işi düşəndə.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 29,
+   "themes": [
+    "partnership"
+   ],
+   "occasions": [
+    "return",
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "The wise remember a friend always, the foolish only when they need something.",
+    "ru": "Умный помнит друга всегда, глупый — только когда нужна помощь."
+   }
+  },
+  {
+   "id": "q-136",
+   "kind": "quote",
+   "text": "İnamsızlıq başlanan yerdə dostluq qurtarır.",
+   "author": "Seneka",
+   "source": "sitatlar ve aforizmler.pdf",
+   "page": 254,
+   "themes": [
+    "partnership"
+   ],
+   "occasions": [
+    "return",
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Where distrust begins, friendship ends.",
+    "ru": "Где начинается недоверие, там кончается дружба."
+   }
+  },
+  {
+   "id": "q-137",
+   "kind": "quote",
+   "text": "Yanıb işıq saça bilmirsənsə, heç olmazsa işığın qabağını kəsmə.",
+   "author": "L.N.Tolstoy",
+   "source": "sitatlar ve aforizmler.pdf",
+   "page": 65,
+   "themes": [
+    "partnership"
+   ],
+   "occasions": [
+    "return",
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "If you cannot burn and give light, at least do not block it.",
+    "ru": "Если не можешь гореть и светить, хотя бы не заслоняй свет."
+   }
+  },
+  {
+   "id": "p-138",
+   "kind": "proverb",
+   "text": "Dost arası sözsüz olmaz.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 139,
+   "themes": [
+    "partnership"
+   ],
+   "occasions": [
+    "return",
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Even between friends there are disagreements.",
+    "ru": "И между друзьями бывают споры."
+   }
+  },
+  {
+   "id": "p-139",
+   "kind": "proverb",
+   "text": "Hərəkət mənnən, bərəkət sənnən.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 217,
+   "themes": [
+    "partnership"
+   ],
+   "occasions": [
+    "return",
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "The effort is mine, the blessing yours: I will do my part.",
+    "ru": "Старание — от меня, достаток — от тебя: я своё сделаю."
+   }
+  },
+  {
+   "id": "p-140",
+   "kind": "proverb",
+   "text": "Bilik insanın bəzəyidi.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 77,
+   "themes": [
+    "knowledge"
+   ],
+   "occasions": [
+    "ask",
+    "long_session"
+   ],
+   "moods": [
+    "formal",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Knowledge adorns a person.",
+    "ru": "Знание — украшение человека."
+   }
+  },
+  {
+   "id": "q-141",
+   "kind": "quote",
+   "text": "Oxumaq insana bilik, söhbət – hazırcavablıq, yazmaq vərdişi isə dəqiqlik aşılayır.",
+   "author": "F.Bekon",
+   "source": "sitatlar ve aforizmler.pdf",
+   "page": 477,
+   "themes": [
+    "knowledge"
+   ],
+   "occasions": [
+    "ask",
+    "long_session"
+   ],
+   "moods": [
+    "formal",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Reading gives knowledge, conversation quick wit, and writing precision.",
+    "ru": "Чтение даёт знания, беседа — находчивость, а письмо — точность."
+   }
+  },
+  {
+   "id": "p-142",
+   "kind": "proverb",
+   "text": "Ağıl yaşda olmaz, başda olur.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 28,
+   "themes": [
+    "knowledge"
+   ],
+   "occasions": [
+    "ask",
+    "long_session"
+   ],
+   "moods": [
+    "formal",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Wisdom is not in age but in the head.",
+    "ru": "Ум не в годах, а в голове."
+   }
+  },
+  {
+   "id": "p-143",
+   "kind": "proverb",
+   "text": "Elmli adam cürətli olar.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 156,
+   "themes": [
+    "knowledge"
+   ],
+   "occasions": [
+    "ask",
+    "long_session"
+   ],
+   "moods": [
+    "formal",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A knowledgeable person is bold.",
+    "ru": "Знающий человек смел."
+   }
+  },
+  {
+   "id": "q-144",
+   "kind": "quote",
+   "text": "Bilik məqsəd deyil, alətdir.",
+   "author": "L.N. Tolstoy",
+   "source": "sitatlar ve aforizmler.pdf",
+   "page": 472,
+   "themes": [
+    "knowledge"
+   ],
+   "occasions": [
+    "ask",
+    "long_session"
+   ],
+   "moods": [
+    "formal",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Knowledge is not a goal but a tool.",
+    "ru": "Знание — не цель, а инструмент."
+   }
+  },
+  {
+   "id": "p-145",
+   "kind": "proverb",
+   "text": "Elm bir xəzinədi, nə qədər sərf edərsən, o qədər artar.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 156,
+   "themes": [
+    "knowledge"
+   ],
+   "occasions": [
+    "ask",
+    "long_session"
+   ],
+   "moods": [
+    "formal",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Knowledge is a treasure that grows the more you spend it.",
+    "ru": "Знание — сокровище: чем больше тратишь, тем больше его становится."
+   }
+  },
+  {
+   "id": "p-146",
+   "kind": "proverb",
+   "text": "Bilikli adam az danışar.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 77,
+   "themes": [
+    "knowledge"
+   ],
+   "occasions": [
+    "ask",
+    "long_session"
+   ],
+   "moods": [
+    "formal",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A knowledgeable person talks little.",
+    "ru": "Знающий человек говорит мало."
+   }
+  },
+  {
+   "id": "p-147",
+   "kind": "proverb",
+   "text": "Anlayana bir söz bir kitabdır.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 42,
+   "themes": [
+    "knowledge"
+   ],
+   "occasions": [
+    "ask",
+    "long_session"
+   ],
+   "moods": [
+    "formal",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "To the one who understands, one word is a whole book.",
+    "ru": "Понимающему одно слово — целая книга."
+   }
+  },
+  {
+   "id": "p-148",
+   "kind": "proverb",
+   "text": "Öyüdü anlayana verərlər.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 342,
+   "themes": [
+    "knowledge"
+   ],
+   "occasions": [
+    "ask",
+    "long_session"
+   ],
+   "moods": [
+    "formal",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Advice is given to those who can understand it.",
+    "ru": "Совет дают тому, кто способен его понять."
+   }
+  },
+  {
+   "id": "q-149",
+   "kind": "quote",
+   "text": "Elm hər dildə birdir.",
+   "author": "Cavid",
+   "source": "sitatlar ve aforizmler.pdf",
+   "page": 483,
+   "themes": [
+    "knowledge"
+   ],
+   "occasions": [
+    "ask",
+    "long_session"
+   ],
+   "moods": [
+    "formal",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Knowledge is the same in every language.",
+    "ru": "Наука одна на всех языках."
+   }
+  },
+  {
+   "id": "p-150",
+   "kind": "proverb",
+   "text": "Düşünən baş boş qalmaz.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 149,
+   "themes": [
+    "knowledge"
+   ],
+   "occasions": [
+    "ask",
+    "long_session"
+   ],
+   "moods": [
+    "formal",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A thinking head never comes away empty.",
+    "ru": "Думающая голова не останется ни с чем."
+   }
+  },
+  {
+   "id": "q-151",
+   "kind": "quote",
+   "text": "Ağıllı adam öz ağlından, daha ağıllı adam isə başqalarının ağlından yararlanırlar.",
+   "author": "B.Şou",
+   "source": "sitatlar ve aforizmler.pdf",
+   "page": 363,
+   "themes": [
+    "knowledge"
+   ],
+   "occasions": [
+    "ask",
+    "long_session"
+   ],
+   "moods": [
+    "formal",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A clever person uses their own mind; a cleverer one also uses the minds of others.",
+    "ru": "Умный пользуется своим умом, а ещё более умный — и чужим."
+   }
+  },
+  {
+   "id": "q-152",
+   "kind": "quote",
+   "text": "Sual da, cavab da bilikdən doğulur.",
+   "author": "Mövlana",
+   "source": "sitatlar ve aforizmler.pdf",
+   "page": 475,
+   "themes": [
+    "knowledge"
+   ],
+   "occasions": [
+    "ask",
+    "long_session"
+   ],
+   "moods": [
+    "formal",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Both the question and the answer are born of knowledge.",
+    "ru": "И вопрос, и ответ рождаются из знания."
+   }
+  },
+  {
+   "id": "q-153",
+   "kind": "quote",
+   "text": "Bilik alimlərin ümumi sərvətidir.",
+   "author": "İbn Xəldun",
+   "source": "sitatlar ve aforizmler.pdf",
+   "page": 472,
+   "themes": [
+    "knowledge"
+   ],
+   "occasions": [
+    "ask",
+    "long_session"
+   ],
+   "moods": [
+    "formal",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Knowledge is the shared wealth of the learned.",
+    "ru": "Знание — общее богатство учёных."
+   }
+  },
+  {
+   "id": "p-154",
+   "kind": "proverb",
+   "text": "Ev şamdan işıqlanar, baş – bilikdən.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 162,
+   "themes": [
+    "knowledge"
+   ],
+   "occasions": [
+    "ask",
+    "long_session"
+   ],
+   "moods": [
+    "formal",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A house is lit by a candle, a mind by knowledge.",
+    "ru": "Дом освещает свеча, а голову — знание."
+   }
+  },
+  {
+   "id": "p-155",
+   "kind": "proverb",
+   "text": "Elm zəhmət ilə ələ gələr.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 156,
+   "themes": [
+    "knowledge"
+   ],
+   "occasions": [
+    "ask",
+    "long_session"
+   ],
+   "moods": [
+    "formal",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Knowledge is gained through effort.",
+    "ru": "Знание даётся трудом."
+   }
+  },
+  {
+   "id": "p-156",
+   "kind": "proverb",
+   "text": "Bilən bir söz deyər, amma düz deyər.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 77,
+   "themes": [
+    "knowledge"
+   ],
+   "occasions": [
+    "ask",
+    "long_session"
+   ],
+   "moods": [
+    "formal",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Who knows says one word, but says it right.",
+    "ru": "Знающий скажет одно слово, но верное."
+   }
+  },
+  {
+   "id": "p-157",
+   "kind": "proverb",
+   "text": "Yaxşı məsləhət hər şeydən yaxşıdı.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 410,
+   "themes": [
+    "knowledge"
+   ],
+   "occasions": [
+    "ask",
+    "long_session"
+   ],
+   "moods": [
+    "formal",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Good advice is better than anything.",
+    "ru": "Добрый совет дороже всего."
+   }
+  },
+  {
+   "id": "p-158",
+   "kind": "proverb",
+   "text": "At yeriməklə yol alar, insan bilməklə.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 53,
+   "themes": [
+    "knowledge"
+   ],
+   "occasions": [
+    "ask",
+    "long_session"
+   ],
+   "moods": [
+    "formal",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A horse covers the road by walking, a person by knowing.",
+    "ru": "Конь одолевает путь шагом, человек — знанием."
+   }
+  },
+  {
+   "id": "p-159",
+   "kind": "proverb",
+   "text": "Zəmanə adamı öyrədir.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 435,
+   "themes": [
+    "knowledge"
+   ],
+   "occasions": [
+    "ask",
+    "long_session"
+   ],
+   "moods": [
+    "formal",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Time teaches people.",
+    "ru": "Время учит человека."
+   }
+  },
+  {
+   "id": "p-160",
+   "kind": "proverb",
+   "text": "Bilik ağlın aynasıdı.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 77,
+   "themes": [
+    "knowledge"
+   ],
+   "occasions": [
+    "ask",
+    "long_session"
+   ],
+   "moods": [
+    "formal",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Knowledge is the mirror of the mind.",
+    "ru": "Знание — зеркало ума."
+   }
+  },
+  {
+   "id": "p-161",
+   "kind": "proverb",
+   "text": "Biləkli birini yıxar, bilikli minini.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 77,
+   "themes": [
+    "knowledge"
+   ],
+   "occasions": [
+    "ask",
+    "long_session"
+   ],
+   "moods": [
+    "formal",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "The strong defeat one, the knowledgeable a thousand.",
+    "ru": "Сильный одолеет одного, знающий — тысячу."
+   }
+  },
+  {
+   "id": "q-162",
+   "kind": "quote",
+   "text": "Bütün insanların mənşəyi eynidir; onları ancaq bilik fərqləndirir.",
+   "author": "Balasaqunlu Yusif",
+   "source": "sitatlar ve aforizmler.pdf",
+   "page": 468,
+   "themes": [
+    "knowledge"
+   ],
+   "occasions": [
+    "ask",
+    "long_session"
+   ],
+   "moods": [
+    "formal",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "All people have the same origin; only knowledge sets them apart.",
+    "ru": "У всех людей одно происхождение; различает их только знание."
+   }
+  },
+  {
+   "id": "p-163",
+   "kind": "proverb",
+   "text": "Öyrənməyə ar olmaz.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 342,
+   "themes": [
+    "knowledge"
+   ],
+   "occasions": [
+    "ask",
+    "long_session"
+   ],
+   "moods": [
+    "formal",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "There is no shame in learning.",
+    "ru": "Учиться не стыдно."
+   }
+  },
+  {
+   "id": "p-164",
+   "kind": "proverb",
+   "text": "Bilməmək eyib deyil, soruşmamaq eyibdir.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 77,
+   "themes": [
+    "knowledge"
+   ],
+   "occasions": [
+    "ask",
+    "long_session"
+   ],
+   "moods": [
+    "formal",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Not knowing is no shame; not asking is.",
+    "ru": "Не знать не стыдно, стыдно не спросить."
+   }
+  },
+  {
+   "id": "p-165",
+   "kind": "proverb",
+   "text": "Min bilən olsan bir biləndən soruş.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 316,
+   "themes": [
+    "knowledge"
+   ],
+   "occasions": [
+    "ask",
+    "long_session"
+   ],
+   "moods": [
+    "formal",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Even if you know a thousand things, ask someone who knows.",
+    "ru": "Даже если знаешь тысячу вещей, спроси у знающего."
+   }
+  },
+  {
+   "id": "p-166",
+   "kind": "proverb",
+   "text": "Soruşan dağlar aşar, soruşmayan düzdə çaşar.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 364,
+   "themes": [
+    "knowledge"
+   ],
+   "occasions": [
+    "ask",
+    "long_session"
+   ],
+   "moods": [
+    "formal",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Who asks crosses mountains; who does not gets lost on flat ground.",
+    "ru": "Кто спрашивает, перейдёт горы; кто не спрашивает, заблудится на ровном месте."
+   }
+  },
+  {
+   "id": "q-167",
+   "kind": "quote",
+   "text": "Hər hansı bir elmin açarı sual işarəsidir.",
+   "author": "Balzak",
+   "source": "sitatlar ve aforizmler.pdf",
+   "page": 490,
+   "themes": [
+    "knowledge"
+   ],
+   "occasions": [
+    "ask",
+    "long_session"
+   ],
+   "moods": [
+    "formal",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "The key to every science is the question mark.",
+    "ru": "Ключ к любой науке — вопросительный знак."
+   }
+  },
+  {
+   "id": "p-168",
+   "kind": "proverb",
+   "text": "Məsləhətlə atılan daş uzaq gedər.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 315,
+   "themes": [
+    "knowledge"
+   ],
+   "occasions": [
+    "ask",
+    "long_session"
+   ],
+   "moods": [
+    "formal",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A stone thrown on good advice flies far.",
+    "ru": "Камень, брошенный по совету, летит далеко."
+   }
+  },
+  {
+   "id": "p-169",
+   "kind": "proverb",
+   "text": "Məsləhətli aş dadlı olar.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 315,
+   "themes": [
+    "knowledge"
+   ],
+   "occasions": [
+    "ask",
+    "long_session"
+   ],
+   "moods": [
+    "formal",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A dish cooked with advice tastes better.",
+    "ru": "Блюдо, приготовленное с советом, вкуснее."
+   }
+  },
+  {
+   "id": "p-170",
+   "kind": "proverb",
+   "text": "Bacarıq ağlın nişanəsidi.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 63,
+   "themes": [
+    "knowledge"
+   ],
+   "occasions": [
+    "ask",
+    "long_session"
+   ],
+   "moods": [
+    "formal",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Skill is the sign of a mind.",
+    "ru": "Умение — признак ума."
+   }
+  },
+  {
+   "id": "p-171",
+   "kind": "proverb",
+   "text": "Boyuna baxma, bacarığına bax.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 92,
+   "themes": [
+    "knowledge"
+   ],
+   "occasions": [
+    "ask",
+    "long_session"
+   ],
+   "moods": [
+    "formal",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Do not look at the size, look at the skill.",
+    "ru": "Не смотри на рост, смотри на умение."
+   }
+  },
+  {
+   "id": "q-172",
+   "kind": "quote",
+   "text": "Dolaşıq danışmağı hamı, aydın danışmağı isə çox az adam bacarır.",
+   "author": "Qaliley",
+   "source": "sitatlar ve aforizmler.pdf",
+   "page": 390,
+   "themes": [
+    "knowledge"
+   ],
+   "occasions": [
+    "ask",
+    "long_session"
+   ],
+   "moods": [
+    "formal",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Anyone can speak confusingly; very few can speak clearly.",
+    "ru": "Говорить запутанно умеет каждый, а ясно — очень немногие."
+   }
+  },
+  {
+   "id": "p-173",
+   "kind": "proverb",
+   "text": "Elmin kökləri acı, meyvəsi şirindi.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 156,
+   "themes": [
+    "knowledge"
+   ],
+   "occasions": [
+    "ask",
+    "long_session"
+   ],
+   "moods": [
+    "formal",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "The roots of learning are bitter, its fruit is sweet.",
+    "ru": "Корни учения горьки, плоды сладки."
+   },
+   "book_text": "Elmin kökləri ajı, meyvəsi şirindi."
+  },
+  {
+   "id": "p-174",
+   "kind": "proverb",
+   "text": "Kamil insan kəlamından bəlli olar.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 247,
+   "themes": [
+    "knowledge"
+   ],
+   "occasions": [
+    "ask",
+    "long_session"
+   ],
+   "moods": [
+    "formal",
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A wise person shows in their speech.",
+    "ru": "Мудрого человека видно по речи."
+   }
+  },
+  {
+   "id": "p-175",
+   "kind": "proverb",
+   "text": "Vaxt qızıldan qiymətlidi.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 400,
+   "themes": [
+    "value"
+   ],
+   "occasions": [
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Time is more precious than gold.",
+    "ru": "Время дороже золота."
+   }
+  },
+  {
+   "id": "p-176",
+   "kind": "proverb",
+   "text": "Ucuz ətin şorbası olmaz.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 393,
+   "themes": [
+    "value"
+   ],
+   "occasions": [
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Cheap meat makes no soup: the cheap ends up costing more.",
+    "ru": "Из дешёвого мяса бульона не сваришь: скупой платит дважды."
+   }
+  },
+  {
+   "id": "p-177",
+   "kind": "proverb",
+   "text": "Qızılın qiyməti azlığındadır.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 289,
+   "themes": [
+    "value"
+   ],
+   "occasions": [
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Gold is valuable because it is scarce.",
+    "ru": "Ценность золота — в его редкости."
+   }
+  },
+  {
+   "id": "p-178",
+   "kind": "proverb",
+   "text": "Ucuzluq qazanılmış kəsirdir.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 394,
+   "themes": [
+    "value"
+   ],
+   "occasions": [
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A bargain can be a loss you earned.",
+    "ru": "Дешевизна бывает заработанным убытком."
+   }
+  },
+  {
+   "id": "p-179",
+   "kind": "proverb",
+   "text": "Ucuz illətsiz, baha hikmətsiz deyil.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 393,
+   "themes": [
+    "value"
+   ],
+   "occasions": [
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Cheap is never without a flaw, dear never without a reason.",
+    "ru": "Дешёвое не бывает без изъяна, дорогое — без причины."
+   }
+  },
+  {
+   "id": "p-180",
+   "kind": "proverb",
+   "text": "Ucuzdan baha zad olmaz.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 393,
+   "themes": [
+    "value"
+   ],
+   "occasions": [
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Nothing is dearer than the cheap.",
+    "ru": "Нет ничего дороже дешёвого."
+   }
+  },
+  {
+   "id": "p-181",
+   "kind": "proverb",
+   "text": "Qəpik var ki, manatdan bahadı.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 281,
+   "themes": [
+    "value"
+   ],
+   "occasions": [
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Some kopecks are worth more than a manat.",
+    "ru": "Бывает, что копейка дороже маната."
+   }
+  },
+  {
+   "id": "p-182",
+   "kind": "proverb",
+   "text": "Qazanmaq çətin, xərcləmək asan.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 278,
+   "themes": [
+    "value"
+   ],
+   "occasions": [
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Earning is hard, spending is easy.",
+    "ru": "Заработать трудно, потратить легко."
+   }
+  },
+  {
+   "id": "p-183",
+   "kind": "proverb",
+   "text": "Azdan az olar, çoxdan çox.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 63,
+   "themes": [
+    "value"
+   ],
+   "occasions": [
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Little comes of little, much of much.",
+    "ru": "Из малого — мало, из многого — много."
+   }
+  },
+  {
+   "id": "q-184",
+   "kind": "quote",
+   "text": "Pul – yaxşı nökər, pis ağadır.",
+   "author": "F.Bekon",
+   "source": "sitatlar ve aforizmler.pdf",
+   "page": 551,
+   "themes": [
+    "value"
+   ],
+   "occasions": [
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Money is a good servant but a bad master.",
+    "ru": "Деньги — хороший слуга, но плохой хозяин."
+   }
+  },
+  {
+   "id": "p-185",
+   "kind": "proverb",
+   "text": "Yaxşı mal yerdə qalmaz.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 410,
+   "themes": [
+    "value"
+   ],
+   "occasions": [
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Good goods never go unsold.",
+    "ru": "Хороший товар не залежится."
+   }
+  },
+  {
+   "id": "p-186",
+   "kind": "proverb",
+   "text": "Qızılın qiymətini sərraf yaxşı bilər.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 289,
+   "themes": [
+    "value"
+   ],
+   "occasions": [
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A jeweller knows the price of gold best.",
+    "ru": "Цену золота лучше всех знает ювелир."
+   }
+  },
+  {
+   "id": "p-187",
+   "kind": "proverb",
+   "text": "Qiymətli yük yüngül olar.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 290,
+   "themes": [
+    "value"
+   ],
+   "occasions": [
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Valuable cargo is light.",
+    "ru": "Ценный груз — лёгкий."
+   }
+  },
+  {
+   "id": "p-188",
+   "kind": "proverb",
+   "text": "Qızıl pas tutmaz.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 289,
+   "themes": [
+    "value"
+   ],
+   "occasions": [
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Gold does not rust.",
+    "ru": "Золото не ржавеет."
+   }
+  },
+  {
+   "id": "p-189",
+   "kind": "proverb",
+   "text": "Əldən gedən ələ gəlməz.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 170,
+   "themes": [
+    "value"
+   ],
+   "occasions": [
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "What slips through your fingers does not come back.",
+    "ru": "Упущенное не вернёшь."
+   }
+  },
+  {
+   "id": "p-190",
+   "kind": "proverb",
+   "text": "Hər kəsin malı özünə görə qiymətlidi.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 213,
+   "themes": [
+    "value"
+   ],
+   "occasions": [
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Everyone's goods are precious to them.",
+    "ru": "Каждому свой товар дорог."
+   }
+  },
+  {
+   "id": "p-191",
+   "kind": "proverb",
+   "text": "Baxşış var, tümən-tümən, hesab var, qəpik-qəpik.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 65,
+   "themes": [
+    "value"
+   ],
+   "occasions": [
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A gift may be generous, but an account is kept to the kopeck.",
+    "ru": "Подарок — щедро, а счёт — до копейки."
+   }
+  },
+  {
+   "id": "p-192",
+   "kind": "proverb",
+   "text": "Az olsun, nəqd olsun.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 62,
+   "themes": [
+    "value"
+   ],
+   "occasions": [
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Little, but certain.",
+    "ru": "Пусть мало, да наверняка."
+   }
+  },
+  {
+   "id": "p-193",
+   "kind": "proverb",
+   "text": "Fayda, zərər hesab başında məlum olar.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 183,
+   "themes": [
+    "value"
+   ],
+   "occasions": [
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Profit and loss show when you sit down to the accounts.",
+    "ru": "Прибыль и убыток видны, когда садишься за расчёт."
+   }
+  },
+  {
+   "id": "p-194",
+   "kind": "proverb",
+   "text": "Al malın yaxşısını, çəkmə heç qayğısını.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 35,
+   "themes": [
+    "value"
+   ],
+   "occasions": [
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Buy the good kind and you will have no worries.",
+    "ru": "Покупай хорошее — и не будет забот."
+   }
+  },
+  {
+   "id": "p-195",
+   "kind": "proverb",
+   "text": "Vaxtını itirən bəxtini itirər.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 400,
+   "themes": [
+    "value"
+   ],
+   "occasions": [
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Whoever loses time loses luck.",
+    "ru": "Кто теряет время, теряет удачу."
+   }
+  },
+  {
+   "id": "p-196",
+   "kind": "proverb",
+   "text": "Saxla samanı, gəlir zamanı.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 354,
+   "themes": [
+    "value"
+   ],
+   "occasions": [
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Keep the straw: its time will come.",
+    "ru": "Храни солому — придёт её время."
+   }
+  },
+  {
+   "id": "p-197",
+   "kind": "proverb",
+   "text": "Borc almaq başlanan yerdə dostluq pozular.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 89,
+   "themes": [
+    "value"
+   ],
+   "occasions": [
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Where borrowing begins, friendship breaks.",
+    "ru": "Где начинаются долги, там кончается дружба."
+   }
+  },
+  {
+   "id": "p-198",
+   "kind": "proverb",
+   "text": "Bu gün nəqd, sabah nisyə.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 95,
+   "themes": [
+    "value"
+   ],
+   "occasions": [
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Cash today, credit tomorrow.",
+    "ru": "Сегодня за наличные, завтра в долг."
+   }
+  },
+  {
+   "id": "p-199",
+   "kind": "proverb",
+   "text": "Bugünki yumurta sabahkı toyuqdan yaxşıdır.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 96,
+   "themes": [
+    "value"
+   ],
+   "occasions": [
+    "compare"
+   ],
+   "moods": [
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Today's egg is better than tomorrow's hen.",
+    "ru": "Лучше яйцо сегодня, чем курица завтра."
+   }
+  },
+  {
+   "id": "p-200",
+   "kind": "proverb",
+   "text": "Üç gün səhər tezdən qalxan bir gün qazanar.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 398,
+   "themes": [
+    "morning"
+   ],
+   "occasions": [
+    "greet",
+    "bye"
+   ],
+   "moods": [
+    "informal",
+    "formal"
+   ],
+   "time_of_day": [
+    "morning"
+   ],
+   "meaning": {
+    "en": "Rise early for three days and you gain a whole day.",
+    "ru": "Кто три дня встаёт рано, выигрывает целый день."
+   }
+  },
+  {
+   "id": "p-201",
+   "kind": "proverb",
+   "text": "İşə başlamaq işin yarısıdır.",
+   "author": null,
+   "source": "sitatlar ve aforizmler.pdf",
+   "page": 505,
+   "themes": [
+    "morning"
+   ],
+   "occasions": [
+    "greet",
+    "bye"
+   ],
+   "moods": [
+    "informal",
+    "formal"
+   ],
+   "time_of_day": [
+    "morning"
+   ],
+   "meaning": {
+    "en": "Starting is half the work.",
+    "ru": "Хорошее начало — полдела."
+   }
+  },
+  {
+   "id": "p-202",
+   "kind": "proverb",
+   "text": "Sabahın da sabahı var.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 352,
+   "themes": [
+    "morning"
+   ],
+   "occasions": [
+    "greet",
+    "bye"
+   ],
+   "moods": [
+    "informal",
+    "formal"
+   ],
+   "time_of_day": [
+    "evening",
+    "night"
+   ],
+   "meaning": {
+    "en": "Tomorrow has a tomorrow too: not everything has to be done today.",
+    "ru": "У завтра тоже есть завтра: не всё нужно сделать сегодня."
+   }
+  },
+  {
+   "id": "p-203",
+   "kind": "proverb",
+   "text": "Səhərin işini səhər gör.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 358,
+   "themes": [
+    "morning"
+   ],
+   "occasions": [
+    "greet",
+    "bye"
+   ],
+   "moods": [
+    "informal",
+    "formal"
+   ],
+   "time_of_day": [
+    "morning"
+   ],
+   "meaning": {
+    "en": "Do the morning's work in the morning.",
+    "ru": "Утреннюю работу делай утром."
+   }
+  },
+  {
+   "id": "p-204",
+   "kind": "proverb",
+   "text": "Axşam olsa yat, sabah olsa, get.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 34,
+   "themes": [
+    "morning"
+   ],
+   "occasions": [
+    "greet",
+    "bye"
+   ],
+   "moods": [
+    "informal",
+    "formal"
+   ],
+   "time_of_day": [
+    "evening",
+    "night"
+   ],
+   "meaning": {
+    "en": "When evening comes, rest; when morning comes, go.",
+    "ru": "Вечером — отдыхай, утром — в путь."
+   }
+  },
+  {
+   "id": "p-205",
+   "kind": "proverb",
+   "text": "Bir bu gün iki sabahdan yaxşıdı.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 80,
+   "themes": [
+    "morning"
+   ],
+   "occasions": [
+    "greet",
+    "bye"
+   ],
+   "moods": [
+    "informal",
+    "formal"
+   ],
+   "time_of_day": [
+    "morning"
+   ],
+   "meaning": {
+    "en": "One today is better than two tomorrows.",
+    "ru": "Одно «сегодня» лучше двух «завтра»."
+   }
+  },
+  {
+   "id": "p-206",
+   "kind": "proverb",
+   "text": "Gün var keçib gedər, gün var yadda qalar.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 198,
+   "themes": [
+    "morning"
+   ],
+   "occasions": [
+    "greet",
+    "bye"
+   ],
+   "moods": [
+    "informal",
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Some days pass, some are remembered.",
+    "ru": "Есть дни, что проходят, а есть — что запоминаются."
+   }
+  },
+  {
+   "id": "p-207",
+   "kind": "proverb",
+   "text": "İl var bir günə dəyər, gün var bir ilə.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 231,
+   "themes": [
+    "morning"
+   ],
+   "occasions": [
+    "greet",
+    "bye"
+   ],
+   "moods": [
+    "informal",
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Some years are worth a day, some days are worth a year.",
+    "ru": "Бывает год стоит дня, а бывает день стоит года."
+   }
+  },
+  {
+   "id": "q-208",
+   "kind": "quote",
+   "text": "İlk başlanğıc əməldir, işdir.",
+   "author": "Göte",
+   "source": "sitatlar ve aforizmler.pdf",
+   "page": 499,
+   "themes": [
+    "morning"
+   ],
+   "occasions": [
+    "greet",
+    "bye"
+   ],
+   "moods": [
+    "informal",
+    "formal"
+   ],
+   "time_of_day": [
+    "morning"
+   ],
+   "meaning": {
+    "en": "In the beginning is the deed.",
+    "ru": "Вначале было дело."
+   }
+  },
+  {
+   "id": "p-209",
+   "kind": "proverb",
+   "text": "Qaranquş səhər müjdəsi gətirər.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 272,
+   "themes": [
+    "morning"
+   ],
+   "occasions": [
+    "greet",
+    "bye"
+   ],
+   "moods": [
+    "informal",
+    "formal"
+   ],
+   "time_of_day": [
+    "morning"
+   ],
+   "meaning": {
+    "en": "The swallow brings good news of the morning.",
+    "ru": "Ласточка приносит весть об утре."
+   }
+  },
+  {
+   "id": "q-210",
+   "kind": "quote",
+   "text": "Dünən tarixdir, sabah müəmmadır, bu gün isə bir hədiyyədir.",
+   "author": "Eleonora Ruzvelt",
+   "source": "sitatlar ve aforizmler.pdf",
+   "page": 141,
+   "themes": [
+    "morning"
+   ],
+   "occasions": [
+    "greet",
+    "bye"
+   ],
+   "moods": [
+    "informal",
+    "formal"
+   ],
+   "time_of_day": [
+    "morning"
+   ],
+   "meaning": {
+    "en": "Yesterday is history, tomorrow is a mystery, today is a gift.",
+    "ru": "Вчера — история, завтра — загадка, а сегодня — подарок."
+   }
+  },
+  {
+   "id": "p-211",
+   "kind": "proverb",
+   "text": "Xoruz çox olan yerdə səhər tez açılar.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 224,
+   "themes": [
+    "morning"
+   ],
+   "occasions": [
+    "greet",
+    "bye"
+   ],
+   "moods": [
+    "informal",
+    "formal"
+   ],
+   "time_of_day": [
+    "morning"
+   ],
+   "meaning": {
+    "en": "Where there are many roosters, morning comes early.",
+    "ru": "Где много петухов, там рано светает."
+   }
+  },
+  {
+   "id": "p-212",
+   "kind": "proverb",
+   "text": "Bu gündən sabahı gör.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 95,
+   "themes": [
+    "morning"
+   ],
+   "occasions": [
+    "greet",
+    "bye"
+   ],
+   "moods": [
+    "informal",
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Look ahead to tomorrow from today.",
+    "ru": "Из сегодня смотри в завтра."
+   }
+  },
+  {
+   "id": "p-213",
+   "kind": "proverb",
+   "text": "Gün doğuşundan bəllidi.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 198,
+   "themes": [
+    "morning"
+   ],
+   "occasions": [
+    "greet",
+    "bye"
+   ],
+   "moods": [
+    "informal",
+    "formal"
+   ],
+   "time_of_day": [
+    "morning"
+   ],
+   "meaning": {
+    "en": "A day shows itself at sunrise.",
+    "ru": "День виден по рассвету."
+   }
+  },
+  {
+   "id": "p-214",
+   "kind": "proverb",
+   "text": "Axşamın işini sabaha qoyma.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 34,
+   "themes": [
+    "morning"
+   ],
+   "occasions": [
+    "greet",
+    "bye"
+   ],
+   "moods": [
+    "informal",
+    "formal"
+   ],
+   "time_of_day": [
+    "evening",
+    "night"
+   ],
+   "meaning": {
+    "en": "Do not leave the evening's work for the morning.",
+    "ru": "Вечернюю работу на утро не откладывай."
+   }
+  },
+  {
+   "id": "p-215",
+   "kind": "proverb",
+   "text": "Gecə gedər, gündüz gələr.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 186,
+   "themes": [
+    "morning"
+   ],
+   "occasions": [
+    "greet",
+    "bye"
+   ],
+   "moods": [
+    "informal",
+    "formal"
+   ],
+   "time_of_day": [
+    "evening",
+    "night"
+   ],
+   "meaning": {
+    "en": "Night goes, day comes.",
+    "ru": "Ночь уйдёт — придёт день."
+   }
+  },
+  {
+   "id": "p-216",
+   "kind": "proverb",
+   "text": "Bu gün gəlib keçdi, sən sabaha bax.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 94,
+   "themes": [
+    "morning"
+   ],
+   "occasions": [
+    "greet",
+    "bye"
+   ],
+   "moods": [
+    "informal",
+    "formal"
+   ],
+   "time_of_day": [
+    "evening",
+    "night"
+   ],
+   "meaning": {
+    "en": "Today has come and gone; look to tomorrow.",
+    "ru": "Сегодня пришло и прошло — смотри в завтра."
+   }
+  },
+  {
+   "id": "p-217",
+   "kind": "proverb",
+   "text": "Bu günün işini sabaha qoyma.",
+   "author": null,
+   "source": "sitatlar ve aforizmler.pdf",
+   "page": 144,
+   "themes": [
+    "morning"
+   ],
+   "occasions": [
+    "greet",
+    "bye"
+   ],
+   "moods": [
+    "informal",
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Do not put off today's work until tomorrow.",
+    "ru": "Не откладывай на завтра то, что можно сделать сегодня."
+   }
+  },
+  {
+   "id": "p-218",
+   "kind": "proverb",
+   "text": "Xoruzsuz da sabah açılar.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 225,
+   "themes": [
+    "morning"
+   ],
+   "occasions": [
+    "greet",
+    "bye"
+   ],
+   "moods": [
+    "informal",
+    "formal"
+   ],
+   "time_of_day": [
+    "morning"
+   ],
+   "meaning": {
+    "en": "Morning comes even without a rooster.",
+    "ru": "И без петуха рассветёт."
+   }
+  },
+  {
+   "id": "p-219",
+   "kind": "proverb",
+   "text": "İl baharından bilinər.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 231,
+   "themes": [
+    "morning"
+   ],
+   "occasions": [
+    "greet",
+    "bye"
+   ],
+   "moods": [
+    "informal",
+    "formal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A year is known by its spring.",
+    "ru": "Год узнают по весне."
+   }
+  },
+  {
+   "id": "p-220",
+   "kind": "proverb",
+   "text": "Yaxşılıq elə, minnət qoyma.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 412,
+   "themes": [
+    "gratitude"
+   ],
+   "occasions": [
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Do good and do not hold it over anyone.",
+    "ru": "Делай добро и не попрекай им."
+   }
+  },
+  {
+   "id": "p-221",
+   "kind": "proverb",
+   "text": "Yaxşılıq yerdə qalmaz.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 412,
+   "themes": [
+    "gratitude"
+   ],
+   "occasions": [
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Kindness never goes unrewarded.",
+    "ru": "Добро не пропадает."
+   }
+  },
+  {
+   "id": "p-222",
+   "kind": "proverb",
+   "text": "El yaxşılığın unutma.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 154,
+   "themes": [
+    "gratitude"
+   ],
+   "occasions": [
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Do not forget the kindness of others.",
+    "ru": "Не забывай добра людей."
+   }
+  },
+  {
+   "id": "p-223",
+   "kind": "proverb",
+   "text": "Şirin de, şirin eşit.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 377,
+   "themes": [
+    "gratitude"
+   ],
+   "occasions": [
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Speak kindly and you will hear kind words.",
+    "ru": "Говори ласково — и услышишь ласковое."
+   }
+  },
+  {
+   "id": "p-224",
+   "kind": "proverb",
+   "text": "Yaxşılıq iki başdan olar.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 412,
+   "themes": [
+    "gratitude"
+   ],
+   "occasions": [
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Kindness goes both ways.",
+    "ru": "Добро бывает с обеих сторон."
+   }
+  },
+  {
+   "id": "p-225",
+   "kind": "proverb",
+   "text": "Xoşrəftar ol, xoş gün görəsən.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 225,
+   "themes": [
+    "gratitude"
+   ],
+   "occasions": [
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Be kind in manner and you will see good days.",
+    "ru": "Будь приветлив — и увидишь добрые дни."
+   }
+  },
+  {
+   "id": "q-226",
+   "kind": "quote",
+   "text": "Xeyirxahlıq fəaliyyətdə olan gözəllikdir.",
+   "author": "Russo",
+   "source": "sitatlar ve aforizmler.pdf",
+   "page": 191,
+   "themes": [
+    "gratitude"
+   ],
+   "occasions": [
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Kindness is beauty in action.",
+    "ru": "Доброта — это красота в действии."
+   }
+  },
+  {
+   "id": "q-227",
+   "kind": "quote",
+   "text": "Yaşamaq gərçi xoş əməl, Yaşatmaq daha gözəl.",
+   "author": "Cavid",
+   "source": "sitatlar ve aforizmler.pdf",
+   "page": 149,
+   "themes": [
+    "gratitude"
+   ],
+   "occasions": [
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "To live is a fine thing, but to help others live is finer.",
+    "ru": "Жить — доброе дело, но помогать жить другим — ещё прекраснее."
+   }
+  },
+  {
+   "id": "p-228",
+   "kind": "proverb",
+   "text": "Yaxşılıq ayaq açıb gəzəndi.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 411,
+   "themes": [
+    "gratitude"
+   ],
+   "occasions": [
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Kindness walks on its own feet and comes back.",
+    "ru": "Добро ходит на своих ногах и возвращается."
+   }
+  },
+  {
+   "id": "p-229",
+   "kind": "proverb",
+   "text": "Ən xoşbəxt dəqiqələr, yaxşılıq etdiyin dəqiqələrdir.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 174,
+   "themes": [
+    "gratitude"
+   ],
+   "occasions": [
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "The happiest minutes are the ones in which you do good.",
+    "ru": "Самые счастливые минуты — те, когда делаешь добро."
+   }
+  },
+  {
+   "id": "p-230",
+   "kind": "proverb",
+   "text": "Yaxşı hörmət dövlətdən yaxşıdır.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 410,
+   "themes": [
+    "gratitude"
+   ],
+   "occasions": [
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Respect is worth more than wealth.",
+    "ru": "Уважение лучше богатства."
+   }
+  },
+  {
+   "id": "p-231",
+   "kind": "proverb",
+   "text": "Görülmüş işdən gül iyi gəlir.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 193,
+   "themes": [
+    "gratitude"
+   ],
+   "occasions": [
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A job well done smells of roses.",
+    "ru": "Сделанное дело пахнет розами."
+   }
+  },
+  {
+   "id": "p-232",
+   "kind": "proverb",
+   "text": "Altın alma, alqış al.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 40,
+   "themes": [
+    "gratitude"
+   ],
+   "occasions": [
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Do not take gold, take thanks.",
+    "ru": "Не золото бери, а благодарность."
+   }
+  },
+  {
+   "id": "p-233",
+   "kind": "proverb",
+   "text": "Yaxşılıq qapı açar, məhəbbət bu qapıdan içəri girər.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 412,
+   "themes": [
+    "gratitude"
+   ],
+   "occasions": [
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Kindness opens a door, and goodwill walks in through it.",
+    "ru": "Доброта открывает дверь, и через неё входит любовь."
+   }
+  },
+  {
+   "id": "p-234",
+   "kind": "proverb",
+   "text": "Hamıya hörmət elə, hörmətin olar.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 204,
+   "themes": [
+    "gratitude"
+   ],
+   "occasions": [
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Respect everyone and you will be respected.",
+    "ru": "Уважай всех — и тебя будут уважать."
+   }
+  },
+  {
+   "id": "p-235",
+   "kind": "proverb",
+   "text": "Xoş söz ürəyə qapıdı.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 225,
+   "themes": [
+    "gratitude"
+   ],
+   "occasions": [
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A kind word is a door to the heart.",
+    "ru": "Доброе слово — дверь к сердцу."
+   }
+  },
+  {
+   "id": "p-236",
+   "kind": "proverb",
+   "text": "Sözün yaxşısı baldan dadlıdı.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 368,
+   "themes": [
+    "gratitude"
+   ],
+   "occasions": [
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A good word is sweeter than honey.",
+    "ru": "Доброе слово слаще мёда."
+   }
+  },
+  {
+   "id": "q-237",
+   "kind": "quote",
+   "text": "Nəzakətlilik qədər ucuz başa gəlib yüksək dəyərləndirilən heç bir şey yoxdur.",
+   "author": "Servantes",
+   "source": "sitatlar ve aforizmler.pdf",
+   "page": 283,
+   "themes": [
+    "gratitude"
+   ],
+   "occasions": [
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Nothing costs so little and is valued so highly as courtesy.",
+    "ru": "Ничто не обходится так дёшево и не ценится так дорого, как вежливость."
+   }
+  },
+  {
+   "id": "p-238",
+   "kind": "proverb",
+   "text": "Yaxşı şeyə gül ki, başına gəlsin.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 411,
+   "themes": [
+    "gratitude"
+   ],
+   "occasions": [
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Smile at good things, and they will come your way.",
+    "ru": "Улыбайся хорошему — и оно придёт к тебе."
+   }
+  },
+  {
+   "id": "p-239",
+   "kind": "proverb",
+   "text": "Yaxşılıq edən yaxşılıq görər.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 411,
+   "themes": [
+    "gratitude"
+   ],
+   "occasions": [
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Who does good, receives good.",
+    "ru": "Кто делает добро, тот добро и увидит."
+   }
+  },
+  {
+   "id": "p-240",
+   "kind": "proverb",
+   "text": "Hər kəsin hörməti öz əlindədi.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 213,
+   "themes": [
+    "gratitude"
+   ],
+   "occasions": [
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Everyone's respect is in their own hands.",
+    "ru": "Уважение каждого — в его собственных руках."
+   }
+  },
+  {
+   "id": "p-241",
+   "kind": "proverb",
+   "text": "Səhvini göstərənlərə hörmət et.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 358,
+   "themes": [
+    "gratitude"
+   ],
+   "occasions": [
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Respect those who point out your mistakes.",
+    "ru": "Уважай тех, кто указывает тебе на ошибки."
+   }
+  },
+  {
+   "id": "p-242",
+   "kind": "proverb",
+   "text": "Kiçiklərə hörmət elə, böyüklərdən hörmət qazan.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 254,
+   "themes": [
+    "gratitude"
+   ],
+   "occasions": [
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Respect the young and earn the respect of the old.",
+    "ru": "Уважай младших — и заслужишь уважение старших."
+   }
+  },
+  {
+   "id": "p-243",
+   "kind": "proverb",
+   "text": "Yaxşılıq yaxşılıq gətirər, yamanlıq nəyə gərəkdi?",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 412,
+   "themes": [
+    "gratitude"
+   ],
+   "occasions": [
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Kindness brings kindness; what is the use of malice?",
+    "ru": "Добро приносит добро — к чему же зло?"
+   }
+  },
+  {
+   "id": "p-244",
+   "kind": "proverb",
+   "text": "Yaxşılıq yolunu göstərən adam yaxşılıq edən adama bərabərdi.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 412,
+   "themes": [
+    "gratitude"
+   ],
+   "occasions": [
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Who shows the way to a good deed is equal to the one who does it.",
+    "ru": "Кто указал путь к добру, равен тому, кто его сделал."
+   },
+   "book_text": "Yaxşılıq yolunu göstərən adam yaxşılıq edən adama bəra- bərdi."
+  },
+  {
+   "id": "p-245",
+   "kind": "proverb",
+   "text": "Bir gün duz yediyin yerə qırx gün salam ver.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 83,
+   "themes": [
+    "gratitude"
+   ],
+   "occasions": [
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Where you shared bread one day, show respect for forty days.",
+    "ru": "Где один день ел хлеб-соль, сорок дней кланяйся."
+   }
+  },
+  {
+   "id": "p-246",
+   "kind": "proverb",
+   "text": "Verən əl ac qalmaz.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 403,
+   "themes": [
+    "gratitude"
+   ],
+   "occasions": [
+    "thanks",
+    "bye"
+   ],
+   "moods": [
+    "thankful"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A giving hand never goes hungry.",
+    "ru": "Дающая рука не останется голодной."
+   }
+  },
+  {
+   "id": "p-247",
+   "kind": "proverb",
+   "text": "Qonaq bərəkət gətirər.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 294,
+   "themes": [
+    "reunion"
+   ],
+   "occasions": [
+    "return",
+    "greet"
+   ],
+   "moods": [
+    "informal",
+    "thankful"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A guest brings abundance.",
+    "ru": "Гость приносит благодать."
+   }
+  },
+  {
+   "id": "p-248",
+   "kind": "proverb",
+   "text": "Dost gəlişi bayram olar.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 139,
+   "themes": [
+    "reunion"
+   ],
+   "occasions": [
+    "return",
+    "greet"
+   ],
+   "moods": [
+    "informal",
+    "thankful"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A friend's visit is a holiday.",
+    "ru": "Приход друга — праздник."
+   }
+  },
+  {
+   "id": "p-249",
+   "kind": "proverb",
+   "text": "Qonaqlıq yaxşı şeydi, bir gün bizdə, bir gün sizdə.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 295,
+   "themes": [
+    "reunion"
+   ],
+   "occasions": [
+    "return",
+    "greet"
+   ],
+   "moods": [
+    "informal",
+    "thankful"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Hospitality is a good thing: one day at ours, one day at yours.",
+    "ru": "Гостеприимство — дело хорошее: день у нас, день у вас."
+   }
+  },
+  {
+   "id": "p-250",
+   "kind": "proverb",
+   "text": "Xoş günün sorağı uzaqlardan gələr.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 225,
+   "themes": [
+    "reunion"
+   ],
+   "occasions": [
+    "return",
+    "greet"
+   ],
+   "moods": [
+    "informal",
+    "thankful"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "News of good days comes from afar.",
+    "ru": "Весть о добрых днях приходит издалека."
+   }
+  },
+  {
+   "id": "p-251",
+   "kind": "proverb",
+   "text": "Qonaq evin gülüdü.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 294,
+   "themes": [
+    "reunion"
+   ],
+   "occasions": [
+    "return",
+    "greet"
+   ],
+   "moods": [
+    "informal",
+    "thankful"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A guest is the flower of the house.",
+    "ru": "Гость — цветок дома."
+   }
+  },
+  {
+   "id": "p-252",
+   "kind": "proverb",
+   "text": "Evin yaraşığı uşaqdır, süfrənin yaraşığı qonaq.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 163,
+   "themes": [
+    "reunion"
+   ],
+   "occasions": [
+    "return",
+    "greet"
+   ],
+   "moods": [
+    "informal",
+    "thankful"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Children grace a home, guests grace a table.",
+    "ru": "Дом украшают дети, а стол — гости."
+   }
+  },
+  {
+   "id": "p-253",
+   "kind": "proverb",
+   "text": "Gedən gələr, soruşan qalar.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 186,
+   "themes": [
+    "reunion"
+   ],
+   "occasions": [
+    "return",
+    "greet"
+   ],
+   "moods": [
+    "informal",
+    "thankful"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Those who leave come back, and those who asked after them remain.",
+    "ru": "Ушедший вернётся, а тот, кто о нём спрашивал, дождётся."
+   }
+  },
+  {
+   "id": "p-254",
+   "kind": "proverb",
+   "text": "Gəl deməsi yaxşıdı, get deməsi pis.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 187,
+   "themes": [
+    "reunion"
+   ],
+   "occasions": [
+    "return",
+    "greet"
+   ],
+   "moods": [
+    "informal",
+    "thankful"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "\"Come\" is nice to say, \"go\" is not.",
+    "ru": "«Приходи» говорить приятно, а «уходи» — нет."
+   }
+  },
+  {
+   "id": "p-255",
+   "kind": "proverb",
+   "text": "Gələnə «gəlmə» deməzlər.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 188,
+   "themes": [
+    "reunion"
+   ],
+   "occasions": [
+    "return",
+    "greet"
+   ],
+   "moods": [
+    "informal",
+    "thankful"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Nobody tells a visitor \"do not come\".",
+    "ru": "Пришедшему не говорят «не приходи»."
+   }
+  },
+  {
+   "id": "p-256",
+   "kind": "proverb",
+   "text": "Uzaq yerin qonağı şirin olar.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 397,
+   "themes": [
+    "reunion"
+   ],
+   "occasions": [
+    "return",
+    "greet"
+   ],
+   "moods": [
+    "informal",
+    "thankful"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A guest from afar is the dearest.",
+    "ru": "Гость издалека — самый дорогой."
+   }
+  },
+  {
+   "id": "p-257",
+   "kind": "proverb",
+   "text": "Hər gedişin bir gəlişi var.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 211,
+   "themes": [
+    "reunion"
+   ],
+   "occasions": [
+    "return",
+    "greet"
+   ],
+   "moods": [
+    "informal",
+    "thankful"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Every departure has its return.",
+    "ru": "У каждого ухода есть возвращение."
+   }
+  },
+  {
+   "id": "p-258",
+   "kind": "proverb",
+   "text": "Ev sahibi müsafirin xidmətkarıdır.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 162,
+   "themes": [
+    "reunion"
+   ],
+   "occasions": [
+    "return",
+    "greet"
+   ],
+   "moods": [
+    "informal",
+    "thankful"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "The host is at the service of the guest.",
+    "ru": "Хозяин служит гостю."
+   }
+  },
+  {
+   "id": "p-259",
+   "kind": "proverb",
+   "text": "Gələnə «xoş gəldin», gedənə «yaxşı yol» deyərlər.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 188,
+   "themes": [
+    "reunion"
+   ],
+   "occasions": [
+    "return",
+    "greet"
+   ],
+   "moods": [
+    "informal",
+    "thankful"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "To one who arrives we say \"welcome\", to one who leaves \"safe journey\".",
+    "ru": "Пришедшему — «добро пожаловать», уходящему — «доброго пути»."
+   }
+  },
+  {
+   "id": "p-260",
+   "kind": "proverb",
+   "text": "Qonaq sevənin süfrəsi boş qalmaz.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 295,
+   "themes": [
+    "reunion"
+   ],
+   "occasions": [
+    "return",
+    "greet"
+   ],
+   "moods": [
+    "informal",
+    "thankful"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "The table of one who loves guests is never empty.",
+    "ru": "У того, кто любит гостей, стол не пустеет."
+   }
+  },
+  {
+   "id": "p-261",
+   "kind": "proverb",
+   "text": "Qonaqsız ev susuz dəyirman.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 295,
+   "themes": [
+    "reunion"
+   ],
+   "occasions": [
+    "return",
+    "greet"
+   ],
+   "moods": [
+    "informal",
+    "thankful"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A house without guests is a mill without water.",
+    "ru": "Дом без гостей — что мельница без воды."
+   }
+  },
+  {
+   "id": "p-262",
+   "kind": "proverb",
+   "text": "Hamı ilə xoş görüşmək ədavəti yox eylər.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 203,
+   "themes": [
+    "reunion"
+   ],
+   "occasions": [
+    "return",
+    "greet"
+   ],
+   "moods": [
+    "informal",
+    "thankful"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Greeting everyone warmly makes hostility disappear.",
+    "ru": "Приветливость со всеми гасит вражду."
+   }
+  },
+  {
+   "id": "q-263",
+   "kind": "quote",
+   "text": "Xatirə görüşün bir növüdür.",
+   "author": "Cübran",
+   "source": "sitatlar ve aforizmler.pdf",
+   "page": 173,
+   "themes": [
+    "reunion"
+   ],
+   "occasions": [
+    "return",
+    "greet"
+   ],
+   "moods": [
+    "informal",
+    "thankful"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A memory is a kind of meeting.",
+    "ru": "Воспоминание — это тоже встреча."
+   }
+  },
+  {
+   "id": "p-264",
+   "kind": "proverb",
+   "text": "Bir dəfə gəldin, yoldaş, iki dəfə gəldin, qardaş.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 81,
+   "themes": [
+    "reunion"
+   ],
+   "occasions": [
+    "return",
+    "greet"
+   ],
+   "moods": [
+    "informal",
+    "thankful"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Come once and you are a companion; come twice and you are family.",
+    "ru": "Пришёл раз — спутник, пришёл дважды — брат."
+   }
+  },
+  {
+   "id": "p-265",
+   "kind": "proverb",
+   "text": "Yola çıxan yolda qalmaz.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 427,
+   "themes": [
+    "road"
+   ],
+   "occasions": [
+    "bye",
+    "long_session"
+   ],
+   "moods": [
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Whoever sets out will not be left on the road.",
+    "ru": "Кто вышел в путь, на дороге не останется."
+   }
+  },
+  {
+   "id": "p-266",
+   "kind": "proverb",
+   "text": "Yol ilə gedən yorulmaz.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 427,
+   "themes": [
+    "road"
+   ],
+   "occasions": [
+    "bye",
+    "long_session"
+   ],
+   "moods": [
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Who keeps to the road does not tire.",
+    "ru": "Кто идёт по дороге, не устаёт."
+   }
+  },
+  {
+   "id": "p-267",
+   "kind": "proverb",
+   "text": "Yoldan qal, yoldaşdan qalma.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 427,
+   "themes": [
+    "road"
+   ],
+   "occasions": [
+    "bye",
+    "long_session"
+   ],
+   "moods": [
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Fall behind on the road, but never behind your companion.",
+    "ru": "Отстань от дороги, но не от спутника."
+   }
+  },
+  {
+   "id": "p-268",
+   "kind": "proverb",
+   "text": "Düz yol gedən yorulmaz.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 149,
+   "themes": [
+    "road"
+   ],
+   "occasions": [
+    "bye",
+    "long_session"
+   ],
+   "moods": [
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Who walks the straight road does not tire.",
+    "ru": "Кто идёт прямой дорогой, не устаёт."
+   }
+  },
+  {
+   "id": "p-269",
+   "kind": "proverb",
+   "text": "Asta gedən yorulmaz, yüyürən yolda qalar.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 49,
+   "themes": [
+    "road"
+   ],
+   "occasions": [
+    "bye",
+    "long_session"
+   ],
+   "moods": [
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Who walks steadily does not tire; who runs is left on the road.",
+    "ru": "Кто идёт не спеша, не устаёт; кто бежит, остаётся в пути."
+   }
+  },
+  {
+   "id": "p-270",
+   "kind": "proverb",
+   "text": "Düz yolun yolçusu azmaz.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 149,
+   "themes": [
+    "road"
+   ],
+   "occasions": [
+    "bye",
+    "long_session"
+   ],
+   "moods": [
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A traveller on the straight road does not get lost.",
+    "ru": "Путник на прямой дороге не заблудится."
+   }
+  },
+  {
+   "id": "p-271",
+   "kind": "proverb",
+   "text": "Yola bələd olan büdrəməz.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 427,
+   "themes": [
+    "road"
+   ],
+   "occasions": [
+    "bye",
+    "long_session"
+   ],
+   "moods": [
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Who knows the road does not stumble.",
+    "ru": "Кто знает дорогу, тот не споткнётся."
+   }
+  },
+  {
+   "id": "p-272",
+   "kind": "proverb",
+   "text": "Yol yeriməklə alınar.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 427,
+   "themes": [
+    "road"
+   ],
+   "occasions": [
+    "bye",
+    "long_session"
+   ],
+   "moods": [
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A road is covered by walking it.",
+    "ru": "Дорогу осилит идущий."
+   }
+  },
+  {
+   "id": "p-273",
+   "kind": "proverb",
+   "text": "Yoldan çıxmaq eyib deyil, yola gəlməmək eyibdi.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 427,
+   "themes": [
+    "road"
+   ],
+   "occasions": [
+    "bye",
+    "long_session"
+   ],
+   "moods": [
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Going astray is no shame; not coming back to the road is.",
+    "ru": "Сбиться с пути не стыдно, стыдно не вернуться на него."
+   }
+  },
+  {
+   "id": "p-274",
+   "kind": "proverb",
+   "text": "Yoldaşı yolda tanı.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 428,
+   "themes": [
+    "road"
+   ],
+   "occasions": [
+    "bye",
+    "long_session"
+   ],
+   "moods": [
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "You get to know a companion on the road.",
+    "ru": "Спутника узнают в дороге."
+   }
+  },
+  {
+   "id": "p-275",
+   "kind": "proverb",
+   "text": "Daş dəyənə bəllidir, yol – gedənə.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 117,
+   "themes": [
+    "road"
+   ],
+   "occasions": [
+    "bye",
+    "long_session"
+   ],
+   "moods": [
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "The stone is known to the one it hits, the road to the one who walks it.",
+    "ru": "Камень знает тот, в кого он попал, дорогу — тот, кто по ней идёт."
+   }
+  },
+  {
+   "id": "p-276",
+   "kind": "proverb",
+   "text": "Dağ nə qədər uca olsa, üstündən yol aşar.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 114,
+   "themes": [
+    "road"
+   ],
+   "occasions": [
+    "bye",
+    "long_session"
+   ],
+   "moods": [
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "However high the mountain, a road crosses it.",
+    "ru": "Как бы высока ни была гора, через неё проходит дорога."
+   }
+  },
+  {
+   "id": "q-277",
+   "kind": "quote",
+   "text": "Dünya duracaq yer deyil, ey can, səfər eylə!...",
+   "author": "Nəsimi",
+   "source": "sitatlar ve aforizmler.pdf",
+   "page": 131,
+   "themes": [
+    "road"
+   ],
+   "occasions": [
+    "bye",
+    "long_session"
+   ],
+   "moods": [
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "The world is no place to stand still, my dear: travel on!",
+    "ru": "Мир — не место, где стоят на месте, душа моя: отправляйся в путь!"
+   }
+  },
+  {
+   "id": "p-278",
+   "kind": "proverb",
+   "text": "Yolda yoldaş, evdə qardaş.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 427,
+   "themes": [
+    "road"
+   ],
+   "occasions": [
+    "bye",
+    "long_session"
+   ],
+   "moods": [
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A companion on the road, a brother at home.",
+    "ru": "В дороге — спутник, дома — брат."
+   }
+  },
+  {
+   "id": "p-279",
+   "kind": "proverb",
+   "text": "Bələdçiyə yol göstərməzlər.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 74,
+   "themes": [
+    "road"
+   ],
+   "occasions": [
+    "bye",
+    "long_session"
+   ],
+   "moods": [
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Nobody shows the guide the way.",
+    "ru": "Проводнику дорогу не показывают."
+   }
+  },
+  {
+   "id": "p-280",
+   "kind": "proverb",
+   "text": "Ulduz hesabı ilə gəmiçi yol aparır.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 394,
+   "themes": [
+    "road"
+   ],
+   "occasions": [
+    "bye",
+    "long_session"
+   ],
+   "moods": [
+    "informal"
+   ],
+   "time_of_day": [
+    "evening",
+    "night"
+   ],
+   "meaning": {
+    "en": "A sailor steers by the stars.",
+    "ru": "Моряк прокладывает путь по звёздам."
+   }
+  },
+  {
+   "id": "p-281",
+   "kind": "proverb",
+   "text": "Yol həmişə bostan kənarından düşməz.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 427,
+   "themes": [
+    "road"
+   ],
+   "occasions": [
+    "bye",
+    "long_session"
+   ],
+   "moods": [
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "The road does not always run past the melon field.",
+    "ru": "Дорога не всегда идёт мимо бахчи."
+   }
+  },
+  {
+   "id": "p-282",
+   "kind": "proverb",
+   "text": "Araba qırılanda yol göstərən çox olar.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 43,
+   "themes": [
+    "road"
+   ],
+   "occasions": [
+    "bye",
+    "long_session"
+   ],
+   "moods": [
+    "informal"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "When the cart breaks, everyone knows the way.",
+    "ru": "Когда телега сломается, советчиков много."
+   }
+  },
+  {
+   "id": "p-283",
+   "kind": "proverb",
+   "text": "Ümid həyatın sərmayəsidi.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 398,
+   "themes": [
+    "perseverance"
+   ],
+   "occasions": [
+    "frustration",
+    "wait"
+   ],
+   "moods": [
+    "frustrated"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Hope is the capital of life.",
+    "ru": "Надежда — капитал жизни."
+   }
+  },
+  {
+   "id": "q-284",
+   "kind": "quote",
+   "text": "Arzular həyata məna verir.",
+   "author": "A.Frans",
+   "source": "sitatlar ve aforizmler.pdf",
+   "page": 175,
+   "themes": [
+    "perseverance"
+   ],
+   "occasions": [
+    "frustration",
+    "wait"
+   ],
+   "moods": [
+    "frustrated"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Wishes give life its meaning.",
+    "ru": "Мечты придают жизни смысл."
+   }
+  },
+  {
+   "id": "p-285",
+   "kind": "proverb",
+   "text": "Ümid üzülməsə, hər iş çözülər.",
+   "author": null,
+   "source": "sitatlar ve aforizmler.pdf",
+   "page": 510,
+   "themes": [
+    "perseverance"
+   ],
+   "occasions": [
+    "frustration",
+    "wait"
+   ],
+   "moods": [
+    "frustrated"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "If hope is not lost, every knot comes undone.",
+    "ru": "Если не терять надежды, любой узел развяжется."
+   }
+  },
+  {
+   "id": "p-286",
+   "kind": "proverb",
+   "text": "İnsanı yaşadan arzu ilə ümiddir.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 235,
+   "themes": [
+    "perseverance"
+   ],
+   "occasions": [
+    "frustration",
+    "wait"
+   ],
+   "moods": [
+    "frustrated"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Wishes and hope keep a person going.",
+    "ru": "Человека держат мечта и надежда."
+   }
+  },
+  {
+   "id": "p-287",
+   "kind": "proverb",
+   "text": "İgid yüz yaşar, fürsət bir düşər.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 227,
+   "themes": [
+    "perseverance"
+   ],
+   "occasions": [
+    "frustration",
+    "wait"
+   ],
+   "moods": [
+    "frustrated"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A brave person lives a hundred years, but the chance comes once.",
+    "ru": "Смелый живёт сто лет, а удача выпадает раз."
+   }
+  },
+  {
+   "id": "p-288",
+   "kind": "proverb",
+   "text": "Fürsət hər zaman ələ düşməz.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 185,
+   "themes": [
+    "perseverance"
+   ],
+   "occasions": [
+    "frustration",
+    "wait"
+   ],
+   "moods": [
+    "frustrated"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A chance does not come every time.",
+    "ru": "Удобный случай выпадает не всегда."
+   }
+  },
+  {
+   "id": "p-289",
+   "kind": "proverb",
+   "text": "Bir arxa ki su gəldi, ümid var bir də gələ.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 79,
+   "themes": [
+    "perseverance"
+   ],
+   "occasions": [
+    "frustration",
+    "wait"
+   ],
+   "moods": [
+    "frustrated"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "If water came down a channel once, there is hope it will come again.",
+    "ru": "Если в арык однажды пришла вода, есть надежда, что придёт снова."
+   }
+  },
+  {
+   "id": "q-290",
+   "kind": "quote",
+   "text": "Həyat hərəkət deməkdir, su da axmayanda iylənir.",
+   "author": "Aristotel",
+   "source": "sitatlar ve aforizmler.pdf",
+   "page": 148,
+   "themes": [
+    "perseverance"
+   ],
+   "occasions": [
+    "frustration",
+    "wait"
+   ],
+   "moods": [
+    "frustrated"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Life is movement; even water goes stale when it stops flowing.",
+    "ru": "Жизнь — это движение: даже вода портится, когда стоит."
+   }
+  },
+  {
+   "id": "q-291",
+   "kind": "quote",
+   "text": "Hər ümidsiz işdə xeyli ümid var, Qaranlıq gecədən ağ səhər doğar.",
+   "author": "Nizami",
+   "source": "sitatlar ve aforizmler.pdf",
+   "page": 506,
+   "themes": [
+    "perseverance"
+   ],
+   "occasions": [
+    "frustration",
+    "wait"
+   ],
+   "moods": [
+    "frustrated"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Every hopeless matter holds much hope: a white dawn is born of a dark night.",
+    "ru": "В каждом безнадёжном деле много надежды: из тёмной ночи рождается светлое утро."
+   }
+  },
+  {
+   "id": "q-292",
+   "kind": "quote",
+   "text": "Bir bütöv iş yüz yarımçıqdan üstündür.",
+   "author": "Əbu Turxan",
+   "source": "sitatlar ve aforizmler.pdf",
+   "page": 502,
+   "themes": [
+    "perseverance"
+   ],
+   "occasions": [
+    "frustration",
+    "wait"
+   ],
+   "moods": [
+    "frustrated"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "One finished job beats a hundred half-done ones.",
+    "ru": "Одно законченное дело лучше сотни незавершённых."
+   }
+  },
+  {
+   "id": "q-293",
+   "kind": "quote",
+   "text": "Başlama, başladınsa, başa çatdır.",
+   "author": "Əbu Turxan",
+   "source": "sitatlar ve aforizmler.pdf",
+   "page": 504,
+   "themes": [
+    "perseverance"
+   ],
+   "occasions": [
+    "frustration",
+    "wait"
+   ],
+   "moods": [
+    "frustrated"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Do not start; but if you have started, finish.",
+    "ru": "Не начинай, а начал — доведи до конца."
+   }
+  },
+  {
+   "id": "p-294",
+   "kind": "proverb",
+   "text": "Bitməz iş olmaz.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 89,
+   "themes": [
+    "perseverance"
+   ],
+   "occasions": [
+    "frustration",
+    "wait"
+   ],
+   "moods": [
+    "frustrated"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "There is no job that cannot be finished.",
+    "ru": "Нет дела, которое нельзя закончить."
+   }
+  },
+  {
+   "id": "p-295",
+   "kind": "proverb",
+   "text": "Arzu eyib olmaz.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 48,
+   "themes": [
+    "perseverance"
+   ],
+   "occasions": [
+    "frustration",
+    "wait"
+   ],
+   "moods": [
+    "frustrated"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "There is no shame in wishing.",
+    "ru": "Мечтать не стыдно."
+   }
+  },
+  {
+   "id": "q-296",
+   "kind": "quote",
+   "text": "Uğur qazanıb sevinmək üçün öncə bir çox məhrumiyyətlərə dözmək lazımdır.",
+   "author": "Con Milton",
+   "source": "sitatlar ve aforizmler.pdf",
+   "page": 167,
+   "themes": [
+    "perseverance"
+   ],
+   "occasions": [
+    "frustration",
+    "wait"
+   ],
+   "moods": [
+    "frustrated"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "To enjoy success, you first have to endure many hardships.",
+    "ru": "Чтобы радоваться успеху, сначала нужно вынести немало лишений."
+   }
+  },
+  {
+   "id": "p-297",
+   "kind": "proverb",
+   "text": "Zimistan çəkməyən bülbül, baharın qədrini bilməz.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 435,
+   "themes": [
+    "perseverance"
+   ],
+   "occasions": [
+    "frustration",
+    "wait"
+   ],
+   "moods": [
+    "frustrated"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "A nightingale that has not endured winter does not value spring.",
+    "ru": "Соловей, не переживший зимы, не ценит весны."
+   }
+  },
+  {
+   "id": "p-298",
+   "kind": "proverb",
+   "text": "Acını dadmayan şirini bilməz.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 21,
+   "themes": [
+    "perseverance"
+   ],
+   "occasions": [
+    "frustration",
+    "wait"
+   ],
+   "moods": [
+    "frustrated"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Who has not tasted the bitter does not know the sweet.",
+    "ru": "Кто не пробовал горького, не знает сладкого."
+   }
+  },
+  {
+   "id": "p-299",
+   "kind": "proverb",
+   "text": "Hər acının bir şirini var.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 208,
+   "themes": [
+    "perseverance"
+   ],
+   "occasions": [
+    "frustration",
+    "wait"
+   ],
+   "moods": [
+    "frustrated"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "Every bitterness has its sweetness.",
+    "ru": "В каждой горечи есть своя сладость."
+   }
+  },
+  {
+   "id": "p-300",
+   "kind": "proverb",
+   "text": "Mərd dayanar, namərd qaçar.",
+   "author": null,
+   "source": "atalar-sozleri.pdf",
+   "page": 313,
+   "themes": [
+    "perseverance"
+   ],
+   "occasions": [
+    "frustration",
+    "wait"
+   ],
+   "moods": [
+    "frustrated"
+   ],
+   "time_of_day": [
+    "any"
+   ],
+   "meaning": {
+    "en": "The brave stand firm, the faint-hearted run.",
+    "ru": "Смелый стоит, трус бежит."
+   }
+  }
+ ]
+}

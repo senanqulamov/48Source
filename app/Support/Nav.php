@@ -61,6 +61,7 @@ final class Nav
         'market.basket' => 'Products you picked in the marketplace. One order is placed per store.',
         'demos.index' => 'People who asked for a demonstration on the public page.',
         'system.index' => 'Service status, feature switches, currencies and supplier import.',
+        'ask' => 'The built-in helper. Review its answers, see what it could not answer and teach it.',
     ];
 
     /**
@@ -97,7 +98,7 @@ final class Nav
                 ['Overview', [['dashboard', 'Dashboard', 'dash', null]]],
                 ['Sourcing', $sourcing],
                 ['Finance', [...$finance, ['finance.index', 'Tax & accounts', 'sliders', 'system']]],
-                ['Insight', $insight],
+                ['Insight', [...$insight, ['ask', 'Ask 48Source', 'star', null]]],
                 ['Marketplace', [
                     ['market.products', 'Products', 'box', 'marketplace'],
                     ['market.stock', 'Stock control', 'store', 'marketplace'],
