@@ -3,7 +3,6 @@
 namespace App\Livewire\Inventory;
 
 use App\Livewire\Concerns\Page;
-use App\Models\Offer;
 use App\Models\StockLevel;
 use App\Models\Warehouse;
 use App\Services\InventoryService;
@@ -54,10 +53,7 @@ class Index extends Component
         $this->need('marketplace', 'E');
         $w = Warehouse::find($warehouseId);
         if ($w) {
-            $this->attempt(function () use ($stock, $w) {
-                $count = $stock->startCount($this->me(), $w);
-                session()->flash('toast', 'Stock count started for '.$w->name.'.');
-            }, 'Stock count started.');
+            $this->attempt(fn () => $stock->startCount($this->me(), $w), 'Stock count started.');
         }
     }
 
@@ -67,21 +63,21 @@ class Index extends Component
         $fmt = fn ($c) => Money::format((int) $c, 'USD', false);
         $strip = [
             ['l' => 'Inventory value', 'v' => $fmt($o['value']), 's' => 'at average cost'],
-            ['l' => 'SKUs in stock', 'v' => $o['skus'], 's' => 'with quantity on hand'],
+            ['l' => 'Turnover', 'v' => $o['turnover'].'x', 's' => $o['daysCover'].' days of cover'],
             ['l' => 'Below reorder', 'v' => $o['below'], 's' => 'need replenishment', 'c' => $o['below'] ? 'warn' : ''],
-            ['l' => 'Warehouses', 'v' => $o['warehouses'], 's' => 'active'],
+            ['l' => 'Dead stock', 'v' => $fmt($o['dead']), 's' => 'no sale in 180 days', 'c' => $o['dead'] ? 'warn' : ''],
+            ['l' => 'Excess', 'v' => $fmt($o['excess']), 's' => 'above target level'],
         ];
-
-        $drawer = null;
-        if ($this->modal === 'adjust' && $this->sel && $level = StockLevel::with('offer.product:id,name', 'warehouse:id,name')->find($this->sel)) {
-            $drawer = ['level' => $level, 'name' => $level->offer?->product?->name ?? 'Item', 'onHand' => (int) $level->on_hand_milli];
-        }
+        $abc = $inv->abc();
+        $abcTotal = max(1, array_sum(array_column($abc, 'v')));
 
         return view('livewire.inventory.index', [
-            'strip' => $strip, 'fmt' => $fmt, 'drawer' => $drawer,
+            'strip' => $strip, 'fmt' => $fmt, 'abc' => $abc, 'abcTotal' => $abcTotal,
             'worklist' => $this->tab === 'worklist' ? $inv->reorderWorklist() : collect(),
             'warehouses' => $this->tab === 'warehouses' ? $inv->byWarehouse() : collect(),
+            'slow' => $this->tab === 'slow' ? $inv->slowMoving() : collect(),
             'moves' => $this->tab === 'movements' ? $inv->movements() : collect(),
+            'drawer' => $this->modal === 'adjust' && $this->sel && ($level = StockLevel::with('offer.product:id,name', 'warehouse:id,name')->find($this->sel)) ? ['level' => $level, 'name' => $level->offer?->product?->name ?? 'Item', 'onHand' => (int) $level->on_hand_milli] : null,
             'canManage' => $this->me()->allowed('marketplace', 'E'),
         ]);
     }

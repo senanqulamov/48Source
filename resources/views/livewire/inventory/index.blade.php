@@ -1,11 +1,18 @@
 <div>
-    <x-ph title="Inventory management" desc="Stock across every warehouse: what it is worth, what to reorder and what moved." :crumbs="[['Inventory management']]" />
+    <x-ph title="Inventory management" desc="Stock across every warehouse: value, ABC class, turnover, what to reorder and what is not moving." :crumbs="[['Inventory management']]" />
     <x-strip :items="$strip" />
-    <x-tabs :on="$tab" :tabs="['worklist' => 'Reorder worklist', 'warehouses' => 'By warehouse', 'movements' => 'Movements']" />
+    <x-card title="ABC analysis" sub="A items hold most of the value">
+        <div class="stack" style="gap:10px">
+            @foreach (['A' => 'ok', 'B' => 'warn', 'C' => 'info'] as $cls => $tone)
+                <div class="hb"><span class="sm" style="width:90px"><b>{{ $cls }} items</b> · {{ $abc[$cls]['n'] }}</span><div class="prog {{ $tone }}" style="flex:1"><i style="width:{{ max(1, round($abc[$cls]['v'] * 100 / $abcTotal)) }}%"></i></div><span class="mono sm num" style="width:120px">{{ $fmt($abc[$cls]['v']) }} · {{ round($abc[$cls]['v'] * 100 / $abcTotal) }}%</span></div>
+            @endforeach
+        </div>
+    </x-card>
+    <x-tabs :on="$tab" :tabs="['worklist' => 'Reorder worklist', 'slow' => 'Slow-moving', 'warehouses' => 'By warehouse', 'movements' => 'Movements']" />
     @if ($tab === 'worklist')
         <x-card :flush="true">
             @if ($worklist->isEmpty())<div class="card-b"><x-empty icon="check" title="Nothing to reorder" text="Items at or below their reorder point will appear here." /></div>
-            @else<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Item</th><th class="hide-md">Warehouse</th><th class="num">Available</th><th class="num">Reorder at</th><th class="num">Short by</th><th></th></tr></thead><tbody>
+            @else<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Item</th><th class="hide-md">Warehouse</th><th class="num">Available</th><th class="num">Reorder at</th><th class="num">Short by</th><th class="num">Suggest order</th><th></th></tr></thead><tbody>
                 @foreach ($worklist as $w)
                     <tr class="click" wire:click="openLevel({{ $w['level']->id }})" tabindex="0">
                         <td class="tmain"><div class="t1">{{ $w['name'] }}</div></td>
@@ -13,16 +20,26 @@
                         <td class="num mono">{{ \App\Support\Money::qty($w['available']) }}</td>
                         <td class="num mono">{{ \App\Support\Money::qty($w['reorder']) }}</td>
                         <td class="num mono" style="color:var(--bad)">{{ \App\Support\Money::qty($w['shortfall']) }}</td>
+                        <td class="num mono"><b>{{ \App\Support\Money::qty($w['suggest']) }}</b></td>
                         <td class="num">@perm('marketplace', 'E')<span class="btn btn-sm">Adjust</span>@endperm</td>
                     </tr>
+                @endforeach
+            </tbody></table></div>@endif
+        </x-card>
+    @elseif ($tab === 'slow')
+        <x-card :flush="true">
+            @if ($slow->isEmpty())<div class="card-b"><x-empty icon="check" title="Nothing slow-moving" text="Items with stock but no sale in 180 days will appear here." /></div>
+            @else<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Item</th><th class="hide-md">Warehouse</th><th class="num">On hand</th><th class="num">Tied-up value</th><th></th></tr></thead><tbody>
+                @foreach ($slow as $s)
+                    <tr class="click" wire:click="openLevel({{ $s['level']->id }})" tabindex="0"><td class="tmain"><div class="t1">{{ $s['name'] }}</div></td><td class="hide-md">{{ $s['warehouse'] }}</td><td class="num mono">{{ \App\Support\Money::qty($s['onHand']) }}</td><td class="num mono">{{ $fmt($s['value']) }}</td><td class="num">@perm('marketplace', 'E')<span class="btn btn-sm">Adjust</span>@endperm</td></tr>
                 @endforeach
             </tbody></table></div>@endif
         </x-card>
     @elseif ($tab === 'warehouses')
         <x-card :flush="true">
             @if ($warehouses->isEmpty())<div class="card-b faint">No stock recorded yet.</div>
-            @else<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Warehouse</th><th class="num">SKUs</th><th class="num">Value</th><th></th></tr></thead><tbody>
-                @foreach ($warehouses as $w)<tr><td class="tmain"><div class="t1">{{ $w['warehouse'] }}</div></td><td class="num mono">{{ $w['skus'] }}</td><td class="num mono">{{ $fmt($w['value']) }}</td><td></td></tr>@endforeach
+            @else<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Warehouse</th><th class="num">SKUs</th><th class="num">Value</th></tr></thead><tbody>
+                @foreach ($warehouses as $w)<tr><td class="tmain"><div class="t1">{{ $w['warehouse'] }}</div></td><td class="num mono">{{ $w['skus'] }}</td><td class="num mono">{{ $fmt($w['value']) }}</td></tr>@endforeach
             </tbody></table></div>@endif
         </x-card>
     @else

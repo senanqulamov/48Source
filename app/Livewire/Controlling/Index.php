@@ -4,8 +4,9 @@ namespace App\Livewire\Controlling;
 
 use App\Livewire\Concerns\Page;
 use App\Models\CostCenter;
-use App\Models\PurchaseOrderItem;
 use App\Services\BudgetService;
+use App\Services\ControlService;
+use App\Support\Chart;
 use App\Support\Money;
 use App\Support\Sheet;
 use Livewire\Attributes\Layout;
@@ -54,7 +55,7 @@ class Index extends Component
             }
             $budgets->setCentreBudget($this->sel, $cents);
         }, 'Cost centre budget saved.')) {
-            $this->modal = null;
+            // keep the drawer open to see the effect
         }
     }
 
@@ -76,36 +77,40 @@ class Index extends Component
         }
     }
 
-    public function export(BudgetService $budgets)
+    public function export(ControlService $svc)
     {
-        $rows = $budgets->lines($this->year)['centres']->map(fn ($r) => [$r['code'], $r['name'], number_format($r['amount'] / 100, 2, '.', ''), number_format($r['used'] / 100, 2, '.', ''), number_format($r['left'] / 100, 2, '.', ''), $r['pct'].'%'])->all();
+        $rows = $svc->centres($this->year)->map(fn ($r) => [$r['code'], $r['name'], number_format($r['budget'] / 100, 2, '.', ''), number_format($r['open'] / 100, 2, '.', ''), number_format($r['actual'] / 100, 2, '.', ''), number_format($r['available'] / 100, 2, '.', ''), $r['pct'].'%'])->all();
 
-        return Sheet::download("controlling-{$this->year}", ['Code', 'Cost centre', 'Budget', 'Committed', 'Left', 'Used'], $rows, 'xlsx');
+        return Sheet::download("controlling-{$this->year}", ['Code', 'Cost centre', 'Budget', 'Commitment', 'Actual', 'Available', 'Used'], $rows, 'xlsx');
     }
 
-    public function render(BudgetService $budgets)
+    public function render(ControlService $svc)
     {
-        $data = $budgets->lines($this->year);
-        $centres = $data['centres'];
-        $cur = $data['currency'];
+        $centres = $svc->centres($this->year);
+        $cur = $svc->base();
         $fmt = fn ($c) => Money::format((int) $c, $cur, false);
-        $totalBudget = (int) $centres->sum('amount');
-        $totalUsed = (int) $centres->sum('used');
+        $totalBudget = (int) $centres->sum('budget');
+        $totalCommitted = (int) $centres->sum('committed');
+        $totalActual = (int) $centres->sum('actual');
         $strip = [
             ['l' => 'Cost centres', 'v' => CostCenter::where('is_active', true)->count(), 's' => $centres->count().' with a budget'],
-            ['l' => 'Budgeted', 'v' => $fmt($totalBudget), 's' => $this->year],
-            ['l' => 'Committed', 'v' => $fmt($totalUsed), 's' => $totalBudget ? round($totalUsed * 100 / $totalBudget).'% of budget' : 'no budget set', 'c' => $totalUsed > $totalBudget && $totalBudget ? 'bad' : ''],
-            ['l' => 'Over budget', 'v' => $centres->where('pct', '>', 100)->count(), 's' => 'cost centres', 'c' => $centres->where('pct', '>', 100)->count() ? 'bad' : ''],
+            ['l' => 'Budgeted', 'v' => $fmt($totalBudget), 's' => (string) $this->year],
+            ['l' => 'Commitment', 'v' => $fmt((int) $centres->sum('open')), 's' => 'ordered, not yet received'],
+            ['l' => 'Actual', 'v' => $fmt($totalActual), 's' => 'received or invoiced'],
+            ['l' => 'Available', 'v' => $fmt($totalBudget - $totalCommitted), 's' => $totalBudget ? round(($totalBudget - $totalCommitted) * 100 / $totalBudget).'% of budget left' : 'no budget set', 'c' => $totalCommitted > $totalBudget && $totalBudget ? 'bad' : ''],
         ];
 
         $drawer = null;
         if ($this->modal === 'centre' && $this->sel && $c = CostCenter::find($this->sel)) {
-            $orders = PurchaseOrderItem::query()->join('purchase_orders', 'purchase_orders.id', '=', 'purchase_order_items.purchase_order_id')
+            $months = $svc->monthly('cost_center_id', $c->id, $this->year);
+            $orders = \App\Models\PurchaseOrderItem::query()->join('purchase_orders', 'purchase_orders.id', '=', 'purchase_order_items.purchase_order_id')
                 ->whereNotIn('purchase_orders.status', ['draft', 'cancelled'])->whereYear('purchase_orders.created_at', $this->year)
                 ->where('purchase_order_items.cost_center_id', $c->id)
                 ->selectRaw('purchase_orders.number, purchase_orders.id, sum(purchase_order_items.total_cents) as s')
-                ->groupBy('purchase_orders.number', 'purchase_orders.id')->orderByDesc('s')->limit(30)->get();
-            $drawer = ['centre' => $c, 'row' => $centres->firstWhere('id', $c->id), 'orders' => $orders];
+                ->groupBy('purchase_orders.number', 'purchase_orders.id')->orderByDesc('s')->limit(20)->get();
+            $drawer = ['centre' => $c, 'row' => $centres->firstWhere('id', $c->id), 'orders' => $orders,
+                'byCategory' => $svc->byCategory('cost_center_id', $c->id, $this->year)->take(6),
+                'trend' => Chart::area(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], array_map(fn ($x) => intdiv((int) $x, 100), array_values($months)), '')];
         }
 
         return view('livewire.controlling.index', compact('centres', 'strip', 'fmt', 'drawer', 'cur'));

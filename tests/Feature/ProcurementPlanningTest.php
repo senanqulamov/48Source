@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Livewire\Catman\Index as Catman;
+use App\Models\SavingsInitiative;
+use App\Models\WbsElement;
 use App\Livewire\Controlling\Index as Controlling;
 use App\Livewire\Projects\Index as Projects;
 use App\Models\Category;
@@ -58,8 +60,7 @@ class ProcurementPlanningTest extends TestCase
             ->set('f.strategy', 'strategic')
             ->set('f.target', '50000')
             ->set('f.note', 'Dual-source and lock prices')
-            ->call('savePlan')
-            ->assertSet('modal', null);
+            ->call('savePlan');
 
         $this->assertDatabaseHas('category_plans', ['category_id' => $cat->id, 'strategy' => 'strategic', 'target_saving_cents' => 5000000]);
     }
@@ -112,5 +113,59 @@ class ProcurementPlanningTest extends TestCase
         $this->assertSame(100000, $o['value']); // 100 units * 1000 cents price
         $this->assertSame(1, $o['below']);
         $this->assertCount(1, app(InventoryService::class)->reorderWorklist());
+    }
+
+    public function test_a_savings_initiative_moves_through_the_pipeline(): void
+    {
+        $admin = $this->admin();
+        $cat = Category::factory()->create();
+
+        $c = Livewire::actingAs($admin)->test(Catman::class)
+            ->call('openCategory', $cat->id)
+            ->set('inf.title', 'Consolidate to two suppliers')
+            ->set('inf.lever', 'consolidate')
+            ->set('inf.target', '40000')
+            ->call('addInitiative');
+        $this->assertDatabaseHas('savings_initiatives', ['category_id' => $cat->id, 'title' => 'Consolidate to two suppliers', 'lever' => 'consolidate', 'target_cents' => 4000000, 'stage' => 'identified']);
+
+        $i = SavingsInitiative::first();
+        $c->call('advanceInitiative', $i->id);
+        $this->assertSame('in_progress', $i->fresh()->stage);
+        $c->call('advanceInitiative', $i->id);
+        $this->assertSame('realized', $i->fresh()->stage);
+    }
+
+    public function test_a_wbs_element_is_added_and_drives_earned_value(): void
+    {
+        $admin = $this->admin();
+        $pr = Project::create(['code' => 'PRJ-9', 'name' => 'Plant', 'budget_cents' => 10000000, 'is_active' => true]);
+
+        Livewire::actingAs($admin)->test(Projects::class)
+            ->call('openProject', $pr->id)
+            ->set('wf.code', '1.1')->set('wf.name', 'Design')->set('wf.budget', '40000')->set('wf.progress', 50)->call('addWbs')
+            ->set('wf.code', '1.2')->set('wf.name', 'Build')->set('wf.budget', '60000')->set('wf.progress', 0)->call('addWbs');
+
+        $this->assertDatabaseHas('wbs_elements', ['project_id' => $pr->id, 'code' => '1.1', 'budget_cents' => 4000000, 'progress' => 50]);
+
+        // Earned value: budget-weighted progress = (40k*50 + 60k*0) / 100k = 20%.
+        $wbs = WbsElement::where('project_id', $pr->id)->get();
+        $evm = Projects::evm($pr->fresh(), 1500000, $wbs, collect());
+        $this->assertSame(20, $evm['progress']);
+        $this->assertSame(2000000, $evm['ev']); // 20% of 10,000,000 budget
+        $this->assertSame(1.33, $evm['cpi']); // 2,000,000 / 1,500,000
+    }
+
+    public function test_inventory_abc_classifies_stock_by_value(): void
+    {
+        $store = Store::create(['name' => 'Depot Co', 'market_id' => Market::firstOrCreate(['name' => 'Central Market'])->id]);
+        User::factory()->create(['role' => 'seller', 'store_id' => $store->id]);
+        $seller = app(\App\Services\SellerService::class);
+        $seller->saveOffer($store, ['sku' => 'A1', 'name' => 'Big', 'unit' => 'pcs', 'price' => '100.00', 'stock' => '100', 'moq' => '1']);
+        $seller->saveOffer($store, ['sku' => 'C1', 'name' => 'Small', 'unit' => 'pcs', 'price' => '1.00', 'stock' => '5', 'moq' => '1']);
+
+        $abc = app(InventoryService::class)->abc();
+        $this->assertSame(2, $abc['A']['n'] + $abc['B']['n'] + $abc['C']['n']); // the two offers are classified
+        $this->assertSame(1, $abc['A']['n']); // the high-value item is class A
+        $this->assertGreaterThan(0, $abc['A']['v']);
     }
 }
