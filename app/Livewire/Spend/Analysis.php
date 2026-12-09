@@ -3,6 +3,8 @@
 namespace App\Livewire\Spend;
 
 use App\Livewire\Concerns\Page;
+use App\Services\ReportService;
+use App\Services\RequisitionService;
 use App\Services\SpendAnalysisService;
 use App\Support\Chart;
 use App\Support\Money;
@@ -24,6 +26,9 @@ class Analysis extends Component
     #[Url(except: 'category')]
     public string $dim = 'category';
 
+    /** The drill-through drawer: which breakdown row is open. */
+    public string $drill = '';
+
     public function mount(): void
     {
         $this->need('spend');
@@ -35,6 +40,43 @@ class Analysis extends Component
     public function setDim(string $dim): void
     {
         $this->dim = in_array($dim, ['category', 'supplier', 'department', 'month'], true) ? $dim : 'category';
+        $this->drill = '';
+    }
+
+    public function drillTo(string $value): void
+    {
+        $this->drill = $value;
+        $this->modal = 'drill';
+    }
+
+    /** Turn a consolidation opportunity into a draft requisition for a single competitive request. */
+    public function consolidate(SpendAnalysisService $svc, RequisitionService $service)
+    {
+        $this->need('requisitions', 'C');
+        $o = $svc->overview($this->me(), $this->year, 'supplier');
+        $tail = $o['tailSuppliers'];
+        $req = null;
+        $ok = $this->attempt(function () use ($service, $tail, &$req) {
+            if ($tail->isEmpty()) {
+                throw new \App\Exceptions\BusinessRule('There is no tail to consolidate yet.');
+            }
+            $note = 'Consolidation of tail spend: '.$tail->count().' small suppliers worth '.Money::format((int) $tail->sum('cents'), 'USD', false).'. Run one competitive request to replace them.';
+            $req = $service->save($this->me(), [
+                'title' => 'Consolidation RFQ - tail spend '.$this->year,
+                'currency' => 'USD',
+                'justification' => $note,
+            ], [[
+                'name' => 'Consolidated requirement',
+                'quantity' => '1',
+                'unit' => 'lot',
+                'est_price' => Money::input((int) $tail->sum('cents')),
+            ]]);
+        });
+        if ($ok && $req) {
+            session()->flash('toast', "{$req->number} started from the consolidation opportunity.");
+
+            return $this->redirectRoute('requisitions.edit', $req->number, navigate: true);
+        }
     }
 
     public function export(SpendAnalysisService $svc)
@@ -43,6 +85,20 @@ class Analysis extends Component
         $rows = $o['rows']->map(fn ($r) => [$r['name'], number_format($r['cents'] / 100, 2, '.', ''), $r['orders']])->all();
 
         return Sheet::download("spend-analysis-{$this->year}", [ucfirst($this->dim), 'Committed', 'Orders'], $rows, 'xlsx');
+    }
+
+    /** Orders behind one breakdown value, for the drill-through drawer. */
+    private function ordersFor(string $value)
+    {
+        $records = app(ReportService::class)->analysis($this->me(), $this->year)['records'];
+        $key = match ($this->dim) {
+            'supplier' => fn ($o) => $o->supplier->name,
+            'department' => fn ($o) => $o->buyer?->department ?: 'No department',
+            'month' => fn ($o) => $o->created_at->format('F'),
+            default => fn ($o) => $o->rfq?->category?->name ?? 'No category',
+        };
+
+        return $records->filter(fn ($o) => $key($o) === $value)->take(50)->values();
     }
 
     public function render(SpendAnalysisService $svc)
@@ -57,15 +113,19 @@ class Analysis extends Component
             ['l' => 'Classified', 'v' => $o['classifiedPct'].'%', 's' => $fmt($o['unclassified']).' uncategorised', 'c' => $o['classifiedPct'] < 80 ? 'warn' : ''],
             ['l' => 'Savings leakage', 'v' => $fmt($o['leakage']), 's' => 'awards above the average quote', 'c' => $o['leakage'] > 0 ? 'warn' : ''],
         ];
-        $rank = Chart::rank($o['rows']->take(8)->map(fn ($r) => [$r['name'], $r['cents'], $fmt($r['cents'])])->all());
         $area = Chart::area(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], array_map(fn ($c) => intdiv((int) $c, 100), array_values($o['months'])), '$');
         $donut = Chart::donut([
             ['Under contract', intdiv($o['covered'], 100), 'var(--ok)'],
             ['Off contract', intdiv($o['off'], 100), 'var(--warn)'],
         ], $o['coveredPct'].'%', 'under contract');
+        $max = max(1, (int) $o['rows']->max('cents'));
+
+        $drawerOrders = $this->modal === 'drill' && $this->drill !== '' ? $this->ordersFor($this->drill) : collect();
 
         return view('livewire.spend.analysis', [
-            'o' => $o, 'strip' => $strip, 'rank' => $rank, 'area' => $area, 'donut' => $donut,
+            'o' => $o, 'strip' => $strip, 'area' => $area, 'donut' => $donut, 'max' => $max,
+            'facts' => [['Top 5 suppliers', $o['top5Pct'].'%', '', false], ['Suppliers in the tail', $o['tailCount'], '', true], ['Tail spend', $fmt($o['tailSpend']), '', false], ['Savings vs average quote', $fmt($o['savingsVsAverage']), '', false]],
+            'drawerOrders' => $drawerOrders, 'canRequest' => $this->me()->allowed('requisitions', 'C'),
             'years' => range((int) now()->format('Y'), (int) now()->format('Y') - 3), 'fmt' => $fmt,
         ]);
     }

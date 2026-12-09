@@ -1,19 +1,23 @@
 <div>
-    <x-ph title="Guided buying" desc="Pick the right channel and supplier for each need, and catch buying that goes off policy." :crumbs="[['Guided buying']]">
+    <x-ph title="Guided buying" desc="Tell the desk what you need and it routes you to the right channel and supplier, then starts the request." :crumbs="[['Guided buying']]">
         @perm('buying', 'E')<button type="button" class="btn btn-p" wire:click="edit"><x-icon name="plus" />New policy</button>@endperm
     </x-ph>
     <x-strip :items="$strip" />
     <div class="grid g-1-2" style="align-items:start">
-        <x-card title="What should I do?" sub="Pick a need and amount">
+        <x-card title="What do you need?" sub="The desk picks the channel for you">
             <div class="stack">
-                <x-field label="Category" for="guide-cat"><select id="guide-cat" class="input" wire:model.live="categoryId"><option value="">Any category</option>@foreach ($categories as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach</select></x-field>
-                <x-field label="Estimated amount" for="guide-amt" help="Used to decide if the request must go to competition."><input id="guide-amt" class="input mono" wire:model.live.debounce.400ms="amount" placeholder="0.00"></x-field>
+                <x-field label="What are you buying?" for="g-need"><input id="g-need" class="input" wire:model.live.debounce.400ms="need" placeholder="e.g. 200 safety helmets"></x-field>
+                <div class="grid-2">
+                    <x-field label="Category" for="g-cat"><select id="g-cat" class="input" wire:model.live="categoryId"><option value="">Any category</option>@foreach ($categories as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach</select></x-field>
+                    <x-field label="Estimated amount" for="g-amt"><input id="g-amt" class="input mono" wire:model.live.debounce.400ms="amount" placeholder="0.00"></x-field>
+                </div>
                 <div class="note {{ $plan['escalated'] ? 'warn' : 'ok' }}">
-                    <div class="t1">Use: <b>{{ \App\Models\BuyingPolicy::CHANNELS[$plan['channel']] ?? $plan['channel'] }}</b></div>
+                    <div class="t1">Recommended channel: <b>{{ \App\Models\BuyingPolicy::CHANNELS[$plan['channel']] ?? $plan['channel'] }}</b></div>
                     <div class="t2">{{ $plan['reason'] }}</div>
                     @if ($plan['quotes'] > 0)<div class="t2">Collect at least {{ $plan['quotes'] }} competing quotations.</div>@endif
                     @if ($policy?->preferredSupplier)<div class="t2">Preferred supplier: <b>{{ $policy->preferredSupplier->name }}</b></div>@endif
                 </div>
+                @if ($canRequest)<button class="btn btn-p" wire:click="startRequest" wire:loading.attr="disabled"><x-icon name="plus" />Start the request</button>@endif
                 @if ($contracts->isNotEmpty())
                     <div><div class="lbl">Active contracts you can release against</div><ul class="list">@foreach ($contracts as $c)<li class="click" data-href="{{ route('contracts.show', $c) }}" tabindex="0"><div class="grow"><div class="t1">{{ $c->title }}</div><div class="t2 mono">{{ $c->number }} · {{ $c->supplier?->name }}</div></div><span class="faint sm">ends {{ $c->ends_on->format('j M Y') }}</span></li>@endforeach</ul></div>
                 @endif
@@ -21,8 +25,9 @@
         </x-card>
         <div class="stack">
             <x-card title="Buying policies" :flush="true">
-                @if ($policies->isEmpty())<x-empty icon="check" title="No policies yet" text="Add a policy so each category routes to the right channel and supplier." />
-                @else<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Category</th><th>Channel</th><th class="hide-md">Preferred supplier</th><th class="num">Quotes</th><th></th></tr></thead><tbody>
+                <x-slot:act>@perm('buying', 'E')@if ($policies->isEmpty())<button class="btn btn-sm btn-p" wire:click="seedPolicies"><x-icon name="refresh" :size="14" />Create starter policies</button>@endif @endperm</x-slot:act>
+                @if ($policies->isEmpty())<div class="card-b"><x-empty icon="check" title="No policies yet" text="Add policies so each category routes to the right channel and supplier, or let the desk create a sensible starting set.">@perm('buying', 'E')<button class="btn btn-p" wire:click="seedPolicies"><x-icon name="refresh" />Create starter policies</button>@endperm</x-empty></div>
+                @else<div class="tbl-wrap" style="max-height:360px;overflow:auto"><table class="tbl"><thead><tr><th>Category</th><th>Channel</th><th class="hide-md">Preferred supplier</th><th class="num">Quotes</th><th></th></tr></thead><tbody>
                     @foreach ($policies as $p)
                         <tr><td class="tmain"><div class="t1">{{ $p->category?->name ?? 'Default (any category)' }}</div>@if (! $p->is_active)<div class="t2">Inactive</div>@endif</td>
                             <td><x-badge status="info" :label="$p->channelLabel()" /></td>
@@ -32,7 +37,7 @@
                     @endforeach
                 </tbody></table></div>@endif
             </x-card>
-            <x-card title="Off-policy buying" sub="Last 90 days" :flush="true">
+            <x-card title="Off-policy buying" :sub="$offPolicyCount . ' in the last 90 days'" :flush="true">
                 @if ($offPolicy->isEmpty())<div class="card-b faint">Every recent order followed its category policy.</div>
                 @else<ul class="list">@foreach ($offPolicy as $x)<li class="click" data-href="{{ route('orders.show', $x['po']) }}" tabindex="0"><x-badge status="warn" label="Off policy" /><div class="grow"><div class="t1">{{ $x['po']->supplier?->name }} · {{ \App\Support\Money::format($x['spent'], 'USD', false) }}</div><div class="t2 mono">{{ $x['po']->number }} · preferred: {{ $x['preferred'] ?? '-' }}</div></div><x-icon name="right" /></li>@endforeach</ul>@endif
             </x-card>

@@ -3,6 +3,9 @@
 namespace Tests\Feature;
 
 use App\Livewire\Buying\Index as Buying;
+use App\Livewire\Network\Index as Network2;
+use App\Livewire\Risk\Index as Risk;
+use App\Livewire\Spend\Analysis as SpendAnalysis;
 use App\Livewire\Network\Index as Network;
 use App\Models\BuyingPolicy;
 use App\Models\NetworkConnection;
@@ -107,5 +110,86 @@ class ProcurementIntelligenceTest extends TestCase
         $this->assertDatabaseHas('network_connections', ['supplier_id' => $s->id, 'status' => 'connected']);
         $this->assertDatabaseHas('network_events', ['supplier_id' => $s->id, 'detail' => 'Connection connected']);
         $this->assertSame('connected', NetworkConnection::where('supplier_id', $s->id)->value('status'));
+    }
+
+    public function test_guided_buying_starts_a_draft_requisition(): void
+    {
+        $admin = $this->admin();
+        $cat = \App\Models\Category::factory()->create();
+
+        Livewire::actingAs($admin)->test(Buying::class)
+            ->set('categoryId', $cat->id)
+            ->set('need', '200 safety helmets')
+            ->set('amount', '3000')
+            ->call('startRequest')
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('requisitions', ['title' => '200 safety helmets', 'category_id' => $cat->id, 'requester_id' => $admin->id]);
+    }
+
+    public function test_the_desk_can_seed_starter_policies(): void
+    {
+        $admin = $this->admin();
+        $cat = \App\Models\Category::factory()->create();
+        \App\Models\Supplier::factory()->count(3)->create(['category_id' => $cat->id, 'status' => 'active']);
+
+        Livewire::actingAs($admin)->test(Buying::class)->call('seedPolicies');
+
+        $this->assertDatabaseHas('buying_policies', ['category_id' => $cat->id, 'channel' => 'rfq', 'require_quotes' => 3]);
+    }
+
+    public function test_risk_review_adds_a_mitigation_task_and_requests_documents(): void
+    {
+        $admin = $this->admin();
+        $s = \App\Models\Supplier::factory()->create(['status' => 'active']);
+        app(\App\Services\RiskService::class)->recompute();
+
+        Livewire::actingAs($admin)->test(Risk::class)
+            ->call('openSupplier', $s->id)
+            ->set('t.title', 'Second-source this supplier')
+            ->set('t.due_on', now()->addDays(10)->toDateString())
+            ->call('addTask')
+            ->call('requestDocuments');
+
+        $this->assertDatabaseHas('supplier_actions', ['supplier_id' => $s->id, 'title' => 'Second-source this supplier', 'status' => 'open']);
+        $this->assertDatabaseHas('supplier_actions', ['supplier_id' => $s->id, 'title' => 'Provide updated compliance documents']);
+    }
+
+    public function test_a_task_can_be_completed_from_the_register(): void
+    {
+        $admin = $this->admin();
+        $s = \App\Models\Supplier::factory()->create(['status' => 'active']);
+        $a = $s->actions()->create(['title' => 'Review', 'due_on' => now()->addDays(5)->toDateString(), 'owner_id' => $admin->id]);
+
+        Livewire::actingAs($admin)->test(Risk::class)->call('completeTask', $a->id);
+
+        $this->assertSame('done', $a->fresh()->status);
+    }
+
+    public function test_messaging_a_partner_starts_a_conversation(): void
+    {
+        $admin = $this->admin();
+        $s = \App\Models\Supplier::factory()->create(['status' => 'active']);
+
+        Livewire::actingAs($admin)->test(Network2::class)
+            ->call('openPartner', $s->id)
+            ->set('msg.subject', 'Welcome to the network')
+            ->set('msg.body', 'Please confirm your catalogue.')
+            ->call('message');
+
+        $this->assertDatabaseHas('conversations', ['supplier_id' => $s->id, 'subject' => 'Welcome to the network']);
+        $this->assertDatabaseHas('network_events', ['supplier_id' => $s->id, 'detail' => 'Message: Welcome to the network']);
+    }
+
+    public function test_onboarding_progress_reflects_what_is_on_file(): void
+    {
+        $bare = \App\Models\Supplier::factory()->create(['status' => 'active', 'contact_name' => null, 'email' => null]);
+        $ready = \App\Models\Supplier::factory()->create(['status' => 'active', 'contact_name' => 'Ann', 'email' => 'a@b.test']);
+
+        $bareSteps = collect(Network2::onboarding($bare))->where(1, true)->count();
+        $readySteps = collect(Network2::onboarding($ready))->where(1, true)->count();
+
+        $this->assertSame(0, $bareSteps);
+        $this->assertGreaterThan($bareSteps, $readySteps);
     }
 }
