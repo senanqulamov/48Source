@@ -27,9 +27,9 @@
                                 const f = document.createDocumentFragment();
                                 c.textContent.split(/(\s+)/).forEach(w => { if (! w.trim()) { f.append(w); return } const s = document.createElement('span'); s.className = 'ask-w1'; s.style.animationDelay = Math.min(n++ * 16, 1400) + 'ms'; s.textContent = w; f.append(s) });
                                 c.replaceWith(f);
-                            } else if (c.nodeType === 1 && ! c.closest('table,.ask-facts,.ask-links,.ask-more')) { walk(c) }
+                            } else if (c.nodeType === 1 && ! c.closest('table,.ask-facts,.ask-links,.ask-more,.ask-note')) { walk(c) }
                         });
-                        el.querySelectorAll('.ask-body > p, .ask-body > h3, .ask-body > ol, .ask-body > ul').forEach(walk);
+                        el.querySelectorAll('.ask-body > p:not(.ask-note), .ask-body > h3, .ask-body > ol, .ask-body > ul').forEach(walk);
                         el.style.setProperty('--ask-after', Math.min(n * 16, 1400) * .6 + 'ms');
                     },
                     shown() {

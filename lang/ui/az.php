@@ -4172,4 +4172,10 @@ return [
     'Monitoring & reports' => 'Monitorinq və hesabatlar',
     'Not enforced' => 'Tətbiq edilmir',
     'Not verified' => 'Təsdiqlənməyib',
+    'Requests & information requests' => 'Sorğular və məlumat sorğuları',
+    'Marketplace & catalogue' => 'Bazar və kataloq',
+    'Supplier directory & 360' => 'Təchizatçı kataloqu və 360',
+    'Registration & qualification' => 'Qeydiyyat və ixtisaslaşma',
+    'Monitoring, SLA & KPI' => 'Monitorinq, SLA və KPI',
+    'Assistant & Ask 48Source' => 'Köməkçi və Ask 48Source',
 ];

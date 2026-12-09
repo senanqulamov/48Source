@@ -20,37 +20,39 @@ final class Modules
      */
     public const REGISTRY = [
         'sourcing' => ['Sourcing', 'cols', [
-            'rfqs' => ['Requests for quotation', ['rfqs.', 'rfis.'], ['rfqs', 'rfq_items', 'rfq_invitations', 'rfq_questions', 'rfis']],
-            'compare' => ['Quotation comparison', ['compare.', 'quotes.'], ['quotes', 'quote_items']],
-            'bafo' => ['Best-and-final rounds', ['bafo.'], ['bafo_rounds']],
-            'auctions' => ['Auctions', ['auctions.'], ['auctions', 'auction_bids']],
+            'rfqs' => ['Requests & information requests', ['rfqs.', 'rfis.'], ['rfqs', 'rfq_items', 'rfq_invitations', 'rfq_questions', 'rfis', 'rfi_responses']],
+            'compare' => ['Quotation comparison', ['compare.'], ['quotes', 'quote_items', 'bafo_rounds', 'auctions', 'auction_bids']],
         ]],
         'orders' => ['Orders & delivery', 'box', [
-            'po' => ['Purchase orders', ['orders.'], ['purchase_orders', 'purchase_order_items', 'goods_receipts', 'goods_receipt_items']],
+            'po' => ['Purchase orders', ['orders.'], ['purchase_orders', 'purchase_order_items', 'goods_receipts', 'goods_receipt_items', 'delivery_schedule_lines']],
             'requisitions' => ['Requisitions', ['requisitions.'], ['requisitions', 'requisition_items', 'requisition_approvals']],
+            'approvals' => ['Approvals', ['approvals.'], ['approvals', 'approval_rules', 'approval_delegations']],
         ]],
         'contracts' => ['Contracts', 'clip', [
-            'contracts' => ['Contracts', ['contracts.'], ['contracts', 'contract_items', 'contract_releases', 'contract_amendments']],
+            'contracts' => ['Contracts', ['contracts.'], ['contracts', 'contract_items', 'contract_releases', 'contract_release_items', 'contract_amendments', 'contract_clauses', 'contract_templates', 'contract_signatures']],
+            'documents' => ['Contract documents', ['cdocs.'], ['contract_documents']],
         ]],
         'finance' => ['Finance', 'file', [
             'invoices' => ['Invoices & receipts', ['invoices.'], ['invoices', 'invoice_items', 'credit_notes', 'credit_note_lines']],
             'services' => ['Service acceptance', ['services.'], ['service_acts', 'service_act_lines']],
-            'payments' => ['Payment runs', ['payments.'], ['payment_runs', 'payment_run_items']],
-            'accounting' => ['Tax & accounts', ['accounting.', 'finance.'], ['ledger_accounts', 'tax_codes']],
+            'payments' => ['Payment runs', ['payruns.'], ['payment_runs', 'payment_run_items']],
+            'accounting' => ['Tax & accounts', ['finance.', 'accounting.'], ['ledger_accounts', 'tax_codes', 'cost_centers', 'projects']],
         ]],
         'spend' => ['Spend analytics', 'chart', [
-            'spend' => ['Budgets & dashboards', ['spend.'], ['budgets']],
+            'spend' => ['Spend & budgets', ['spend.'], ['budgets']],
+            'savings' => ['Savings', ['savings.'], []],
         ]],
         'marketplace' => ['Marketplace', 'store', [
-            'market' => ['Supplier catalogue', ['market.'], ['products', 'markets', 'market_orders', 'market_order_items', 'stock_levels']],
+            'market' => ['Marketplace & catalogue', ['market.', 'catalogue.', 'categories.'], ['products', 'offers', 'markets', 'stores', 'market_orders', 'market_order_items', 'cart_items', 'categories', 'warehouses', 'stock_levels', 'stock_moves', 'stock_counts', 'stock_count_lines']],
+            'workers' => ['Field workers', ['workers.'], ['worker_tasks']],
         ]],
         'suppliers' => ['Suppliers', 'building', [
-            'directory' => ['Supplier directory', ['suppliers.', 'supreg.'], ['suppliers', 'supplier_documents', 'supplier_scorecards']],
-            'qualification' => ['Qualification', ['qualification.'], ['supplier_qualifications', 'qualification_answers']],
+            'directory' => ['Supplier directory & 360', ['suppliers.', 'sup360.'], ['suppliers', 'supplier_documents', 'supplier_scorecards', 'supplier_actions']],
+            'registration' => ['Registration & qualification', ['supreg.', 'assessments.'], ['field_assessments', 'qualification_questions', 'supplier_qualifications', 'qualification_answers']],
         ]],
         'insight' => ['Insight', 'pulse', [
-            'reports' => ['Monitoring & reports', ['monitoring.', 'sla.', 'kpi.'], []],
-            'assistant' => ['Ask 48Source', ['ask'], ['assistant_messages', 'assistant_reviews']],
+            'monitoring' => ['Monitoring, SLA & KPI', ['monitoring.', 'sla.', 'kpi.'], []],
+            'assistant' => ['Assistant & Ask 48Source', ['assistant.', 'ask'], ['assistant_messages', 'assistant_notes', 'assistant_reviews']],
         ]],
     ];
 

@@ -4172,4 +4172,10 @@ return [
     'Monitoring & reports' => 'Мониторинг и отчёты',
     'Not enforced' => 'Не применяется',
     'Not verified' => 'Не проверено',
+    'Requests & information requests' => 'Запросы и запросы информации',
+    'Marketplace & catalogue' => 'Маркетплейс и каталог',
+    'Supplier directory & 360' => 'Справочник поставщиков и 360',
+    'Registration & qualification' => 'Регистрация и квалификация',
+    'Monitoring, SLA & KPI' => 'Мониторинг, SLA и KPI',
+    'Assistant & Ask 48Source' => 'Ассистент и Ask 48Source',
 ];
