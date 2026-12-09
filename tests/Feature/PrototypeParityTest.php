@@ -23,10 +23,10 @@ class PrototypeParityTest extends TestCase
     {
         $this->assertSame([
             'Overview' => ['Dashboard'],
-            'Sourcing' => ['RFQs', 'Compare quotations', 'Purchase orders', 'Requisitions', 'Catalogue', 'Approvals', 'Guided buying', 'Information requests', 'Contracts', 'Contract documents'],
-            'Finance' => ['Invoices & receipts', 'Service acceptance', 'Payment runs', 'Spend & budgets', 'Savings', 'Spend analysis', 'Tax & accounts'],
+            'Sourcing' => ['RFQs', 'Compare quotations', 'Purchase orders', 'Requisitions', 'Catalogue', 'Approvals', 'Guided buying', 'Information requests', 'Contracts', 'Contract documents', 'Category management'],
+            'Finance' => ['Invoices & receipts', 'Service acceptance', 'Payment runs', 'Spend & budgets', 'Savings', 'Spend analysis', 'Controlling', 'Project system', 'Tax & accounts'],
             'Insight' => ['Supplier 360', 'Supplier risk', 'Assistant', 'Ask 48Source'],
-            'Marketplace' => ['Products', 'Stock control', 'Categories', 'Markets', 'Marketplace orders'],
+            'Marketplace' => ['Products', 'Stock control', 'Inventory', 'Categories', 'Markets', 'Marketplace orders'],
             'People' => ['Suppliers', 'Supplier registration', 'Business network', 'Users & roles', 'Messages'],
             'Monitoring' => ['RFQ monitoring', 'SLA tracker', 'KPI reports'],
             'System' => ['Notifications', 'Logs', 'System health', 'Companies & sites', 'Integrations', 'Feature flags', 'Import / export', 'Email outbox', 'Demo requests', 'Feedback', 'Accounting export'],
@@ -37,7 +37,7 @@ class PrototypeParityTest extends TestCase
     {
         $buyer = $this->menu($this->buyer());
         $this->assertSame(['Workspace', 'Sourcing', 'Finance', 'Insight', 'Network', 'Marketplace', 'Records'], array_keys($buyer));
-        $this->assertSame(['Invoices & receipts', 'Service acceptance', 'Payment runs', 'Spend & budgets', 'Savings', 'Spend analysis'], $buyer['Finance']);
+        $this->assertSame(['Invoices & receipts', 'Service acceptance', 'Payment runs', 'Spend & budgets', 'Savings', 'Spend analysis', 'Controlling', 'Project system'], $buyer['Finance']);
         $this->assertSame(['Marketplace', 'Basket', 'My marketplace orders'], $buyer['Marketplace']);
         $this->assertSame(['Suppliers', 'Supplier registration', 'Products', 'Markets', 'Messages'], $buyer['Network']);
         $this->assertSame(['Activity logs'], $buyer['Records']);

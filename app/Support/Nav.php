@@ -47,6 +47,10 @@ final class Nav
         'buying.index' => 'Guided buying: the right channel and supplier for each need, and orders that went off policy.',
         'risk.index' => 'Supplier risk scored from rating, delivery, disputes, compliance and spend concentration.',
         'network.index' => 'Your trading partners and the orders and invoices exchanged with them.',
+        'catman.index' => 'Each spend category on the Kraljic grid, with a strategy and a savings target.',
+        'inventory.index' => 'Stock value across warehouses, what to reorder and recent movements.',
+        'controlling.index' => 'Cost centres against their budget and the spend committed to them.',
+        'projects.index' => 'Projects against their budget and committed spend, with milestones.',
         'savings.index' => 'What each award saved against the budget and against the average quotation.',
         'kpi.index' => 'Service figures: response rate, on-time delivery, invoices matching first time.',
         'sla.index' => 'Reminders the system sends and the rules behind them.',
@@ -87,6 +91,7 @@ final class Nav
             ['rfis.index', 'Information requests', 'info', 'rfqs'],
             ['contracts.index', 'Contracts', 'clip', 'contracts'],
             ['cdocs.index', 'Contract documents', 'edit', 'contracts'],
+            ['catman.index', 'Category management', 'flag', 'catalog'],
         ];
         $finance = [
             ['invoices.index', 'Invoices & receipts', 'file', 'invoices'],
@@ -95,6 +100,8 @@ final class Nav
             ['spend.index', 'Spend & budgets', 'chart', 'spend'],
             ['savings.index', 'Savings', 'award', 'spend'],
             ['spendlab.index', 'Spend analysis', 'pulse', 'spend'],
+            ['controlling.index', 'Controlling', 'sliders', 'spend'],
+            ['projects.index', 'Project system', 'clip', 'spend'],
         ];
         $insight = [
             ['sup360.index', 'Supplier 360', 'shield', 'suppliers'],
@@ -111,6 +118,7 @@ final class Nav
                 ['Marketplace', [
                     ['market.products', 'Products', 'box', 'marketplace'],
                     ['market.stock', 'Stock control', 'store', 'marketplace'],
+                    ['inventory.index', 'Inventory', 'box', 'marketplace'],
                     ['categories.index', 'Categories', 'flag', 'catalog'],
                     ['market.places', 'Markets', 'store', 'catalog'],
                     ['market.orders.index', 'Marketplace orders', 'truck', 'marketplace'],

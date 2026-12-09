@@ -22,6 +22,7 @@ final class Modules
         'sourcing' => ['Sourcing', 'cols', [
             'rfqs' => ['Requests & information requests', ['rfqs.', 'rfis.'], ['rfqs', 'rfq_items', 'rfq_invitations', 'rfq_questions', 'rfis', 'rfi_responses']],
             'compare' => ['Quotation comparison', ['compare.'], ['quotes', 'quote_items', 'bafo_rounds', 'auctions', 'auction_bids']],
+            'catman' => ['Category management', ['catman.'], ['category_plans']],
         ]],
         'orders' => ['Orders & delivery', 'box', [
             'po' => ['Purchase orders', ['orders.'], ['purchase_orders', 'purchase_order_items', 'goods_receipts', 'goods_receipt_items', 'delivery_schedule_lines']],
@@ -38,6 +39,8 @@ final class Modules
             'services' => ['Service acceptance', ['services.'], ['service_acts', 'service_act_lines']],
             'payments' => ['Payment runs', ['payruns.'], ['payment_runs', 'payment_run_items']],
             'accounting' => ['Tax & accounts', ['finance.', 'accounting.'], ['ledger_accounts', 'tax_codes', 'cost_centers', 'projects']],
+            'controlling' => ['Controlling', ['controlling.'], []],
+            'projects' => ['Project system', ['projects.'], ['project_milestones']],
         ]],
         'spend' => ['Spend analytics', 'chart', [
             'spend' => ['Spend & budgets', ['spend.'], ['budgets']],
@@ -47,6 +50,7 @@ final class Modules
         'marketplace' => ['Marketplace', 'store', [
             'market' => ['Marketplace & catalogue', ['market.', 'catalogue.', 'categories.'], ['products', 'offers', 'markets', 'stores', 'market_orders', 'market_order_items', 'cart_items', 'categories', 'warehouses', 'stock_levels', 'stock_moves', 'stock_counts', 'stock_count_lines']],
             'workers' => ['Field workers', ['workers.'], ['worker_tasks']],
+            'inventory' => ['Inventory management', ['inventory.'], []],
         ]],
         'suppliers' => ['Suppliers', 'building', [
             'directory' => ['Supplier directory & 360', ['suppliers.', 'sup360.'], ['suppliers', 'supplier_documents', 'supplier_scorecards', 'supplier_actions']],
