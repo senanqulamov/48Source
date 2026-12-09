@@ -27,6 +27,7 @@ final class Modules
             'po' => ['Purchase orders', ['orders.'], ['purchase_orders', 'purchase_order_items', 'goods_receipts', 'goods_receipt_items', 'delivery_schedule_lines']],
             'requisitions' => ['Requisitions', ['requisitions.'], ['requisitions', 'requisition_items', 'requisition_approvals']],
             'approvals' => ['Approvals', ['approvals.'], ['approvals', 'approval_rules', 'approval_delegations']],
+            'buying' => ['Guided buying', ['buying.'], ['buying_policies']],
         ]],
         'contracts' => ['Contracts', 'clip', [
             'contracts' => ['Contracts', ['contracts.'], ['contracts', 'contract_items', 'contract_releases', 'contract_release_items', 'contract_amendments', 'contract_clauses', 'contract_templates', 'contract_signatures']],
@@ -41,6 +42,7 @@ final class Modules
         'spend' => ['Spend analytics', 'chart', [
             'spend' => ['Spend & budgets', ['spend.'], ['budgets']],
             'savings' => ['Savings', ['savings.'], []],
+            'analysis' => ['Spend analysis', ['spendlab.'], []],
         ]],
         'marketplace' => ['Marketplace', 'store', [
             'market' => ['Marketplace & catalogue', ['market.', 'catalogue.', 'categories.'], ['products', 'offers', 'markets', 'stores', 'market_orders', 'market_order_items', 'cart_items', 'categories', 'warehouses', 'stock_levels', 'stock_moves', 'stock_counts', 'stock_count_lines']],
@@ -49,6 +51,8 @@ final class Modules
         'suppliers' => ['Suppliers', 'building', [
             'directory' => ['Supplier directory & 360', ['suppliers.', 'sup360.'], ['suppliers', 'supplier_documents', 'supplier_scorecards', 'supplier_actions']],
             'registration' => ['Registration & qualification', ['supreg.', 'assessments.'], ['field_assessments', 'qualification_questions', 'supplier_qualifications', 'qualification_answers']],
+            'risk' => ['Supplier risk', ['risk.'], ['supplier_risk_scores', 'risk_alerts']],
+            'network' => ['Business network', ['network.'], ['network_connections', 'network_events']],
         ]],
         'insight' => ['Insight', 'pulse', [
             'monitoring' => ['Monitoring, SLA & KPI', ['monitoring.', 'sla.', 'kpi.'], []],

@@ -73,6 +73,7 @@ Route::middleware(['auth', 'active', 'verified', \App\Http\Middleware\EnforceMod
 
     Route::middleware('perm:orders,V')->group(function () {
         Route::get('/orders', Livewire\Orders\Index::class)->name('orders.index');
+        Route::get('/buying', Livewire\Buying\Index::class)->middleware('perm:buying,V')->name('buying.index');
         Route::get('/orders/{number}', Livewire\Orders\Show::class)->name('orders.show');
     });
 
@@ -143,6 +144,7 @@ Route::middleware(['auth', 'active', 'verified', \App\Http\Middleware\EnforceMod
     Route::get('/markets', Livewire\Market\Admin::class)->middleware('perm:catalog,A')->name('markets.index');
     Route::get('/spend', Livewire\Reports::class)->middleware('perm:spend,V')->defaults('page', 'spend')->name('spend.index');
     Route::get('/savings', Livewire\Reports::class)->middleware('perm:spend,V')->defaults('page', 'savings')->name('savings.index');
+    Route::get('/spend-analysis', Livewire\Spend\Analysis::class)->middleware('perm:spend,V')->name('spendlab.index');
     Route::get('/kpi-reports', Livewire\Reports::class)->middleware('perm:reports,V')->defaults('page', 'kpis')->name('kpi.index');
     Route::get('/reports', fn (Request $request) => redirect()->route(['savings' => 'savings.index', 'kpis' => 'kpi.index'][$request->query('tab')] ?? 'spend.index', $request->query('tab') === 'budgets' ? ['tab' => 'budgets'] : []))->middleware('perm:spend,V')->name('reports.index');
     Route::get('/finance', Livewire\Finance::class)->middleware('perm:system,V')->name('finance.index');
@@ -201,6 +203,8 @@ Route::middleware(['auth', 'active', 'verified', \App\Http\Middleware\EnforceMod
     Route::get('/monitoring', Livewire\Monitoring::class)->middleware('perm:reports,V')->defaults('page', 'monitoring')->name('monitoring.index');
     Route::get('/sla', Livewire\Monitoring::class)->middleware('perm:reports,V')->defaults('page', 'sla')->name('sla.index');
     Route::get('/supplier-360', Livewire\Suppliers\Insight::class)->middleware('perm:suppliers,V')->name('sup360.index');
+    Route::get('/supplier-risk', Livewire\Risk\Index::class)->middleware('perm:suppliers,V')->name('risk.index');
+    Route::get('/network', Livewire\Network\Index::class)->middleware('perm:network,V')->name('network.index');
     Route::get('/system/health', Livewire\System::class)->middleware('perm:system,V')->defaults('page', 'health')->name('health.index');
     Route::get('/system/flags', Livewire\System::class)->middleware('perm:system,V')->defaults('page', 'flags')->name('flags.index');
     Route::get('/import-export', Livewire\DataTransfer::class)->middleware('perm:system,V')->name('impex.index');

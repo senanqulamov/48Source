@@ -36,13 +36,15 @@ final class Perm
         'invoices' => 'Invoices & receipts',
         'marketplace' => 'Marketplace orders',
         'spend' => 'Spend & savings',
+        'buying' => 'Guided buying',
+        'network' => 'Business network',
     ];
 
     public const ABILITIES = ['V' => 'View', 'C' => 'Create', 'E' => 'Edit', 'A' => 'Approve'];
 
     public const DEFAULTS = [
-        'admin' => ['rfqs' => 'VCEA', 'quotes' => 'VCEA', 'orders' => 'VCEA', 'suppliers' => 'VCEA', 'catalog' => 'VCEA', 'field' => 'VCEA', 'reports' => 'VCEA', 'users' => 'VCEA', 'system' => 'VCEA', 'requisitions' => 'VCEA', 'contracts' => 'VCEA', 'invoices' => 'VCEA', 'marketplace' => 'VCEA', 'spend' => 'VCEA'],
-        'buyer' => ['rfqs' => 'VCE', 'quotes' => 'VA', 'orders' => 'VCE', 'suppliers' => 'VE', 'catalog' => 'V', 'field' => 'VA', 'reports' => 'V', 'requisitions' => 'VCEA', 'contracts' => 'VCE', 'invoices' => 'VCEA', 'marketplace' => 'VCE', 'spend' => 'V'],
+        'admin' => ['rfqs' => 'VCEA', 'quotes' => 'VCEA', 'orders' => 'VCEA', 'suppliers' => 'VCEA', 'catalog' => 'VCEA', 'field' => 'VCEA', 'reports' => 'VCEA', 'users' => 'VCEA', 'system' => 'VCEA', 'requisitions' => 'VCEA', 'contracts' => 'VCEA', 'invoices' => 'VCEA', 'marketplace' => 'VCEA', 'spend' => 'VCEA', 'buying' => 'VCEA', 'network' => 'VCEA'],
+        'buyer' => ['rfqs' => 'VCE', 'quotes' => 'VA', 'orders' => 'VCE', 'suppliers' => 'VE', 'catalog' => 'V', 'field' => 'VA', 'reports' => 'V', 'requisitions' => 'VCEA', 'contracts' => 'VCE', 'invoices' => 'VCEA', 'marketplace' => 'VCE', 'spend' => 'V', 'buying' => 'VCE', 'network' => 'VE'],
         'supplier' => ['rfqs' => 'V', 'quotes' => 'VCE', 'orders' => 'VE', 'catalog' => 'VCE', 'field' => 'VCE', 'contracts' => 'VE', 'invoices' => 'VC', 'marketplace' => 'VCEA'],
         'seller' => ['catalog' => 'VCE', 'reports' => 'V', 'marketplace' => 'VCEA'],
         'market_worker' => ['catalog' => 'V', 'marketplace' => 'VE'],

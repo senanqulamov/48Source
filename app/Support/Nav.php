@@ -43,6 +43,10 @@ final class Nav
         'workers.index' => 'The workers of your store or company.',
         'monitoring.index' => 'Active requests against their deadlines, and everything that is overdue.',
         'spend.index' => 'Committed spend by month, supplier and category, with a yearly budget per category.',
+        'spendlab.index' => 'Spend analysis: contract coverage, concentration, the long tail and where savings leak.',
+        'buying.index' => 'Guided buying: the right channel and supplier for each need, and orders that went off policy.',
+        'risk.index' => 'Supplier risk scored from rating, delivery, disputes, compliance and spend concentration.',
+        'network.index' => 'Your trading partners and the orders and invoices exchanged with them.',
         'savings.index' => 'What each award saved against the budget and against the average quotation.',
         'kpi.index' => 'Service figures: response rate, on-time delivery, invoices matching first time.',
         'sla.index' => 'Reminders the system sends and the rules behind them.',
@@ -79,6 +83,7 @@ final class Nav
             ['requisitions.index', 'Requisitions', 'inbox', 'requisitions'],
             ['catalogue.index', 'Catalogue', 'store', 'requisitions'],
             ['approvals.index', 'Approvals', 'check', null],
+            ['buying.index', 'Guided buying', 'check', 'buying'],
             ['rfis.index', 'Information requests', 'info', 'rfqs'],
             ['contracts.index', 'Contracts', 'clip', 'contracts'],
             ['cdocs.index', 'Contract documents', 'edit', 'contracts'],
@@ -89,9 +94,11 @@ final class Nav
             ['payruns.index', 'Payment runs', 'award', 'invoices'],
             ['spend.index', 'Spend & budgets', 'chart', 'spend'],
             ['savings.index', 'Savings', 'award', 'spend'],
+            ['spendlab.index', 'Spend analysis', 'pulse', 'spend'],
         ];
         $insight = [
             ['sup360.index', 'Supplier 360', 'shield', 'suppliers'],
+            ['risk.index', 'Supplier risk', 'shield', 'suppliers'],
             ['assistant.index', 'Assistant', 'star', 'rfqs'],
         ];
 
@@ -111,6 +118,7 @@ final class Nav
                 ['People', [
                     ['suppliers.index', 'Suppliers', 'building', 'suppliers'],
                     ['supreg.index', 'Supplier registration', 'inbox', 'suppliers'],
+                    ['network.index', 'Business network', 'server', 'network'],
                     ['users.index', 'Users & roles', 'users', 'users'],
                     ['messages.index', 'Messages', 'mail', null],
                 ]],
