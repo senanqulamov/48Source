@@ -22,6 +22,7 @@ abstract class TestCase extends BaseTestCase
         parent::setUp();
         Perm::flush();
         \App\Support\Setting::forget();
+        \App\Support\Modules::forget();
     }
 
     protected function admin(): User

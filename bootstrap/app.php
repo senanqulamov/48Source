@@ -14,8 +14,13 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->alias(['perm' => RequirePermission::class, 'active' => EnsureAccountActive::class, 'api.key' => \App\Http\Middleware\ApiKeyAuth::class]);
-        $middleware->web(append: [\App\Http\Middleware\SetLocale::class, \App\Http\Middleware\TranslatePage::class]);
+        $middleware->alias([
+            'perm' => RequirePermission::class,
+            'active' => EnsureAccountActive::class,
+            'api.key' => \App\Http\Middleware\ApiKeyAuth::class,
+            'owner' => \App\Http\Middleware\EnsureOwner::class,
+        ]);
+        $middleware->web(append: [\App\Http\Middleware\SetLocale::class, \App\Http\Middleware\TranslatePage::class, \App\Http\Middleware\AppLock::class]);
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('dashboard'));
     })

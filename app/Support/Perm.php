@@ -77,6 +77,9 @@ final class Perm
         if (! $user || $user->status !== 'active') {
             return false;
         }
+        if ($user->role === 'owner') {
+            return true;
+        }
 
         return str_contains(self::matrix()[$user->role][$module] ?? '', $ability);
     }

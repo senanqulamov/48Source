@@ -38,7 +38,7 @@ Route::middleware('auth')->group(function () {
     })->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
 });
 
-Route::middleware(['auth', 'active', 'verified'])->group(function () {
+Route::middleware(['auth', 'active', 'verified', \App\Http\Middleware\EnforceModules::class])->group(function () {
     Route::get('/dashboard', Livewire\Dashboard::class)->name('dashboard');
     Route::get('/search', Livewire\Search::class)->name('search');
     Route::get('/search/quick', \App\Http\Controllers\QuickSearchController::class)->name('search.quick');
@@ -213,4 +213,12 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
 
         return \Illuminate\Support\Facades\Storage::disk('files')->download($attachment->path, $attachment->name);
     })->whereNumber('attachment')->name('files.show');
+});
+
+/*
+ | Owner control console - the super admin (role "owner") only, inside the application. The route does
+ | not exist for anyone else (404), and no menu shows it except to the owner.
+ */
+Route::middleware(['auth', 'active', 'verified', 'owner'])->group(function () {
+    Route::get('/control/{tab?}', \App\Livewire\Control::class)->name('control.index');
 });

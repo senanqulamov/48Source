@@ -145,7 +145,7 @@ class DataExchange
             'requisitions' => Requisition::with(['requester', 'category'])->orderByDesc('id'),
             'contracts' => Contract::with(['supplier', 'owner'])->orderByDesc('id'),
             'invoices' => Invoice::with(['order', 'supplier'])->orderByDesc('id'),
-            'users' => User::with('supplier')->orderBy('name'),
+            'users' => User::with('supplier')->where('role', '!=', 'owner')->orderBy('name'),
             default => throw new BusinessRule('Choose what to export.'),
         };
     }

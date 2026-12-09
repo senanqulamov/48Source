@@ -189,7 +189,7 @@ class Index extends Component
     protected function exportData(): array
     {
         $this->need('users');
-        $rows = $this->picked(User::with('supplier'), 'id')->orderBy('name')->get()->map(fn (User $u) => [$u->name, $u->email, $u->roleLabel(), $u->supplier?->name, $u->status, $u->last_login_at?->format('Y-m-d H:i')]);
+        $rows = $this->picked(User::with('supplier')->where('role', '!=', 'owner'), 'id')->orderBy('name')->get()->map(fn (User $u) => [$u->name, $u->email, $u->roleLabel(), $u->supplier?->name, $u->status, $u->last_login_at?->format('Y-m-d H:i')]);
 
         return ['users', ['Name', 'Email', 'Role', 'Supplier', 'Status', 'Last sign-in'], $rows];
     }
@@ -197,7 +197,8 @@ class Index extends Component
     public function render()
     {
         $this->need('users');
-        $rows = User::with('supplier')
+        // The vendor owner (super admin) never appears in the customer's user list.
+        $rows = User::with('supplier')->where('role', '!=', 'owner')
             ->when($this->q !== '', fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', "%{$this->q}%")->orWhere('email', 'like', "%{$this->q}%")))
             ->when($this->status !== '', fn ($q) => $q->where('role', $this->status))
             ->when($this->facet('st', ['active', 'invited', 'disabled']), fn ($q, $st) => $q->whereIn('status', $st))

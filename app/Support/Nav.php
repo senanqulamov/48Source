@@ -61,6 +61,7 @@ final class Nav
         'market.basket' => 'Products you picked in the marketplace. One order is placed per store.',
         'demos.index' => 'People who asked for a demonstration on the public page.',
         'feedback.index' => 'What people sent with a double click on a page.',
+        'control.index' => 'Vendor owner console: modules, data, license and the application lock.',
         'system.index' => 'Service status, feature switches, currencies and supplier import.',
         'ask' => 'The built-in helper. Review its answers, see what it could not answer and teach it.',
     ];
@@ -95,7 +96,7 @@ final class Nav
         ];
 
         return match (true) {
-            $user->isAdmin() => [
+            $user->isAdmin() || $user->isOwner() => [
                 ['Overview', [['dashboard', 'Dashboard', 'dash', null]]],
                 ['Sourcing', $sourcing],
                 ['Finance', [...$finance, ['finance.index', 'Tax & accounts', 'sliders', 'system']]],
@@ -131,6 +132,7 @@ final class Nav
                     ['feedback.index', 'Feedback', 'flag', 'system'],
                     ['accounting.index', 'Accounting export', 'download', 'invoices'],
                 ]],
+                ...($user->isOwner() ? [['Owner', [['control.index', 'Control console', 'shield', null]]]] : []),
             ],
             $user->isSourcing() => [
                 ['Workspace', [['dashboard', 'My dashboard', 'dash', null]]],
@@ -221,6 +223,9 @@ final class Nav
         foreach (self::groups($user, $side) as [$label, $items]) {
             $keep = [];
             foreach ($items as [$route, $text, $icon, $module]) {
+                if (! \App\Support\Modules::routeAllowed($route)) {
+                    continue;
+                }
                 if (($module !== null && ! $user->allowed($module)) || (in_array($route, ['suppliers.profile', 'qualification.form'], true) && ! $user->supplier_id) || ($route === 'workers.index' && ! $user->supplier_id && ! $user->store_id) || (in_array($route, ['market.shop', 'market.basket'], true) && ! $user->canShop())) {
                     continue;
                 }
@@ -248,6 +253,9 @@ final class Nav
         foreach (self::groups($user, self::side($user)) as [$label, $items]) {
             $keep = [];
             foreach ($items as [$route, $text, $icon, $module]) {
+                if (! \App\Support\Modules::routeAllowed($route)) {
+                    continue;
+                }
                 if (($module !== null && ! $user->allowed($module)) || (in_array($route, ['suppliers.profile', 'qualification.form'], true) && ! $user->supplier_id) || ($route === 'workers.index' && ! $user->supplier_id && ! $user->store_id) || (in_array($route, ['market.shop', 'market.basket'], true) && ! $user->canShop())) {
                     continue;
                 }

@@ -40,6 +40,12 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->role === 'admin';
     }
 
+    /** The vendor owner (super admin). A hidden account, separate from the customer's administrators. */
+    public function isOwner(): bool
+    {
+        return $this->role === 'owner';
+    }
+
     /** Buyer-side roles that run sourcing. */
     public function isSourcing(): bool
     {
