@@ -15,8 +15,18 @@
                         this.pending = text; this.busy = true; this.step = 0;
                         this.at = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
                         this.ti = setInterval(() => { if (2 > this.step) { this.step++ } }, 1100);
-                        this.$refs.q.value = ''; this.grow(); this.bottom(true);
-                        Promise.resolve(run ? run() : $wire.pick(text)).finally(() => { clearInterval(this.ti); this.pending = ''; this.busy = false; this.$refs.q.focus({ preventScroll: true }) });
+                        this.$refs.q.value = ''; this.grow();
+                        // The new question goes to the top, with the thinking below it; the previous answer collapses so nothing overlaps.
+                        this.$nextTick(() => {
+                            const b = this.$refs.box;
+                            b.querySelectorAll('.ask-a, .bub.me').forEach(e => { e.style.minHeight = '' });
+                            const pend = b.querySelector('.ask-pend'), wait = b.querySelector('.ask-wait');
+                            if (pend && wait) {
+                                wait.style.minHeight = Math.max(0, b.clientHeight - pend.offsetHeight - 72) + 'px';
+                                b.scrollTo({ top: Math.max(0, pend.offsetTop - 12), behavior: 'smooth' });
+                            } else { this.bottom(true) }
+                        });
+                        Promise.resolve(run ? run() : $wire.pick(text)).finally(() => { clearInterval(this.ti); this.pending = ''; this.busy = false; const w = this.$refs.box.querySelector('.ask-wait'); if (w) { w.style.minHeight = '' } this.$refs.q.focus({ preventScroll: true }) });
                     },
                     // The words of a new answer appear one after another; figures, tables and buttons follow the text.
                     words(el) {
@@ -36,6 +46,7 @@
                         this.$nextTick(() => {
                             const b = this.$refs.box, all = b.querySelectorAll('.ask-a:not(.ask-wait)'), last = all[all.length - 1];
                             if (! last) { return }
+                            b.querySelectorAll('.ask-a, .bub.me').forEach(e => { if (e !== last) { e.style.minHeight = '' } });
                             last.classList.add('fresh'); this.words(last);
                             const q = last.previousElementSibling;
                             // The question goes to the top, so the answer is read from its first line.
