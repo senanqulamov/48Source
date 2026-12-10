@@ -4442,4 +4442,6 @@ return [
     'Annual' => 'İllik',
     'Sick' => 'Xəstəlik',
     'Unpaid' => 'Ödənişsiz',
+    'Buy' => 'Alış',
+    'Inventory & logistics' => 'Anbar və logistika',
 ];

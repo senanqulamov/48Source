@@ -116,10 +116,33 @@ final class Nav
         return match (true) {
             $user->isAdmin() || $user->isOwner() => [
                 ['Overview', [['dashboard', 'Dashboard', 'dash', null]]],
-                ['Sourcing', $sourcing],
+                ['Source', [
+                    ['rfqs.index', 'RFQs', 'file', 'rfqs'],
+                    ['compare.index', 'Compare quotations', 'cols', 'quotes'],
+                    ['rfis.index', 'Information requests', 'info', 'rfqs'],
+                    ['buying.index', 'Guided buying', 'check', 'buying'],
+                    ['catman.index', 'Category management', 'flag', 'catalog'],
+                ]],
+                ['Buy', [
+                    ['requisitions.index', 'Requisitions', 'inbox', 'requisitions'],
+                    ['catalogue.index', 'Catalogue', 'store', 'requisitions'],
+                    ['orders.index', 'Purchase orders', 'box', 'orders'],
+                    ['approvals.index', 'Approvals', 'check', null],
+                    ['transport.index', 'Transportation', 'truck', 'orders'],
+                ]],
+                ['Suppliers', [
+                    ['suppliers.index', 'Suppliers', 'building', 'suppliers'],
+                    ['sup360.index', 'Supplier 360', 'shield', 'suppliers'],
+                    ['risk.index', 'Supplier risk', 'shield', 'suppliers'],
+                    ['supreg.index', 'Supplier registration', 'inbox', 'suppliers'],
+                    ['network.index', 'Business network', 'server', 'network'],
+                ]],
+                ['Contracts', [
+                    ['contracts.index', 'Contracts', 'clip', 'contracts'],
+                    ['cdocs.index', 'Contract documents', 'edit', 'contracts'],
+                ]],
                 ['Finance', [...$finance, ['finance.index', 'Tax & accounts', 'sliders', 'system']]],
-                ['Insight', [...$insight, ['ask', 'Ask 48Source', 'star', null]]],
-                ['Marketplace', [
+                ['Inventory & logistics', [
                     ['market.products', 'Products', 'box', 'marketplace'],
                     ['market.stock', 'Stock control', 'store', 'marketplace'],
                     ['inventory.index', 'Inventory', 'box', 'marketplace'],
@@ -128,18 +151,17 @@ final class Nav
                     ['market.places', 'Markets', 'store', 'catalog'],
                     ['market.orders.index', 'Marketplace orders', 'truck', 'marketplace'],
                 ]],
-                ['People', [
-                    ['suppliers.index', 'Suppliers', 'building', 'suppliers'],
-                    ['supreg.index', 'Supplier registration', 'inbox', 'suppliers'],
-                    ['network.index', 'Business network', 'server', 'network'],
-                    ['hcm.index', 'Workforce', 'users', 'users'],
-                    ['users.index', 'Users & roles', 'users', 'users'],
-                    ['messages.index', 'Messages', 'mail', null],
-                ]],
-                ['Monitoring', [
+                ['Insight', [
+                    ['assistant.index', 'Assistant', 'star', 'rfqs'],
+                    ['ask', 'Ask 48Source', 'star', null],
                     ['monitoring.index', 'RFQ monitoring', 'pulse', 'reports'],
                     ['sla.index', 'SLA tracker', 'clock', 'reports'],
                     ['kpi.index', 'KPI reports', 'chart', 'reports'],
+                ]],
+                ['People', [
+                    ['hcm.index', 'Workforce', 'users', 'users'],
+                    ['users.index', 'Users & roles', 'users', 'users'],
+                    ['messages.index', 'Messages', 'mail', null],
                 ]],
                 ['System', [
                     ['notifications.index', 'Notifications', 'bell', null],

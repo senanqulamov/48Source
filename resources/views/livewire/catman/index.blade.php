@@ -1,5 +1,6 @@
 <div>
     <x-ph title="Category management" desc="Every spend category on the Kraljic grid, with a strategy and a savings pipeline. Open one to set its plan and initiatives." :crumbs="[['Category management']]">
+        <a href="{{ route('spendlab.index') }}" class="btn" wire:navigate>Spend analysis</a>
         <select class="input" wire:model.live="year">@foreach ($years as $y)<option value="{{ $y }}">{{ $y }}</option>@endforeach</select>
     </x-ph>
     <x-strip :items="$strip" />

@@ -1,5 +1,6 @@
 <div>
     <x-ph title="Supplier risk" desc="A composite score per supplier from rating, delivery, disputes, compliance and spend concentration. Open a supplier to act on it." :crumbs="[['Supplier risk']]">
+        <a href="{{ route('sup360.index') }}" class="btn" wire:navigate>Supplier 360</a>
         <button type="button" class="btn" wire:click="export"><x-icon name="download" />Export</button>
         @perm('suppliers', 'E')<button type="button" class="btn btn-p" wire:click="recompute" wire:loading.attr="disabled"><x-icon name="refresh" />Recalculate</button>@endperm
     </x-ph>

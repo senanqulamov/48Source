@@ -1,5 +1,7 @@
 <div>
-    <x-ph title="Inventory management" desc="Stock across every warehouse: value, ABC class, turnover, what to reorder and what is not moving." :crumbs="[['Inventory management']]" />
+    <x-ph title="Inventory management" desc="Stock across every warehouse: value, ABC class, turnover, what to reorder and what is not moving." :crumbs="[['Inventory management']]">
+        <a href="{{ route('ewm.index') }}" class="btn" wire:navigate>Warehouse management</a>
+    </x-ph>
     <x-strip :items="$strip" />
     <x-card title="ABC analysis" sub="A items hold most of the value">
         <div class="stack" style="gap:10px">

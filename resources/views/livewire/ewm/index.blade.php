@@ -1,5 +1,6 @@
 <div>
     <x-ph title="Warehouse management" desc="Storage bins and the tasks that move stock through them: put away on receipt, pick for despatch, move and count." :crumbs="[['Warehouse management']]">
+        <a href="{{ route('inventory.index') }}" class="btn" wire:navigate>Inventory</a>
         @perm('marketplace', 'E')<button type="button" class="btn" wire:click="generatePutaway"><x-icon name="refresh" />Generate put-away</button><button type="button" class="btn" wire:click="open('bin')"><x-icon name="plus" />New bin</button><button type="button" class="btn btn-p" wire:click="open('task')"><x-icon name="plus" />New task</button>@endperm
     </x-ph>
     <x-strip :items="$strip" />

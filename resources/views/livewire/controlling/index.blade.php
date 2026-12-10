@@ -1,5 +1,6 @@
 <div>
     <x-ph title="Controlling" desc="Cost centres against budget, open commitment and actual spend, with what is left and the variance." :crumbs="[['Controlling']]">
+        <a href="{{ route('projects.index') }}" class="btn" wire:navigate>Project system</a>
         <button type="button" class="btn" wire:click="export"><x-icon name="download" />Export</button>
         @perm('spend', 'E')<button type="button" class="btn btn-p" wire:click="open('new')"><x-icon name="plus" />New cost centre</button>@endperm
     </x-ph>

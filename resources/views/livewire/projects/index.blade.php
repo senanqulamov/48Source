@@ -1,5 +1,6 @@
 <div>
     <x-ph title="Project system" desc="Projects against budget and committed spend, with a work breakdown and earned-value progress." :crumbs="[['Project system']]">
+        <a href="{{ route('controlling.index') }}" class="btn" wire:navigate>Controlling</a>
         <button type="button" class="btn" wire:click="export"><x-icon name="download" />Export</button>
         @perm('spend', 'E')<button type="button" class="btn btn-p" wire:click="open('new')"><x-icon name="plus" />New project</button>@endperm
     </x-ph>
