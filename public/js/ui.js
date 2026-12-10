@@ -37,8 +37,16 @@
     closePop();
     closeAlpinePops();
     const p = document.createElement('div'); p.className = 'pop'; p.setAttribute('role', 'menu'); p.innerHTML = html;
-    /* Always on the page body: inside a dialog, the dialog's own transform shifts a fixed list away from its field. */
-    document.body.appendChild(p); if (anchor.closest('.modal,.drawer')) p.classList.add('pop-top');
+    const overlay = anchor.closest('.modal,.drawer');
+    if (o.keepFocus && overlay && typeof p.showPopover === 'function') {
+      /* The top layer keeps viewport positioning while the dropdown stays inside the dialog's focus trap. */
+      p.setAttribute('popover', 'manual');
+      overlay.appendChild(p);
+      p.showPopover();
+    } else {
+      document.body.appendChild(p);
+      if (overlay) p.classList.add('pop-top');
+    }
     placePop(anchor, p, o); POP = {el: p, anchor};
     return p;
   }
@@ -73,15 +81,17 @@
   function csOpen(b) {
     if (POP && POP.anchor === b) return closePop(); const s = b.previousElementSibling; CS = s;
     const find = s.options.length > 7 ? `<div class="cs-find"><input type="search" placeholder="${tx('Search')}" aria-label="${tx('Search options')}" autocomplete="off"></div>` : '';
-    const p = openPop(b, find + [...s.options].map((o, i) => `<button type="button" class="pop-i ${i === s.selectedIndex ? 'on' : ''}" role="option" aria-selected="${i === s.selectedIndex}" ${o.disabled ? 'disabled' : ''} data-pick="${i}"><span style="flex:1;min-width:0">${esc(o.text)}</span>${i === s.selectedIndex ? `<span class="k">${ic('check', 15)}</span>` : ''}</button>`).join('') + `<div class="cs-none" hidden>${tx('Nothing matches')}</div>`, {w: Math.max(b.offsetWidth, 200), left: true});
+    const p = openPop(b, find + [...s.options].map((o, i) => `<button type="button" class="pop-i ${i === s.selectedIndex ? 'on' : ''}" role="option" aria-selected="${i === s.selectedIndex}" ${o.disabled ? 'disabled' : ''} data-pick="${i}"><span style="flex:1;min-width:0">${esc(o.text)}</span>${i === s.selectedIndex ? `<span class="k">${ic('check', 15)}</span>` : ''}</button>`).join('') + `<div class="cs-none" hidden>${tx('Nothing matches')}</div>`, {w: Math.max(b.offsetWidth, 200), left: true, keepFocus: true});
     p.setAttribute('role', 'listbox'); p.classList.add('cs-pop');
-    const on = p.querySelector('.on') || p.querySelector('button'); if (on) on.scrollIntoView({block: 'nearest'});
-    const f = p.querySelector('.cs-find input'); (f || on) && (f || on).focus();
+    const on = p.querySelector('.on') || p.querySelector('button');
+    if (on) p.scrollTop = Math.max(0, on.offsetTop + on.offsetHeight - p.clientHeight);
+    const f = p.querySelector('.cs-find input'); (f || on)?.focus({preventScroll: true});
   }
   function csFilter(input) {
     const q = input.value.trim().toLowerCase(); let n = 0;
     $$('[data-pick]', POP.el).forEach(o => { const hit = !q || o.textContent.toLowerCase().includes(q); o.hidden = !hit; if (hit) n++; });
     const none = POP.el.querySelector('.cs-none'); if (none) none.hidden = n > 0;
+    POP.el.scrollTop = 0;
   }
   function dpHTML() {
     const {el, y, m} = DP, first = new Date(y, m, 1), lead = (first.getDay() + 6) % 7, n = new Date(y, m + 1, 0).getDate(), min = (el.min || '').slice(0, 10), t = iso(new Date()), cur = (el.value || '').slice(0, 10);
