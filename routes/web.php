@@ -74,6 +74,7 @@ Route::middleware(['auth', 'active', 'verified', \App\Http\Middleware\EnforceMod
     Route::middleware('perm:orders,V')->group(function () {
         Route::get('/orders', Livewire\Orders\Index::class)->name('orders.index');
         Route::get('/buying', Livewire\Buying\Index::class)->middleware('perm:buying,V')->name('buying.index');
+        Route::get('/transport', Livewire\Transport\Index::class)->middleware('perm:orders,V')->name('transport.index');
         Route::get('/orders/{number}', Livewire\Orders\Show::class)->name('orders.show');
     });
 
@@ -207,8 +208,10 @@ Route::middleware(['auth', 'active', 'verified', \App\Http\Middleware\EnforceMod
     Route::get('/supplier-360', Livewire\Suppliers\Insight::class)->middleware('perm:suppliers,V')->name('sup360.index');
     Route::get('/category-management', Livewire\Catman\Index::class)->middleware('perm:catalog,V')->name('catman.index');
     Route::get('/inventory', Livewire\Inventory\Index::class)->middleware('perm:marketplace,V')->name('inventory.index');
+    Route::get('/warehouse', Livewire\Ewm\Index::class)->middleware('perm:marketplace,V')->name('ewm.index');
     Route::get('/supplier-risk', Livewire\Risk\Index::class)->middleware('perm:suppliers,V')->name('risk.index');
     Route::get('/network', Livewire\Network\Index::class)->middleware('perm:network,V')->name('network.index');
+    Route::get('/workforce', Livewire\Hcm\Index::class)->middleware('perm:users,V')->name('hcm.index');
     Route::get('/system/health', Livewire\System::class)->middleware('perm:system,V')->defaults('page', 'health')->name('health.index');
     Route::get('/system/flags', Livewire\System::class)->middleware('perm:system,V')->defaults('page', 'flags')->name('flags.index');
     Route::get('/import-export', Livewire\DataTransfer::class)->middleware('perm:system,V')->name('impex.index');

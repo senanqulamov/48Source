@@ -23,11 +23,11 @@ class PrototypeParityTest extends TestCase
     {
         $this->assertSame([
             'Overview' => ['Dashboard'],
-            'Sourcing' => ['RFQs', 'Compare quotations', 'Purchase orders', 'Requisitions', 'Catalogue', 'Approvals', 'Guided buying', 'Information requests', 'Contracts', 'Contract documents', 'Category management'],
+            'Sourcing' => ['RFQs', 'Compare quotations', 'Purchase orders', 'Transportation', 'Requisitions', 'Catalogue', 'Approvals', 'Guided buying', 'Information requests', 'Contracts', 'Contract documents', 'Category management'],
             'Finance' => ['Invoices & receipts', 'Service acceptance', 'Payment runs', 'Spend & budgets', 'Savings', 'Spend analysis', 'Controlling', 'Project system', 'Tax & accounts'],
             'Insight' => ['Supplier 360', 'Supplier risk', 'Assistant', 'Ask 48Source'],
-            'Marketplace' => ['Products', 'Stock control', 'Inventory', 'Categories', 'Markets', 'Marketplace orders'],
-            'People' => ['Suppliers', 'Supplier registration', 'Business network', 'Users & roles', 'Messages'],
+            'Marketplace' => ['Products', 'Stock control', 'Inventory', 'Warehouse management', 'Categories', 'Markets', 'Marketplace orders'],
+            'People' => ['Suppliers', 'Supplier registration', 'Business network', 'Workforce', 'Users & roles', 'Messages'],
             'Monitoring' => ['RFQ monitoring', 'SLA tracker', 'KPI reports'],
             'System' => ['Notifications', 'Logs', 'System health', 'Companies & sites', 'Integrations', 'Feature flags', 'Import / export', 'Email outbox', 'Demo requests', 'Feedback', 'Accounting export'],
         ], $this->menu($this->admin()));

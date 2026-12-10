@@ -29,6 +29,7 @@ final class Modules
             'requisitions' => ['Requisitions', ['requisitions.'], ['requisitions', 'requisition_items', 'requisition_approvals']],
             'approvals' => ['Approvals', ['approvals.'], ['approvals', 'approval_rules', 'approval_delegations']],
             'buying' => ['Guided buying', ['buying.'], ['buying_policies']],
+            'transport' => ['Transportation', ['transport.'], ['carriers', 'shipments', 'purchase_order_shipment']],
         ]],
         'contracts' => ['Contracts', 'clip', [
             'contracts' => ['Contracts', ['contracts.'], ['contracts', 'contract_items', 'contract_releases', 'contract_release_items', 'contract_amendments', 'contract_clauses', 'contract_templates', 'contract_signatures']],
@@ -51,6 +52,7 @@ final class Modules
             'market' => ['Marketplace & catalogue', ['market.', 'catalogue.', 'categories.'], ['products', 'offers', 'markets', 'stores', 'market_orders', 'market_order_items', 'cart_items', 'categories', 'warehouses', 'stock_levels', 'stock_moves', 'stock_counts', 'stock_count_lines']],
             'workers' => ['Field workers', ['workers.'], ['worker_tasks']],
             'inventory' => ['Inventory management', ['inventory.'], []],
+            'ewm' => ['Warehouse management', ['ewm.'], ['storage_bins', 'warehouse_tasks']],
         ]],
         'suppliers' => ['Suppliers', 'building', [
             'directory' => ['Supplier directory & 360', ['suppliers.', 'sup360.'], ['suppliers', 'supplier_documents', 'supplier_scorecards', 'supplier_actions']],
@@ -61,6 +63,7 @@ final class Modules
         'insight' => ['Insight', 'pulse', [
             'monitoring' => ['Monitoring, SLA & KPI', ['monitoring.', 'sla.', 'kpi.'], []],
             'assistant' => ['Assistant & Ask 48Source', ['assistant.', 'ask'], ['assistant_messages', 'assistant_notes', 'assistant_reviews']],
+            'hcm' => ['Workforce', ['hcm.'], ['employees', 'leave_requests']],
         ]],
     ];
 
