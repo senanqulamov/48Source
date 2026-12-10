@@ -662,3 +662,14 @@ body.nav-go .page{opacity:.4;transform:translateY(4px);pointer-events:none}
 .fb-file{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px;border-radius:12px;background:var(--sunken);font-size:13px}
 .fb-msg{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);white-space:pre-line;overflow-wrap:anywhere}
 .fb-shot{display:block;max-width:100%;max-height:320px;border-radius:12px;border:1px solid var(--line)}
+
+/* Form field grids used across module forms, modals and drawers.
+   Defined here because the single-class .grid-2 / .grid-3 had no rule, so
+   fields stacked with no gap. Two or three equal columns that fall back to
+   one column on narrow viewports, with a comfortable gap either way. */
+.grid-2,.grid-3{display:grid;gap:14px 16px}
+.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid-2 > .field,.grid-3 > .field,.grid-2 > *,.grid-3 > *{min-width:0}
+.grid-2 > .field.full,.grid-3 > .field.full,.grid-2 > .full,.grid-3 > .full{grid-column:1/-1}
+@media (max-width:640px){.grid-2,.grid-3{grid-template-columns:1fr}}
