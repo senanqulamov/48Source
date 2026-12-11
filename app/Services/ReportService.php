@@ -47,7 +47,7 @@ class ReportService
         }
         $group = fn (callable $key) => $orders->groupBy($key)->map(fn ($g, $k) => ['name' => (string) $k, 'cents' => (int) $g->sum('total_cents'), 'orders' => $g->count()])->sortByDesc('cents')->values();
         // "Under contract": orders placed with a supplier that holds an active contract which has not ended.
-        $withContract = \App\Models\Contract::where('status', 'active')->whereDate('ends_on', '>=', now()->toDateString())->pluck('supplier_id')->unique()->all();
+        $withContract = \App\Models\Contract::where('status', 'active')->whereDate('ends_on', '>=', \App\Support\UserTime::today())->pluck('supplier_id')->unique()->all();
         $paid = \App\Models\Invoice::visibleTo($user)->where('status', 'paid')->whereYear('paid_at', $year);
 
         return [

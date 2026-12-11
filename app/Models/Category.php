@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Category extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     use HasFactory;
 
     protected $fillable = ['parent_id', 'name', 'slug', 'ledger_account_id'];

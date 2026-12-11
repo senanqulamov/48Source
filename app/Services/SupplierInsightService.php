@@ -50,7 +50,7 @@ class SupplierInsightService
         if ($overdue) {
             $add(15, $overdue.' action'.($overdue === 1 ? ' is' : 's are').' overdue.');
         }
-        $late = $s->purchaseOrders()->whereIn('status', ['issued', 'acknowledged', 'in_transit'])->whereDate('expected_at', '<', now()->toDateString())->count();
+        $late = $s->purchaseOrders()->whereIn('status', ['issued', 'acknowledged', 'in_transit'])->whereDate('expected_at', '<', \App\Support\UserTime::today())->count();
         if ($late) {
             $add(15, $late.' order'.($late === 1 ? ' is' : 's are').' past the delivery date.');
         }

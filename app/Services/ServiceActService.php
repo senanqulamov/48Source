@@ -63,7 +63,7 @@ class ServiceActService
         if ($from && $to && $to < $from) {
             throw new BusinessRule('The period ends before it starts.');
         }
-        if (($to ?? $from) && ($to ?? $from) > now()->toDateString()) {
+        if (($to ?? $from) && ($to ?? $from) > \App\Support\UserTime::today()) {
             throw new BusinessRule('The period cannot end in the future: report work that is done.');
         }
         if ($file) {

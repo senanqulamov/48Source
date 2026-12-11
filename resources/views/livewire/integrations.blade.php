@@ -87,7 +87,7 @@
         <x-modal title="Create API key">
             <form class="stack" wire:submit="saveKey" id="itgKey" novalidate>
                 <x-field label="What is the key for" for="ikName"><input id="ikName" class="input" wire:model="form.name" maxlength="120" placeholder="Accounting system" autofocus></x-field>
-                <x-field label="Expires on" for="ikExp" :opt="true" help="Empty means the key works until you revoke it."><input id="ikExp" type="date" class="input" wire:model="form.expires_on" min="{{ now()->format('Y-m-d') }}"></x-field>
+                <x-field label="Expires on" for="ikExp" :opt="true" help="Empty means the key works until you revoke it."><input id="ikExp" type="date" class="input" wire:model="form.expires_on" min="{{ \App\Support\UserTime::today() }}"></x-field>
                 <label class="row fin-check"><input type="checkbox" class="chk" wire:model="form.can_write"><span>May write back: report payments and its own references</span></label>
             </form>
             <x-slot:foot><button type="button" class="btn" wire:click="close">Cancel</button><button type="submit" form="itgKey" class="btn btn-p">Create key</button></x-slot:foot>

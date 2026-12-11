@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class RfiResponse extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     protected $fillable = ['rfi_id', 'supplier_id', 'status', 'answers', 'answered_by', 'answered_at'];
     protected $attributes = ['status' => 'invited', 'answers' => null, 'answered_by' => null, 'answered_at' => null];
 

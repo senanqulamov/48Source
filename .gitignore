@@ -32,3 +32,15 @@ Thumbs.db
 
 # Python bytecode
 __pycache__/
+
+# Local language model (llama.cpp binaries and GGUF weights), downloaded, never committed
+/tools/llm/bin
+/tools/llm/models
+
+# Local work files: backups, database copies, local model folder, vocabulary build tools and lookup scripts
+*.bak
+*.bak[0-9]*
+/storage/backups
+/tools/llm
+/tools/ask_vocab
+/vocabularies/*_lookup.py

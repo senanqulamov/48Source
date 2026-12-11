@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class StockCount extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     public const STATUSES = ['counting' => 'Counting', 'posted' => 'Posted', 'cancelled' => 'Cancelled'];
 
     protected $fillable = ['number', 'store_id', 'warehouse_id', 'status', 'started_by', 'posted_by', 'posted_at'];

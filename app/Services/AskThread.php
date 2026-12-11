@@ -53,6 +53,19 @@ trait AskThread
     }
 
     /** A follow-up about the process of the conversation: the next step, who does it, or what happens on an action. */
+    /** The "Then …" sentence of a step ("… Then choose Confirm delivery."), its own next action, if it has one. */
+    private function thenSentence(array $docs, string $procId, int $i): ?string
+    {
+        $text = (string) ($docs['step:'.$procId.':'.$i]['title'] ?? '');
+        foreach (preg_split('~(?<=[.!?])\s+~u', $text) as $k => $sentence) {
+            if ($k > 0 && preg_match('~^(?:Then|After that|Sonra|Daha sonra|Затем|Потом|После этого)\b~u', $sentence)) {
+                return $sentence;
+            }
+        }
+
+        return null;
+    }
+
     private function fromThread(User $user, string $question, string $lang): ?array
     {
         if (! self::thread() || count(self::words($question)) > 7) {
@@ -60,6 +73,11 @@ trait AskThread
         }
         $q = self::plain($question);
         $then = (bool) preg_match('~ (next|then|after that|afterwards|sonra|sonraki|novbeti|daha sonra|дальше|потом|затем|после этого|следующ\w*) ~u', $q);
+        // "What happens after I send it?", "göndərəndən sonra nə olur?", "что происходит после отправки?": the very next step,
+        // whoever does it (the system's check too).
+        $happens = (bool) preg_match('~ (what happens|what comes|what will happen|what s next|whats next|ne olur|ne bas verir|ne bas verecek|ne olacaq|что (?:будет|произойд\w*|происходит|дальше)|что потом) ~u', $q)
+            && preg_match('~ (after|next|then|once|when|sonra|sonraki|ardinca|после|дальше|потом|затем|когда) ~u', $q);
+        $then = $then || $happens;
         $who = (bool) preg_match('~ (who|whom|kim|kime|kimdir|кто|кому) ~u', $q);
         $pronoun = (bool) preg_match('~^ (and|bes|ve|а|и|ну а) | (it|its|one|them|they|this|that|onu|onun|onlari|bunu|bunun|o|ее|её|его|их|это|него|нее|неё) ~u', $q);
         $howTo = (bool) preg_match('~ (how|where|nece|harada|haradan|как|где) ~u', $q);
@@ -107,7 +125,9 @@ trait AskThread
         $by = fn (array $s) => $named ? $s['who'] === $named || ($named === 'approver' && $s['who'] === 'admin') : true;
 
         $pick = null;
-        if ($who) {
+        if ($happens && $i !== null && $after) {
+            $pick = array_key_first($after);
+        } elseif ($who) {
             // "And who approves it?": the step doing what is asked, by someone else, after this one first.
             foreach ([$after, $steps] as $pool) {
                 foreach ($pool as $j => $s) {
@@ -128,6 +148,8 @@ trait AskThread
             if ($i === null) {
                 return null;
             }
+            // "What do I press after that?", "bəs sonra nə basım?", "а после этого что нажать?": a button of this step.
+            $press = (bool) preg_match('~ (press|click|tap|button|bas|basim|basmaliyam|basmaq|klikle\w*|duyme\w*|нажать|нажимать|нажму|кликнуть|кнопк\w*) ~u', $q);
             // "Sonra hesab-fakturanı necə göndərim?": a later step doing what is named; else the next one, of the role
             // named ("sonra təchizatçılar nə edir"), or this person's own ("sonra nə edim?").
             foreach ($after as $j => $s) {
@@ -135,17 +157,30 @@ trait AskThread
                     $pick ??= $j;
                 }
             }
+            if ($press && ! $actions) {
+                $pick = null;
+            }
             // "Bəs sonra onu dəyişmək olar?": an action of its own that no later step does is a question about that
             // action ("afterwards"), not about what comes next.
             if ($pick === null && $actions) {
                 return null;
             }
-            if ($pick === null) {
+            if ($pick === null && ! ($press && ! $actions && $this->thenSentence($docs, $procId, $i))) {
                 foreach ($after as $j => $s) {
                     if ($named ? $by($s) : (! $mine || $s['mine'])) {
                         $pick ??= $j;
                     }
                 }
+            }
+            // "Record a goods receipt … Then choose Confirm delivery." → "what do I press after that?": the step's own
+            // next action, when it has one, before saying that it was the last step.
+            if ($pick === null && ! $named && ($sentence = $this->thenSentence($docs, $procId, $i))) {
+                $a = $this->blank($lang, 'step', $this->say('Here is how', $lang));
+                $a['topic'] = 'step:'.$procId.':'.$i;
+                $a['text'][] = $sentence;
+                $a['ctx'] = ['proc' => $procId, 'i' => $i];
+
+                return $a;
             }
             if ($pick === null && ! $named && ! $mine) {
                 $a = $this->blank($lang, 'talk', $this->say('That was the last step.', $lang));

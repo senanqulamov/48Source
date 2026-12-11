@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** Approved invoices paid together on one day. */
 class PaymentRun extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     public const STATUSES = ['draft' => 'Draft', 'approved' => 'Approved', 'paid' => 'Paid', 'cancelled' => 'Cancelled'];
 
     protected $attributes = ['status' => 'draft', 'total_cents' => 0, 'discount_cents' => 0, 'approved_by' => null, 'approved_at' => null, 'exported_at' => null, 'paid_at' => null];

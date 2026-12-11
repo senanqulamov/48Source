@@ -162,7 +162,7 @@ class Services extends Component
     public function newNote(?string $number = null): void
     {
         $this->need('invoices', 'C');
-        $this->c = ['invoice' => '', 'lines' => [], 'reason' => '', 'supplier_ref' => '', 'issued_on' => now()->toDateString()];
+        $this->c = ['invoice' => '', 'lines' => [], 'reason' => '', 'supplier_ref' => '', 'issued_on' => \App\Support\UserTime::today()];
         if ($number && $this->invoices()->contains('number', $number)) {
             $this->c['invoice'] = $number;
         }
@@ -197,7 +197,7 @@ class Services extends Component
     public function showNote(int $id): void
     {
         $this->noteId = CreditNote::visibleTo($this->me())->findOrFail($id)->id;
-        $this->c = ['supplier_ref' => '', 'issued_on' => now()->toDateString()];
+        $this->c = ['supplier_ref' => '', 'issued_on' => \App\Support\UserTime::today()];
         $this->note = '';
         $this->open('showNote');
     }

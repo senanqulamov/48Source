@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Message extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     protected $fillable = ['conversation_id', 'user_id', 'body'];
 
     protected function casts(): array

@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ActivityLog extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     public const UPDATED_AT = null;
 
     protected $fillable = ['user_id', 'actor_name', 'area', 'action', 'subject_type', 'subject_id', 'subject_label', 'supplier_id', 'meta'];

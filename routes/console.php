@@ -15,5 +15,10 @@ Schedule::call(fn () => app(\App\Services\ReminderService::class)->run())->hourl
 Schedule::call(fn () => \Illuminate\Support\Facades\Cache::put('scheduler:heartbeat', now()->toIso8601String(), 86400))->everyMinute()->name('scheduler:heartbeat');
 // A dated copy of the feedback on Ask answers every night (storage/app/ask-feedback/feedback-<date>.jsonl).
 Schedule::call(fn () => app(\App\Services\AskFeedback::class)->export())->dailyAt('23:55')->name('ask:export-feedback')->withoutOverlapping();
+// The assistant's knowledge of records (names, numbers, dates by role) follows what people add: about 4 seconds a build.
+Schedule::command('assistant:knowledge')->hourly()->name('assistant:knowledge')->withoutOverlapping();
 Schedule::call(fn () => app(\App\Services\ScheduleService::class)->remind())->dailyAt('07:00')->name('deliveries:remind')->withoutOverlapping();
 Schedule::call(fn () => app(\App\Services\SupplierInsightService::class)->alertRisk())->dailyAt('07:10')->name('suppliers:risk')->withoutOverlapping();
+
+// Inspector: re-checks every stored calculation, document chain and permission at night (reads only).
+Schedule::command('inspector:run')->dailyAt('02:30')->timezone((string) config('app.user_timezone', 'Asia/Baku'))->name('inspector:run')->withoutOverlapping();

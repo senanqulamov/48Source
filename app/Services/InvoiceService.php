@@ -44,7 +44,7 @@ class InvoiceService
         if (Invoice::where('supplier_id', $po->supplier_id)->where('supplier_ref', $ref)->exists()) {
             throw new BusinessRule("Invoice number {$ref} was already sent. Each invoice number can be used once.");
         }
-        if (empty($data['issued_on']) || $data['issued_on'] > now()->toDateString()) {
+        if (empty($data['issued_on']) || $data['issued_on'] > \App\Support\UserTime::today()) {
             throw new BusinessRule('The invoice date must be today or earlier.');
         }
         if (! empty($data['due_on']) && $data['due_on'] < $data['issued_on']) {

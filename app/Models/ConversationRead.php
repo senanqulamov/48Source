@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ConversationRead extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     public $timestamps = false;
 
     protected $fillable = ['conversation_id', 'user_id', 'message_id', 'read_at'];

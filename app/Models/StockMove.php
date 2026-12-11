@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** One line of the stock ledger. Rows are only ever added. */
 class StockMove extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     public const TYPES = [
         'opening' => 'Opening stock', 'receipt' => 'Receipt', 'sale' => 'Sale', 'reserve' => 'Reserved', 'release' => 'Released',
         'transfer_in' => 'Transfer in', 'transfer_out' => 'Transfer out', 'adjust' => 'Adjustment', 'write_off' => 'Write-off', 'count' => 'Count difference',

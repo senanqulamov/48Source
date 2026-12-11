@@ -35,7 +35,7 @@ class Form extends Component
     {
         abort_unless($this->me()->isSourcing(), 403);
         if ($number === null) {
-            $this->f['deadline_at'] = now()->addDays(10)->format('Y-m-d\T17:00');
+            $this->f['deadline_at'] = \App\Support\UserTime::now()->addDays(10)->format('Y-m-d\T17:00');
             $this->f = array_replace($this->f, app(\App\Services\CompanyService::class)->defaults($this->me()));
             $this->items = [$this->blank()];
             if ($prefill = session()->pull('assistant.rfq_prefill')) {
@@ -50,13 +50,13 @@ class Form extends Component
         $this->number = $rfq->number;
         $this->f = ['title' => $rfq->title, 'description' => (string) $rfq->description, 'type' => $rfq->type, 'category_id' => (string) $rfq->category_id, 'currency' => $rfq->currency, 'budget' => Money::input($rfq->budget_cents), 'deadline_at' => $rfq->deadline_at?->format('Y-m-d\TH:i') ?? '', 'delivery_location' => (string) $rfq->delivery_location, 'required_by' => $rfq->required_by?->format('Y-m-d') ?? '', 'requirements' => (string) $rfq->requirements, 'payment_terms' => (string) $rfq->payment_terms, 'scoring_preset' => $rfq->scoring_preset, 'sealed' => $rfq->sealed];
         $this->f += ['company_id' => (string) $rfq->company_id, 'site_id' => (string) $rfq->site_id];
-        $this->items = $rfq->items->map(fn ($i) => ['name' => $i->name, 'quantity' => Money::qtyInput($i->quantity_milli), 'unit' => $i->unit, 'target_price' => Money::input($i->target_price_cents), 'service' => $i->kind === 'service'])->all() ?: [$this->blank()];
+        $this->items = $rfq->items->map(fn ($i) => ['name' => $i->name, 'quantity' => Money::qtyInput($i->quantity_milli), 'unit' => $i->unit, 'target_price' => Money::input($i->target_price_cents), 'service' => $i->kind === 'service', 'per_pack' => Money::qtyInput($i->per_pack_milli), 'per_pack_unit' => (string) $i->per_pack_unit])->all() ?: [$this->blank()];
         $this->suppliers = $rfq->invitations->pluck('supplier_id')->map(fn ($id) => (string) $id)->all();
     }
 
     private function blank(): array
     {
-        return ['name' => '', 'quantity' => '', 'unit' => 'pcs', 'target_price' => '', 'service' => false];
+        return ['name' => '', 'quantity' => '', 'unit' => 'pcs', 'target_price' => '', 'service' => false, 'per_pack' => '', 'per_pack_unit' => ''];
     }
 
     public function addItem(): void
@@ -74,7 +74,7 @@ class Form extends Component
     {
         return match ($step) {
             1 => ['f.title' => 'required|string|min:4|max:160', 'f.type' => 'required|in:invited,public', 'f.category_id' => 'nullable|exists:categories,id', 'f.currency' => 'required|in:'.implode(',', \App\Models\Currency::codes()),
-                'f.budget' => ['nullable', 'regex:/^\d{1,12}([.,]\d{1,2})?$/'], 'f.deadline_at' => 'required|date|after:now', 'f.required_by' => 'nullable|date|after_or_equal:today', 'f.delivery_location' => 'nullable|string|max:190', 'f.payment_terms' => 'nullable|string|max:60', 'f.scoring_preset' => 'required|in:'.implode(',', array_keys(QuoteEvaluator::PRESETS))],
+                'f.budget' => ['nullable', 'regex:/^\d{1,12}([.,]\d{1,2})?$/'], 'f.deadline_at' => 'required|date|after:now', 'f.required_by' => 'nullable|date|after_or_equal:'.\App\Support\UserTime::today(), 'f.delivery_location' => 'nullable|string|max:190', 'f.payment_terms' => 'nullable|string|max:60', 'f.scoring_preset' => 'required|in:'.implode(',', array_keys(QuoteEvaluator::PRESETS))],
             2 => ['items' => 'required|array|min:1', 'items.*.name' => 'required|string|min:2|max:190', 'items.*.quantity' => ['required', 'regex:/^\d{1,9}([.,]\d{1,3})?$/', 'not_in:0,0.0,0.00,0.000'], 'items.*.unit' => 'required|string|max:20', 'items.*.target_price' => ['nullable', 'regex:/^\d{1,12}([.,]\d{1,2})?$/']],
             3 => $this->f['type'] === 'invited' ? ['suppliers' => 'required|array|min:1'] : ['suppliers' => 'array'],
             default => [],

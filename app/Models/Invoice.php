@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Invoice extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     public const STATUSES = ['submitted' => 'Submitted', 'matched' => 'Matched', 'disputed' => 'Does not match', 'approved' => 'Approved for payment', 'paid' => 'Paid', 'rejected' => 'Rejected'];
 
     protected $fillable = ['number', 'supplier_ref', 'purchase_order_id', 'supplier_id', 'submitted_by', 'status', 'currency', 'total_cents', 'tax_cents', 'reverse_tax_cents', 'issued_on', 'due_on', 'issues', 'decision_note', 'decided_by', 'decided_at', 'paid_at', 'exported_at', 'external_ref', 'synced_at'];

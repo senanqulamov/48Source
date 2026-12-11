@@ -32,7 +32,7 @@ class Insight extends Component
 
     public function render(SupplierInsightService $insight)
     {
-        $today = now()->toDateString();
+        $today = \App\Support\UserTime::today();
         $rows = Supplier::query()->with('category', 'documents', 'scorecards', 'actions')
             ->when($this->q !== '', fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', "%{$this->q}%")->orWhere('city', 'like', "%{$this->q}%")))
             ->when($this->facet('status', array_keys(Supplier::STATUSES)), fn ($q, $s) => $q->whereIn('status', $s))
@@ -64,7 +64,7 @@ class Insight extends Component
             'all' => Supplier::count(),
             'strip' => [
                 ['l' => 'High-risk suppliers', 'v' => $levels['high'], 's' => $levels['medium'].' medium', 'c' => $levels['high'] ? 'bad' : ''],
-                ['l' => 'Documents expired', 'v' => SupplierDocument::whereNotNull('expires_on')->whereDate('expires_on', '<', $today)->count(), 's' => SupplierDocument::whereNotNull('expires_on')->whereDate('expires_on', '>=', $today)->whereDate('expires_on', '<=', now()->addDays(30)->toDateString())->count().' expiring in 30 days'],
+                ['l' => 'Documents expired', 'v' => SupplierDocument::whereNotNull('expires_on')->whereDate('expires_on', '<', $today)->count(), 's' => SupplierDocument::whereNotNull('expires_on')->whereDate('expires_on', '>=', $today)->whereDate('expires_on', '<=', \App\Support\UserTime::now()->addDays(30)->toDateString())->count().' expiring in 30 days'],
                 ['l' => 'Waiting for approval', 'v' => Supplier::where('status', 'pending')->count(), 's' => 'registered, not yet approved', 'href' => route('suppliers.index', ['status' => 'pending'])],
                 ['l' => 'Open action plans', 'v' => SupplierAction::where('status', 'open')->count(), 's' => SupplierAction::where('status', 'open')->whereDate('due_on', '<', $today)->count().' overdue'],
             ],

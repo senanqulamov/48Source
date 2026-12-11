@@ -158,7 +158,7 @@ class Approvals extends Component
 
     public function standin(): void
     {
-        $this->form = ['user_id' => (string) $this->me()->id, 'delegate_id' => '', 'starts_on' => today()->toDateString(), 'ends_on' => '', 'reason' => ''];
+        $this->form = ['user_id' => (string) $this->me()->id, 'delegate_id' => '', 'starts_on' => \App\Support\UserTime::today(), 'ends_on' => '', 'reason' => ''];
         $this->open('standin');
     }
 
@@ -203,7 +203,7 @@ class Approvals extends Component
             'quick' => $list && $this->tab !== 'inbox' ? ['' => ['All', (clone $this->base())->count()]] + collect(['pending' => 'Waiting', 'approved' => 'Approved', 'rejected' => 'Rejected'])->map(fn ($l, $k) => [$l, (clone $this->base())->where('status', $k)->count()])->all() : null,
             'facets' => ['doc' => ['Document', ApprovalRule::DOCUMENTS]],
             'rules' => $this->tab === 'rules' ? ApprovalRule::orderBy('min_cents')->orderBy('id')->get()->groupBy('document') : collect(),
-            'standins' => $this->tab === 'standins' ? ApprovalDelegation::with('user:id,name', 'delegate:id,name')->whereDate('ends_on', '>=', today())->orderBy('starts_on')->get() : collect(),
+            'standins' => $this->tab === 'standins' ? ApprovalDelegation::with('user:id,name', 'delegate:id,name')->whereDate('ends_on', '>=', \App\Support\UserTime::today())->orderBy('starts_on')->get() : collect(),
             'people' => $this->modal === 'standin' ? User::whereIn('role', ['admin', 'buyer'])->where('status', 'active')->orderBy('name')->pluck('name', 'id') : collect(),
             'canRules' => $me->isAdmin() && $me->allowed('system', 'E'),
             'reqWaiting' => $me->allowed('requisitions', 'A') ? Requisition::visibleTo($me)->where('status', 'pending')->where('requester_id', '!=', $me->id)->count() : 0,

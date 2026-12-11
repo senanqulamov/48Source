@@ -19,10 +19,10 @@
                         @endforeach
                     </div></div>
                 <x-field label="Category" for="cat" name="f.category_id" :opt="true" help="Used to suggest suppliers in step 3."><select id="cat" class="select" wire:model="f.category_id"><option value="">No category</option>@foreach ($categories as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</select></x-field>
-                <x-field label="Quotation deadline" for="deadline" name="f.deadline_at" help="Quoting closes automatically at this time."><input id="deadline" class="input" type="datetime-local" min="{{ now()->format('Y-m-d') }}" wire:model="f.deadline_at"></x-field>
+                <x-field label="Quotation deadline" for="deadline" name="f.deadline_at" help="Quoting closes automatically at this time."><input id="deadline" class="input" type="datetime-local" min="{{ \App\Support\UserTime::today() }}" wire:model="f.deadline_at"></x-field>
                 <x-place :companies="$companies" :company="$f['company_id'] ?? ''" />
                 <x-field label="Delivery location" for="loc" name="f.delivery_location" :opt="true"><input id="loc" class="input" wire:model="f.delivery_location" placeholder="Site, depot or office"></x-field>
-                <x-field label="Delivery needed by" for="req" name="f.required_by" :opt="true"><input id="req" class="input" type="date" min="{{ now()->format('Y-m-d') }}" wire:model="f.required_by"></x-field>
+                <x-field label="Delivery needed by" for="req" name="f.required_by" :opt="true"><input id="req" class="input" type="date" min="{{ \App\Support\UserTime::today() }}" wire:model="f.required_by"></x-field>
                 <x-field label="Budget" for="budget" name="f.budget" :opt="true" help="Not shown to suppliers."><input id="budget" class="input mono" inputmode="decimal" wire:model="f.budget" placeholder="0.00"></x-field>
                 <x-field label="Currency" for="cur" name="f.currency"><select id="cur" class="select" wire:model="f.currency">@foreach (\App\Models\Currency::codes() as $c)<option>{{ $c }}</option>@endforeach</select></x-field>
                 <x-field label="Payment terms" for="terms" name="f.payment_terms" :opt="true"><input id="terms" class="input" wire:model="f.payment_terms" placeholder="Net 30"></x-field>
@@ -35,20 +35,20 @@
     @elseif ($step === 2)
         <x-card title="Items" sub="One line per thing you want priced" :flush="true">
             <x-slot:act><button type="button" class="btn btn-sm" wire:click="addItem"><x-icon name="plus" :size="14" />Add item</button></x-slot:act>
-            <div class="tbl-wrap"><table class="tbl compact"><thead><tr><th style="width:40px">#</th><th>Item</th><th style="width:140px">Quantity</th><th style="width:120px">Unit</th><th style="width:160px">Target unit price</th><th style="width:48px"></th></tr></thead><tbody>
+            <div class="tbl-wrap"><table class="tbl compact"><thead><tr><th style="width:40px">#</th><th>Item</th><th style="width:140px">Quantity</th><th style="width:170px">Unit</th><th style="width:160px">Target unit price</th><th style="width:48px"></th></tr></thead><tbody>
                 @foreach ($items as $i => $row)
                     <tr wire:key="item-{{ $i }}">
                         <td class="mono muted">{{ $i + 1 }}</td>
                         <td><input class="input" wire:model="items.{{ $i }}.name" aria-label="Item {{ $i + 1 }} name" placeholder="What is needed">@error("items.$i.name")<span class="errt">{{ $message }}</span>@enderror
                             <label class="row sm muted svc-check"><input type="checkbox" class="chk" wire:model="items.{{ $i }}.service"><span>Service: accepted with an acceptance act</span></label></td>
                         <td><input class="input mono" inputmode="decimal" wire:model="items.{{ $i }}.quantity" aria-label="Item {{ $i + 1 }} quantity" placeholder="0">@error("items.$i.quantity")<span class="errt">{{ $message }}</span>@enderror</td>
-                        <td><input class="input" wire:model="items.{{ $i }}.unit" aria-label="Item {{ $i + 1 }} unit" list="units">@error("items.$i.unit")<span class="errt">{{ $message }}</span>@enderror</td>
+                        <td><input class="input" wire:model="items.{{ $i }}.unit" aria-label="Item {{ $i + 1 }} unit" list="units">@error("items.$i.unit")<span class="errt">{{ $message }}</span>@enderror<div class="pack-row"><input class="input mono" inputmode="decimal" wire:model.blur="items.{{ $i }}.per_pack" aria-label="Item {{ $i + 1 }} measure of one package" placeholder="{{ __('per pack') }}" title="{{ __('Optional: what one package holds, e.g. 25 kg') }}"><input class="input" wire:model.blur="items.{{ $i }}.per_pack_unit" aria-label="Item {{ $i + 1 }} unit of that measure" placeholder="kg" list="pack-units"></div>@if ($pk = \App\Support\Units::preview($row))<span class="muted sm pack-sum">{{ $pk }}</span>@endif</td>
                         <td><input class="input mono" inputmode="decimal" wire:model="items.{{ $i }}.target_price" aria-label="Item {{ $i + 1 }} target price" placeholder="optional">@error("items.$i.target_price")<span class="errt">{{ $message }}</span>@enderror</td>
                         <td><button type="button" class="icon-btn" wire:click="removeItem({{ $i }})" aria-label="Remove item {{ $i + 1 }}"><x-icon name="trash" :size="15" /></button></td>
                     </tr>
                 @endforeach
             </tbody></table></div>
-            <datalist id="units">@foreach (['pcs', 't', 'kg', 'm', 'm2', 'm3', 'bag', 'box', 'set', 'lot', 'l', 'h'] as $un)<option value="{{ $un }}">@endforeach</datalist>
+            <datalist id="units">@foreach (['pcs', 't', 'kg', 'm', 'm2', 'm3', 'bag', 'box', 'set', 'lot', 'l', 'h'] as $un)<option value="{{ $un }}">@endforeach</datalist><datalist id="pack-units">@foreach (\App\Support\Units::ALL as $un => $d)@if ($d[0] !== 'count')<option value="{{ $un }}">@endif @endforeach</datalist>
             @error('items')<div class="card-b"><span class="errt">{{ $message }}</span></div>@enderror
         </x-card>
     @elseif ($step === 3)

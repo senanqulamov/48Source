@@ -51,8 +51,8 @@ class ReceiptService
         if (! $user->isSourcing() || ! ($user->isAdmin() || $po->buyer_id === $user->id)) {
             throw new BusinessRule('Only the buyer of this order can record a receipt.');
         }
-        $date = $date ?: now()->toDateString();
-        if ($date > now()->toDateString()) {
+        $date = $date ?: \App\Support\UserTime::today();
+        if ($date > \App\Support\UserTime::today()) {
             throw new BusinessRule('The receipt date cannot be in the future.');
         }
         $got = $this->received($po);

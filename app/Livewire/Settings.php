@@ -22,6 +22,9 @@ class Settings extends Component
 
     public string $locale = 'en';
 
+    /** 'auto' follows the browser; otherwise a zone name such as Asia/Baku. */
+    public string $timezone = 'auto';
+
     public bool $two_factor = false;
 
     public bool $email_notices = true;
@@ -37,15 +40,17 @@ class Settings extends Component
         $this->name = $this->me()->name;
         $this->phone = (string) $this->me()->phone;
         $this->locale = $this->me()->locale;
+        $this->timezone = $this->me()->timezone_auto ? 'auto' : (string) $this->me()->timezone;
         $this->two_factor = $this->me()->two_factor;
         $this->email_notices = $this->me()->email_notices;
     }
 
     public function saveProfile()
     {
-        $data = $this->validate(['name' => 'required|string|min:2|max:120', 'phone' => 'nullable|string|max:40', 'locale' => 'required|in:' . implode(',', array_keys(config('procurement.locales')))]);
-        $changed = $this->me()->locale !== $data['locale'];
-        $this->me()->update(['name' => trim($data['name']), 'phone' => $data['phone'] ?: null, 'locale' => $data['locale']]);
+        $data = $this->validate(['name' => 'required|string|min:2|max:120', 'phone' => 'nullable|string|max:40', 'locale' => 'required|in:' . implode(',', array_keys(config('procurement.locales'))), 'timezone' => ['required', fn ($a, $v, $fail) => $v === 'auto' || \App\Support\UserTime::valid($v) ? null : $fail('Choose a time zone from the list.')]], [], ['timezone' => 'time zone']);
+        $auto = $data['timezone'] === 'auto';
+        $changed = $this->me()->locale !== $data['locale'] || $this->me()->timezone_auto !== $auto || (! $auto && $this->me()->timezone !== $data['timezone']);
+        $this->me()->update(['name' => trim($data['name']), 'phone' => $data['phone'] ?: null, 'locale' => $data['locale'], 'timezone_auto' => $auto] + ($auto ? [] : ['timezone' => $data['timezone']]));
         if ($changed) {
             session()->flash('toast', 'Profile saved.');
 

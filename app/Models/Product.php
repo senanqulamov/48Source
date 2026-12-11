@@ -9,7 +9,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Product extends Model
 {
-    protected $fillable = ['sku', 'name', 'category_id', 'unit', 'description', 'status'];
+    use \App\Models\Concerns\LocalTimes;
+
+    protected $fillable = ['sku', 'name', 'category_id', 'unit', 'description', 'status', 'per_pack_milli', 'per_pack_unit'];
     protected $attributes = ['status' => 'active', 'description' => null, 'category_id' => null];
 
     protected function casts(): array

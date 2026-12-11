@@ -110,7 +110,7 @@ class ContractService
         if ($contract->status !== 'active') {
             throw new BusinessRule('Release orders can only be placed on an active contract.');
         }
-        if (now()->startOfDay()->lt($contract->starts_on) || now()->startOfDay()->gt($contract->ends_on)) {
+        if (\App\Support\UserTime::today() < $contract->starts_on->toDateString() || \App\Support\UserTime::today() > $contract->ends_on->toDateString()) {
             throw new BusinessRule('Today is outside the contract period.');
         }
         $lines = [];
@@ -210,8 +210,12 @@ class ContractService
     /** Run by the scheduler: contracts past their end date stop accepting releases. */
     public function expireEnded(): int
     {
+        // Run by the scheduler: calendar days are counted in the organisation's zone.
+        if (! \App\Support\UserTime::chosen()) {
+            return \App\Support\UserTime::with((string) config('app.user_timezone', \App\Support\UserTime::FALLBACK), fn () => $this->expireEnded());
+        }
         $n = 0;
-        foreach (Contract::where('status', 'active')->whereDate('ends_on', '<', now()->toDateString())->get() as $c) {
+        foreach (Contract::where('status', 'active')->whereDate('ends_on', '<', \App\Support\UserTime::today())->get() as $c) {
             $c->update(['status' => 'expired']);
             Notifier::send($c->owner, "Contract {$c->number} reached its end date and is now expired.", route('contracts.show', $c), 'Contract');
             Audit::log('Contract', 'Contract expired', $c, $c->number, supplierId: $c->supplier_id);
@@ -236,7 +240,7 @@ class ContractService
 
         return DB::transaction(function () use ($po, $user) {
             $c = Contract::create(['number' => Sequence::next('CT'), 'supplier_id' => $po->supplier_id, 'owner_id' => $user->id, 'rfq_id' => $po->rfq_id, 'purchase_order_id' => $po->id, 'title' => mb_strimwidth($po->rfq->title, 0, 220, '').' - framework',
-                'currency' => $po->currency, 'starts_on' => now()->toDateString(), 'ends_on' => now()->addYear()->toDateString(), 'payment_terms' => $po->payment_terms]);
+                'currency' => $po->currency, 'starts_on' => \App\Support\UserTime::today(), 'ends_on' => \App\Support\UserTime::now()->addYear()->toDateString(), 'payment_terms' => $po->payment_terms]);
             foreach ($po->items as $it) {
                 $c->items()->create(['name' => $it->name, 'unit' => $it->unit, 'unit_price_cents' => $it->unit_price_cents]);
             }

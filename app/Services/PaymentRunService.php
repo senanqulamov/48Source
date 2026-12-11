@@ -34,7 +34,7 @@ class PaymentRunService
 
         return Invoice::where('status', 'approved')->where('currency', $currency)->whereNotIn('id', $busy)
             ->where(fn ($w) => $w->whereNull('due_on')->orWhereDate('due_on', '<=', $dueBy))->with('supplier', 'order:id,number')->orderByRaw('due_on is null')->orderBy('due_on')->get()
-            ->map(fn (Invoice $i) => ['invoice' => $i, 'amount' => $i->payableCents(), 'discount' => $this->discount($i, $payOn ?? now()->toDateString())]);
+            ->map(fn (Invoice $i) => ['invoice' => $i, 'amount' => $i->payableCents(), 'discount' => $this->discount($i, $payOn ?? \App\Support\UserTime::today())]);
     }
 
     /** The early-payment discount an invoice earns when it is paid on a day: the supplier's terms, counted from the invoice date. */
@@ -57,7 +57,7 @@ class PaymentRunService
         } catch (\Throwable) {
             throw new BusinessRule('Choose the day the run is paid.');
         }
-        if ($day->lt(now()->startOfDay())) {
+        if ($day->toDateString() < \App\Support\UserTime::today()) {
             throw new BusinessRule('The payment day cannot be in the past.');
         }
         $rows = $this->candidates($currency, '9999-12-31', $day->toDateString())->filter(fn ($r) => in_array($r['invoice']->id, array_map('intval', $invoiceIds), true));

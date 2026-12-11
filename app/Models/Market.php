@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Market extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     protected $fillable = ['name', 'city', 'address', 'status'];
     protected $attributes = ['status' => 'active', 'city' => null, 'address' => null];
 

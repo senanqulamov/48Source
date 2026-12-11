@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\Schema;
 
 class Currency extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     protected $primaryKey = 'code';
 
     public $incrementing = false;

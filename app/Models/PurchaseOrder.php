@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class PurchaseOrder extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     use HasFactory;
 
     public const STATUSES = ['draft' => 'Draft', 'issued' => 'Issued', 'acknowledged' => 'Acknowledged', 'in_transit' => 'In transit', 'delivered' => 'Delivered', 'invoiced' => 'Invoiced', 'cancelled' => 'Cancelled'];

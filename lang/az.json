@@ -65,5 +65,10 @@
     "Monitoring & SLA": "Monitorinq və SLA",
     "System": "Sistem",
     "Ask 48Source": "48Source-dan soruş",
-    "Ask a question in your own words": "Sualınızı öz sözlərinizlə verin"
+    "Ask about this": "Bu barədə soruş",
+    "Ask a question in your own words": "Sualınızı öz sözlərinizlə verin",
+    ":n open": ":n açıq",
+    ":c checks, :ms ms": ":c yoxlama, :ms ms",
+    "Showing the first :n. Narrow by area or severity to see the rest.": "İlk :n göstərilir. Qalanlarını görmək üçün sahəni və ya ciddiliyi seçin.",
+    "Inspector ran :n checks: :f findings (:new new, :res resolved).": "Yoxlayıcı :n yoxlama apardı: :f tapıntı (:new yeni, :res həll olunub)."
 }

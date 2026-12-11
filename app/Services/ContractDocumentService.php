@@ -125,7 +125,7 @@ class ContractDocumentService
         $changes = [];
         $end = trim((string) ($data['ends_on'] ?? ''));
         if ($end !== '' && $end !== $contract->ends_on->format('Y-m-d')) {
-            if (! strtotime($end) || $end < now()->toDateString() || $end < $contract->starts_on->format('Y-m-d')) {
+            if (! strtotime($end) || $end < \App\Support\UserTime::today() || $end < $contract->starts_on->format('Y-m-d')) {
                 throw new BusinessRule('The new end date cannot be in the past or before the contract starts.');
             }
             $changes['ends_on'] = date('Y-m-d', strtotime($end));
@@ -199,7 +199,7 @@ class ContractDocumentService
         if (array_key_exists('ceiling_cents', $c) && $c['ceiling_cents'] !== null && $c['ceiling_cents'] < $contract->released_cents) {
             throw new BusinessRule('The new ceiling is below what was already released. Change the amendment first.');
         }
-        if (isset($c['ends_on']) && $c['ends_on'] < now()->toDateString()) {
+        if (isset($c['ends_on']) && $c['ends_on'] < \App\Support\UserTime::today()) {
             throw new BusinessRule('The new end date is already in the past. Change the amendment first.');
         }
 

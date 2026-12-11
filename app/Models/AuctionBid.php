@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class AuctionBid extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     protected $fillable = ['auction_id', 'supplier_id', 'user_id', 'total_cents'];
 
     protected function casts(): array

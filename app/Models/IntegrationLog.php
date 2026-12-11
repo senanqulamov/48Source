@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class IntegrationLog extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     public const STATUSES = ['pending' => 'Waiting to send', 'ok' => 'Delivered', 'failed' => 'Failed'];
 
     protected $fillable = ['direction', 'channel', 'event', 'reference', 'status', 'http_status', 'message', 'payload', 'webhook_id', 'api_key_id', 'attempts', 'next_try_at'];

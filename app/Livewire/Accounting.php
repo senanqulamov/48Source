@@ -28,7 +28,7 @@ class Accounting extends Component
         $this->need('invoices', 'A');
         abort_unless($this->me()->isSourcing(), 403);
         $this->from = now()->startOfMonth()->toDateString();
-        $this->to = now()->toDateString();
+        $this->to = \App\Support\UserTime::today();
     }
 
     public function download(ReportService $reports, string $format = 'xlsx')

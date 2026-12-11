@@ -7,6 +7,7 @@
                 <x-field label="Work email" for="semail" help="Ask an administrator to change your email."><input id="semail" class="input" value="{{ auth()->user()->email }}" disabled></x-field>
                 <x-field label="Phone" for="sphone" name="phone" :opt="true"><input id="sphone" class="input" wire:model="phone"></x-field>
                 <x-field label="Language" for="slocale" name="locale" help="The interface is shown in the language you choose. Data you entered stays as it is."><select id="slocale" class="select" wire:model="locale">@foreach (config('procurement.locales') as $code => $n)<option value="{{ $code }}">{{ $n }}</option>@endforeach</select></x-field>
+                <x-field label="Time zone" for="stz" name="timezone" help="Dates, times and &quot;today&quot; follow this zone. Automatic uses the zone of the device you are signed in on."><select id="stz" class="select" wire:model="timezone"><option value="auto">{{ __('Automatic') }} ({{ \App\Support\UserTime::tz() }})</option>@foreach (DateTimeZone::listIdentifiers() as $z)<option value="{{ $z }}">{{ str_replace('_', ' ', $z) }}</option>@endforeach</select></x-field>
                 <div><button class="btn btn-p" type="submit" wire:loading.attr="disabled">Save profile</button></div>
             </form>
         </x-card>

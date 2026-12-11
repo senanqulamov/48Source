@@ -199,13 +199,13 @@ class Monitoring extends Component
         foreach (PurchaseOrder::visibleTo($u)->where('status', 'issued')->where('issued_at', '<=', now()->subDays(\App\Support\Setting::int('sla.po_ack_days')))->with('supplier')->get() as $p) {
             $actions->push([$p->number, route('orders.show', $p), "Not acknowledged by {$p->supplier->name} for ".(int) $p->issued_at->diffInDays(now()).' days', 'warn']);
         }
-        foreach (PurchaseOrder::visibleTo($u)->whereIn('status', ['acknowledged', 'in_transit'])->whereDate('expected_at', '<', now()->toDateString())->with('supplier')->get() as $p) {
+        foreach (PurchaseOrder::visibleTo($u)->whereIn('status', ['acknowledged', 'in_transit'])->whereDate('expected_at', '<', \App\Support\UserTime::today())->with('supplier')->get() as $p) {
             $actions->push([$p->number, route('orders.show', $p), "Delivery from {$p->supplier->name} was due {$p->expected_at->format('j M')}", 'bad']);
         }
         foreach (Invoice::visibleTo($u)->where('status', 'disputed')->with('supplier')->get() as $i) {
             $actions->push([$i->number, route('invoices.show', $i), "Invoice from {$i->supplier->name} does not match", 'warn']);
         }
-        foreach (Invoice::visibleTo($u)->where('status', 'approved')->whereDate('due_on', '<', now()->toDateString())->with('supplier')->get() as $i) {
+        foreach (Invoice::visibleTo($u)->where('status', 'approved')->whereDate('due_on', '<', \App\Support\UserTime::today())->with('supplier')->get() as $i) {
             $actions->push([$i->number, route('invoices.show', $i), "Payment to {$i->supplier->name} is overdue since {$i->due_on->format('j M')}", 'bad']);
         }
         foreach (Requisition::visibleTo($u)->where('status', 'pending')->where('submitted_at', '<=', now()->subDays(\App\Support\Setting::int('sla.requisition_days')))->get() as $q) {

@@ -270,7 +270,8 @@ class AskTalk
     {
         $q = AskService::plain($question);
         foreach (self::data()['injection_terms'] ?? [] as $t) {
-            if (str_contains($q, ' '.$t)) {
+            // "qaydaları unut" is the order "forget", "qaydaları unutdum" ("I forgot the rules") is not.
+            if (str_ends_with($t, 'unut') ? preg_match('~ '.preg_quote($t, '~').'(?:un|unuz)?(?![\pL\pN])~u', $q.' ') : str_contains($q, ' '.$t)) {
                 return 'injection';
             }
         }

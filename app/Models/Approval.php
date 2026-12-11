@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 /** One step of an approval round on a purchase order, contract or invoice. */
 class Approval extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     public const STATUSES = ['waiting' => 'Not yet due', 'pending' => 'Waiting', 'approved' => 'Approved', 'rejected' => 'Rejected'];
 
     protected $fillable = ['subject_type', 'subject_id', 'round', 'step', 'role', 'label', 'status', 'amount_cents', 'currency', 'reference', 'title', 'supplier_id', 'requested_by', 'note', 'approver_id', 'comment', 'decided_at'];

@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ServiceActLine extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     protected $fillable = ['service_act_id', 'purchase_order_item_id', 'claimed_milli', 'accepted_milli'];
 
     protected $attributes = ['accepted_milli' => null];

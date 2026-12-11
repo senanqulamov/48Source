@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ContractAmendment extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     public const STATUSES = ['draft' => 'Draft', 'applied' => 'In force', 'cancelled' => 'Cancelled'];
 
     protected $fillable = ['contract_id', 'sequence', 'status', 'reason', 'changes', 'before', 'created_by', 'applied_by', 'applied_at'];

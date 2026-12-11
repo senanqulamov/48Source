@@ -62,7 +62,7 @@ class RfqService
                     'unit' => trim($row['unit'] ?? '') ?: 'pcs',
                     'target_price_cents' => Money::parse($row['target_price'] ?? null),
                     'kind' => ! empty($row['service']) ? 'service' : 'goods',
-                ]);
+                ] + \App\Support\Units::fields($row));
             }
 
             $ids = Supplier::whereIn('id', $data['suppliers'] ?? [])->where('status', 'active')->pluck('id')->all();

@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class SupplierScorecard extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     protected $fillable = ['supplier_id', 'period', 'quality', 'delivery', 'price', 'service', 'score_tenths', 'comment', 'created_by'];
     protected $attributes = ['comment' => null];
 

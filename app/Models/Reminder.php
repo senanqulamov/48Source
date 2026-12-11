@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Reminder extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     protected $fillable = ['key'];
 
     protected function casts(): array

@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class SupplierAction extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     protected $fillable = ['supplier_id', 'title', 'detail', 'due_on', 'status', 'owner_id', 'done_at'];
     protected $attributes = ['status' => 'open', 'detail' => null, 'done_at' => null];
 

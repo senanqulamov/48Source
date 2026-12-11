@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ContractRelease extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     public const STATUSES = ['issued' => 'Issued', 'accepted' => 'Accepted', 'delivered' => 'Delivered', 'cancelled' => 'Cancelled'];
 
     protected $fillable = ['number', 'contract_id', 'created_by', 'status', 'total_cents', 'needed_by', 'note', 'accepted_at', 'delivered_at'];

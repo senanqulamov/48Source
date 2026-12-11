@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** While an approver is away, a stand-in decides in their place. */
 class ApprovalDelegation extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     protected $fillable = ['user_id', 'delegate_id', 'starts_on', 'ends_on', 'reason'];
 
     protected $attributes = ['reason' => null];
@@ -30,6 +32,6 @@ class ApprovalDelegation extends Model
 
     public function scopeCurrent(Builder $q): Builder
     {
-        return $q->whereDate('starts_on', '<=', today())->whereDate('ends_on', '>=', today());
+        return $q->whereDate('starts_on', '<=', \App\Support\UserTime::today())->whereDate('ends_on', '>=', \App\Support\UserTime::today());
     }
 }

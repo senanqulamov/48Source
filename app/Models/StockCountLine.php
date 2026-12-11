@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class StockCountLine extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     protected $fillable = ['stock_count_id', 'offer_id', 'system_milli', 'counted_milli'];
 
     protected $attributes = ['counted_milli' => null];

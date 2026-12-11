@@ -9,20 +9,20 @@
                 <div class="fgrid">
                     <x-field label="Title" for="pr-title" :full="true"><input id="pr-title" class="input" wire:model="f.title" placeholder="e.g. Laptops for the new site office" autofocus></x-field>
                     <x-field label="Category" for="pr-cat" :opt="true"><select id="pr-cat" class="select" wire:model="f.category_id"><option value="">No category</option>@foreach ($categories as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</select></x-field>
-                    <x-field label="Needed by" for="pr-need" :opt="true"><input id="pr-need" type="date" class="input" min="{{ now()->format('Y-m-d') }}" wire:model="f.needed_by"></x-field>
+                    <x-field label="Needed by" for="pr-need" :opt="true"><input id="pr-need" type="date" class="input" min="{{ \App\Support\UserTime::today() }}" wire:model="f.needed_by"></x-field>
                     <x-place :companies="$companies" :company="$f['company_id'] ?? ''" />
                     <x-field label="Why it is needed" for="pr-why" :full="true" :opt="true" help="Approvers read this first."><textarea id="pr-why" class="textarea" rows="3" wire:model="f.justification"></textarea></x-field>
                 </div>
             </x-card>
             <x-card title="Items" sub="Estimated prices are optional but decide the approval chain" :flush="true">
                 <x-slot:act><button type="button" class="btn btn-sm" wire:click="addItem"><x-icon name="plus" :size="14" />Add item</button></x-slot:act>
-                <div class="tbl-wrap"><table class="tbl compact" style="min-width:640px"><thead><tr><th style="width:36px">#</th><th>Item</th><th style="width:120px">Quantity</th><th style="width:100px">Unit</th><th style="width:150px">Est. unit price</th><th style="width:44px"></th></tr></thead><tbody>
+                <div class="tbl-wrap"><table class="tbl compact" style="min-width:640px"><thead><tr><th style="width:36px">#</th><th>Item</th><th style="width:120px">Quantity</th><th style="width:170px">Unit</th><th style="width:150px">Est. unit price</th><th style="width:44px"></th></tr></thead><tbody>
                     @foreach ($items as $i => $row)
                         <tr wire:key="pri-{{ $i }}"><td class="mono muted">{{ $i + 1 }}</td>
                             <td><input class="input" wire:model.blur="items.{{ $i }}.name" aria-label="Item {{ $i + 1 }} name" placeholder="What is needed">
                                 <label class="row sm muted svc-check"><input type="checkbox" class="chk" wire:model="items.{{ $i }}.service"><span>Service: accepted with an acceptance act</span></label></td>
                             <td><input class="input mono" inputmode="decimal" wire:model.blur="items.{{ $i }}.quantity" aria-label="Item {{ $i + 1 }} quantity" placeholder="0"></td>
-                            <td><input class="input" wire:model.blur="items.{{ $i }}.unit" aria-label="Item {{ $i + 1 }} unit"></td>
+                            <td><input class="input" wire:model.blur="items.{{ $i }}.unit" aria-label="Item {{ $i + 1 }} unit"><div class="pack-row"><input class="input mono" inputmode="decimal" wire:model.blur="items.{{ $i }}.per_pack" aria-label="Item {{ $i + 1 }} measure of one package" placeholder="{{ __('per pack') }}" title="{{ __('Optional: what one package holds, e.g. 25 kg') }}"><input class="input" wire:model.blur="items.{{ $i }}.per_pack_unit" aria-label="Item {{ $i + 1 }} unit of that measure" placeholder="kg" list="pack-units"></div>@if ($pk = \App\Support\Units::preview($row))<span class="muted sm pack-sum">{{ $pk }}</span>@endif</td>
                             <td><input class="input mono" inputmode="decimal" wire:model.blur="items.{{ $i }}.est_price" aria-label="Item {{ $i + 1 }} estimated price" placeholder="optional"></td>
                             <td><button type="button" class="icon-btn" wire:click="removeItem({{ $i }})" aria-label="Remove item {{ $i + 1 }}"><x-icon name="trash" :size="15" /></button></td></tr>
                         @if ($costCenters->isNotEmpty() || $projects->isNotEmpty())
@@ -32,7 +32,7 @@
                             </div></td></tr>
                         @endif
                     @endforeach
-                </tbody></table></div>
+                </tbody></table></div><datalist id="pack-units">@foreach (\App\Support\Units::ALL as $un => $d)@if ($d[0] !== 'count')<option value="{{ $un }}">@endif @endforeach</datalist>
             </x-card>
         </div>
         <div class="stack">

@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Supplier extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     use HasFactory, SoftDeletes;
 
     public const STATUSES = ['pending' => 'Pending approval', 'active' => 'Active', 'inactive' => 'Inactive', 'blocked' => 'Blocked'];

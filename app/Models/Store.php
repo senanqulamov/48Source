@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Store extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     protected $fillable = ['market_id', 'name', 'stall', 'phone', 'status'];
 
     protected $attributes = ['status' => 'active', 'stall' => null, 'phone' => null];

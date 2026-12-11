@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** One version of a file on a contract. A new version of the same document shares its group. */
 class ContractDocument extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     public const KINDS = ['draft' => 'Draft', 'signed' => 'Signed copy', 'annex' => 'Annex', 'other' => 'Other'];
 
     /** Kinds the supplier may see. Drafts stay with the buyer. */

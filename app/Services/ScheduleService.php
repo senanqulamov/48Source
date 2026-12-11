@@ -85,7 +85,7 @@ class ScheduleService
                 $left -= $here;
                 $late = ! $closed && $here < $l->quantity_milli && $l->due_on->isPast() && ! $l->due_on->isToday();
                 $out[] = ['id' => $l->id, 'item' => $l->item->name, 'unit' => $l->item->unit, 'due_on' => $l->due_on, 'quantity' => $l->quantity_milli, 'received' => $here,
-                    'state' => $here >= $l->quantity_milli ? 'done' : ($late ? 'late' : ($here > 0 ? 'part' : 'due')), 'days' => $late ? (int) $l->due_on->diffInDays(now()->startOfDay()) : 0];
+                    'state' => $here >= $l->quantity_milli ? 'done' : ($late ? 'late' : ($here > 0 ? 'part' : 'due')), 'days' => $late ? -\App\Support\UserTime::daysFromToday($l->due_on) : 0];
             }
         }
         usort($out, fn ($a, $b) => [$a['due_on']->toDateString(), $a['id']] <=> [$b['due_on']->toDateString(), $b['id']]);
@@ -96,10 +96,14 @@ class ScheduleService
     /** Run by the scheduler: the supplier is reminded three days before a date, the buyer is told when a date is missed. */
     public function remind(): int
     {
+        // Run by the scheduler: calendar days are counted in the organisation's zone.
+        if (! \App\Support\UserTime::chosen()) {
+            return \App\Support\UserTime::with((string) config('app.user_timezone', \App\Support\UserTime::FALLBACK), fn () => $this->remind());
+        }
         $sent = 0;
         $orders = PurchaseOrder::whereIn('status', ['issued', 'acknowledged', 'in_transit'])->whereIn('id', DeliveryScheduleLine::query()
-            ->where(fn ($w) => $w->where(fn ($a) => $a->whereNull('reminded_at')->whereBetween('due_on', [now()->toDateString(), now()->addDays(3)->toDateString()]))
-                ->orWhere(fn ($b) => $b->whereNull('late_notified_at')->where('due_on', '<', now()->toDateString())))->select('purchase_order_id'))->with('buyer', 'items')->get();
+            ->where(fn ($w) => $w->where(fn ($a) => $a->whereNull('reminded_at')->whereBetween('due_on', [\App\Support\UserTime::today(), \App\Support\UserTime::now()->addDays(3)->toDateString()]))
+                ->orWhere(fn ($b) => $b->whereNull('late_notified_at')->where('due_on', '<', \App\Support\UserTime::today())))->select('purchase_order_id'))->with('buyer', 'items')->get();
         foreach ($orders as $po) {
             foreach ($this->lines($po) as $line) {
                 $row = DeliveryScheduleLine::find($line['id']);

@@ -6,7 +6,7 @@
         <div class="stack">
             <x-card title="Request"><div class="fgrid">
                 <x-field label="Title" for="ri-t" :full="true"><input id="ri-t" class="input" wire:model="f.title" placeholder="e.g. Market sounding - precast concrete elements" autofocus></x-field>
-                <x-field label="Answer by" for="ri-d"><input id="ri-d" type="datetime-local" class="input" min="{{ now()->format('Y-m-d') }}" wire:model="f.deadline_at"></x-field>
+                <x-field label="Answer by" for="ri-d"><input id="ri-d" type="datetime-local" class="input" min="{{ \App\Support\UserTime::today() }}" wire:model="f.deadline_at"></x-field>
                 <x-field label="Background" for="ri-b" :full="true" :opt="true"><textarea id="ri-b" class="textarea" rows="3" wire:model="f.description"></textarea></x-field>
             </div></x-card>
             <x-card title="Questions" sub="Every supplier answers all of them">

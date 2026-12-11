@@ -23,15 +23,13 @@ class PrototypeParityTest extends TestCase
     {
         $this->assertSame([
             'Overview' => ['Dashboard'],
-            'Source' => ['RFQs', 'Compare quotations', 'Information requests', 'Guided buying', 'Category management'],
-            'Buy' => ['Requisitions', 'Catalogue', 'Purchase orders', 'Approvals', 'Transportation'],
-            'Suppliers' => ['Suppliers', 'Supplier 360', 'Supplier risk', 'Supplier registration', 'Business network'],
-            'Contracts' => ['Contracts', 'Contract documents'],
+            'Sourcing' => ['RFQs', 'Compare quotations', 'Purchase orders', 'Transportation', 'Requisitions', 'Catalogue', 'Approvals', 'Guided buying', 'Information requests', 'Contracts', 'Contract documents', 'Category management'],
             'Finance' => ['Invoices & receipts', 'Service acceptance', 'Payment runs', 'Spend & budgets', 'Savings', 'Spend analysis', 'Controlling', 'Project system', 'Tax & accounts'],
-            'Inventory & logistics' => ['Products', 'Stock control', 'Inventory', 'Warehouse management', 'Categories', 'Markets', 'Marketplace orders'],
-            'Insight' => ['Assistant', 'Ask 48Source', 'RFQ monitoring', 'SLA tracker', 'KPI reports'],
-            'People' => ['Workforce', 'Users & roles', 'Messages'],
-            'System' => ['Notifications', 'Logs', 'System health', 'Companies & sites', 'Integrations', 'Feature flags', 'Import / export', 'Email outbox', 'Demo requests', 'Feedback', 'Accounting export'],
+            'Insight' => ['Supplier 360', 'Supplier risk', 'Assistant', 'Ask 48Source'],
+            'Marketplace' => ['Products', 'Stock control', 'Inventory', 'Warehouse management', 'Categories', 'Markets', 'Marketplace orders'],
+            'People' => ['Suppliers', 'Supplier registration', 'Business network', 'Workforce', 'Users & roles', 'Messages'],
+            'Monitoring' => ['RFQ monitoring', 'SLA tracker', 'KPI reports'],
+            'System' => ['Notifications', 'Logs', 'System health', 'Inspector', 'Companies & sites', 'Integrations', 'Feature flags', 'Import / export', 'Email outbox', 'Demo requests', 'Feedback', 'Accounting export'],
         ], $this->menu($this->admin()));
     }
 

@@ -17,6 +17,8 @@
     <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/extra.css') }}?v={{ filemtime(public_path('css/extra.css')) }}">
     <script>window.I18N = @json(\App\Support\Translator::forScripts())</script>
+    <meta name="user-tz" content="{{ \App\Support\UserTime::tz() }}" data-auto="{{ $u->timezone_auto ? 1 : 0 }}">
+    <script>(function(){try{var m=document.querySelector('meta[name=user-tz]'),z=Intl.DateTimeFormat().resolvedOptions().timeZone;if(!m||!z||m.dataset.auto!=='1'||z===m.content||sessionStorage.getItem('tz48')===z)return;sessionStorage.setItem('tz48',z);fetch('{{ route('prefs.timezone') }}',{method:'POST',headers:{'X-CSRF-TOKEN':document.querySelector('meta[name=csrf-token]').content,'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({timezone:z})}).then(function(r){if(r.ok)location.reload()})}catch(e){}})();</script>
     <script src="{{ asset('js/ui.js') }}?v={{ filemtime(public_path('js/ui.js')) }}" defer data-navigate-once></script>
 </head>
 <body>
@@ -90,10 +92,18 @@
 <livewire:feedback-box />
 @unless (request()->routeIs('ask'))
     @persist('ask-panel')
-        <div class="ask-dock" x-data="{ open: false, wide: false, set(v) { this.open = v; document.body.classList.toggle('ask-on', v); if (v) { setTimeout(() => this.$refs.side.querySelector('textarea')?.focus({ preventScroll: true }), 320) } } }"
+        <div class="ask-dock" x-data="{ open: false, wide: false, sel: '', at: {}, set(v) { this.open = v; document.body.classList.toggle('ask-on', v); if (v) { setTimeout(() => this.$refs.side.querySelector('textarea')?.focus({ preventScroll: true }), 320) } },
+                // Text selected on the page: a small button under it opens the panel with the questions that can be asked about it.
+                pick() { const s = window.getSelection(), t = s && s.rangeCount ? s.toString().replace(/\s+/g, ' ').trim() : '', n = s && s.anchorNode, el = n && (n.nodeType === 1 ? n : n.parentElement);
+                    if (t.length < 2 || t.length > 300 || ! el || ! el.closest('#main') || el.closest('input,textarea,select,[contenteditable],.ask-dock') || document.querySelector('.scrim')) { this.sel = ''; return }
+                    const r = s.getRangeAt(0).getBoundingClientRect(), below = r.bottom + 44 < window.innerHeight;
+                    this.sel = t; this.at = { top: (below ? r.bottom + 8 : Math.max(8, r.top - 40)) + 'px', left: Math.min(Math.max(8, r.left + r.width / 2 - 70), window.innerWidth - 160) + 'px' } },
+                about() { const t = this.sel; this.sel = ''; window.getSelection()?.removeAllRanges(); this.set(true); setTimeout(() => window.dispatchEvent(new CustomEvent('ask-about', { detail: { text: t } })), 60) } }"
+            x-init="let w; document.addEventListener('selectionchange', () => { clearTimeout(w); w = setTimeout(() => pick(), 250) }); window.addEventListener('scroll', () => { sel = '' }, { passive: true, capture: true })"
             x-bind:class="{ on: open, wide: open && wide }" x-on:ask-toggle.window="set(! open)" x-on:ask-close.window="set(false)" x-on:ask-wide.window="wide = ! wide"
             x-on:keydown.window="if (($event.ctrlKey || $event.metaKey) && $event.key.toLowerCase() === 'j') { $event.preventDefault(); set(! open) } else if ($event.key === 'Escape' && open && ! document.querySelector('.scrim')) { set(false) }">
             <button type="button" class="ask-fab" x-on:click="set(true)" aria-label="{{ __('Ask 48Source') }}" aria-haspopup="dialog"><span class="ask-orb" aria-hidden="true"><x-icon name="spark" :size="15" /></span><span class="ask-fab-t">{{ __('Ask') }}</span><kbd>Ctrl J</kbd></button>
+            <button type="button" class="ask-sel" x-show="sel && ! open" x-cloak x-bind:style="at" x-on:mousedown.prevent x-on:click="about()"><x-icon name="spark" :size="13" />{{ __('Ask about this') }}</button>
             <div class="ask-veil" x-on:click="set(false)"></div>
             <aside class="ask-side" x-ref="side" role="dialog" aria-label="{{ __('Ask 48Source') }}" x-bind:aria-hidden="(! open).toString()" x-bind:inert="! open">
                 <livewire:ask :panel="true" lazy />

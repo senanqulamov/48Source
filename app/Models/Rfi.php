@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Rfi extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     public const STATUSES = ['draft' => 'Draft', 'open' => 'Open', 'closed' => 'Closed'];
 
     protected $fillable = ['number', 'buyer_id', 'rfq_id', 'title', 'description', 'questions', 'status', 'deadline_at'];

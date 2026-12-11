@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Project extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     protected $fillable = ['code', 'name', 'manager_id', 'ends_on', 'budget_cents', 'is_active'];
 
     protected $attributes = ['manager_id' => null, 'ends_on' => null, 'is_active' => true, 'budget_cents' => null];

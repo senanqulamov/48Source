@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Conversation extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     protected $fillable = ['supplier_id', 'created_by', 'subject', 'subject_ref_type', 'subject_ref_id', 'last_message_at'];
     protected $attributes = ['subject_ref_type' => null, 'subject_ref_id' => null, 'last_message_at' => null];
 

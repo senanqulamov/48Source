@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class CreditNoteLine extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     protected $fillable = ['credit_note_id', 'invoice_item_id', 'quantity_milli', 'unit_price_cents', 'total_cents', 'tax_cents'];
 
     protected $attributes = ['tax_cents' => 0];

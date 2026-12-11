@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 /** An address that is told when something happens. Every message is signed with the secret. */
 class Webhook extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     public const EVENTS = [
         'order.issued' => 'Purchase order issued', 'order.cancelled' => 'Purchase order cancelled', 'receipt.posted' => 'Goods receipt recorded',
         'invoice.approved' => 'Invoice approved for payment', 'invoice.paid' => 'Invoice paid', 'supplier.approved' => 'Supplier approved',

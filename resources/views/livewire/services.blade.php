@@ -58,7 +58,7 @@
                                 <td class="num"><input class="input mono" inputmode="decimal" wire:model="a.qty.{{ $l->id }}" placeholder="0" aria-label="Quantity for {{ $l->name }}"></td></tr>
                         @endforeach
                     </tbody></table></div>
-                    <div class="fin-two"><x-field label="Period from" for="saFrom" :opt="true"><input id="saFrom" type="date" class="input" wire:model="a.period_from" max="{{ now()->format('Y-m-d') }}"></x-field><x-field label="Period to" for="saTo" :opt="true"><input id="saTo" type="date" class="input" wire:model="a.period_to" max="{{ now()->format('Y-m-d') }}"></x-field></div>
+                    <div class="fin-two"><x-field label="Period from" for="saFrom" :opt="true"><input id="saFrom" type="date" class="input" wire:model="a.period_from" max="{{ \App\Support\UserTime::today() }}"></x-field><x-field label="Period to" for="saTo" :opt="true"><input id="saTo" type="date" class="input" wire:model="a.period_to" max="{{ \App\Support\UserTime::today() }}"></x-field></div>
                     <x-field label="What was done" for="saNote" :opt="true"><textarea id="saNote" class="input" rows="2" wire:model="a.note" maxlength="500"></textarea></x-field>
                     <x-field label="Signed act or timesheet" for="saFile" :opt="true" name="file"><input id="saFile" type="file" class="input" style="padding:8px" wire:model="file" accept=".pdf,.jpg,.jpeg,.png"></x-field>
                 @endif
@@ -100,7 +100,7 @@
                     </tbody></table></div>
                     <x-note kind="info">To take back goods, credit the quantity at the invoiced price. To correct a price, credit the whole quantity at the difference. A credit note reduces what is paid; it does not reopen the order.</x-note>
                     <x-field label="Reason" for="cnWhy"><input id="cnWhy" class="input" wire:model="c.reason" maxlength="500" placeholder="Price above the order price"></x-field>
-                    @if ($supplier)<div class="fin-two"><x-field label="Number of your credit note" for="cnRef"><input id="cnRef" class="input mono" wire:model="c.supplier_ref" maxlength="60"></x-field><x-field label="Date" for="cnDate"><input id="cnDate" type="date" class="input" wire:model="c.issued_on" max="{{ now()->format('Y-m-d') }}"></x-field></div>@endif
+                    @if ($supplier)<div class="fin-two"><x-field label="Number of your credit note" for="cnRef"><input id="cnRef" class="input mono" wire:model="c.supplier_ref" maxlength="60"></x-field><x-field label="Date" for="cnDate"><input id="cnDate" type="date" class="input" wire:model="c.issued_on" max="{{ \App\Support\UserTime::today() }}"></x-field></div>@endif
                 @endif
             </form>
             <x-slot:foot><button type="button" class="btn" wire:click="close">Cancel</button><button type="submit" form="svcNote" class="btn btn-p" wire:loading.attr="disabled">{{ $supplier ? 'Send to the buyer' : 'Request from the supplier' }}</button></x-slot:foot>
@@ -117,7 +117,7 @@
                 @foreach ($cn->lines as $l)<tr><td>{{ $l->invoiceItem->orderItem?->name }}</td><td class="num mono">{{ Money::qty($l->quantity_milli) }}</td><td class="num mono">{{ Money::format($l->unit_price_cents, $cn->currency) }}</td><td class="num mono b">{{ Money::format($l->total_cents, $cn->currency) }}</td></tr>@endforeach
             </tbody></table></div>
             @if ($cn->status === 'requested' && $supplier)
-                <div class="apv-act"><div class="fin-two"><x-field label="Number of your credit note" for="cnsRef"><input id="cnsRef" class="input mono" wire:model="c.supplier_ref" maxlength="60"></x-field><x-field label="Date" for="cnsDate"><input id="cnsDate" type="date" class="input" wire:model="c.issued_on" max="{{ now()->format('Y-m-d') }}"></x-field></div></div>
+                <div class="apv-act"><div class="fin-two"><x-field label="Number of your credit note" for="cnsRef"><input id="cnsRef" class="input mono" wire:model="c.supplier_ref" maxlength="60"></x-field><x-field label="Date" for="cnsDate"><input id="cnsDate" type="date" class="input" wire:model="c.issued_on" max="{{ \App\Support\UserTime::today() }}"></x-field></div></div>
             @elseif (in_array($cn->status, ['requested', 'submitted'], true) && ! $supplier)
                 <div class="apv-act"><x-field label="Reason, when you cancel" for="cnCancel" :opt="true"><input id="cnCancel" class="input" wire:model="note" maxlength="200"></x-field></div>
             @endif

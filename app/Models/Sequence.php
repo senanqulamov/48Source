@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\DB;
 
 class Sequence extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     public $timestamps = false;
 
     protected $fillable = ['name', 'year', 'value'];

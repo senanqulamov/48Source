@@ -31,15 +31,15 @@ use Illuminate\Support\Facades\DB;
 class AskRank
 {
     private const W = [
-        'product' => 'product|item|goods|mehsul|mallar|mali |mal |товар|продукт|позици|наименован',
+        'product' => 'product|item|goods|mehsul|mallar|mali |mal |malim|malimiz|malin |malini |товар|продукт|позици|наименован',
         'category' => 'categor|kateqor|категор',
         // "From whom do we buy most?" asks for suppliers too.
         'supplier' => 'supplier|vendor|techizatci|поставщик|kimden |kimlerden |у кого |from whom|who do we buy|who we buy',
         'store' => 'store|stores|shop|magaza|магазин',
         'warehouse' => 'warehouse|anbar|склад',
-        'best' => 'best|top |most |highest|biggest|largest|popular|leading|en yaxsi|en cox|en boyuk|en populyar|en coxu|en yuksek|lider|лучш|топ|самы|больше всего|популяр|наибольш|лидир',
+        'best' => 'best|top |most |highest|biggest|largest|popular|leading|en yaxsi|en cox|en boyuk|en populyar|en coxu|en yuksek|lider|лучш|топ|самы|больше всего|больше всех|больше других|лучше всех|популяр|наибольш|лидир',
         'worst' => 'worst|least|lowest|smallest|fewest|bottom|en pis|en az|en kicik|en zeif|en asagi|худш|меньше всего|наименьш|слабе|хуже',
-        'orders' => 'number of orders|order count|orders count|most ordered|ordered most|ordered the most|most often|frequent|sifaris sayi|en cox sifaris|nece sifaris|количеств\w* заказ|числ\w* заказ|чаще|заказывали чаще|чаще всего заказ',
+        'orders' => 'number of orders|order count|orders count|most orders|fewest orders|least orders|most purchase orders|больше всего заказ|меньше всего заказ|en az sifaris|most ordered|ordered most|ordered the most|most often|frequent|sifaris sayi|en cox sifaris|nece sifaris|количеств\w* заказ|числ\w* заказ|чаще|заказывали чаще|чаще всего заказ',
         'quantity' => 'quantit|units|pieces|volume|miqdar|eded|hecm|количеств|штук|объем|объём',
         'value' => 'value|amount|money|revenue|spend|cost|turnover|deyer|mebleg|pul|gelir|dovriyye|xerc|сумм|стоимост|выручк|оборот|денег|расход',
         'grow' => 'grow|grew|growth|increas|rose|rising|went up|artim|artib|artan|artdi|рост|вырос|растущ|увелич',
@@ -52,6 +52,9 @@ class AskRank
     ];
 
     private string $q = '';
+
+    /** "Ən çox qalan", "most stock left", "меньше всего осталось": the free stock on hand, ranked. */
+    public const ONHAND = '~ (?:en cox qal\w*|en az qal\w*|most (?:left|remaining|in stock|on hand)|least (?:left|remaining|in stock|on hand)|(?:больше|меньше) всего остал\w*|остал\w* (?:больше|меньше) всего|наибольш\w* остат\w*|наименьш\w* остат\w*|(?:most|least|largest|smallest|lowest|highest|biggest) (?:stock|quantity|qty)|(?:stock|quantity) is (?:the )?(?:lowest|highest|smallest|largest)|en (?:az|cox) stoc?k\w*|stoc?ku en (?:az|cox)\w*|(?:меньше|больше) всего на склад\w*|(?:самый|самым) (?:маленьк|больш|низк)\w* (?:остат|запас)\w*|(?:the )?most (?:\w+ )?(?:stock )?left|least (?:\w+ )?(?:stock )?left|ehtiyati? en (?:cox|az)|en (?:cox|az) ehtiyat\w*|(?:больш|меньш|наибольш|наименьш)\w* запас\w*) ~u';
 
     /** The plain word starts of the keywords (five letters or more), for putting a slip right ("eding", "склае"). */
     public static function stems(): array
@@ -119,6 +122,8 @@ class AskRank
             default => null,
         };
         $measure = match (true) {
+            // "Məbləğə görə ən çox sifariş verdiyimiz…", "by amount", "по сумме": the measure named with "by" wins.
+            (bool) preg_match('~ (?:mebleg\w*|deyer\w*|amount|value|сумм\w*|стоимост\w*) (?:gore|uzre) | (?:by|по) (?:the )?(?:amount|value|сумм\w*|стоимост\w*) ~u', ' '.$this->q.' ') => 'value',
             $this->is('orders') => 'orders',
             $this->is('quantity') => 'quantity',
             $this->is('value') => 'value',
@@ -127,6 +132,10 @@ class AskRank
         $worst = $this->is('worst');
         $best = $this->is('best');
         $change = $this->is('grow') ? 'grow' : ($this->is('fall') ? 'fall' : null);
+        // "ən çox xərc hansı təchizatçıya düşüb?": "düşüb" is "fell to" (whose share), not a fall, beside "the most".
+        if ($change === 'fall' && preg_match('~ (?:en cox|en boyuk|most) ~u', ' '.$this->q.' ') && ! preg_match('~ (?:azal\w*|fall\w*|fell|drop\w*|declin\w*|decreas\w*) ~u', ' '.$this->q.' ')) {
+            $change = null;
+        }
         $domain = $this->is('market') ? 'market' : ($this->is('purchase') ? 'po' : null);
         $period = $this->periodKey();
 
@@ -143,6 +152,12 @@ class AskRank
             return $spec;
         }
 
+        // "Mağazamda ən çox qalan məhsul", "what do we have most of in stock", "какого товара меньше всего осталось": products by
+        // the free stock on hand now, not by what was sold or bought.
+        if (($best || $worst) && ($group === 'product' || $group === null) && ! $this->is('market') && ! $this->is('purchase')
+            && preg_match(self::ONHAND, ' '.$this->q.' ')) {
+            return ['mode' => 'onhand', 'order' => $worst && ! preg_match('~ (?:en cox|most|больше|наибольш|largest) ~u', ' '.$this->q.' ') ? 'bottom' : 'top', 'period' => null];
+        }
         if ($this->is('unused') && ($group === 'product' || $this->is('stock') || $group === null)) {
             return ['mode' => 'unused', 'period' => $period];
         }
@@ -258,6 +273,7 @@ class AskRank
     {
         return match ($spec['mode']) {
             'low' => $this->low($user),
+            'onhand' => $this->onHand($user, $spec),
             'unused' => $this->unused($user, $spec),
             'warehouse' => $this->warehouses($user, $spec),
             default => $this->ranking($user, $spec),
@@ -414,6 +430,23 @@ class AskRank
             $rows = array_slice($now['rows'], 0, 10);
             $first = $rows[0];
             $a['facts'][] = [$this->say($spec['order'] === 'top' ? 'First' : 'Last'), $name($first), $fmt($first, $measure)];
+            // The answer in words; several level at the top said as such, the tie broken by value when there is one.
+            $col = ['value' => 2, 'quantity' => 3, 'orders' => 4][$measure];
+            $level = array_values(array_filter($rows, fn ($r) => (string) $r[$col] === (string) $first[$col]));
+            if (count($level) > 1) {
+                $all = count(array_filter($now['rows'], fn ($r) => (string) $r[$col] === (string) $first[$col]));
+                $a['text'][] = $all > 5
+                    ? $this->say(':n are level at :value; the first 5: :names.', [':n' => $all, ':value' => $fmt($first, $measure), ':names' => implode(', ', array_map($name, array_slice($level, 0, 5)))])
+                    : $this->say('Level at :value: :names.', [':value' => $fmt($first, $measure), ':names' => implode(', ', array_map($name, array_slice($level, 0, 5)))]);
+                if ($measure !== 'value') {
+                    usort($level, fn ($x, $y) => (int) $y[2] <=> (int) $x[2]);
+                    if ((int) $level[0][2] !== (int) $level[1][2]) {
+                        $a['text'][] = $this->say('By value :name is ahead, with :value.', [':name' => $name($level[0]), ':value' => $fmt($level[0], 'value')]);
+                    }
+                }
+            } else {
+                $a['text'][] = $this->say(':name is :place, with :value.', [':name' => $name($first), ':place' => $this->say($spec['order'] === 'top' ? 'first' : 'last'), ':value' => $fmt($first, $measure)]);
+            }
             $head = ['#', $this->say(['product' => 'Product', 'category' => 'Category', 'supplier' => 'Supplier', 'store' => 'Store'][$spec['group']]), $this->say('Value'), $this->say('Quantity'), $this->say('Orders')];
             $a['table'] = ['head' => $head, 'num' => [0, 2, 3, 4], 'rows' => array_map(fn ($r, $i) => [(string) ($i + 1), $name($r), $fmt($r, 'value'), $fmt($r, 'quantity'), $fmt($r, 'orders')], $rows, array_keys($rows))];
             if ($spec['said']) {
@@ -452,6 +485,35 @@ class AskRank
     }
 
     /** Stock below its reorder level, as on the stock page: free stock (on hand less reserved) under the level set. */
+    /** Products by the free stock on hand now (on hand less reserved), each unit apart; as the stock page shows it. */
+    private function onHand(User $user, array $spec): array
+    {
+        $store = $this->stockScope($user);
+        $top = ($spec['order'] ?? 'top') === 'top';
+        $a = $this->blank($spec, $this->say('Products').': '.$this->say($top ? 'largest quantity first' : 'smallest quantity first'));
+        if ($store === false) {
+            return $this->noStock($a);
+        }
+        $rows = DB::table('stock_levels as l')->join('offers as f', 'f.id', '=', 'l.offer_id')->join('products as p', 'p.id', '=', 'f.product_id')
+            ->when($store, fn ($w) => $w->where('l.store_id', $store))
+            ->groupBy('p.id', 'p.name', 'p.unit')->selectRaw('p.name as name, p.unit as unit, sum(l.on_hand_milli - l.reserved_milli) as free, sum(l.on_hand_milli) as hand')
+            ->orderBy('free', $top ? 'desc' : 'asc')->orderBy('p.name')->limit(10)->get();
+        $a['from'] = $this->say('Today, :date. Free stock is what is on hand less what is reserved.', [':date' => now()->format('d.m.Y')]);
+        if ($rows->isEmpty()) {
+            $a['text'][] = $this->say('There is no stock on hand.');
+
+            return $a;
+        }
+        $first = $rows->first();
+        $a['facts'][] = [$this->say($top ? 'First' : 'Last'), (string) $first->name, Money::qty((int) $first->free).' '.$this->say((string) $first->unit)];
+        $a['table'] = ['head' => ['#', $this->say('Product'), $this->say('Free'), $this->say('On hand')], 'num' => [0, 2, 3],
+            'rows' => $rows->values()->map(fn ($r, $i) => [(string) ($i + 1), $r->name, Money::qty((int) $r->free).' '.$this->say((string) $r->unit), Money::qty((int) $r->hand).' '.$this->say((string) $r->unit)])->all()];
+        $a['links'][] = [$this->say('Open stock'), route('market.stock')];
+        $a['more'] = [$this->say('What stock is running low?')];
+
+        return $a;
+    }
+
     private function low(User $user): array
     {
         $store = $this->stockScope($user);
@@ -529,8 +591,8 @@ class AskRank
             return $this->noStock($a);
         }
         $levels = DB::table('stock_levels as l')->join('offers as f', 'f.id', '=', 'l.offer_id')->join('products as p', 'p.id', '=', 'f.product_id')
-            ->join('warehouses as w', 'w.id', '=', 'l.warehouse_id')->when($store, fn ($q) => $q->where('l.store_id', $store))
-            ->where('l.on_hand_milli', '>', 0)->get(['w.name as wh', 'p.unit as unit', 'f.currency as currency', 'l.on_hand_milli as qty', 'f.avg_cost_cents as cost']);
+            ->join('warehouses as w', 'w.id', '=', 'l.warehouse_id')->leftJoin('stores as st', 'st.id', '=', 'w.store_id')->when($store, fn ($q) => $q->where('l.store_id', $store))
+            ->where('l.on_hand_milli', '>', 0)->get(['w.id as wid', 'w.name as wh', 'st.name as store', 'p.unit as unit', 'f.currency as currency', 'l.on_hand_milli as qty', 'f.avg_cost_cents as cost']);
         if ($spec['measure'] === 'value' && $levels->isNotEmpty() && $levels->every(fn ($l) => ! $l->cost)) {
             // Without any average cost there is no value to rank by: quantities instead, and said so.
             $spec['measure'] = 'quantity';
@@ -543,8 +605,9 @@ class AskRank
         foreach ($levels as $l) {
             // Value in each currency apart, quantity in each unit apart.
             $apart = $spec['measure'] === 'value' ? (string) ($l->currency ?: 'AZN') : (string) $l->unit;
-            $rows[$l->wh.'|'.$apart] ??= [$l->wh, $apart, 0];
-            $rows[$l->wh.'|'.$apart][2] += $spec['measure'] === 'value' ? Money::lineTotal((int) ($l->cost ?? 0), (int) $l->qty) : (int) $l->qty;
+            // Each warehouse apart (many stores call theirs "Main warehouse"): its store named beside it for those who see every store.
+            $rows[$l->wid.'|'.$apart] ??= [$l->wh.(! $store && $l->store ? ' - '.$l->store : ''), $apart, 0];
+            $rows[$l->wid.'|'.$apart][2] += $spec['measure'] === 'value' ? Money::lineTotal((int) ($l->cost ?? 0), (int) $l->qty) : (int) $l->qty;
         }
         $rows = array_values($rows);
         usort($rows, fn ($x, $y) => ($spec['order'] === 'top' ? $y[2] <=> $x[2] : $x[2] <=> $y[2]) ?: strcmp($x[0], $y[0]));

@@ -57,7 +57,7 @@ class RateService
         }
         [$whole, $frac] = array_pad(explode('.', $rate), 2, '');
         $micro = (int) $whole * 1000000 + (int) str_pad($frac, 6, '0');
-        $day = $from ? \Illuminate\Support\Carbon::parse($from)->toDateString() : now()->toDateString();
+        $day = $from ? \Illuminate\Support\Carbon::parse($from)->toDateString() : \App\Support\UserTime::today();
         // Looked up by day, so saving the same day twice corrects the rate on every database.
         $row = ExchangeRate::where('currency', $currency)->whereDate('valid_from', $day)->first() ?? new ExchangeRate(['currency' => $currency, 'valid_from' => $day]);
         $row->fill(['rate_micro' => $micro, 'created_by' => $user->id])->save();
@@ -79,7 +79,7 @@ class RateService
                 $this->rates[$r->currency][] = [$r->valid_from->toDateString(), $r->rate_micro];
             }
         }
-        $on ??= now()->toDateString();
+        $on ??= \App\Support\UserTime::today();
         foreach ($this->rates[$currency] ?? [] as [$from, $micro]) {
             if ($from <= $on) {
                 return $micro;

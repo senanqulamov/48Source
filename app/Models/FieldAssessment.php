@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class FieldAssessment extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     public const STATUSES = ['assigned' => 'Assigned', 'in_progress' => 'In progress', 'submitted' => 'Submitted', 'approved' => 'Approved', 'rejected' => 'Rejected'];
 
     public const DEFAULT_CHECKLIST = ['Site access and unloading area are suitable', 'Storage on site is available and safe', 'Quantities on the request match the site', 'Safety rules of the site are understood', 'Delivery window agreed with the site contact'];

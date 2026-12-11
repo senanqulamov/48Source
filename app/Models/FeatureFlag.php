@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class FeatureFlag extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     public const DEFAULTS = [
         'split_awards' => ['Split awards: award one request item by item to several suppliers', true],
         'supplier_registration' => ['Suppliers can register themselves', true],

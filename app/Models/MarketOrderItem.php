@@ -9,7 +9,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class MarketOrderItem extends Model
 {
-    protected $fillable = ['market_order_id', 'offer_id', 'product_id', 'rfq_item_id', 'name', 'sku', 'unit', 'quantity_milli', 'unit_price_cents', 'total_cents'];
+    use \App\Models\Concerns\LocalTimes;
+    use \App\Models\Concerns\HasPackMeasure;
+
+    protected $fillable = ['market_order_id', 'offer_id', 'product_id', 'rfq_item_id', 'name', 'sku', 'unit', 'quantity_milli', 'unit_price_cents', 'total_cents', 'per_pack_milli', 'per_pack_unit', 'total_measure_milli'];
     protected $attributes = ['rfq_item_id' => null];
 
     protected function casts(): array

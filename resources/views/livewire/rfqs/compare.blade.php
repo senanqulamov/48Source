@@ -118,7 +118,7 @@
     @if ($modal === 'bafo')
         <x-modal title="Ask for best and final offers">
             <p class="muted" style="margin-bottom:12px">Every supplier with a quotation may revise it once more until the deadline. They do not see each other's prices.</p>
-            <div class="stack" style="gap:14px"><x-field label="Deadline" for="bf-d"><input id="bf-d" type="datetime-local" class="input" min="{{ now()->format('Y-m-d') }}" wire:model="bafo.deadline"></x-field>
+            <div class="stack" style="gap:14px"><x-field label="Deadline" for="bf-d"><input id="bf-d" type="datetime-local" class="input" min="{{ \App\Support\UserTime::today() }}" wire:model="bafo.deadline"></x-field>
                 <x-field label="Message to suppliers" for="bf-m" :opt="true"><textarea id="bf-m" class="textarea" rows="2" wire:model="bafo.message" placeholder="e.g. We are close to a decision. Please send your best price."></textarea></x-field></div>
             <x-slot:foot><button type="button" class="btn" x-on:click="bye()">Cancel</button><button type="button" class="btn btn-p" wire:click="openBafo">Open the round</button></x-slot:foot>
         </x-modal>

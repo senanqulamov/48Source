@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** A correction of an invoice that was too high. Once applied it reduces what is paid. */
 class CreditNote extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     public const STATUSES = ['requested' => 'Requested', 'submitted' => 'Sent by the supplier', 'applied' => 'Applied', 'cancelled' => 'Cancelled'];
 
     protected $fillable = ['number', 'invoice_id', 'purchase_order_id', 'supplier_id', 'status', 'supplier_ref', 'issued_on', 'reason', 'currency', 'total_cents', 'tax_cents', 'requested_by', 'submitted_by', 'applied_by', 'applied_at'];

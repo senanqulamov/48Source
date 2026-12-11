@@ -12,6 +12,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Rfq extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     use HasFactory, SoftDeletes;
 
     public const STATUSES = ['draft' => 'Draft', 'open' => 'Open', 'closed' => 'Closed', 'awarded' => 'Awarded', 'cancelled' => 'Cancelled'];

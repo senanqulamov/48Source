@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class SupplierDocument extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     public const TYPES = ['registration' => 'Company registration', 'tax' => 'Tax certificate', 'insurance' => 'Insurance certificate', 'iso' => 'Quality certificate', 'bank' => 'Bank details letter', 'other' => 'Other'];
 
     protected $fillable = ['supplier_id', 'type', 'title', 'path', 'original_name', 'expires_on', 'status', 'uploaded_by', 'verified_by'];

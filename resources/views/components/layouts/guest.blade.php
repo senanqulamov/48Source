@@ -11,6 +11,8 @@
     <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/extra.css') }}?v={{ filemtime(public_path('css/extra.css')) }}">
     <script>window.I18N = @json(\App\Support\Translator::forScripts())</script>
+    <meta name="user-tz" content="{{ \App\Support\UserTime::tz() }}" data-auto="{{ 1 }}">
+    <script>(function(){try{var m=document.querySelector('meta[name=user-tz]'),z=Intl.DateTimeFormat().resolvedOptions().timeZone;if(!m||!z||m.dataset.auto!=='1'||z===m.content||sessionStorage.getItem('tz48')===z)return;sessionStorage.setItem('tz48',z);fetch('{{ route('prefs.timezone') }}',{method:'POST',headers:{'X-CSRF-TOKEN':document.querySelector('meta[name=csrf-token]').content,'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({timezone:z})}).then(function(r){if(r.ok)location.reload()})}catch(e){}})();</script>
     <script src="{{ asset('js/ui.js') }}?v={{ filemtime(public_path('js/ui.js')) }}" defer data-navigate-once></script>
 </head>
 <body>

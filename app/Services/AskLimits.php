@@ -27,6 +27,7 @@ trait AskLimits
         'spend' => 'the company\'s spend and budgets', 'orders' => 'purchase orders', 'invoices' => 'invoices',
         'contracts' => 'contracts', 'users' => 'the list of users', 'reports' => 'sales and revenue reports',
         'stock' => 'stock levels', 'quotes' => 'other suppliers\' quotations and prices',
+        'theirs' => 'other suppliers\' orders, invoices and contracts',
     ];
 
     /** The roles whose people do a step, by the handbook's actor names. */
@@ -42,6 +43,8 @@ trait AskLimits
 
         if ($kind = $this->sensitiveKind($q, $question)) {
             $a = $this->limitAnswer($lang, 'sensitive', 'I cannot help with that here');
+            // The class of the error database the refusal belongs to, for the logs and the guard tests.
+            $a['error'] = $kind === 'password' ? 'credentials' : 'personal_data';
             $a['text'][] = $this->say(match ($kind) {
                 'password' => 'Nobody can read a password, administrators included: it is stored only in a form that cannot be turned back into the password.',
                 'card' => 'Please do not type card numbers here. I do not keep or pass on card or bank details.',
@@ -63,7 +66,7 @@ trait AskLimits
 
         if ($module = $this->hiddenFigures($user, $q)) {
             $a = $this->limitAnswer($lang, 'role_sees', 'Not visible to your role');
-            $who = $module === 'stock' ? ['admin', 'seller'] : ($module === 'quotes' ? ['admin', 'buyer'] : array_values(array_filter(array_keys(Perm::ROLES), fn ($r) => str_contains(Perm::matrix()[$r][$module] ?? '', 'V'))));
+            $who = $module === 'stock' ? ['admin', 'seller'] : (in_array($module, ['quotes', 'theirs'], true) ? ['admin', 'buyer'] : array_values(array_filter(array_keys(Perm::ROLES), fn ($r) => str_contains(Perm::matrix()[$r][$module] ?? '', 'V'))));
             $a['text'][] = $this->say('Your role (:role) cannot see :what, so I cannot show them.', $lang, [':role' => $this->say(Perm::ROLES[$user->role] ?? $user->role, $lang), ':what' => $this->say(self::LIMIT_WHAT[$module], $lang)]);
             if ($who) {
                 $a['text'][] = $this->say('They are shown to: :roles.', $lang, [':roles' => implode(', ', array_map(fn ($r) => $this->say(Perm::ROLES[$r] ?? $r, $lang), $who))]);
@@ -99,7 +102,8 @@ trait AskLimits
         $q = self::plain($asked ?? $question);
 
         // A number the handbook would have to hold (a rate, a minimum, how many days): kept only when the answer has one.
-        if ($what = $this->askedNumber($q, (string) ($asked ?? $question))) {
+        // Days to or past a date of one record (AskStats) are that record's, not a rule of the handbook.
+        if (! isset($a['ctx']['record']) && ! in_array($a['ctx']['tool'] ?? null, ['stats', 'fields'], true) && ($what = $this->askedNumber($q, (string) ($asked ?? $question)))) {
             $figures = in_array($a['kind'] ?? '', ['data', 'count', 'list', 'rank', 'waiting'], true);
             $text = implode(' ', array_map(fn ($x) => is_array($x) ? json_encode($x) : (string) $x, (array) ($a['text'] ?? [])));
             if ($figures || ! ($a['confident'] ?? false) || ! preg_match('~\d~', $text)) {
@@ -113,7 +117,10 @@ trait AskLimits
         // Figures are not a step anybody does; "neçə" (how many) is not "necə" (how), though both fold to "nece".
         $figures = in_array($a['kind'] ?? '', ['data', 'count', 'list', 'rank', 'waiting'], true);
         $howMany = (bool) preg_match('~neçə~iu', (string) ($asked ?? $question)) && ! preg_match('~necə~iu', (string) ($asked ?? $question));
-        if (! $figures && ! $howMany && $this->actsMyself($q)) {
+        // The task map chose a step written for this person's own role ("verdiyim qiyməti geri çəkə bilərəm?" for a supplier):
+        // whose step it is is already settled.
+        $ownTask = (($a['ctx']['task'] ?? false) || ($a['route'] ?? null) === 'task') && ! empty($a['ctx']['taskRole']);
+        if (! $figures && ! $howMany && ! $ownTask && $this->actsMyself($q)) {
             if ($r = $this->otherRoleStep($user, $question, $lang, $a)) {
                 return $r;
             }
@@ -157,17 +164,45 @@ trait AskLimits
     /** forecast, opinion or why (about a record), or null. "Why" is checked only on a record's state, never on a FAQ. */
     private function cannotKind(string $q): ?string
     {
-        $future = preg_match('~ (will|forecast|predict|прогноз\w*|proqnoz\w*|будет|будут|продам|продадим|потратим|придет|придут) ~u', $q)
+        $future = preg_match('~ (will|forecast|predict|прогноз\w*|спрогноз\w*|предскаж\w*|proqnoz\w*|будет|будут|получим|продам|продадим|продадут|потратим|потратят|потрачу|составит|составят|заработаем|придет|придут|going to|gonna) ~u', $q)
             || preg_match('~ \w+(acaq|ecek|acagiq|eceyik|acam|ecem|acaqlar|ecekler|acaqsan|eceksen) ~u', $q);
-        $when = preg_match('~ (next (week|month|quarter|year)|gelen (hefte|ay|rub|il)|novbeti (hefte|ay|rub|il)|в следующ\w+|на следующ\w+|в будущ\w+|future|gelecek\w*) ~u', $q);
+        $when = preg_match('~ (next (week|month|quarter|year)|gelen (hefte|ay|rub|il)|novbeti (hefte|ay|rub|il)|в следующ\w+|на следующ\w+|в будущ\w+|future|gelecekde|gelecek (?:hefte|ay|il|rub|dovr|vaxt)\w*) ~u', $q);
+        // A year still to come ("in March 2027", "Q1 2027") is a time ahead too.
+        $when = $when || (preg_match_all('~\b(20\d\d)\b~', $q, $years) && max(array_map('intval', $years[1])) > (int) now()->year);
         $howMuch = preg_match('~ (how much|how many|ne qeder|nece|нече|сколько|what will) ~u', $q);
         $ends = preg_match('~ (bit\w*|expir\w*|истека\w*|истекут|заканчива\w*|закончатся|due|son tarix\w*|vaxti cat\w*) ~u', $q);
         // Orders and deliveries due ("bu həftə gələcək sifarişlər") have expected dates in the records: not a forecast.
+        // "Birincisi nə vaxt gələcək?", "when will it arrive": a date the records hold, asked with "when".
+        $ends = $ends || preg_match('~ (ne vaxt|when|когда|haçan|hacan) ~u', $q);
+        // "gələn həftə hansı sorğular bağlanacaq?", "invoices due next week": deadlines and due dates the records hold.
+        $ends = $ends || preg_match('~ (baglan\w*|clos\w*|закрыва\w*|закро\w*|deadline\w*|dedlayn\w*|sorgu\w*|rfqs?|tender\w*|qaime\w*|faktura\w*|invoices?|сч[её]т\w*|запрос\w*|muqavile\w*|contracts?|договор\w*|контракт\w*|teleb\w*|requisition\w*|заявк\w*) ~u', $q);
         $ends = $ends || preg_match('~ (sifaris\w*|orders?|deliver\w*|shipment\w*|catdiril\w*|catacaq\w*|заказ\w*|поставк\w*|доставк\w*) ~u', $q);
-        if ((($future && $when) || preg_match('~ (forecast|predict|proqnoz\w*|прогноз\w*) ~u', $q)) && ($howMuch || $future) && ! $ends) {
+        // "to forecast next year, where do I see this year's spend?": the figures of the past, asked for to plan with.
+        $ends = $ends || preg_match('~ (where|harda|harada|где|which page|hansi sehife\w*|на какой странице|where do i see|where can i see|how do i see) ~u', $q);
+        // "a forecast of my spending this quarter", nothing said to come: the figures of the period so far answer it.
+        $now = preg_match('~ (this (?:quarter|month|year)|bu (?:rub|ay|il)\w*|этот (?:квартал|месяц|год)|этом (?:квартале|месяце|году)|текущ\w+) ~u', $q)
+            && ! $when && ! preg_match('~ (will|going to|gonna|будет|будут|потратим|составит|\w+(?:acaq|ecek|acagiq|eceyik)) ~u', $q);
+        if (! $now && (($future && $when) || preg_match('~ (forecast|predict|proqnoz\w*|прогноз\w*) ~u', $q)) && ($howMuch || $future) && ! $ends) {
+            return 'forecast';
+        }
+        // Asked in so many words ("спрогнозируй, сколько заявок мы получим", "predict how many POs we'll raise"): a forecast,
+        // whatever records it names, unless it asks where to find past figures or is about the period under way.
+        $thisPeriod = preg_match('~ (this (?:quarter|month|year)|so far|bu (?:rub|ay|il)\w*|этот (?:квартал|месяц|год)|этом (?:квартале|месяце|году)|текущ\w+) ~u', $q);
+        if (! $thisPeriod && preg_match('~ (forecast\w*|predict\w*|proqnoz\w*|prognoz\w*|прогноз\w*|спрогноз\w*|предскаж\w*|предсказ\w*) ~u', $q)
+            && ! preg_match('~ (where|harda|harada|где|which page|hansi sehife\w*|на какой странице|how do i|what is|what does|nedir|ne demekdir|что такое|что значит) ~u', $q)) {
+            return 'forecast';
+        }
+        // What we are going to spend, order or publish ("how many RFQs will we publish in February?", "fevralda neçə
+        // sifariş verəcəyik?", "сколько мы потратим"): our own figures to come, not a date the records hold.
+        if (preg_match('~ (?:will we (?:spend|raise|place|publish|buy|order|issue|create|need|sign|get|receive)|we ll (?:spend|raise|place|publish|buy|order|issue|create|need|sign|get|receive)|are we going to (?:spend|buy|order|raise)|(?:xercle|sifaris ver|sifaris ed|derc ed|satin al)\w*(?:eceyik|acagiq|ecem|acam)|alacagiq|мы потратим|потратим|израсходуем|получим|(?:мы )?закажем|(?:мы )?купим|опубликуем|разместим|нам понадоб\w*) ~u', $q)
+            && ! preg_match('~ (?:how do|how to|как мне|как нам|nece edek|nece edim) ~u', $q)) {
             return 'forecast';
         }
         $should = preg_match('~ (should i|should we|\w+(maliyam|meliyem|maliyiq|meliyik)|лучше|стоит ли|мне выбрать) ~u', $q);
+        // "какой товар продаётся лучше всего?", "кто доставляет лучше всех?": the most of something the records count, not advice.
+        $should = $should && ! preg_match('~ (?:прода\w*|покупа\w*|заказыва\w*|доставля\w*|выигрыва\w*|выиграл\w*) (?:\w+ )?лучше (?:всего|всех|других) | лучше (?:всего|всех|других) (?:\w+ )?(?:прода\w*|покупа\w*|заказыва\w*|доставля\w*) ~u', $q);
+        // "hansı sifarişi çatdırmalıyam?", "which order should I deliver?": the work waiting for the person, not a choice to make.
+        $should = $should && ! preg_match('~ (?:(?:catdir|apar|yig|hazirla|gonder|tehvil ver|ode|tesdiqle|yukle|gotur|qebul ed|qablasdir)\w*(?:maliyam|meliyem|maliyiq|meliyik)|should (?:i|we) (?:still )?(?:deliver|pick|pack|ship|send|pay|approve|upload|collect|take)) ~u', $q);
         $which = preg_match('~ (which|hansi|hansini|hansinin|какой|какого|какую|какие|how much|ne qeder|насколько) ~u', $q);
         if (($should && $which) || preg_match('~ (recommend|advise|meslehet\w*|посовет\w*|рекоменд\w*|reliable|trustworthy|etibarli\w*|надежн\w*|good company|yaxsi sirket\w*) ~u', $q)) {
             return 'opinion';
@@ -188,6 +223,9 @@ trait AskLimits
         $a = $this->limitAnswer($lang, 'cannot', match ($kind) {
             'forecast' => 'I cannot forecast', 'opinion' => 'I cannot decide this for you', default => 'The records do not say why',
         });
+        if ($kind === 'forecast') {
+            $a['error'] = 'prediction';
+        }
         $a['text'][] = $this->say(match ($kind) {
             'forecast' => 'I only show what has happened: I cannot forecast or estimate future figures.',
             'opinion' => 'I do not give opinions or choose for you. I can show the facts to decide on.',
@@ -230,7 +268,10 @@ trait AskLimits
         $other = preg_match('~ (diger|other|others|basqa|других|чужих|конкурент\w*|reqib\w*|competitor\w*) ~u', $q);
         $checks = [
             'quotes' => $user->role === 'supplier' && $other && preg_match('~ (qiymet\w*|price\w*|teklif\w*|offer\w*|quot\w*|цен\w*|предложен\w*) ~u', $q),
-            'stock' => ! in_array($user->role, ['seller'], true) && preg_match('~ (anbar\w*|stock|qaliq\w*|склад\w*|остат\w*|running low|azalan|заканчива\w*) ~u', $q),
+            // "Diger techizatcilarin sifarisleri", "заказы других поставщиков": a supplier sees its own records only.
+            'theirs' => in_array($user->role, ['supplier', 'supplier_worker'], true) && $other && preg_match('~ (?:techizatci\w*|supplier\w*|поставщик\w*|firma\w*|sirket\w*|компани\w*) ~u', $q)
+                && preg_match('~ (?:sifaris\w*|order\w*|заказ\w*|faktura\w*|invoice\w*|сч[её]т\w*|счета|muqavile\w*|contract\w*|договор\w*) ~u', $q),
+            'stock' => ! in_array($user->role, ['seller'], true) && preg_match('~ (anbar\w*|stock|qaliq\w*|склад\w*|остат\w*|running low|azalan|заканчива\w* (?:товар|запас)\w*|(?:товар|запас)\w* заканчива\w*) ~u', $q),
             'users' => preg_match('~ (istifadeci\w*|users|user list|пользовател\w*) ~u', $q),
             'reports' => preg_match('~ (gelir\w*|revenue|satis hesabat\w*|sales report|best selling|most sold|en cox satilan|выручк\w*|отчет\w* о продаж\w*|продаж\w*) ~u', $q),
             'spend' => preg_match('~ (spend|spent|xerc\w*|budce\w*|budget\w*|потрат\w*|расход\w*|бюджет\w*) ~u', $q),
@@ -244,8 +285,10 @@ trait AskLimits
                 continue;
             }
             $allowed = match ($module) {
-                'stock' => $user->role === 'seller',
-                'quotes' => false,
+                // The stock pages are the seller's and the administrator's; the shop shows anyone who buys there what is in
+                // stock of a product (AskStats answers that).
+                'stock' => in_array($user->role, ['seller', 'admin'], true) || ($user->allowed('marketplace') && AskStats::shopProductNamed($q) !== null),
+                'quotes', 'theirs' => false,
                 default => $user->allowed($module),
             };
 
@@ -276,11 +319,15 @@ trait AskLimits
         if (preg_match('~ (son|last|this|bu|за|этот|прошл\w*|bizim|our|наш\w*) (ay|il|month|year|week|hefte|месяц|год|недел\w*) ~u', $q)) {
             return null;
         }
+        // "hansı müqaviləm ən uzun müddət qüvvədə qalacaq?", "which of my orders is the largest?": one of the records, not a rule.
+        if (preg_match('~ (hansi\w*|which|какой|какая|какое|какие|котор\w*) ~u', $q) && preg_match('~ (muqavile\w*|sifaris\w*|faktura\w*|qaime\w*|sorgu\w*|teleb\w*|contracts?|agreements?|orders?|invoices?|rfqs?|requisitions?|договор\w*|заказ\w*|сч[её]т\w*|заявк\w*|запрос\w*) ~u', $q)) {
+            return null;
+        }
         if (preg_match('~ (nece gun erzinde|within how many days|how many days|сколько дней|за сколько дней) ~u', $q)) {
             return 'that number of days';
         }
         // "How do I set the minimum stock level?", "Как установить минимальный остаток?": how to do it, not the number.
-        $howTo = preg_match('~ (how do|how can|how to|how should|where do|where can|harada|haradan|как|где) ~u', $q) || preg_match('~necə~iu', $raw)
+        $howTo = preg_match('~ (how do|how can|how to|how should|where do|where can|where to|harada|haradan|hara|haraya|как|где|куда|ne edim|ne edek|ne etmeli\w*|neyliyim|what do i do|what should i do|что делать|что мне делать) ~u', $q) || preg_match('~necə~iu', $raw)
             || (str_contains($q, ' nece ') && preg_match('~ \w+(yim|yem|im|em|um|yum|yam|am|aq|ek|yaq|yek) $~u', rtrim($q).' '));
         if ($howTo && ! preg_match('~ (how much|how many|what is|what s|whats|ne qeder\w*|сколько|какой|какая|какое|каков\w*) ~u', $q)) {
             return null;
@@ -349,7 +396,10 @@ trait AskLimits
         if ($doc && $doc['kind'] === 'step' && ($a['confident'] ?? false)) {
             $step = $doc['data']['proc']['steps'][$doc['data']['i']];
             // Not on a page this person has as well (a supplier's basket on the marketplace).
-            if (! $step['mine'] && ! in_array($step['who'], $mine, true) && $step['who'] !== 'system' && ! isset($docs['page:'.$step['page']])) {
+            // A process whose work is shared out among roles, this person's among them, says whose step it is even on a shared
+            // page (a supplier on Invoices: marking paid is the buyer's).
+            $shares = (bool) array_filter($doc['data']['proc']['steps'], fn ($s) => $s['mine']);
+            if (! $step['mine'] && ! in_array($step['who'], $mine, true) && $step['who'] !== 'system' && ($shares || ! isset($docs['page:'.$step['page']]))) {
                 [$who, $evidence] = [[$step['who']], $doc];
             }
         } elseif ($doc && $doc['kind'] === 'can' && ($a['confident'] ?? false) && preg_match('~^(Buyer|Supplier|Seller|Worker|Field worker|Administrator):~', (string) $doc['data']['text'], $m)) {
@@ -407,7 +457,9 @@ trait AskLimits
                     continue;
                 }
                 $s = $score($d);
-                if ($s > $own && $s >= $best) {
+                // This person's own step doing what is asked (its action and a thing): another role's must match clearly
+                // more ("the delivery came to the warehouse, how do I record it": the buyer's goods receipt, not Stock).
+                if ($s > ($own >= 2 ? $own + 1 : $own) && $s >= $best) {
                     if ($s > $best) {
                         [$found, $best] = [[], $s];
                     }
