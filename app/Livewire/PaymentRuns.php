@@ -40,7 +40,7 @@ class PaymentRuns extends Component
         if ($this->open !== '') {
             $this->modal = 'run';
         }
-        $this->n = ['pay_on' => now()->addDay()->toDateString(), 'due_by' => now()->addDays(7)->toDateString(), 'currency' => $rates->base()];
+        $this->n = ['pay_on' => \App\Support\UserTime::now()->addDay()->toDateString(), 'due_by' => \App\Support\UserTime::now()->addDays(7)->toDateString(), 'currency' => $rates->base()];
     }
 
     public function start(): void

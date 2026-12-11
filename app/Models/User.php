@@ -11,18 +11,20 @@ use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
+    use \App\Models\Concerns\LocalTimes;
+
     use HasFactory, Notifiable;
 
     /** Database defaults, mirrored so a fresh model has them before it is reloaded. */
-    protected $attributes = ['role' => 'buyer', 'status' => 'active', 'theme' => 'light', 'locale' => 'en', 'store_id' => null, 'two_factor' => false, 'email_notices' => true];
+    protected $attributes = ['role' => 'buyer', 'status' => 'active', 'theme' => 'light', 'locale' => 'en', 'timezone' => null, 'timezone_auto' => true, 'store_id' => null, 'two_factor' => false, 'email_notices' => true];
 
-    protected $fillable = ['name', 'email', 'password', 'role', 'supplier_id', 'store_id', 'locale', 'two_factor', 'email_notices', 'status', 'department', 'phone', 'theme', 'email_verified_at', 'last_login_at'];
+    protected $fillable = ['name', 'email', 'password', 'role', 'supplier_id', 'store_id', 'locale', 'timezone', 'timezone_auto', 'two_factor', 'email_notices', 'status', 'department', 'phone', 'theme', 'email_verified_at', 'last_login_at'];
 
     protected $hidden = ['password', 'remember_token'];
 
     protected function casts(): array
     {
-        return ['two_factor' => 'boolean', 'email_notices' => 'boolean', 'email_verified_at' => 'datetime', 'last_login_at' => 'datetime', 'password' => 'hashed'];
+        return ['timezone_auto' => 'boolean', 'two_factor' => 'boolean', 'email_notices' => 'boolean', 'email_verified_at' => 'datetime', 'last_login_at' => 'datetime', 'password' => 'hashed'];
     }
 
     public function supplier(): BelongsTo

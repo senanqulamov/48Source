@@ -11,6 +11,20 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', fn (Request $request) => $request->user() ? redirect()->route('dashboard') : response()->view('pages.landing'))->name('home');
 // The same page at its old address, also for people who are signed in.
 Route::view('/welcome', 'pages.landing')->name('landing');
+// The browser reports its time zone; times are then shown in it (see UserTime).
+Route::post('/prefs/timezone', function (Request $request) {
+    $tz = (string) $request->input('timezone');
+    abort_unless(\App\Support\UserTime::valid($tz), 422);
+    if ($user = $request->user()) {
+        if ($user->timezone_auto && $user->timezone !== $tz) {
+            $user->update(['timezone' => $tz]);
+        }
+    } elseif ($request->hasSession()) {
+        $request->session()->put('timezone', $tz);
+    }
+
+    return response()->json(['timezone' => $tz]);
+})->middleware('throttle:20,1')->name('prefs.timezone');
 Route::post('/demo-request', \App\Http\Controllers\DemoRequestController::class)->middleware('throttle:6,10')->name('demo.store');
 
 Route::middleware('guest')->group(function () {
@@ -212,6 +226,7 @@ Route::middleware(['auth', 'active', 'verified', \App\Http\Middleware\EnforceMod
     Route::get('/supplier-risk', Livewire\Risk\Index::class)->middleware('perm:suppliers,V')->name('risk.index');
     Route::get('/network', Livewire\Network\Index::class)->middleware('perm:network,V')->name('network.index');
     Route::get('/workforce', Livewire\Hcm\Index::class)->middleware('perm:users,V')->name('hcm.index');
+    Route::get('/system/inspector', Livewire\Inspector::class)->middleware('perm:system,V')->name('inspector.index');
     Route::get('/system/health', Livewire\System::class)->middleware('perm:system,V')->defaults('page', 'health')->name('health.index');
     Route::get('/system/flags', Livewire\System::class)->middleware('perm:system,V')->defaults('page', 'flags')->name('flags.index');
     Route::get('/import-export', Livewire\DataTransfer::class)->middleware('perm:system,V')->name('impex.index');

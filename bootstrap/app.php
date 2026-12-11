@@ -20,7 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'api.key' => \App\Http\Middleware\ApiKeyAuth::class,
             'owner' => \App\Http\Middleware\EnsureOwner::class,
         ]);
-        $middleware->web(append: [\App\Http\Middleware\SetLocale::class, \App\Http\Middleware\TranslatePage::class, \App\Http\Middleware\AppLock::class]);
+        $middleware->web(append: [\App\Http\Middleware\SetLocale::class, \App\Http\Middleware\SetTimezone::class, \App\Http\Middleware\TranslatePage::class, \App\Http\Middleware\AppLock::class]);
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('dashboard'));
     })

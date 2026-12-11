@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class RfqInvitation extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     /** Database defaults, mirrored so a fresh model has them before it is reloaded. */
     protected $attributes = ['status' => 'pending'];
 

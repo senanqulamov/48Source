@@ -65,5 +65,10 @@
     "Monitoring & SLA": "Мониторинг и SLA",
     "System": "Система",
     "Ask 48Source": "Спросить 48Source",
-    "Ask a question in your own words": "Задайте вопрос своими словами"
+    "Ask about this": "Спросить об этом",
+    "Ask a question in your own words": "Задайте вопрос своими словами",
+    ":n open": ":n открыто",
+    ":c checks, :ms ms": ":c проверок, :ms мс",
+    "Showing the first :n. Narrow by area or severity to see the rest.": "Показаны первые :n. Выберите область или серьёзность, чтобы увидеть остальные.",
+    "Inspector ran :n checks: :f findings (:new new, :res resolved).": "Инспектор выполнил :n проверок: :f находок (:new новых, :res решено)."
 }

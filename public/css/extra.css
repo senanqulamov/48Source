@@ -448,6 +448,9 @@ td asis-48{display:inline}
 .ask-fab:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
 .ask-fab kbd{font:500 11px/1 var(--font);opacity:.55;border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:3px 5px;background:none;color:inherit}
 [data-theme=dark] .ask-fab{background:#EEF1F6;color:#12151C}[data-theme=dark] .ask-fab kbd{border-color:rgba(18,21,28,.25)}
+.ask-sel{position:fixed;z-index:60;height:32px;padding:0 12px 0 9px;border:0;border-radius:999px;background:var(--ink);color:#fff;display:inline-flex;align-items:center;gap:6px;font:600 12.5px/1 var(--font);box-shadow:var(--sh-pop);cursor:pointer;animation:askrise .18s var(--ease) both}
+.ask-sel svg{color:var(--brand)}[data-theme=dark] .ask-sel{background:#EEF1F6;color:#12151C}
+@media print{.ask-sel{display:none}}
 .ask-dock.on .ask-fab{transform:scale(.4) translateY(10px);opacity:0;pointer-events:none}
 body:has(.ask-fab) .toasts{bottom:88px}
 .ask-veil{position:fixed;inset:0;z-index:59;background:rgba(18,21,28,.32);opacity:0;pointer-events:none;transition:opacity .3s}
@@ -673,3 +676,7 @@ body.nav-go .page{opacity:.4;transform:translateY(4px);pointer-events:none}
 .grid-2 > .field,.grid-3 > .field,.grid-2 > *,.grid-3 > *{min-width:0}
 .grid-2 > .field.full,.grid-3 > .field.full,.grid-2 > .full,.grid-3 > .full{grid-column:1/-1}
 @media (max-width:640px){.grid-2,.grid-3{grid-template-columns:1fr}}
+/* Measure per package on item lines: "10 pack × 25 kg = 250 kg" */
+.pack-row{display:flex;gap:4px;margin-top:4px}
+.pack-row .input{min-width:0;flex:1 1 0;padding-left:8px;padding-right:8px}
+.pack-sum{display:block;margin-top:3px;white-space:nowrap}

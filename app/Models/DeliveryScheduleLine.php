@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class DeliveryScheduleLine extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     protected $table = 'delivery_schedule_lines';
 
     protected $fillable = ['purchase_order_id', 'purchase_order_item_id', 'due_on', 'quantity_milli', 'reminded_at', 'late_notified_at'];

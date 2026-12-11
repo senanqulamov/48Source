@@ -7,7 +7,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class RequisitionItem extends Model
 {
-    protected $fillable = ['requisition_id', 'name', 'quantity_milli', 'unit', 'est_price_cents', 'total_cents', 'cost_center_id', 'project_id', 'kind'];
+    use \App\Models\Concerns\LocalTimes;
+    use \App\Models\Concerns\HasPackMeasure;
+
+    protected $fillable = ['requisition_id', 'name', 'quantity_milli', 'unit', 'est_price_cents', 'total_cents', 'cost_center_id', 'project_id', 'kind', 'per_pack_milli', 'per_pack_unit', 'total_measure_milli'];
 
     protected $attributes = ['est_price_cents' => null, 'total_cents' => 0, 'cost_center_id' => null, 'project_id' => null, 'kind' => 'goods'];
 

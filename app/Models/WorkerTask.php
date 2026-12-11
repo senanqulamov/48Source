@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class WorkerTask extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     protected $fillable = ['market_order_id', 'store_id', 'type', 'status', 'assigned_to', 'done_by', 'done_at'];
     protected $attributes = ['status' => 'open', 'assigned_to' => null, 'done_by' => null, 'done_at' => null];
 

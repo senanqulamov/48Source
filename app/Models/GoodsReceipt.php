@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class GoodsReceipt extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     protected $fillable = ['number', 'purchase_order_id', 'received_by', 'received_on', 'note'];
     protected $attributes = ['note' => null];
 

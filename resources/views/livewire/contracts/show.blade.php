@@ -126,7 +126,7 @@
         <x-modal title="New release order" :wide="true">
             <p class="muted" style="margin-bottom:12px">Enter the quantities to call off at the contract prices.@if ($c->ceiling_cents) {{ Money::format($c->remainingCents(), $c->currency) }} is left under the ceiling.@endif</p>
             <div class="tbl-wrap"><table class="tbl compact" style="min-width:0"><thead><tr><th>Item</th><th class="num">Unit price</th><th style="width:150px">Quantity</th></tr></thead><tbody>@foreach ($c->items as $it)<tr><td class="t1">{{ $it->name }}</td><td class="num mono">{{ Money::format($it->unit_price_cents, $c->currency) }} <span class="faint">/{{ $it->unit }}</span></td><td><input class="input mono" inputmode="decimal" wire:model="qty.{{ $it->id }}" aria-label="Quantity of {{ $it->name }}" placeholder="0"></td></tr>@endforeach</tbody></table></div>
-            <div class="fgrid" style="margin-top:14px"><x-field label="Needed by" for="ro-need" :opt="true"><input id="ro-need" type="date" class="input" min="{{ now()->format('Y-m-d') }}" wire:model="neededBy"></x-field><x-field label="Note to the supplier" for="ro-note" :opt="true"><input id="ro-note" class="input" wire:model="note"></x-field></div>
+            <div class="fgrid" style="margin-top:14px"><x-field label="Needed by" for="ro-need" :opt="true"><input id="ro-need" type="date" class="input" min="{{ \App\Support\UserTime::today() }}" wire:model="neededBy"></x-field><x-field label="Note to the supplier" for="ro-note" :opt="true"><input id="ro-note" class="input" wire:model="note"></x-field></div>
             <x-slot:foot><button type="button" class="btn" x-on:click="bye()">Cancel</button><button type="button" class="btn btn-p" wire:click="release" wire:loading.attr="disabled">Send release order</button></x-slot:foot>
         </x-modal>
     @elseif ($modal === 'document')
@@ -145,7 +145,7 @@
             <p class="muted" style="margin-bottom:12px">Change only what the amendment changes. Everything else stays as it is.</p>
             <form class="stack" wire:submit="saveAmendment" id="amForm" novalidate>
                 <x-field label="Why the contract is amended" for="amWhy"><input id="amWhy" class="input" wire:model="d.reason" maxlength="500" autofocus></x-field>
-                <div class="fin-two"><x-field label="End date" for="amEnd"><input id="amEnd" type="date" class="input" wire:model="d.ends_on" min="{{ now()->format('Y-m-d') }}"></x-field>
+                <div class="fin-two"><x-field label="End date" for="amEnd"><input id="amEnd" type="date" class="input" wire:model="d.ends_on" min="{{ \App\Support\UserTime::today() }}"></x-field>
                     <x-field label="Payment terms" for="amTerms" :opt="true"><input id="amTerms" class="input" wire:model="d.payment_terms" maxlength="60"></x-field></div>
                 <div class="fin-two"><x-field label="Ceiling" for="amCeil" :opt="true" :help="'Released so far: ' . Money::format($c->released_cents, $c->currency)"><input id="amCeil" class="input mono" inputmode="decimal" wire:model="d.ceiling" @disabled($d['no_ceiling'] ?? false)></x-field>
                     <div class="field"><label for="amNoCeil">Ceiling</label><label class="row fin-check"><input id="amNoCeil" type="checkbox" class="chk" wire:model.live="d.no_ceiling"><span>No ceiling</span></label></div></div>

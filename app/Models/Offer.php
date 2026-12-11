@@ -8,7 +8,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Offer extends Model
 {
-    protected $fillable = ['product_id', 'store_id', 'price_cents', 'currency', 'moq_milli', 'stock_milli', 'avg_cost_cents', 'lead_days', 'status'];
+    use \App\Models\Concerns\LocalTimes;
+
+    protected $fillable = ['product_id', 'store_id', 'price_cents', 'currency', 'moq_milli', 'stock_milli', 'avg_cost_cents', 'lead_days', 'status', 'per_pack_milli', 'per_pack_unit'];
 
     protected $attributes = ['status' => 'active', 'currency' => 'USD', 'moq_milli' => 1000, 'stock_milli' => 0, 'avg_cost_cents' => null, 'lead_days' => 1];
 

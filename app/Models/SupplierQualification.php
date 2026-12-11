@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class SupplierQualification extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     public const STATUSES = ['draft' => 'Not sent yet', 'submitted' => 'Waiting for review', 'returned' => 'Returned for changes', 'approved' => 'Qualified', 'rejected' => 'Rejected'];
 
     protected $fillable = ['supplier_id', 'status', 'score', 'submitted_at', 'submitted_by', 'reviewed_by', 'reviewed_at', 'review_note'];

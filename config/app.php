@@ -67,6 +67,9 @@ return [
 
     'timezone' => 'UTC',
 
+    // Shown to people whose browser has not reported its zone yet (see UserTime).
+    'user_timezone' => env('APP_USER_TIMEZONE', 'Asia/Baku'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration

@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class RfqQuestion extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     protected $fillable = ['rfq_id', 'supplier_id', 'asked_by', 'question', 'answer', 'answered_by', 'answered_at'];
     protected $attributes = ['answer' => null, 'answered_by' => null, 'answered_at' => null];
 

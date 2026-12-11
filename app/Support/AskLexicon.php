@@ -20,7 +20,7 @@ final class AskLexicon
         'create' => ['creat', 'make', '=new', '=add', '=adding', 'raise', 'register', 'yarat', 'yarad', '=yeni', 'elave', 'созда', 'добав', 'оформ', 'завест', 'заве', 'новы', 'нову', 'новог', 'eklen', 'ekle', 'sozda', 'dobav', 'oform', 'duzeld'],
         'send' => ['send', 'submit', 'publish', 'gonder', 'teqdim', 'derc', 'отправ', 'подат', 'подай', 'опублик', 'разосл', 'разошл', 'otprav', 'out to'],
         'approve' => ['approv', 'tesdiql', 'утверд', 'onay', 'utverd'],
-        'reject' => ['reject', 'redd', 'отклон', 'otklon'],
+        'reject' => ['reject', 'redd', 'отклон', 'otklon', 'declin', 'imtina', 'отказа', 'отказыва'],
         'cancel' => ['cancel', '=stop', 'legv', 'dayandir', 'отмен', 'iptal', 'останов', 'otmen'],
         'change' => ['chang', '=edit', '=update', 'yenile', 'обнов', 'obnov', 'modif', 'amend', 'extend', 'correct', 'deyis', 'duzelt', 'uzat', 'измен', 'поправ', 'продл', 'редакт', 'поменя', 'смен', 'izmen', 'smen', 'pomen'],
         'withdraw' => ['withdraw', 'delet', 'remov', 'geri got', '=sil', 'silmek', 'отозв', 'удал', 'отзыв'],
@@ -32,13 +32,13 @@ final class AskLexicon
         'export' => ['export', 'excel', 'ixrac', 'cixar', 'выгруз', 'экспорт', 'vygruz'],
         'upload' => ['upload', 'yukle', 'загруз', 'zagruz'],
         'find' => ['=where', '=see', '=find', 'search', 'harada', 'axtar', '=где', 'найт', 'посмотр', 'поиск', '=gde', 'posmotr', '=look', 'baxa'],
-        'rate' => ['=rate', 'rating', 'score', 'qiymetlendir', 'оцен', 'ocen'],
-        'block' => ['block', 'blok', 'заблок', 'disabl', 'deactiv', 'deaktiv', 'отключ'],
+        'rate' => ['=rate', 'rating', 'score', 'qiymetlendir', 'оцен', 'ocen', 'grading', '=graded', 'grade us', 'report card', '=scorecard', 'scorecard'],
+        'block' => ['block', 'blok', 'заблок', 'disabl', 'deactiv', 'deaktiv', 'отключ', 'revoke', 'cut off access', 'close access', 'закрыть доступ', 'закрой доступ', 'закрыть ему доступ', 'girisi bagla', 'girisini bagla', 'erisimi bagla'],
         'activate' => ['activ', 'aktiv', 'активн', 'enabl', 'turn on', 'switch on', '=turn', 'yandir', 'qosul', '=qosum', '=qosun', '=qosmaq', 'включ', 'vkluch', 'vklyuch'],
         'convert' => ['convert', 'turn into', 'turn an', 'cevir', 'превра', 'преобраз'],
         'count' => ['=count', 'sayim', '=sayım', 'инвентар', 'пересчит'],
         'setup' => ['set up', 'setup', 'configur', '=set', '=qur', 'qurum', 'teyin', 'настро', 'задат', 'задай', '=назначить', '=назначьте', '=назначу', '=назначаю', 'nastro', 'name a', '=name'],
-        'connect' => ['connect', 'qos', 'подключ', 'integrat', 'inteqra'],
+        'connect' => ['connect', 'qos', 'подключ', 'integrat', 'inteqra', 'hook up', 'hook that up', 'hook it up', 'webhook', '=ping'],
         'print' => ['print', '=pdf', 'распечат', 'печат'],
         'ask' => ['=ask', 'question', '=sual', 'вопрос'],
         'acknowledge' => ['acknowledg', 'qebul etdiy', 'подтвердить заказ'],
@@ -55,15 +55,15 @@ final class AskLexicon
     /** Checked in this order; a phrase that matches is taken out of the text before shorter entries are tried. */
     public const OBJECTS = [
         'rfi' => ['=rfi', 'information request', 'request for information', 'melumat sorgu', 'запрос информац', 'запросы информац'],
-        'credit' => ['credit note', 'kredit', 'кредит'],
-        'receipt' => ['goods receipt', 'mal qebul', 'receipt', 'приемк', 'приёмк', 'оприход', 'поступлен'],
+        'credit' => ['credit note', 'kredit', 'кредит', 'overbill', 'overcharg', 'переплат', 'лишнего выстав', 'artiq pul yaz', 'artiq yazib', 'artiq hesab'],
+        'receipt' => ['goods receipt', 'mal qebul', 'receipt', 'приемк', 'приёмк', 'оприход', 'поступлен', 'showed up', 'has arrived', 'have arrived', 'just arrived', 'arrived at', 'пришел на склад', 'пришёл на склад', 'пришли на склад', 'привезли на склад', 'anbara gel', 'anbara cat', 'anbara daxil', 'mal gelib', 'mallar gelib', 'mal catib', 'mallar catib', 'mal catdi', 'mallar catdi'],
         'rfq' => ['request for quotation', 'requests for quotation', 'teklif sorgu', '=rfq', '=rfqs', 'tender', 'sorgu', 'запрос котир', 'запрос', 'тендер', 'zapros', '=request', '=requests'],
         'requisition' => ['requisition', 'teleb', 'заявк', 'zayavk'],
         'order' => ['purchase order', 'release order', '=po', '=pos', 'order', 'sifaris', 'siparis', 'заказ', 'zakaz'],
         'quotation' => ['quotation', '=quote', '=quotes', '=bid', '=bids', 'offer', 'teklif', 'котиров', 'предложен', 'kotirov', 'predlozhen'],
-        'invoice' => ['invoic', '=bill', '=bills', 'hesab-faktura', 'hesab faktura', 'faktura', 'fatura', 'счет', 'счёт', 'инвойс', 'schet'],
+        'invoice' => ['invoic', '=bill', '=bills', 'hesab-faktura', 'hesab faktura', 'faktura', 'fatura', 'счет', 'счёт', 'инвойс', 'schet', 'invoys', '=invoysu', '=invoyslar'],
         'contract' => ['contract', 'muqavile', 'договор', 'контракт', 'dogovor'],
-        'supplier' => ['supplier', 'vendor', 'techizatci', 'tedarikci', 'поставщик', 'postavshchik', 'postavshik'],
+        'supplier' => ['supplier', 'vendor', 'techizatci', 'tedarikci', 'поставщик', 'postavshchik', 'postavshik', 'postavsik', 'postavsic', 'postavsc'],
         'approval' => ['approval', 'tesdiqler', 'tesdiqe', '=tesdiq', '=tesdiqi', 'утвержден'],
         'user' => ['=user', '=users', 'istifadeci', 'пользоват', 'colleague', 'hemkar', 'коллег', '=account', '=accounts', 'учетн', 'учётн'],
         'password' => ['password', '=pwd', 'parol', 'sifre', 'пароль'],
@@ -71,23 +71,23 @@ final class AskLexicon
         'budget' => ['budget', 'budce', 'бюджет', 'byudzhet'],
         'stock' => ['stock', 'warehouse', 'inventor', 'ehtiyat', 'anbar', 'склад', 'остат', 'инвентар'],
         'market' => ['marketplace', 'basket', '=bazar', '=bazarda', 'маркетплейс', 'sebet', 'корзин'],
-        'auction' => ['auction', '=bafo', 'best and final', 'herrac', 'аукцион', 'окончательного'],
+        'auction' => ['auction', '=bafo', 'best and final', 'herrac', 'аукцион', 'окончательного', 'reverse auction', 'bidding war', 'торги', '=torg', 'финальную цен', 'final price', 'one more round'],
         'document' => ['document', 'sened', 'документ', 'certificat', 'sertifikat', 'сертифик'],
         'rule' => ['=rule', '=rules', 'qayda', 'правил'],
-        'standin' => ['stand-in', 'stand in', 'evezedici', 'замест'],
+        'standin' => ['stand-in', 'stand in', 'evezedici', 'замест', 'vacation', 'on leave', 'out of office', 'отпуск', 'mezuniyy', 'mezuniyyet'],
         'template' => ['template', 'sablon', 'шаблон'],
-        'assessment' => ['field assessment', 'sahe qiymet', 'выездн'],
+        'assessment' => ['field assessment', 'sahe qiymet', 'выездн', 'site check', 'site visit', 'on-site check', 'yerinde yoxla', 'obyekti yoxla'],
         'savings' => ['=saved', 'saving', 'qenaet', 'эконом'],
         'tax' => ['tax code', 'tax rate', 'cost centre', 'cost center', '=tax', 'vergi', 'xerc merkez', 'налог', 'центр затрат'],
-        'qualification' => ['qualificat', 'kvalifikas', 'квалифик'],
-        'accounting' => ['accounting', 'muhasib', 'бухгалтер'],
+        'qualification' => ['qualificat', 'kvalifikas', 'квалифик', 'questionnaire', 'anket', 'анкет', 'sign-up question', 'signup question'],
+        'accounting' => ['accounting', 'muhasib', 'бухгалтер', 'their books', 'our books', 'into the books', 'бухгалтери', 'muhasibat'],
         'reminder' => ['reminder', 'xatirlat', 'напомин'],
-        'email' => ['email', 'e-mail', 'mektub', 'письм'],
+        'email' => ['email', 'e-mail', 'mektub', 'письм', '=mail', '=maili', '=mailler', 'почта не', 'письма не'],
         'page' => ['=page', 'sehife', 'страниц'],
         'price' => ['price list', 'pricelist', 'qiymet siyahi', 'прайс', 'priceliste'],
         'worker' => ['worker', '=staff', 'employee', 'isci', 'iscisi', 'iscile', 'работник', 'сотрудник'],
         'category' => ['categor', 'kateqoriya', 'категор'],
-        'log' => ['=logs', 'activity log', 'what i did', 'my activity', 'jurnal', 'журнал', 'etdiyim'],
+        'log' => ['=logs', 'activity log', 'what i did', 'my activity', 'jurnal', 'журнал', 'etdiyim', 'clicked', 'what he did', 'what she did', 'what they did', 'who did what', 'кто что делал', 'действия пользоват', 'kim ne edib'],
         'notification' => ['notification', 'bildiris', 'уведомл'],
         'number' => ['by number', 'by its number', '=number', 'nomre', 'номер', 'nomer'],
         'sign' => ['two-step', 'two step', 'two-factor', 'two factor', '=2fa', 'iki addim', 'iki merhele', 'iki faktor', 'ikifaktor', 'двухэтап', 'двухфактор', 'двухшаг', 'двух шаг', '=2фа'],
@@ -95,6 +95,31 @@ final class AskLexicon
 
     /** Things a document has rather than documents: they help find a topic but are never what a topic is mainly about. */
     public const ATTRIBUTES = ['price', 'number'];
+
+    /**
+     * Things people mix up: two documents of the same kind of work that are not the same thing (a request for prices and
+     * a request for information, a purchase order and a marketplace order). When the two best topics are about the two
+     * things of such a pair and the question names neither, Ask asks which one is meant.
+     */
+    public const CONFUSABLE = [
+        ['rfq', 'rfi'], ['rfq', 'requisition'], ['rfq', 'quotation'], ['requisition', 'order'], ['order', 'market'],
+        ['order', 'contract'], ['invoice', 'credit'], ['receipt', 'stock'], ['supplier', 'qualification'],
+        ['assessment', 'qualification'], ['email', 'notification'], ['notification', 'reminder'], ['contract', 'document'],
+    ];
+
+    /** The two things of a confusable pair, one from each list, that the other list does not have. */
+    public static function confused(array $a, array $b): ?array
+    {
+        foreach (self::CONFUSABLE as [$x, $y]) {
+            foreach ([[$x, $y], [$y, $x]] as [$p, $q]) {
+                if (in_array($p, $a, true) && in_array($q, $b, true) && ! in_array($q, $a, true) && ! in_array($p, $b, true)) {
+                    return [$p, $q];
+                }
+            }
+        }
+
+        return null;
+    }
 
     /** Objects a process is about, so its steps carry the object even when the step text does not name it. */
     public const PROCESS_OBJECT = ['requisition' => 'requisition', 'rfq' => 'rfq', 'order' => 'order', 'invoice' => 'invoice', 'contract' => 'contract', 'supplier' => 'supplier', 'market' => 'market', 'rfi' => 'rfi', 'field' => 'assessment', 'approval' => 'approval', 'supreg' => 'qualification', 'stock' => 'stock'];
@@ -302,10 +327,13 @@ final class AskLexicon
     /* ---------- other alphabets ---------- */
 
     /** Words that show Russian typed in Latin letters. */
-    private const RU_LATIN = ['kak', 'gde', 'chto', 'mne', 'nado', 'nuzhno', 'mozhno', 'pochemu', 'zakaz', 'zakaza', 'otmenit', 'sozdat', 'schet', 'scheta', 'parol', 'postavshchika', 'postavshika', 'postavshchik', 'kotirovok', 'kotirovku', 'zapros', 'dogovor', 'smenit', 'dobavit', 'utverdit', 'posmotret', 'byudzhet', 'privet', 'spasibo', 'dobriy', 'dobryi', 'dobryy', 'poka', 'takoe', 'sravnit', 'predlozheniya', 'izmenit', 'zayavku', 'vsego', 'horosho', 'khorosho', 'den', 'utro', 'vecher', 'pozhaluysta', 'pozhalujsta'];
+    private const RU_LATIN = ['kak', 'gde', 'chto', 'mne', 'nado', 'nuzhno', 'mozhno', 'pochemu', 'yanvare', 'fevrale', 'marte', 'aprele', 'mae', 'iyune', 'iyule', 'avguste', 'sentyabre', 'oktyabre', 'noyabre', 'dekabre', 'zakaz', 'zakaza', 'otmenit', 'otmenili', 'otmenil', 'otmenila', 'otmenen', 'otmeneno', 'otmenyon', 'sozdat', 'schet', 'scheta', 'parol', 'postavshchika', 'postavshika', 'postavshchik', 'kotirovok', 'kotirovku', 'zapros', 'dogovor', 'smenit', 'dobavit', 'utverdit', 'posmotret', 'byudzhet', 'privet', 'spasibo', 'dobriy', 'dobryi', 'dobryy', 'poka', 'takoe', 'sravnit', 'predlozheniya', 'izmenit', 'zayavku', 'vsego', 'horosho', 'khorosho', 'den', 'utro', 'vecher', 'pozhaluysta', 'pozhalujsta',
+        'kakoy', 'kakoi', 'kakaya', 'kakie', 'kakiye', 'kakoe', 'kakoye', 'skolko', 'skolka', 'kogda', 'kuda', 'otkuda', 'srok', 'sroki', 'oplaty', 'oplata', 'oplatit', 'dostavka', 'dostavki', 'dostavili', 'dostavit',
+        'vezti', 'privezti', 'zakazov', 'zakazy', 'zakazu', 'postavshchikov', 'postavshiki', 'postavshchiki', 'schetov', 'eshche', 'eshe', 'uzhe', 'kotoryy', 'kotoryi', 'sdelat', 'tovar', 'tovary', 'tovarov', 'sklad', 'tsena', 'tseny',
+        'dogovora', 'kontrakt', 'kontrakta', 'summa', 'summu', 'itogo', 'nuzhen', 'nuzhna', 'pokazhi', 'pokazat', 'skazhi', 'mozhesh'];
 
     /** One of these alone is enough to show Russian in Latin letters. */
-    private const RU_LATIN_STRONG = ['kak', 'gde', 'chto', 'privet', 'spasibo', 'poka', 'pozhaluysta', 'zdravstvuyte'];
+    private const RU_LATIN_STRONG = ['kak', 'gde', 'chto', 'privet', 'spasibo', 'poka', 'pozhaluysta', 'zdravstvuyte', 'skolko', 'kogda', 'kuda', 'otkuda', 'kakoy', 'kakaya', 'kakie', 'kakoe', 'pochemu', 'pokazhi', 'skazhi'];
 
     private const RU_LATIN_MAP = ['shch' => 'щ', 'sch' => 'сч', 'yo' => 'ё', 'zh' => 'ж', 'kh' => 'х', 'ts' => 'ц', 'ch' => 'ч', 'sh' => 'ш', 'yu' => 'ю', 'ya' => 'я', 'iy' => 'ий', 'yy' => 'ый', 'yi' => 'ый',
         'a' => 'а', 'b' => 'б', 'v' => 'в', 'g' => 'г', 'd' => 'д', 'e' => 'е', 'z' => 'з', 'i' => 'и', 'j' => 'й', 'y' => 'ы', 'k' => 'к', 'l' => 'л', 'm' => 'м', 'n' => 'н', 'o' => 'о', 'p' => 'п', 'r' => 'р', 's' => 'с', 't' => 'т', 'u' => 'у', 'f' => 'ф', 'h' => 'х', 'c' => 'к', "'" => 'ь'];
@@ -418,24 +446,49 @@ final class AskLexicon
         self::$latinWords = $latin;
     }
 
-    public static function fromRussianLatin(string $folded): ?string
+    public static function fromRussianLatin(string $folded, string $original = ''): ?string
     {
+        // Names stay as written: a capitalised word after the first ("s Sahil Elektrik Sistemləri") is not Russian.
+        $names = [];
+        if ($original !== '' && preg_match_all('~(?<=[\pL\pN,]\s)\p{Lu}[\pL\'’.-]*~u', $original, $nm)) {
+            foreach ($nm[0] as $n) {
+                $names[strtolower(\App\Services\AskService::fold($n))] = true;
+            }
+        }
         if (preg_match('~[^\x00-\x7F]~', $folded)) {
             return null;
         }
-        $words = preg_split('~[^a-z\'\-]+~', $folded, -1, PREG_SPLIT_NO_EMPTY);
+        // A document number ("mo-2026-w0001") is not a word of either language.
+        $words = preg_split('~[^a-z\'\-]+~', (string) preg_replace('~\S*\d\S*~', ' ', $folded), -1, PREG_SPLIT_NO_EMPTY);
         $hits = count(array_intersect($words, self::RU_LATIN));
         $strong = count(array_intersect($words, self::RU_LATIN_STRONG));
         // Azerbaijani typed without its letters is Latin too: its own words rule Russian out.
         if (array_intersect($words, self::AZ_WORDS) || ($hits < 2 && ! ($strong === 1 && count($words) <= 2))) {
             return null;
         }
-        $out = [];
-        foreach ($words as $w) {
-            $out[] = strtr($w, self::RU_LATIN_MAP);
-        }
+        // Word by word; a document number ("po-2026-w0190"), a code and the figures stay as they were written.
+        return (string) preg_replace_callback('~[a-z0-9][a-z0-9\x27\-]*~', function ($m) use ($names) {
+            $w = $m[0];
+            if (isset($names[$w])) {
+                return $w;
+            }
+            if (preg_match('~\d~', $w)) {
+                return preg_match('~^[a-z]{1,4}-~', $w) ? strtoupper($w) : $w;
+            }
+            // Words written without their soft sign or й ("skolko", "tolko", "vsego"): as they are spelled.
+            $whole = ['yanvare' => 'январе', 'yanvarya' => 'января', 'fevrale' => 'феврале', 'fevralya' => 'февраля', 'marte' => 'марте', 'marta' => 'марта', 'aprele' => 'апреле', 'aprelya' => 'апреля', 'mae' => 'мае', 'maya' => 'мая', 'iyune' => 'июне', 'iyunya' => 'июня', 'iyun' => 'июнь', 'iyule' => 'июле', 'iyulya' => 'июля', 'iyul' => 'июль', 'avguste' => 'августе', 'avgusta' => 'августа', 'sentyabre' => 'сентябре', 'sentyabrya' => 'сентября', 'oktyabre' => 'октябре', 'oktyabrya' => 'октября', 'noyabre' => 'ноябре', 'noyabrya' => 'ноября', 'dekabre' => 'декабре', 'dekabrya' => 'декабря', 'skolko' => 'сколько', 'skoka' => 'сколько', 'tolko' => 'только', 'seychas' => 'сейчас', 'seichas' => 'сейчас', 'sejchas' => 'сейчас', 'mozhno' => 'можно', 'nuzhno' => 'нужно',
+                'den' => 'день', 'dney' => 'дней', 'dnej' => 'дней', 'mesyats' => 'месяц', 'mesyac' => 'месяц', 'mesyatse' => 'месяце', 'protsent' => 'процент', 'protsentov' => 'процентов', 'deystvuyushchikh' => 'действующих',
+                'postavshchik' => 'поставщик', 'postavshchikov' => 'поставщиков', 'postavshik' => 'поставщик', 'postavshikov' => 'поставщиков', 'schet' => 'счёт', 'schetov' => 'счетов', 'scheta' => 'счета', 'otchet' => 'отчёт',
+                'dolzhny' => 'должны', 'oplatit' => 'оплатить', 'utverdit' => 'утвердить', 'otmenit' => 'отменить', 'izmenit' => 'изменить', 'udalit' => 'удалить', 'posmotret' => 'посмотреть', 'nayti' => 'найти', 'naiti' => 'найти'];
+            if (isset($whole[$w])) {
+                return $whole[$w];
+            }
+            // "kakoy", "moy", "novey", "seychas": a y after a vowel, before a consonant or at the end of a word, is й.
+            $w = (string) preg_replace('~(?<=[aeou])y(?![aeiou])~', 'j', $w);
 
-        return implode(' ', $out);
+            // "vyigral": ы then и, not ый.
+            return str_replace(['выйгр', 'выйд'], ['выигр', 'выйд'], strtr($w, self::RU_LATIN_MAP));
+        }, $folded);
     }
 
     /**
@@ -445,6 +498,11 @@ final class AskLexicon
     public static function fromAzerbaijaniCyrillic(string $text): ?string
     {
         if (! preg_match('~\p{Cyrillic}~u', $text)) {
+            return null;
+        }
+        // Azerbaijani in the Latin alphabet with a Cyrillic name in it ("ООО «ЭлектроЩит-Баку» ilə neçə sifariş var?"): the
+        // Cyrillic words are a name, kept as written.
+        if (preg_match_all('~(?<![\pL\pN])[a-zəğıöüşç][a-zA-ZəğıöüşçƏĞİÖÜŞÇ]*(?![\pL\pN])~u', $text) >= 2) {
             return null;
         }
         $lower = mb_strtolower($text);

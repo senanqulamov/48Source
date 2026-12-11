@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** Someone asked for a demonstration on the public page. */
 class DemoRequest extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     public const STATUSES = ['new' => 'New', 'contacted' => 'Contacted', 'closed' => 'Closed'];
 
     protected $attributes = ['status' => 'new', 'locale' => 'en', 'phone' => null, 'note' => null, 'handled_by' => null, 'handled_at' => null];

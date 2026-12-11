@@ -29,7 +29,7 @@ class PrototypeParityTest extends TestCase
             'Marketplace' => ['Products', 'Stock control', 'Inventory', 'Warehouse management', 'Categories', 'Markets', 'Marketplace orders'],
             'People' => ['Suppliers', 'Supplier registration', 'Business network', 'Workforce', 'Users & roles', 'Messages'],
             'Monitoring' => ['RFQ monitoring', 'SLA tracker', 'KPI reports'],
-            'System' => ['Notifications', 'Logs', 'System health', 'Companies & sites', 'Integrations', 'Feature flags', 'Import / export', 'Email outbox', 'Demo requests', 'Feedback', 'Accounting export'],
+            'System' => ['Notifications', 'Logs', 'System health', 'Inspector', 'Companies & sites', 'Integrations', 'Feature flags', 'Import / export', 'Email outbox', 'Demo requests', 'Feedback', 'Accounting export'],
         ], $this->menu($this->admin()));
     }
 

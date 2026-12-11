@@ -27,8 +27,8 @@ class Form extends Component
     {
         $this->need('contracts', $number ? 'E' : 'C');
         abort_unless($this->me()->isSourcing(), 403);
-        $this->f['starts_on'] = now()->toDateString();
-        $this->f['ends_on'] = now()->addYear()->toDateString();
+        $this->f['starts_on'] = \App\Support\UserTime::today();
+        $this->f['ends_on'] = \App\Support\UserTime::now()->addYear()->toDateString();
         if ($number) {
             $c = Contract::visibleTo($this->me())->where('number', $number)->where('status', 'draft')->firstOrFail();
             $this->number = $number;

@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class CartItem extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     protected $fillable = ['user_id', 'offer_id', 'quantity_milli', 'rfq_item_id'];
     protected $attributes = ['rfq_item_id' => null];
 

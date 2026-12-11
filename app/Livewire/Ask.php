@@ -8,6 +8,7 @@ use App\Models\AssistantNote;
 use App\Models\AssistantReview;
 use App\Services\AskFeedback;
 use App\Services\AskService;
+use App\Services\AskSuggest;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
@@ -66,10 +67,33 @@ class Ask extends Component
         return '<div class="ask-load"><span class="faint">Loading...</span></div>';
     }
 
-    /** The page the person is looking at, asked from the side panel. */
-    public function here(AskService $ask, string $path): void
+    /** The page the person is looking at, asked from the side panel: what it is for, and what can be asked about it. */
+    public function here(AskService $ask, AskSuggest $suggest, string $path): void
     {
-        $ask->aboutPage($this->me(), mb_substr($path, 0, 300));
+        $path = mb_substr($path, 0, 300);
+        $m = $ask->aboutPage($this->me(), $path);
+        $lang = (string) $m->lang;
+        if ($asks = $suggest->forPage($this->me(), $path, $lang)) {
+            $m->update(['answer' => [...$m->answer, 'asks' => $asks, 'asksLabel' => $suggest->say('You can also ask', $lang)]]);
+        }
+        $this->dispatch('asked');
+    }
+
+    /** Text the person selected on a page: the questions that can be asked about it, to pick from. */
+    public function about(AskSuggest $suggest, string $text, string $path): void
+    {
+        $me = $this->me();
+        $text = trim(mb_substr($text, 0, 300));
+        if ($text === '') {
+            return;
+        }
+        $lang = in_array($me->locale, AskService::LANGS, true) ? $me->locale : 'en';
+        $s = $suggest->forText($me, $text, mb_substr($path, 0, 300), $lang);
+        $answer = ['lang' => $lang, 'kind' => 'talk', 'topic' => 'suggest:text', 'confident' => true, 'title' => $s['title'],
+            'text' => [$suggest->say($s['asks'] ? 'Pick a question, or type your own.' : 'Nothing to suggest for this text. Ask in your own words.', $lang)],
+            'steps' => [], 'points' => [], 'links' => [], 'more' => [], 'facts' => [], 'table' => null, 'ctx' => null, 'asks' => $s['asks']];
+        AssistantMessage::create(['user_id' => $me->id, 'question' => '“'.mb_strimwidth(preg_replace('~\s+~u', ' ', $text), 0, 80, '…').'”', 'lang' => $lang,
+            'kind' => 'talk', 'topic' => 'suggest:text', 'confident' => true, 'answer' => $answer]);
         $this->dispatch('asked');
     }
 

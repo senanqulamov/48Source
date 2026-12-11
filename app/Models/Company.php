@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** A legal entity of the buying organisation. */
 class Company extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     protected $fillable = ['code', 'name', 'tax_number', 'address', 'city', 'currency', 'vat_payer', 'is_default', 'is_active'];
 
     protected $attributes = ['tax_number' => null, 'address' => null, 'city' => null, 'currency' => 'USD', 'vat_payer' => true, 'is_default' => false, 'is_active' => true];

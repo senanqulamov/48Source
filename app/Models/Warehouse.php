@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Warehouse extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     protected $fillable = ['store_id', 'code', 'name', 'address', 'keeper', 'is_default', 'status'];
 
     protected $attributes = ['address' => null, 'keeper' => null, 'is_default' => false, 'status' => 'active'];

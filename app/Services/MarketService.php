@@ -110,7 +110,7 @@ class MarketService
                     $this->check($offer, $line->quantity_milli);
                     $cents = Money::lineTotal($offer->price_cents, $line->quantity_milli);
                     $order->items()->create(['offer_id' => $offer->id, 'product_id' => $offer->product_id, 'rfq_item_id' => $line->rfq_item_id, 'name' => $offer->product->name, 'sku' => $offer->product->sku, 'unit' => $offer->product->unit,
-                        'quantity_milli' => $line->quantity_milli, 'unit_price_cents' => $offer->price_cents, 'total_cents' => $cents]);
+                        'quantity_milli' => $line->quantity_milli, 'unit_price_cents' => $offer->price_cents, 'total_cents' => $cents] + \App\Support\Units::copy($offer->per_pack_milli ? $offer : $offer->product));
                     app(StockService::class)->reserve($order, $offer, $line->quantity_milli, $user);
                     $total += $cents;
                 }

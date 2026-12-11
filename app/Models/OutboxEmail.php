@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class OutboxEmail extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     protected $fillable = ['user_id', 'to', 'subject', 'body', 'url', 'area', 'status', 'error', 'sent_at'];
     protected $attributes = ['status' => 'queued', 'error' => null, 'sent_at' => null, 'url' => null];
 

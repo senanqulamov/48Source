@@ -44,6 +44,7 @@ class Sayings
     public static function forget(): void
     {
         self::$items = null;
+        self::$folk = null;
     }
 
     /**
@@ -72,6 +73,10 @@ class Sayings
      */
     public static function pick(User $user, string $lang, string $occasion, string $text = '', string $lead = ''): ?array
     {
+        // English and Russian readers get a proverb of their own language (resources/assistant/proverbs.json).
+        if (in_array($lang, ['en', 'ru'], true) && ($own = self::folk($user, $lang, $occasion, $text, $lead))) {
+            return $own;
+        }
         $items = self::all();
         if (! $items) {
             return null;
@@ -92,8 +97,33 @@ class Sayings
         return [
             'id' => (string) $item['id'], 'kind' => (string) $item['kind'], 'text' => (string) $item['text'], 'author' => $item['author'] ?? null,
             'meaning' => $lang === 'az' ? null : ($item['meaning'][$lang] ?? null),
-            'source' => (string) $item['source'], 'page' => (int) $item['page'], 'lead' => $lead,
+            'source' => (string) $item['source'], 'page' => (int) $item['page'], 'lead' => $lead, 'lang' => 'az',
         ];
+    }
+
+    private static ?array $folk = null;
+
+    /** A well-known English or Russian proverb for the moment (never one this person saw lately). */
+    private static function folk(User $user, string $lang, string $occasion, string $text, string $lead): ?array
+    {
+        if (self::$folk === null) {
+            $file = resource_path('assistant/proverbs.json');
+            self::$folk = is_file($file) ? (json_decode((string) file_get_contents($file), true)['items'] ?? []) : [];
+        }
+        $items = array_values(array_filter(self::$folk, fn ($it) => ($it['lang'] ?? '') === $lang));
+        if (! $items) {
+            return null;
+        }
+        $seenKey = 'sayings-seen:'.$user->id;
+        $seen = (array) Cache::get($seenKey, []);
+        $item = self::fallback($items, $occasion, self::mood($text), AskTalk::partOfDay($user), $seen, $text);
+        if (! $item) {
+            return null;
+        }
+        Cache::put($seenKey, array_slice(array_values(array_unique(array_merge([$item['id']], $seen))), 0, 40), now()->addDays(30));
+
+        return ['id' => (string) $item['id'], 'kind' => 'proverb', 'text' => (string) $item['text'], 'author' => null, 'meaning' => null,
+            'source' => 'folk', 'page' => 0, 'lead' => $lead, 'lang' => $lang];
     }
 
     /** Without the semantic service: occasion, mood, time of day and shared words, then a random one of the best. */
@@ -126,6 +156,10 @@ class Sayings
             return null;
         }
         usort($scored, fn ($a, $b) => $b[0] <=> $a[0]);
+        // When some sayings are made for the moment (a goodbye, a thank-you), the choice is among those only.
+        if ($scored[0][0] >= 3.0) {
+            $scored = array_values(array_filter($scored, fn ($p) => $p[0] >= 3.0));
+        }
         $top = array_slice($scored, 0, 8);
 
         return app()->environment('testing') ? $top[0][1] : $top[array_rand($top)][1];

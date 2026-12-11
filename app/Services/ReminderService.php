@@ -28,6 +28,10 @@ class ReminderService
 
     public function run(): int
     {
+        // Run by the scheduler: calendar days are counted in the organisation's zone.
+        if (! \App\Support\UserTime::chosen()) {
+            return \App\Support\UserTime::with((string) config('app.user_timezone', \App\Support\UserTime::FALLBACK), fn () => $this->run());
+        }
         $this->sent = 0;
         // Requests closing soon (SLA rule, one day by default): invited suppliers that have not quoted yet.
         foreach (Rfq::where('status', 'open')->whereBetween('deadline_at', [now(), now()->addDays(\App\Support\Setting::int('sla.quote_reminder_days'))])->with('invitations', 'quotes')->get() as $rfq) {
@@ -42,14 +46,14 @@ class ReminderService
             $this->once("po-ack:{$po->id}", fn () => Notifier::supplier($po->supplier_id, "Reminder: purchase order {$po->number} is waiting for your acknowledgement.", route('orders.show', $po), 'Reminder'));
         }
         // Orders past their delivery date.
-        foreach (PurchaseOrder::whereIn('status', ['acknowledged', 'in_transit'])->whereDate('expected_at', '<', now()->toDateString())->with('buyer')->get() as $po) {
+        foreach (PurchaseOrder::whereIn('status', ['acknowledged', 'in_transit'])->whereDate('expected_at', '<', \App\Support\UserTime::today())->with('buyer')->get() as $po) {
             $this->once("po-late:{$po->id}", function () use ($po) {
                 Notifier::send($po->buyer, "Purchase order {$po->number} is past its delivery date.", route('orders.show', $po), 'Reminder');
                 Notifier::supplier($po->supplier_id, "Purchase order {$po->number} is past its delivery date. Please update the buyer.", route('orders.show', $po), 'Reminder');
             });
         }
         // Approved invoices due within three days or overdue.
-        foreach (Invoice::where('status', 'approved')->whereDate('due_on', '<=', now()->addDays(3)->toDateString())->with('order.buyer')->get() as $inv) {
+        foreach (Invoice::where('status', 'approved')->whereDate('due_on', '<=', \App\Support\UserTime::now()->addDays(3)->toDateString())->with('order.buyer')->get() as $inv) {
             $this->once("inv-due:{$inv->id}", fn () => Notifier::send($inv->order->buyer, "Invoice {$inv->supplier_ref} is due {$inv->due_on->format('j M Y')} and not yet marked as paid.", route('invoices.show', $inv), 'Reminder'));
         }
         // Requisitions waiting for approval longer than two days.
@@ -66,7 +70,7 @@ class ReminderService
             $this->once("approval-wait:{$step->id}", fn () => Notifier::send($approvals->approvers($step), "Reminder: {$step->documentLabel()} {$step->reference} has waited too long for {$step->label}.", route('approvals.index'), 'Reminder'));
         }
         // Supplier documents expiring within 14 days.
-        foreach (SupplierDocument::whereBetween('expires_on', [now()->toDateString(), now()->addDays(14)->toDateString()])->get() as $doc) {
+        foreach (SupplierDocument::whereBetween('expires_on', [\App\Support\UserTime::today(), \App\Support\UserTime::now()->addDays(14)->toDateString()])->get() as $doc) {
             $this->once("doc-exp:{$doc->id}:{$doc->expires_on->format('Ymd')}", fn () => Notifier::supplier($doc->supplier_id, "Your document \"{$doc->title}\" expires on {$doc->expires_on->format('j M Y')}. Please upload the renewed one.", route('suppliers.show', $doc->supplier_id), 'Reminder'));
         }
 

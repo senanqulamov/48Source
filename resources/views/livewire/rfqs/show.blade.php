@@ -148,7 +148,7 @@
         <x-card title="Requested items" :sub="$rfq->budget_cents ? 'Budget ' . Money::format($rfq->budget_cents, $rfq->currency, false) : 'No budget set'" :flush="true">
             <x-slot:act><button type="button" class="btn btn-sm" wire:click="exportItems('xlsx')"><x-icon name="download" :size="14" />Excel</button></x-slot:act>
             <div class="tbl-wrap"><table class="tbl"><thead><tr><th style="width:44px">#</th><th>Item</th><th class="num">Quantity</th><th>Unit</th><th class="num">Target unit price</th><th class="num">Estimated total</th></tr></thead><tbody>
-                @foreach ($rfq->items as $i)<tr data-plain><td class="mono muted">{{ $i->position }}</td><td class="t1">{{ $i->name }}</td><td class="num mono">{{ $i->qty() }}</td><td>{{ $i->unit }}</td><td class="num mono">{{ $i->target_price_cents ? Money::format($i->target_price_cents, $rfq->currency) : '-' }}</td><td class="num mono">{{ $i->target_price_cents ? Money::format(Money::lineTotal($i->target_price_cents, $i->quantity_milli), $rfq->currency) : '-' }}</td></tr>@endforeach
+                @foreach ($rfq->items as $i)<tr data-plain><td class="mono muted">{{ $i->position }}</td><td class="t1">{{ $i->name }}@if ($ms = $i->measureLine())<div class="t2 mono">{{ $ms }}</div>@endif</td><td class="num mono">{{ $i->qty() }}</td><td>{{ $i->unit }}</td><td class="num mono">{{ $i->target_price_cents ? Money::format($i->target_price_cents, $rfq->currency) : '-' }}</td><td class="num mono">{{ $i->target_price_cents ? Money::format(Money::lineTotal($i->target_price_cents, $i->quantity_milli), $rfq->currency) : '-' }}</td></tr>@endforeach
                 <tr data-plain><td></td><td class="b">Estimated value</td><td></td><td></td><td class="num muted sm">@if ($priced < $rfq->items->count()){{ $priced }} of {{ $rfq->items->count() }} items have a target price @endif</td><td class="num mono b">{{ $priced ? Money::format($est, $rfq->currency) : '-' }}</td></tr>
             </tbody></table></div>
         </x-card>
@@ -266,7 +266,7 @@
             <div class="stack" style="gap:14px">
                 <x-field label="Supplier" for="fa-s"><select id="fa-s" class="select" wire:model="fa.supplier_id"><option value="">Choose an invited supplier</option>@foreach ($rfq->invitations as $inv)<option value="{{ $inv->supplier_id }}">{{ $inv->supplier->name }}</option>@endforeach</select></x-field>
                 <x-field label="Title" for="fa-t"><input id="fa-t" class="input" wire:model="fa.title"></x-field>
-                <x-field label="Due" for="fa-d" :opt="true"><input id="fa-d" type="date" class="input" min="{{ now()->format('Y-m-d') }}" wire:model="fa.due_on"></x-field>
+                <x-field label="Due" for="fa-d" :opt="true"><input id="fa-d" type="date" class="input" min="{{ \App\Support\UserTime::today() }}" wire:model="fa.due_on"></x-field>
                 <p class="help">The supplier's field worker answers a five-point site checklist and writes the findings. You then approve it or return it.</p>
             </div>
             <x-slot:foot><button type="button" class="btn" x-on:click="bye()">Cancel</button><button type="button" class="btn btn-p" wire:click="requestAssessment">Request assessment</button></x-slot:foot>
@@ -281,7 +281,7 @@
     @endif
     @if ($modal === 'reopen')
         <x-modal title="Open this request again?"><p class="muted" style="margin-bottom:12px">Suppliers can send and revise quotations until the new deadline. Use this only when the request closed too early.</p>
-            <div class="stack" style="gap:14px"><x-field label="New deadline" for="ro-d"><input id="ro-d" type="datetime-local" class="input" min="{{ now()->format('Y-m-d') }}" wire:model="tool.deadline"></x-field><x-field label="Reason" for="ro-r" help="Stored in the activity log."><textarea id="ro-r" class="textarea" rows="2" wire:model="tool.reason"></textarea></x-field></div>
+            <div class="stack" style="gap:14px"><x-field label="New deadline" for="ro-d"><input id="ro-d" type="datetime-local" class="input" min="{{ \App\Support\UserTime::today() }}" wire:model="tool.deadline"></x-field><x-field label="Reason" for="ro-r" help="Stored in the activity log."><textarea id="ro-r" class="textarea" rows="2" wire:model="tool.reason"></textarea></x-field></div>
             <x-slot:foot><button type="button" class="btn" x-on:click="bye()">Cancel</button><button type="button" class="btn btn-p" wire:click="reopen">Open again</button></x-slot:foot></x-modal>
     @elseif ($modal === 'reassign')
         <x-modal title="Assign to another buyer"><x-field label="Buyer" for="ra-b" :help="'Now owned by ' . $rfq->buyer->name . '.'"><select id="ra-b" class="select" wire:model="tool.buyer"><option value="">Choose a buyer</option>@foreach ($buyers as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</select></x-field>

@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class BafoRound extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     protected $fillable = ['rfq_id', 'round', 'opened_by', 'status', 'deadline_at', 'message', 'closed_at'];
     protected $attributes = ['status' => 'open', 'message' => null, 'closed_at' => null];
 

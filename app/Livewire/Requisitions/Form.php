@@ -32,7 +32,7 @@ class Form extends Component
             abort_unless($r->requester_id === $this->me()->id || $this->me()->isAdmin(), 403);
             $this->number = $number;
             $this->f = ['title' => $r->title, 'justification' => (string) $r->justification, 'needed_by' => $r->needed_by?->format('Y-m-d') ?? '', 'category_id' => (string) $r->category_id, 'currency' => $r->currency, 'company_id' => (string) $r->company_id, 'site_id' => (string) $r->site_id];
-            $this->items = $r->items->map(fn ($i) => ['name' => $i->name, 'quantity' => Money::qtyInput($i->quantity_milli), 'unit' => $i->unit, 'est_price' => Money::input($i->est_price_cents), 'cost_center_id' => (string) $i->cost_center_id, 'project_id' => (string) $i->project_id, 'service' => $i->kind === 'service'])->all() ?: $this->items;
+            $this->items = $r->items->map(fn ($i) => ['name' => $i->name, 'quantity' => Money::qtyInput($i->quantity_milli), 'unit' => $i->unit, 'est_price' => Money::input($i->est_price_cents), 'cost_center_id' => (string) $i->cost_center_id, 'project_id' => (string) $i->project_id, 'service' => $i->kind === 'service', 'per_pack' => Money::qtyInput($i->per_pack_milli), 'per_pack_unit' => (string) $i->per_pack_unit])->all() ?: $this->items;
         }
     }
 

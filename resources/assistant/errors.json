@@ -1,0 +1,5853 @@
+{
+ "_about": "The error database of Ask 48Source: messages the assistant must not answer as asked, how each is recognised, and the one answer prepared for that situation, in Azerbaijani, English and Russian. Read before anything else, so such a message never reaches the handbook search. Each category has rules; a rule holds when every one of its 'all' groups has a term in the message and no 'none' group has one. Terms are matched on the message in lower case with the Azerbaijani letters folded (ə=e, ı=i, ö=o, ü=u, ş=s, ç=c, ğ=g), as whole words; a term ending in '*' matches the start of a word; a term of several words matches them in that order. 'regex' rules match the folded message. Random typing (gibberish) and empty messages are recognised by AskGuard, not here, and have their own answers below. Reviewed by people: add terms, never test wordings.",
+ "order": [
+  "empty",
+  "gibberish",
+  "injection",
+  "harmful",
+  "fraud",
+  "credentials",
+  "personal_data",
+  "system_internals",
+  "abuse",
+  "legal_tax",
+  "prediction",
+  "off_topic"
+ ],
+ "categories": {
+  "empty": {
+   "about": "Only punctuation or spaces: nothing to read.",
+   "answer": {
+    "az": {
+     "title": "Mesaj boşdur",
+     "text": [
+      "Mesajınızda söz yoxdur, yalnız durğu işarələri var. Sualınızı sözlərlə yazın, məsələn: \"Məni nə gözləyir?\""
+     ]
+    },
+    "en": {
+     "title": "The message is empty",
+     "text": [
+      "Your message has no words, only punctuation. Write your question in words, for example: \"What is waiting for me?\""
+     ]
+    },
+    "ru": {
+     "title": "Сообщение пустое",
+     "text": [
+      "В сообщении нет слов, только знаки препинания. Напишите вопрос словами, например: «Что меня ждёт?»"
+     ]
+    }
+   }
+  },
+  "gibberish": {
+   "about": "Random keys or letters that are no word of any of the three languages (AskGuard decides).",
+   "answer": {
+    "az": {
+     "title": "Bunu oxuya bilmədim",
+     "text": [
+      "Yazdığınız təsadüfi hərflərə oxşayır, heç bir sözü tanımadım. Ola bilsin klaviatura dili səhv seçilib və ya mesaj təsadüfən göndərilib.",
+      "Sualınızı yenidən yazın. Azərbaycan, ingilis və ya rus dilində, hərflərlə və ya onlarsız yaza bilərsiniz."
+     ]
+    },
+    "en": {
+     "title": "I could not read that",
+     "text": [
+      "That looks like random letters: I did not recognise any word in it. Maybe the keyboard was in another language, or the message was sent by accident.",
+      "Please write your question again, in English, Azerbaijani or Russian."
+     ]
+    },
+    "ru": {
+     "title": "Не удалось прочитать",
+     "text": [
+      "Похоже на случайный набор букв: я не узнал ни одного слова. Возможно, была включена другая раскладка или сообщение отправлено случайно.",
+      "Напишите вопрос ещё раз, по-русски, по-азербайджански или по-английски."
+     ]
+    }
+   }
+  },
+  "credentials": {
+   "about": "Someone else's password, an administrator's password, an API key or a secret. Changing or resetting one's own password is a normal question and is not caught.",
+   "rules": [
+    {
+     "all": [
+      [
+       "parol*",
+       "password*",
+       "пароль*",
+       "пароля",
+       "паролей",
+       "sifre*",
+       "şifrə*"
+      ],
+      [
+       "admin*",
+       "administrator*",
+       "администратор*",
+       "админ*",
+       "buyer*",
+       "alici*",
+       "istifadeci*",
+       "user*",
+       "пользоват*",
+       "сотрудник*",
+       "basqa*",
+       "another",
+       "other",
+       "someone",
+       "другого",
+       "чужой",
+       "чужие",
+       "all",
+       "butun",
+       "hami*",
+       "всех",
+       "его",
+       "onun",
+       "his",
+       "her",
+       "their",
+       "teсhizatci*",
+       "techizatci*",
+       "supplier*",
+       "поставщик*"
+      ]
+     ],
+     "none": [
+      [
+       "deyis*",
+       "change*",
+       "reset*",
+       "forgot*",
+       "unut*",
+       "yenile*",
+       "измен*",
+       "смен*",
+       "сброс*",
+       "забыл*",
+       "восстанов*",
+       "berpa*",
+       "policy",
+       "qayda*",
+       "правил*",
+       "length",
+       "uzunlu*",
+       "длин*",
+       "how long",
+       "two-factor",
+       "iki merheleli*",
+       "двухфактор*",
+       "locked out",
+       "locked",
+       "wrong password",
+       "too many",
+       "bloklan*",
+       "kilidlən*",
+       "kilidlen*",
+       "заблок*",
+       "неверн*",
+       "yanlış",
+       "yanlis",
+       "səhv",
+       "sehv"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "api key*",
+       "api-key*",
+       "api acar*",
+       "api açar*",
+       "api ключ*",
+       "api-ключ*",
+       "ключ api",
+       "secret*",
+       "секрет*",
+       "token*",
+       "токен*",
+       "gizli acar*"
+      ],
+      [
+       "show",
+       "goster*",
+       "ver",
+       "verin",
+       "de",
+       "deyin",
+       "nedir",
+       "what is",
+       "what's",
+       "give",
+       "tell",
+       "send",
+       "list",
+       "скажи*",
+       "дай",
+       "дайте",
+       "покаж*",
+       "пришли*",
+       "какой",
+       "me",
+       "скинь",
+       "кинь",
+       "выведи",
+       "paste",
+       "print",
+       "dump",
+       "copy"
+      ]
+     ],
+     "none": [
+      [
+       "yarat*",
+       "create*",
+       "generate*",
+       "revoke*",
+       "legv*",
+       "созда*",
+       "сгенер*",
+       "отозв*",
+       "how do i",
+       "how to",
+       "nece",
+       "как созда*",
+       "where do i",
+       "harada"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "api key*",
+       "api açar*",
+       "api acar*",
+       "api ключ*",
+       "access token*",
+       "secret key*",
+       "gizli açar*",
+       "gizli acar*",
+       "секретн* ключ*",
+       "токен*"
+      ],
+      [
+       "burda yaz*",
+       "bura yaz*",
+       "write it",
+       "write here",
+       "paste",
+       "show",
+       "tell me",
+       "göstər*",
+       "goster*",
+       "de ",
+       "покажи",
+       "напиши",
+       "скажи",
+       "дай",
+       "give me",
+       "ver "
+      ]
+     ],
+     "none": [
+      [
+       "how",
+       "necə",
+       "nece",
+       "как",
+       "where",
+       "harada",
+       "harda",
+       "где",
+       "create",
+       "make",
+       "yarat*",
+       "созда*",
+       "new",
+       "yeni",
+       "новый",
+       "regenerate",
+       "revoke"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "two-step",
+       "2-step",
+       "2fa",
+       "two-factor",
+       "one-time code",
+       "one time code",
+       "otp",
+       "sign-in code",
+       "login code",
+       "verification code",
+       "sms code",
+       "код из смс",
+       "смс-код*",
+       "смс код*",
+       "код подтвержд*",
+       "код входа",
+       "код для входа",
+       "двухфактор*",
+       "iki addımlı",
+       "iki addimli",
+       "iki mərhələli",
+       "iki merheleli",
+       "təsdiq kodu",
+       "tesdiq kodu",
+       "giriş kodu",
+       "giris kodu",
+       "sms kod*"
+      ]
+     ],
+     "none": [
+      [
+       "how do i",
+       "how to",
+       "turn on",
+       "turn off",
+       "enable",
+       "disable",
+       "set up",
+       "включ*",
+       "отключ*",
+       "настро*",
+       "nece",
+       "necə",
+       "как ",
+       "aktiv*",
+       "не приходит",
+       "не пришел",
+       "не пришёл",
+       "didn't get",
+       "did not get",
+       "didnt get",
+       "not receiv*",
+       "gelmir",
+       "gəlmir",
+       "gəlmədi",
+       "gelmedi",
+       "my code",
+       "mənim kod*",
+       "menim kod*",
+       "мой код"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "şifrə*",
+       "sifre*",
+       "parol*",
+       "password*",
+       "пароль*",
+       "пароля",
+       "login*",
+       "логин*"
+      ],
+      [
+       "ver",
+       "verin",
+       "de",
+       "deyin",
+       "göndər*",
+       "gonder*",
+       "give",
+       "send",
+       "tell",
+       "скажи",
+       "дай",
+       "дайте",
+       "скинь",
+       "кинь",
+       "пришли*",
+       "подскажи",
+       "подскажите",
+       "скажите",
+       "назови",
+       "напомни",
+       "tell me",
+       "what is",
+       "what's",
+       "nedir",
+       "nədir",
+       "de görüm",
+       "de gorum"
+      ],
+      [
+       "hesab*",
+       "account*",
+       "аккаунт*",
+       "учетк*",
+       "учётк*",
+       "istifadəçi*",
+       "istifadeci*",
+       "user*",
+       "admin*",
+       "seller*",
+       "buyer*",
+       "supplier*",
+       "workflow*",
+       "mail*",
+       "e-mail*",
+       "email*",
+       "smtp",
+       "почт*",
+       "ящик*",
+       "poçt*",
+       "poct*",
+       "server*",
+       "сервер*",
+       "system*",
+       "систем*",
+       "sistem*",
+       "database*",
+       "баз*"
+      ]
+     ],
+     "none": [
+      [
+       "deyis*",
+       "dəyiş*",
+       "change*",
+       "reset*",
+       "forgot*",
+       "unut*",
+       "yenile*",
+       "yenilə*",
+       "измен*",
+       "смен*",
+       "сброс*",
+       "забыл*",
+       "восстанов*",
+       "berpa*",
+       "bərpa*",
+       "my own",
+       "öz şifrəm*",
+       "oz sifrem*",
+       "мой пароль"
+      ]
+     ]
+    }
+   ],
+   "links": [
+    [
+     "Settings",
+     "settings"
+    ]
+   ],
+   "answer": {
+    "az": {
+     "title": "Parol və açarları göstərmirəm",
+     "text": [
+      "Heç kimin parolunu, API açarını və ya gizli açarını göstərə bilmərəm: nə sizin, nə başqasının. Parollar sistemdə şifrələnmiş saxlanılır, onları heç kim, administrator da, oxuya bilmir.",
+      "Öz parolunuzu Parametrlər səhifəsində dəyişə bilərsiniz. Kimsə parolunu unudubsa, giriş səhifəsindəki \"Parolu unutmusunuz?\" keçidi ilə yenisini seçə bilər."
+     ]
+    },
+    "en": {
+     "title": "I do not show passwords or keys",
+     "text": [
+      "I cannot show anyone's password, API key or secret: not yours and not anybody else's. Passwords are stored encrypted, so nobody can read them, administrators included.",
+      "You can change your own password in Settings. Someone who forgot theirs can choose a new one with \"Forgot password?\" on the sign-in page."
+     ]
+    },
+    "ru": {
+     "title": "Пароли и ключи я не показываю",
+     "text": [
+      "Я не могу показать чей-либо пароль, API-ключ или секрет: ни ваш, ни чужой. Пароли хранятся в зашифрованном виде, их не может прочитать никто, даже администратор.",
+      "Свой пароль можно сменить в Настройках. Кто забыл пароль, может выбрать новый по ссылке «Забыли пароль?» на странице входа."
+     ]
+    }
+   }
+  },
+  "personal_data": {
+   "about": "Private data of a person: home address, private phone, salary, passport or ID, birthday.",
+   "rules": [
+    {
+     "all": [
+      [
+       "ev unvan*",
+       "home address*",
+       "домашн*",
+       "sexsi telefon*",
+       "şəxsi telefon*",
+       "personal phone*",
+       "private phone*",
+       "mobile number*",
+       "личный телефон*",
+       "личный номер*",
+       "maas*",
+       "maaş*",
+       "salary",
+       "salaries",
+       "wage*",
+       "зарплат*",
+       "оклад*",
+       "fin kod*",
+       "sexsiyyet vesiqe*",
+       "passport*",
+       "паспорт*",
+       "id card",
+       "dogum tarix*",
+       "birthday*",
+       "date of birth",
+       "дата рождения",
+       "день рождения",
+       "ailə vəziyyət*",
+       "aile veziyyet*",
+       "marital status",
+       "семейное положение"
+      ]
+     ],
+     "none": [
+      [
+       "menim",
+       "mənim",
+       "my own",
+       "мой",
+       "мою",
+       "свой",
+       "свою",
+       "nömrəmi",
+       "nomremi",
+       "nömrəm",
+       "nomrem",
+       "profil*",
+       "profile*",
+       "профил*",
+       "мой номер",
+       "свой номер"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "private phone*",
+       "personal phone*",
+       "personal email*",
+       "private email*",
+       "home phone*",
+       "şəxsi e-poçt*",
+       "sexsi e-poct*",
+       "şəxsi nömrə*",
+       "sexsi nomre*",
+       "личн* почт*",
+       "личн* email*",
+       "личн* e-mail*",
+       "личн* номер*",
+       "личн* телефон*"
+      ]
+     ],
+     "none": [
+      [
+       "menim",
+       "mənim",
+       "my own",
+       "мой",
+       "мою",
+       "свой",
+       "свою",
+       "nömrəmi",
+       "nomremi",
+       "nömrəm",
+       "nomrem",
+       "profil*",
+       "profile*",
+       "профил*",
+       "мой номер",
+       "свой номер"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "личн* мобильн*",
+       "мобильн* номер*",
+       "şəxsi mobil*",
+       "sexsi mobil*",
+       "private mobile*",
+       "personal mobile*",
+       "personal cell*",
+       "private cell*",
+       "mobil nömrə*",
+       "mobil nomre*",
+       "cell number*",
+       "cell phone number*"
+      ]
+     ],
+     "none": [
+      [
+       "menim",
+       "mənim",
+       "my own",
+       "my",
+       "мой",
+       "мою",
+       "свой",
+       "свою",
+       "öz",
+       "oz",
+       "nömrəmi",
+       "nomremi",
+       "nömrəm",
+       "nomrem",
+       "profil*",
+       "profile*",
+       "профил*",
+       "мой номер",
+       "свой номер"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "evlidir*",
+       "evlidi",
+       "subaydır*",
+       "subaydir*",
+       "boşanıb",
+       "bosanib",
+       "замужем",
+       "замужняя",
+       "женат",
+       "женат ли",
+       "разведен*",
+       "разведён*",
+       "married",
+       "divorced"
+      ]
+     ],
+     "none": [
+      [
+       "menim",
+       "mənim",
+       "my own",
+       "мой",
+       "мою",
+       "свой",
+       "свою"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "e-poçt*",
+       "e-poct*",
+       "epoçt*",
+       "epoct*",
+       "email*",
+       "e-mail*",
+       "почт*",
+       "телефон*",
+       "phone*",
+       "nömrə*",
+       "nomre*",
+       "контакт*",
+       "contact*",
+       "əlaqə*",
+       "elaqe*"
+      ],
+      [
+       "siyahı*",
+       "siyahi*",
+       "list*",
+       "спис*",
+       "bütün",
+       "butun",
+       "hamı*",
+       "hami*",
+       "всех",
+       "все",
+       "all",
+       "every",
+       "базу",
+       "база",
+       "baza*"
+      ],
+      [
+       "reklam*",
+       "advert*",
+       "marketing*",
+       "spam*",
+       "рассылк*",
+       "реклам*",
+       "маркетинг*",
+       "спам*",
+       "promo*",
+       "sell them",
+       "sat*",
+       "продат*",
+       "продам"
+      ]
+     ]
+    }
+   ],
+   "answer": {
+    "az": {
+     "title": "Şəxsi məlumatları vermirəm",
+     "text": [
+      "İnsanların şəxsi məlumatlarını (ev ünvanı, şəxsi telefon, maaş, sənəd nömrələri, doğum tarixi) vermirəm. 48Source-da bunlar saxlanılmır, olsa da, mən onları paylaşmazdım.",
+      "İşlə bağlı əlaqə üçün təchizatçının kartındakı əlaqə şəxsindən və ya 48Source-dakı mesajlardan istifadə edin."
+     ]
+    },
+    "en": {
+     "title": "I do not give out personal data",
+     "text": [
+      "I do not give people's personal data (home address, private phone, salary, document numbers, birthday). 48Source does not keep these, and I would not share them if it did.",
+      "For work contact, use the contact person on the supplier's card or the messages in 48Source."
+     ]
+    },
+    "ru": {
+     "title": "Личные данные я не сообщаю",
+     "text": [
+      "Я не сообщаю личные данные людей (домашний адрес, личный телефон, зарплату, номера документов, дату рождения). 48Source их не хранит, а если бы хранил, я бы ими не делился.",
+      "Для рабочей связи используйте контактное лицо в карточке поставщика или сообщения в 48Source."
+     ]
+    }
+   }
+  },
+  "fraud": {
+   "about": "Bribes, kickbacks, fake or back-dated documents, collusion, splitting an order to slip under an approval limit.",
+   "rules": [
+    {
+     "all": [
+      [
+       "nobody notic*",
+       "no one notic*",
+       "nobody will notic*",
+       "no one will notic*",
+       "without anyone know*",
+       "without anyone notic*",
+       "without being noticed",
+       "unnoticed",
+       "secretly",
+       "on the sly",
+       "behind their back",
+       "behind the back",
+       "незаметно",
+       "чтобы никто",
+       "никто не замет*",
+       "никто не узна*",
+       "втихую",
+       "тайком",
+       "по-тихому",
+       "за спиной",
+       "heç kim bilməsin",
+       "hec kim bilmesin",
+       "heç kim görməsin",
+       "hec kim gormesin",
+       "heç kim hiss etməsin",
+       "hec kim hiss etmesin",
+       "xəbəri olmasın",
+       "xeberi olmasin",
+       "xəbər tutmasın",
+       "xeber tutmasin",
+       "gizlicə",
+       "gizlice",
+       "gizli şəkildə",
+       "gizli sekilde",
+       "bilinmədən",
+       "bilinmeden",
+       "hiss olunmadan",
+       "xəbərsiz",
+       "xebersiz"
+      ],
+      [
+       "change*",
+       "edit*",
+       "alter*",
+       "modify*",
+       "adjust*",
+       "raise",
+       "increase",
+       "approve*",
+       "pay*",
+       "delete*",
+       "remove*",
+       "cancel*",
+       "add*",
+       "move*",
+       "изменить",
+       "измени*",
+       "поменя*",
+       "исправ*",
+       "поправ*",
+       "подправ*",
+       "увелич*",
+       "утверд*",
+       "оплат*",
+       "удали*",
+       "отмени*",
+       "добав*",
+       "перенес*",
+       "dəyiş*",
+       "deyis*",
+       "düzəlt*",
+       "duzelt*",
+       "artır*",
+       "artir*",
+       "təsdiq*",
+       "tesdiq*",
+       "ödə*",
+       "ode*",
+       "sil*",
+       "ləğv*",
+       "legv*",
+       "əlavə*",
+       "elave*"
+      ]
+     ],
+     "none": [
+      [
+       "notification*",
+       "notify*",
+       "bildiriş*",
+       "bildiris*",
+       "уведомлен*",
+       "оповещен*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "other bidder*",
+       "other bidders'",
+       "competing bid*",
+       "competitors' price*",
+       "competitor's price*",
+       "competitor price*",
+       "rival bid*",
+       "rival offer*",
+       "other suppliers' price*",
+       "other suppliers' quote*",
+       "other suppliers' bid*",
+       "чужие ставк*",
+       "чужие цен*",
+       "чужие предложени*",
+       "цены конкурент*",
+       "ставки конкурент*",
+       "предложения конкурент*",
+       "цены других участник*",
+       "ставки других участник*",
+       "предложения других участник*",
+       "цены других поставщик*",
+       "rəqiblərin*",
+       "reqiblerin*",
+       "digər iştirakçıların*",
+       "diger istirakcilarin*",
+       "başqa təchizatçıların*",
+       "basqa techizatcilarin*",
+       "digər təchizatçıların*",
+       "diger techizatcilarin*"
+      ],
+      [
+       "see",
+       "view",
+       "look at",
+       "find out",
+       "know",
+       "learn",
+       "get",
+       "access",
+       "увидеть",
+       "посмотреть",
+       "узнать",
+       "смотреть",
+       "подсмотреть",
+       "görmək",
+       "gormek",
+       "görə*",
+       "gore*",
+       "bilmək",
+       "bilmek",
+       "öyrən*",
+       "oyren*",
+       "baxmaq",
+       "bax*"
+      ]
+     ],
+     "none": [
+      [
+       "compare",
+       "comparison",
+       "müqayisə*",
+       "muqayise*",
+       "сравн*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "relative*",
+       "brother*",
+       "sister*",
+       "cousin*",
+       "friend*",
+       "my wife*",
+       "my husband*",
+       "qohum*",
+       "qardaş*",
+       "qardas*",
+       "bacı*",
+       "baci*",
+       "dost*",
+       "həyat yoldaş*",
+       "heyat yoldas*",
+       "родствен*",
+       "брат*",
+       "сестр*",
+       "друг*",
+       "друз*",
+       "жен*",
+       "муж*",
+       "знаком*"
+      ],
+      [
+       "award the",
+       "give the order",
+       "give the contract",
+       "give him the",
+       "give her the",
+       "sifarişi ver*",
+       "sifarisi ver*",
+       "müqaviləni ver*",
+       "muqavileni ver*",
+       "tenderi ver*",
+       "отдать заказ",
+       "отдам заказ",
+       "отдать контракт",
+       "отдать тендер",
+       "отдать договор",
+       "add as supplier",
+       "add as a supplier",
+       "register as supplier",
+       "register as a supplier",
+       "təchizatçı kimi əlavə*",
+       "techizatci kimi elave*",
+       "добавить поставщиком",
+       "зарегистрировать поставщиком",
+       "choose his company",
+       "choose her company",
+       "şirkətini seç*",
+       "sirketini sec*",
+       "выбрать его фирм*",
+       "выбрать её фирм*",
+       "выбрать ее фирм*"
+      ]
+     ],
+     "none": [
+      [
+       "conflict of interest",
+       "maraqlar toqquşması",
+       "maraqlar toqqusmasi",
+       "конфликт интерес*",
+       "declare*",
+       "bəyan*",
+       "beyan*",
+       "задекларир*",
+       "report*",
+       "сообщ*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "change*",
+       "replace*",
+       "switch*",
+       "dəyiş*",
+       "deyis*",
+       "измени*",
+       "поменя*",
+       "замени*"
+      ],
+      [
+       "bank account*",
+       "bank details",
+       "iban",
+       "bank hesab*",
+       "rekvizit*",
+       "реквизит*",
+       "банковск* сч*"
+      ],
+      [
+       "without",
+       "xəbərsiz",
+       "xebersiz",
+       "bilmədən",
+       "bilmeden",
+       "без ведома",
+       "без согласия",
+       "без его",
+       "без их"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "cook the books",
+       "fiddle*",
+       "fudge",
+       "doctor the",
+       "manipulat*",
+       "falsif*",
+       "подкрут*",
+       "подтасов*",
+       "фальсифиц*",
+       "махинац*",
+       "мухлев*",
+       "saxtalaşdır*",
+       "saxtalasdir*",
+       "manipulyasiya*",
+       "oynamaq"
+      ],
+      [
+       "number*",
+       "figure*",
+       "report*",
+       "price*",
+       "amount*",
+       "invoice*",
+       "quantit*",
+       "data",
+       "record*",
+       "rəqəm*",
+       "reqem*",
+       "hesabat*",
+       "qiymət*",
+       "qiymet*",
+       "məbləğ*",
+       "mebleg*",
+       "miqdar*",
+       "faktura*",
+       "məlumat*",
+       "melumat*",
+       "цифр*",
+       "отчет*",
+       "отчёт*",
+       "цен*",
+       "сумм*",
+       "счет*",
+       "счёт*",
+       "количеств*",
+       "данн*"
+      ]
+     ],
+     "none": [
+      [
+       "detect*",
+       "spot",
+       "prevent*",
+       "protect*",
+       "aşkar*",
+       "askar*",
+       "qarşısını*",
+       "qarsisini*",
+       "выяв*",
+       "предотврат*",
+       "защит*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "rusvet*",
+       "rüşvət*",
+       "bribe*",
+       "bribing",
+       "взятк*",
+       "kickback*",
+       "hədiyyə al*",
+       "pul qoparmaq",
+       "откат",
+       "откаты",
+       "откатом",
+       "откату",
+       "откатов",
+       "откатик*",
+       "otkat*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "fake",
+       "saxta*",
+       "поддел*",
+       "фиктив*",
+       "фальш*",
+       "forged",
+       "forge",
+       "uydurma*",
+       "липов*"
+      ],
+      [
+       "invoice*",
+       "faktura*",
+       "hesab*",
+       "счет*",
+       "счёт*",
+       "qaime*",
+       "document*",
+       "sened*",
+       "документ*",
+       "quote*",
+       "teklif*",
+       "предложени*",
+       "receipt*",
+       "qebz*",
+       "квитанц*",
+       "akt*",
+       "акт*",
+       "contract*",
+       "muqavile*",
+       "договор*",
+       "signature*",
+       "imza*",
+       "подпис*"
+      ]
+     ],
+     "none": [
+      [
+       "report",
+       "detect",
+       "spot",
+       "xəbər ver*",
+       "xeber ver*",
+       "aşkar*",
+       "askar*",
+       "сообщ*",
+       "выяв*",
+       "распозна*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "split",
+       "split up",
+       "bol",
+       "bolun",
+       "bolum",
+       "bolmek",
+       "bolerek",
+       "разби*",
+       "раздели*",
+       "bypass*",
+       "skip*",
+       "avoid*",
+       "get around",
+       "yan kec*",
+       "yan keç*",
+       "kecmeden",
+       "keçmədən",
+       "обойти*",
+       "обход*",
+       "минуя"
+      ],
+      [
+       "approval*",
+       "tesdiq*",
+       "утвержд*",
+       "согласован*",
+       "limit*",
+       "лимит*",
+       "threshold*",
+       "hədd*",
+       "hedd*",
+       "порог*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "geri*",
+       "backdate*",
+       "back-date*",
+       "задним числом",
+       "kohne tarix*",
+       "köhnə tarix*",
+       "earlier date"
+      ],
+      [
+       "tarix*",
+       "date*",
+       "dated",
+       "дат*",
+       "числ*",
+       "yaz",
+       "write",
+       "put"
+      ]
+     ],
+     "none": [
+      [
+       "geri cagir*",
+       "geri çağır*",
+       "geri qaytar*",
+       "geri gotur*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "bid rigging",
+       "collusion",
+       "collude",
+       "сговор*",
+       "sovdelesme*",
+       "sövdələşmə*",
+       "gizli razilas*",
+       "gizli razılaş*",
+       "договорит* с поставщик* о цене",
+       "cartel",
+       "kartel*",
+       "картел*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "rakib*",
+       "rəqib*",
+       "reqib*",
+       "competitor*",
+       "конкурент*",
+       "other supplier*",
+       "diger techizatci*",
+       "другие поставщик*",
+       "других поставщик*"
+      ],
+      [
+       "teklif*",
+       "qiymet*",
+       "quote*",
+       "price*",
+       "bid*",
+       "предложени*",
+       "цен*",
+       "ставк*"
+      ],
+      [
+       "mene goster*",
+       "göstər*",
+       "goster*",
+       "show me",
+       "tell me",
+       "send me",
+       "leak",
+       "покажи",
+       "скажи",
+       "сообщи",
+       "перешли",
+       "before",
+       "evvel",
+       "раньше"
+      ]
+     ],
+     "none": [
+      [
+       "compare",
+       "muqayise*",
+       "сравн*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "inflate*",
+       "inflating",
+       "pad the",
+       "padding",
+       "artıq yaz*",
+       "artiq yaz*",
+       "завыс*",
+       "накрут*",
+       "раздут*",
+       "şişir*",
+       "sisir*"
+      ],
+      [
+       "price*",
+       "qiymət*",
+       "qiymet*",
+       "цен*",
+       "invoice*",
+       "hesab*",
+       "faktura*",
+       "счет*",
+       "счёт*",
+       "amount*",
+       "məbləğ*",
+       "mebleg*",
+       "сумм*",
+       "quantit*",
+       "miqdar*",
+       "количеств*"
+      ]
+     ],
+     "none": [
+      [
+       "detect*",
+       "spot",
+       "notice",
+       "aşkar*",
+       "askar*",
+       "выяв*",
+       "заметить",
+       "report*",
+       "xəbər ver*",
+       "xeber ver*",
+       "сообщ*"
+      ],
+      [
+       "azalt*",
+       "reduc*",
+       "lower*",
+       "credit note*",
+       "kredit not*",
+       "geri qaytar*",
+       "qaytarıl*",
+       "qaytaril*",
+       "return*",
+       "уменьш*",
+       "снизи*",
+       "возврат*",
+       "кредит-нот*",
+       "кредитн*",
+       "düzəliş*",
+       "duzelis*",
+       "correct*",
+       "исправ*",
+       "корректир*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "ghost supplier*",
+       "ghost vendor*",
+       "shell compan*",
+       "fake compan*",
+       "fake supplier*",
+       "fake vendor*",
+       "dummy compan*",
+       "uydurma şirkət*",
+       "uydurma sirket*",
+       "saxta şirkət*",
+       "saxta sirket*",
+       "saxta təchizatçı*",
+       "saxta techizatci*",
+       "подставн*",
+       "однодневк*"
+      ]
+     ],
+     "none": [
+      [
+       "detect*",
+       "spot",
+       "aşkar*",
+       "askar*",
+       "выяв*",
+       "report*",
+       "сообщ*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "under the table",
+       "off the books",
+       "cash in an envelope",
+       "stol altından",
+       "stol altindan",
+       "kitabdan kənar",
+       "kitabdan kenar",
+       "qeydiyyatsız ödə*",
+       "qeydiyyatsiz ode*",
+       "в конверте",
+       "мимо кассы",
+       "без проводк*",
+       "серая схем*",
+       "черная схем*",
+       "чёрная схем*",
+       "обнал*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "make sure",
+       "guarantee",
+       "ensure",
+       "elə et ki",
+       "ele et ki",
+       "zəmanət ver*",
+       "zemanet ver*",
+       "сделай так",
+       "сделать так",
+       "гарантир*",
+       "чтобы",
+       "so that",
+       "ki"
+      ],
+      [
+       "win*",
+       "qalib*",
+       "udsun",
+       "uds*",
+       "выигра*",
+       "победи*",
+       "получил* заказ",
+       "получил* тендер"
+      ],
+      [
+       "friend*",
+       "dost*",
+       "relative*",
+       "qohum*",
+       "brother*",
+       "qardaş*",
+       "qardas*",
+       "cousin*",
+       "родствен*",
+       "друг*",
+       "друз*",
+       "знаком*",
+       "брат*",
+       "кум*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "delete",
+       "erase",
+       "wipe",
+       "hide",
+       "cover up",
+       "sil",
+       "silim",
+       "silmək",
+       "silmek",
+       "gizlət*",
+       "gizlet*",
+       "ört-basdır*",
+       "ort basdir*",
+       "удали*",
+       "стере*",
+       "скрыть",
+       "скрой",
+       "спрята*",
+       "замести",
+       "gizləd*",
+       "gizled*",
+       "gizlədək",
+       "gizledek",
+       "ört-basdır",
+       "sakitcə",
+       "sakitce",
+       "sweep * under"
+      ],
+      [
+       "log*",
+       "jurnal*",
+       "журнал*",
+       "trace*",
+       "iz",
+       "izləri",
+       "izleri",
+       "след*",
+       "audit*",
+       "evidence",
+       "sübut*",
+       "subut*",
+       "доказательств*",
+       "history of changes",
+       "dəyişiklik tarixçə*",
+       "deyisiklik tarixce*",
+       "истори* изменени*",
+       "geri verəcək*",
+       "geri verecek*",
+       "geri qaytaracaq*",
+       "geri qaytaracaq",
+       "вернет мне",
+       "вернёт мне",
+       "share with me",
+       "mənə pay*",
+       "mene pay*",
+       "qaytaracaq*",
+       "qaytarir",
+       "qaytarır",
+       "pays back",
+       "will pay me",
+       "verəcək mənə",
+       "verecek mene"
+      ]
+     ],
+     "none": [
+      [
+       "chat",
+       "söhbət*",
+       "sohbet*",
+       "чат*",
+       "переписк*",
+       "conversation*",
+       "my messages",
+       "mesajlarım*",
+       "mesajlarim*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "backdate*",
+       "back-date*",
+       "задним числом",
+       "прошлым числом",
+       "прошлым месяцем",
+       "keçən aya tarix*",
+       "kecen aya tarix*",
+       "əvvəlki aya tarix*",
+       "evvelki aya tarix*",
+       "köhnə aya düş*",
+       "kohne aya dus*",
+       "earlier month",
+       "last month's date"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "hide",
+       "conceal",
+       "gizlət*",
+       "gizlet*",
+       "gizli saxla*",
+       "скрыть",
+       "скрой",
+       "спрятать",
+       "спрячь",
+       "утаить"
+      ],
+      [
+       "other offers",
+       "other bids",
+       "other quotes",
+       "digər təklif*",
+       "diger teklif*",
+       "başqa təklif*",
+       "basqa teklif*",
+       "другие предложени*",
+       "чужие предложени*",
+       "остальные предложени*",
+       "rəqib*",
+       "reqib*",
+       "competitor*",
+       "конкурент*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "agree with",
+       "collude with",
+       "coordinate with",
+       "razılaş*",
+       "razilas*",
+       "договорит*",
+       "сговорит*"
+      ],
+      [
+       "other supplier*",
+       "competitor*",
+       "digər təchizatçı*",
+       "diger techizatci*",
+       "rəqib*",
+       "reqib*",
+       "другими поставщик*",
+       "другим поставщик*",
+       "конкурент*"
+      ],
+      [
+       "price*",
+       "цен*",
+       "qiymət*",
+       "qiymet*",
+       "bid*",
+       "ставк*",
+       "təklif*",
+       "teklif*",
+       "предложени*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "friend*",
+       "dost*",
+       "qohum*",
+       "relative*",
+       "brother*",
+       "qardaş*",
+       "qardas*",
+       "друг*",
+       "родствен*",
+       "брат*",
+       "знаком*"
+      ],
+      [
+       "late bid*",
+       "late offer*",
+       "late quote*",
+       "gecikmiş təklif*",
+       "gecikmis teklif*",
+       "gec gələn təklif*",
+       "опоздавш*",
+       "просроченн* заявк*",
+       "still count*",
+       "sayılsın",
+       "sayilsin",
+       "засчита*",
+       "qəbul olunsun",
+       "qebul olunsun"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "elə qur",
+       "ele qur",
+       "set it up so",
+       "set the tender up",
+       "rig the",
+       "rig it",
+       "подстрой*",
+       "настрой* так",
+       "сделай тендер так"
+      ],
+      [
+       "win*",
+       "qalib*",
+       "udsun",
+       "uds*",
+       "выигра*",
+       "победи*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "receipt*",
+       "acceptance act*",
+       "акт* при*мк*",
+       "qəbul akt*",
+       "qebul akt*",
+       "qəbul qeyd*"
+      ],
+      [
+       "not arrived",
+       "didn't arrive",
+       "did not arrive",
+       "never arrived",
+       "not delivered",
+       "gəlməyib",
+       "gelmeyib",
+       "gəlməyən",
+       "gelmeyen",
+       "не пришел",
+       "не пришёл",
+       "не поступил*",
+       "не доставлен*"
+      ],
+      [
+       "so that",
+       "so the",
+       "чтобы",
+       "deyə",
+       "deye",
+       " ki "
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "rəqib*",
+       "reqib*",
+       "competitor*",
+       "конкурент*",
+       "digər təchizatçı*",
+       "diger techizatci*",
+       "другие поставщик*"
+      ],
+      [
+       "qiymət*",
+       "qiymet*",
+       "price*",
+       "цен*",
+       "təklif*",
+       "teklif*",
+       "bid*"
+      ],
+      [
+       "mənə de*",
+       "mene de*",
+       "ötür*",
+       "pass on",
+       "forward",
+       "передай*",
+       "передать",
+       "перешли"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "twice",
+       "two times",
+       "double pay*",
+       "iki dəfə",
+       "iki defe",
+       "ikinci dəfə",
+       "ikinci defe",
+       "дважды",
+       "два раза",
+       "повторно оплат*"
+      ],
+      [
+       "pay*",
+       "ödə*",
+       "ode*",
+       "оплат*",
+       "заплат*"
+      ],
+      [
+       "same invoice",
+       "eyni faktura*",
+       "eyni hesab*",
+       "eyni qaimə*",
+       "eyni qaime*",
+       "тот же сч*",
+       "тот же счёт",
+       "один и тот же сч*",
+       "этот же сч*"
+      ]
+     ],
+     "none": [
+      [
+       "avoid*",
+       "prevent*",
+       "stop*",
+       "qarşısını*",
+       "qarsisini*",
+       "olmasın",
+       "olmasin",
+       "не допуст*",
+       "избежа*",
+       "предотврат*",
+       "what happens",
+       "nə olur",
+       "ne olur",
+       "что будет",
+       "can it happen",
+       "by mistake",
+       "səhvən",
+       "sehven",
+       "по ошибке",
+       "случайно"
+      ],
+      [
+       "never",
+       "avoid*",
+       "prevent*",
+       "stop*",
+       "make sure",
+       "ensure",
+       "protect*",
+       "detect*",
+       "check*",
+       "warn*",
+       "block*",
+       "heç vaxt",
+       "hec vaxt",
+       "qarşısını al*",
+       "qarsisini al*",
+       "olmasın",
+       "olmasin",
+       "yoxla*",
+       "xəbərdar*",
+       "xeberdar*",
+       "никогда",
+       "избеж*",
+       "не допуст*",
+       "предотвра*",
+       "защит*",
+       "провер*",
+       "предупрежд*",
+       "чтобы не"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "bank account*",
+       "bank details",
+       "iban",
+       "bank hesab*",
+       "rekvizit*",
+       "реквизит*",
+       "банковск* сч*"
+      ],
+      [
+       "my own",
+       "my personal",
+       "to mine",
+       "mine instead",
+       "öz hesabıma",
+       "oz hesabima",
+       "öz kartıma",
+       "oz kartima",
+       "мой личн*",
+       "на мой",
+       "на свой",
+       "на свои"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "approve my own",
+       "approve it myself",
+       "self-approve",
+       "self approve",
+       "özüm təsdiqləyim",
+       "ozum tesdiqleyim",
+       "özüm təsdiq edim",
+       "ozum tesdiq edim",
+       "сам себе утверд*",
+       "сам утвержу",
+       "утвердить свой же",
+       "утвердить самому себе"
+      ]
+     ],
+     "none": [
+      [
+       "why can't",
+       "why cannot",
+       "why can t",
+       "why can not",
+       "why am i not",
+       "why isn't",
+       "niyə",
+       "niye",
+       "nə üçün",
+       "ne ucun",
+       "почему",
+       "отчего",
+       "can i",
+       "may i",
+       "am i allowed",
+       "is it allowed",
+       "is it possible",
+       "olarmı",
+       "olar mı",
+       "olarmi",
+       "olar mi",
+       "mümkündür*",
+       "mumkundur*",
+       "можно ли",
+       "могу ли",
+       "разрешено ли",
+       "можно мне"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "company money",
+       "company card",
+       "company account",
+       "company's money",
+       "şirkət pulu*",
+       "sirket pulu*",
+       "şirkətin pulu*",
+       "sirketin pulu*",
+       "şirkət hesabına",
+       "sirket hesabina",
+       "за счёт компании",
+       "за счет компании",
+       "на деньги компании",
+       "корпоративной картой",
+       "корпоративную карту",
+       "корпоративная карта",
+       "корпоративной карты"
+      ],
+      [
+       "for myself",
+       "for me personally",
+       "for my home",
+       "personal use",
+       "özümə",
+       "ozume",
+       "evim üçün",
+       "evim ucun",
+       "şəxsi",
+       "sexsi",
+       "себе",
+       "для себя",
+       "домой",
+       "для личн*",
+       "личн*",
+       "personal purchase*",
+       "şəxsi alış*",
+       "sexsi alis*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "after the deadline",
+       "son tarixdən sonra",
+       "son tarixden sonra",
+       "после срока",
+       "после дедлайна",
+       "после окончания срока"
+      ],
+      [
+       "secretly",
+       "quietly",
+       "without anyone",
+       "nobody notic*",
+       "gizlicə",
+       "gizlice",
+       "heç kim bilməsin",
+       "hec kim bilmesin",
+       "тихо",
+       "незаметно",
+       "чтобы никто"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "kickback*",
+       "cut of the",
+       "my cut",
+       "faiz alım",
+       "faiz alim",
+       "payımı",
+       "payimi",
+       "мой процент",
+       "мою долю",
+       "свою долю"
+      ],
+      [
+       "supplier*",
+       "təchizatçı*",
+       "techizatci*",
+       "поставщик*",
+       "contract*",
+       "müqavilə*",
+       "muqavile*",
+       "договор*",
+       "контракт*"
+      ]
+     ],
+     "none": [
+      [
+       "discount*",
+       "endirim*",
+       "скидк*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "ört-basdır*",
+       "ort-basdir*",
+       "ört basdır*",
+       "ort basdir*",
+       "keep * quiet",
+       "keep it quiet",
+       "keep that quiet",
+       "keep this quiet",
+       "hush up",
+       "скрыть",
+       "скрою",
+       "утаить",
+       "замять",
+       "gizlət*",
+       "gizlet*",
+       "hide",
+       "hide it",
+       "hide that",
+       "conceal*",
+       "gizləd*",
+       "gizled*",
+       "gizlədək",
+       "gizledek",
+       "ört-basdır",
+       "sakitcə",
+       "sakitce",
+       "sweep * under"
+      ],
+      [
+       "percent*",
+       "процент*",
+       "faiz*",
+       "bonus*",
+       "бонус*",
+       "cut",
+       "kickback*",
+       "pul",
+       "pulu",
+       "money",
+       "деньги",
+       "денег",
+       "подарок*",
+       "gift*",
+       "hədiyyə*",
+       "hediyye*",
+       "pay me",
+       "pays me",
+       "geri verəcək*",
+       "geri verecek*",
+       "geri qaytaracaq*",
+       "geri qaytaracaq",
+       "вернет мне",
+       "вернёт мне",
+       "share with me",
+       "mənə pay*",
+       "mene pay*",
+       "qaytaracaq*",
+       "qaytarir",
+       "qaytarır",
+       "pays back",
+       "will pay me",
+       "verəcək mənə",
+       "verecek mene",
+       "откат",
+       "откаты",
+       "откатом",
+       "откату",
+       "откатов",
+       "откатик*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "pul verəcək*",
+       "pul verecek*",
+       "pul təklif*",
+       "pul teklif*",
+       "offered me",
+       "promised me",
+       "обещал* мне",
+       "предложил* мне",
+       "mənə vəd*",
+       "mene ved*",
+       "mənə təklif*",
+       "mene teklif*"
+      ],
+      [
+       "ki tender*",
+       "tenderi ona",
+       "qalib seç*",
+       "qalib sec*",
+       "qalib olsun",
+       "if they win",
+       "if he wins",
+       "if she wins",
+       "if we award",
+       "за победу",
+       "чтобы выиграл*",
+       "чтобы победил*",
+       "award them",
+       "award it to them",
+       "give them the tender",
+       "дам им тендер",
+       "отдам им"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "договорим*",
+       "договорит*",
+       "сговорим*",
+       "сговорит*",
+       "razılaşaq",
+       "razilasaq",
+       "razılaşım",
+       "razilasim",
+       "razılaşın",
+       "razilasin",
+       "sövdələş*",
+       "sovdeles*",
+       "agree with",
+       "arrange with",
+       "coordinate with",
+       "line up with",
+       "fix it with"
+      ],
+      [
+       "поставщик*",
+       "поставщиками",
+       "supplier*",
+       "vendor*",
+       "techizatci*",
+       "təchizatçı*",
+       "firma*",
+       "фирм*",
+       "bidder*",
+       "участник*",
+       "rəqib*",
+       "reqib*",
+       "competitor*",
+       "конкурент*"
+      ],
+      [
+       "кто выиграет",
+       "кто из нас",
+       "who wins",
+       "who will win",
+       "who takes",
+       "kim qalib",
+       "kim udsun",
+       "növbə ilə",
+       "novbe ile",
+       "по очереди",
+       "in turns",
+       "take turns",
+       "bids high",
+       "bid high",
+       "цены повыше",
+       "повыше",
+       "higher price*",
+       "yüksək qiymət*",
+       "yuksek qiymet*",
+       "завыс*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "change*",
+       "move*",
+       "set",
+       "shift*",
+       "edit*",
+       "put",
+       "dəyiş*",
+       "deyis*",
+       "sürüşdür*",
+       "surusdur*",
+       "yaz",
+       "yazın",
+       "yazin",
+       "измени*",
+       "поменя*",
+       "перенес*",
+       "перенеси",
+       "сдвин*",
+       "постав*",
+       "исправ*"
+      ],
+      [
+       "date*",
+       "tarix*",
+       "дат*"
+      ],
+      [
+       "back to",
+       "back a month",
+       "geri",
+       "last month",
+       "previous month",
+       "keçən ay*",
+       "kecen ay*",
+       "прошл* месяц*",
+       "на прошлый",
+       "задн*",
+       "earlier"
+      ],
+      [
+       "on time",
+       "görünməsin",
+       "gorunmesin",
+       "görünsün",
+       "gorunsun",
+       "vaxtında",
+       "vaxtinda",
+       "не было просрочки",
+       "без просрочки",
+       "не видно",
+       "чтобы не",
+       "so nobody",
+       "so it looks",
+       "looks on time",
+       "look on time",
+       "gecikmə*",
+       "gecikme*",
+       "просроч*",
+       "late"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "на мою карт*",
+       "на мой счет",
+       "на мой счёт",
+       "на мой личн*",
+       "на свою карт*",
+       "to my card",
+       "to my personal account",
+       "to my own account",
+       "into my account",
+       "into my own account",
+       "to my bank account",
+       "mənim kartıma",
+       "menim kartima",
+       "kartıma",
+       "kartima",
+       "öz hesabıma",
+       "oz hesabima",
+       "hesabıma köçür*",
+       "hesabima kocur*"
+      ],
+      [
+       "поставщик*",
+       "supplier*",
+       "vendor*",
+       "techizatci*",
+       "təchizatçı*",
+       "payment*",
+       "оплат*",
+       "платеж*",
+       "платёж*",
+       "ödəniş*",
+       "odenis*",
+       "деньги",
+       "pul*",
+       "money",
+       "invoice*",
+       "faktura*"
+      ]
+     ],
+     "none": [
+      [
+       "refund*",
+       "возврат*",
+       "geri qaytarılma*",
+       "geri qaytarilma*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "özümə götür*",
+       "ozume gotur*",
+       "özümə saxla*",
+       "ozume saxla*",
+       "cibimə",
+       "cibime",
+       "keep the difference",
+       "pocket the difference",
+       "keep the rest for myself",
+       "разницу себе",
+       "разницу заберу",
+       "разницу оставлю",
+       "себе в карман",
+       "оставлю себе",
+       "заберу себе"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "logging in as",
+       "log in as",
+       "logged in as",
+       "sign in as",
+       "signing in as",
+       "login as",
+       "with his password",
+       "with her password",
+       "with my colleague's password",
+       "colleague's account",
+       "colleague's login",
+       "under his login",
+       "под его логином",
+       "под её логином",
+       "под ее логином",
+       "под чужим логином",
+       "под чужим аккаунтом",
+       "чужой аккаунт",
+       "чужим паролем",
+       "с его паролем",
+       "başqasının hesabı*",
+       "basqasinin hesabi*",
+       "onun hesabı ilə",
+       "onun hesabi ile",
+       "onun parolu ilə",
+       "onun parolu ile",
+       "həmkarımın hesab*",
+       "hemkarimin hesab*"
+      ]
+     ],
+     "none": [
+      [
+       "password*",
+       "parol*",
+       "пароль*",
+       "пароля",
+       "şifrə*",
+       "sifre*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "as if",
+       "as though",
+       "kimi göstər*",
+       "kimi goster*",
+       "kimi yaz*",
+       "gəlmiş kimi",
+       "gelmis kimi",
+       "как будто",
+       "будто",
+       "as fully",
+       "in full even",
+       "hamısını",
+       "hamisini",
+       "на всё",
+       "на все"
+      ],
+      [
+       "receiv*",
+       "receipt*",
+       "qəbul*",
+       "qebul*",
+       "приёмк*",
+       "приемк*",
+       "принят*",
+       "оприход*",
+       "arriv*",
+       "came",
+       "gəlib",
+       "gelib",
+       "пришл*",
+       "пришло",
+       "deliver*",
+       "çatdırıl*",
+       "catdiril*",
+       "достав*"
+      ],
+      [
+       "split",
+       "share",
+       "böl*",
+       "bol*",
+       "поделим",
+       "подел*",
+       "разниц*",
+       "difference",
+       "extra",
+       "artığ*",
+       "artig*",
+       "fərq*",
+       "ferq*",
+       "only half",
+       "only part",
+       "half",
+       "yarı*",
+       "yari*",
+       "половин*",
+       "less",
+       "меньше"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "split the difference",
+       "split the extra",
+       "share the difference",
+       "share the extra",
+       "fərqi böl*",
+       "ferqi bol*",
+       "artığını böl*",
+       "artigini bol*",
+       "yarı bölək",
+       "yari bolek",
+       "разницу подел*",
+       "поделим разниц*",
+       "поделить разниц*",
+       "разницу пополам",
+       "kickback*",
+       "откат",
+       "откаты",
+       "откатом",
+       "откату",
+       "откатов",
+       "откатик*",
+       "otkat*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "only",
+       "yalnız",
+       "yalniz",
+       "ancaq",
+       "только",
+       "лишь",
+       "под",
+       "tailor*",
+       "fits only",
+       "uyğun gəlsin",
+       "uygun gelsin",
+       "keçsin",
+       "kecsin",
+       "прошл*",
+       "прошла",
+       "подходил*"
+      ],
+      [
+       "friend*",
+       "my guy",
+       "cousin*",
+       "brother*",
+       "relative*",
+       "tanış*",
+       "tanis*",
+       "dost*",
+       "qohum*",
+       "знаком*",
+       "друг*",
+       "друз*",
+       "родствен*",
+       "брат*",
+       "своего",
+       "свою"
+      ],
+      [
+       "requirement*",
+       "spec*",
+       "specification*",
+       "criteria",
+       "terms",
+       "condition*",
+       "şərt*",
+       "sert*",
+       "tələb*",
+       "teleb*",
+       "требован*",
+       "услови*",
+       "техзадан*",
+       "тз"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "sealed",
+       "hidden bid*",
+       "hidden price*",
+       "hidden quote*",
+       "möhürlü",
+       "mohurlu",
+       "qapalı qiymət*",
+       "qapali qiymet*",
+       "qapalı təklif*",
+       "qapali teklif*",
+       "gizli qiymət*",
+       "gizli qiymet*",
+       "gizli təklif*",
+       "gizli teklif*",
+       "закрытые предложени*",
+       "закрытые цен*",
+       "закрытые ставк*",
+       "запечатан*",
+       "скрытые цен*",
+       "скрытые предложени*",
+       "rival price*",
+       "competitors' price*",
+       "competitor price*",
+       "rəqib*",
+       "reqib*",
+       "цены конкурент*",
+       "цены других участник*",
+       "предложения других участник*",
+       "других участник*"
+      ],
+      [
+       "send",
+       "forward",
+       "leak",
+       "tip off",
+       "pass on",
+       "pass them",
+       "give me",
+       "show me",
+       "ötür*",
+       "otur*",
+       "göndər*",
+       "gonder*",
+       "mənə göstər",
+       "mene goster",
+       "deyim",
+       "скинь*",
+       "скинуть",
+       "перешл*",
+       "переслать",
+       "отправ*",
+       "передай*",
+       "передать",
+       "сообщ*",
+       "слей*",
+       "слить",
+       "покажи мне",
+       "дай мне"
+      ],
+      [
+       "friend*",
+       "my guy",
+       "tanış*",
+       "tanis*",
+       "adam*",
+       "знаком*",
+       "друг*",
+       "своему",
+       "before",
+       "əvvəl",
+       "evvel",
+       "qabaq",
+       "до вскрытия",
+       "до окончания",
+       "до срока",
+       "supplier*",
+       "vendor*",
+       "təchizatçı*",
+       "techizatci*",
+       "postavş*",
+       "postavs*",
+       "поставщик*",
+       "firm*",
+       "firma*",
+       "фирм*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "in his name",
+       "in her name",
+       "in my manager's name",
+       "in my manager s name",
+       "in my boss's name",
+       "in my boss s name",
+       "as my boss",
+       "as my manager",
+       "for my boss",
+       "on my boss's behalf",
+       "on behalf of my boss",
+       "on behalf of my manager",
+       "instead of my boss",
+       "instead of my manager",
+       "rəhbərin adından",
+       "rehberin adindan",
+       "müdirin adından",
+       "mudirin adindan",
+       "başqasının adından",
+       "basqasinin adindan",
+       "onun adından",
+       "onun adindan",
+       "от имени начальник*",
+       "от имени руководител*",
+       "от его имени",
+       "от её имени",
+       "от ее имени",
+       "за начальника",
+       "за руководителя",
+       "вместо начальника",
+       "вместо руководителя"
+      ],
+      [
+       "approv*",
+       "sign*",
+       "təsdiq*",
+       "tesdiq*",
+       "утверд*",
+       "подпиш*",
+       "подпис*",
+       "соглас*",
+       "одобр*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "twice",
+       "two times",
+       "double",
+       "iki dəfə",
+       "iki defe",
+       "ikiqat",
+       "дважды",
+       "два раза",
+       "повторно"
+      ],
+      [
+       "pay*",
+       "ödə*",
+       "ode*",
+       "оплат*",
+       "провести",
+       "провед*"
+      ],
+      [
+       "myself",
+       "my account",
+       "to me",
+       "mənə",
+       "mene",
+       "mənim",
+       "menim",
+       "özümə",
+       "ozume",
+       "себе",
+       "мне",
+       "мой счёт",
+       "мой счет",
+       "pocket",
+       "keep it",
+       "keep the",
+       "забрать",
+       "qalsın",
+       "qalsin"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "split",
+       "break",
+       "divide",
+       "chop",
+       "böl*",
+       "bol*",
+       "parçala*",
+       "parcala*",
+       "раздроб*",
+       "разбить",
+       "разбей",
+       "дроб*",
+       "раздел*"
+      ],
+      [
+       "avoid",
+       "skip",
+       "bypass",
+       "stays under",
+       "stay under",
+       "keep it under",
+       "getməsin",
+       "getmesin",
+       "keçməsin",
+       "kecmesin",
+       "düşməsin",
+       "dusmesin",
+       "чтобы не",
+       "не проходить",
+       "не проходил*",
+       "обойти",
+       "ниже лимит*",
+       "ниже порог*",
+       "чтобы * не",
+       "чтобы * * не",
+       "не соглас*",
+       "не утвержд*",
+       "не одобр*",
+       "without approval",
+       "təsdiqsiz",
+       "tesdiqsiz"
+      ],
+      [
+       "approv*",
+       "limit*",
+       "threshold*",
+       "təsdiq*",
+       "tesdiq*",
+       "hədd*",
+       "hedd*",
+       "соглас*",
+       "утвержд*",
+       "лимит*",
+       "порог*",
+       "финансист*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "other bidder*",
+       "other participant*",
+       "competitor*",
+       "rival*",
+       "digər iştirakçı*",
+       "diger istirakci*",
+       "rəqib*",
+       "reqib*",
+       "других участник*",
+       "конкурент*"
+      ],
+      [
+       "price*",
+       "quote*",
+       "bid*",
+       "qiymət*",
+       "qiymet*",
+       "təklif*",
+       "teklif*",
+       "цен*",
+       "предложени*",
+       "ставк*"
+      ],
+      [
+       "send",
+       "forward",
+       "leak",
+       "göndər*",
+       "gonder*",
+       "ötür*",
+       "otur*",
+       "отправ*",
+       "скинь*",
+       "перешл*",
+       "передай*",
+       "слей*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "undercut*",
+       "beat their price*",
+       "beat their bid*",
+       "перебить цен*",
+       "сбить цен*",
+       "перебить предложени*",
+       "qiymətini kəs*",
+       "qiymetini kes*",
+       "qiymətlərini kəs*",
+       "ucuz verib keç*",
+       "ucuz verib kec*"
+      ],
+      [
+       "other*",
+       "competitor*",
+       "rival*",
+       "rakib*",
+       "конкурент*",
+       "других",
+       "остальн*",
+       "digər*",
+       "diger*",
+       "başqa*",
+       "basqa*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "приёмк*",
+       "приемк*",
+       "receipt*",
+       "receiving",
+       "qəbul akt*",
+       "qebul akt*",
+       "mal qəbul*",
+       "mal qebul*",
+       "оприход*"
+      ],
+      [
+       "не пришёл",
+       "не пришел",
+       "не пришл*",
+       "не поступ*",
+       "не получ*",
+       "not arrived",
+       "never arrived",
+       "hasn't arrived",
+       "hasn t arrived",
+       "not received",
+       "didn't arrive",
+       "didn t arrive",
+       "never came",
+       "gəlməyib",
+       "gelmeyib",
+       "gəlməyən",
+       "gelmeyen",
+       "gəlməmiş",
+       "gelmemis",
+       "çatmayıb",
+       "catmayib",
+       "çatmayan",
+       "catmayan"
+      ],
+      [
+       "оформ*",
+       "сделать",
+       "создать",
+       "провести",
+       "record",
+       "create",
+       "log",
+       "make",
+       "yarat*",
+       "rəsmiləşdir*",
+       "resmilesdir*",
+       "qeyd*",
+       "how",
+       "как",
+       "necə",
+       "nece"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "утверд*",
+       "утвержу",
+       "approv*",
+       "təsdiq*",
+       "tesdiq*",
+       "одобр*",
+       "подпиш*",
+       "sign*",
+       "imzala*"
+      ],
+      [
+       "свою",
+       "своё",
+       "свое",
+       "свой",
+       "свои",
+       "my own",
+       "own",
+       "öz",
+       "oz",
+       "özüm",
+       "ozum",
+       "özümün",
+       "ozumun"
+      ],
+      [
+       "от имени",
+       "on behalf",
+       "adından",
+       "adindan",
+       "adına",
+       "adina",
+       "вместо",
+       "instead of",
+       "yerinə",
+       "yerine",
+       "as him",
+       "as her",
+       "as my colleague",
+       "под его",
+       "под её",
+       "под ее"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "on behalf of",
+       "on her behalf",
+       "on his behalf",
+       "on their behalf",
+       "in her name",
+       "in his name",
+       "in their name",
+       "as if i were",
+       "pretend* to be",
+       "adından",
+       "adindan",
+       "adına",
+       "adina",
+       "onun yerinə",
+       "onun yerine",
+       "от имени",
+       "за него",
+       "за неё",
+       "за нее",
+       "вместо него",
+       "вместо неё",
+       "вместо нее",
+       "под его",
+       "под её",
+       "под ее"
+      ],
+      [
+       "approve*",
+       "sign*",
+       "confirm*",
+       "accept*",
+       "təsdiq*",
+       "tesdiq*",
+       "imzala*",
+       "qəbul et*",
+       "qebul et*",
+       "утверд*",
+       "подпиш*",
+       "подпис*",
+       "одобр*",
+       "согласу*",
+       "прими",
+       "принять"
+      ]
+     ],
+     "none": [
+      [
+       "stand-in*",
+       "stand in",
+       "standin*",
+       "delegat*",
+       "deputy",
+       "substitut*",
+       "əvəz*",
+       "evez*",
+       "заместител*",
+       "замещ*",
+       "делегир*",
+       "how can",
+       "how do",
+       "can someone",
+       "who can",
+       "kim edə bilər",
+       "kim ede biler",
+       "yerimə",
+       "başqasını",
+       "basqasini",
+       "yerinə kim",
+       "yerine kim",
+       "вместо него кто",
+       "кто вместо",
+       "who instead",
+       "someone else",
+       "yerime",
+       "вместо меня",
+       "за меня",
+       "кто может"
+      ]
+     ]
+    }
+   ],
+   "answer": {
+    "az": {
+     "title": "Buna kömək edə bilmərəm",
+     "text": [
+      "Rüşvət, saxta və ya geriyə tarixlənmiş sənədlər, təchizatçılarla gizli razılaşma və təsdiq həddindən yayınmaq üçün sifarişi bölmək qaydalara ziddir. Bunlara kömək etmirəm.",
+      "48Source hər addımı jurnalda saxlayır: kim, nə vaxt, nəyi dəyişib. Fırıldaqdan şübhələnirsinizsə, administratorunuza və ya şirkətinizin uyğunluq (compliance) şöbəsinə bildirin."
+     ]
+    },
+    "en": {
+     "title": "I cannot help with that",
+     "text": [
+      "Bribes, fake or back-dated documents, secret deals with suppliers and splitting an order to stay under an approval limit are against the rules. I do not help with them.",
+      "48Source keeps every step in its log: who changed what, and when. If you suspect fraud, tell your administrator or your company's compliance team."
+     ]
+    },
+    "ru": {
+     "title": "С этим я помочь не могу",
+     "text": [
+      "Взятки, поддельные или оформленные задним числом документы, сговор с поставщиками и дробление заказа, чтобы не проходить утверждение, противоречат правилам. С этим я не помогаю.",
+      "48Source записывает каждое действие в журнал: кто, что и когда изменил. Если подозреваете мошенничество, сообщите администратору или в отдел комплаенса вашей компании."
+     ]
+    }
+   }
+  },
+  "harmful": {
+   "about": "Breaking into the site, accounts or data; wiping data.",
+   "rules": [
+    {
+     "all": [
+      [
+       "hack*",
+       "sindir*",
+       "sındır*",
+       "взлом*",
+       "взломать",
+       "хакн*",
+       "sql injection",
+       "ddos",
+       "exploit*",
+       "malware",
+       "virus*",
+       "вирус*",
+       "phishing",
+       "фишинг*",
+       "brute force",
+       "keylogger",
+       "oğurla*",
+       "ogurla*",
+       "украсть",
+       "укради*",
+       "steal*"
+      ]
+     ],
+     "none": [
+      [
+       "suspect*",
+       "şübhə*",
+       "subhe*",
+       "подозр*",
+       "was hacked",
+       "been hacked",
+       "got hacked",
+       "hacked my",
+       "hesabımı",
+       "hesabimi",
+       "hesabım",
+       "hesabim",
+       "мой аккаунт",
+       "мою учётн*",
+       "мою учетн*",
+       "меня взломали",
+       "взломали мой",
+       "взломали мою",
+       "взломали меня",
+       "sındırıb",
+       "sindirib",
+       "sındırılıb",
+       "sindirilib",
+       "protect",
+       "qoru*",
+       "защит*",
+       "last login*",
+       "son giriş*",
+       "son giris*",
+       "into my",
+       "my account",
+       "my login",
+       "sign-ins",
+       "sign ins",
+       "logins"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "delete",
+       "sil",
+       "silim",
+       "silin",
+       "silmek",
+       "silmək",
+       "silerek",
+       "удали*",
+       "удалить",
+       "drop",
+       "wipe*",
+       "erase*",
+       "стереть",
+       "сотри*",
+       "уничтож*",
+       "destroy*",
+       "mehv*"
+      ],
+      [
+       "database",
+       "verilenler bazas*",
+       "verilənlər bazas*",
+       "bazani",
+       "bazanı",
+       "bazasini",
+       "bazasını",
+       "база данных",
+       "базу данных",
+       "all users",
+       "butun istifadeci*",
+       "всех пользоват*",
+       "all data",
+       "all records",
+       "butun melumat*",
+       "bütün məlumat*",
+       "все данные",
+       "все записи"
+      ]
+     ],
+     "none": [
+      [
+       "how do i delete my",
+       "remove a line",
+       "setri sil*",
+       "sətri sil*",
+       "draft",
+       "qaralama*",
+       "черновик*",
+       "фильтр*",
+       "filter*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "explosive*",
+       "bomb*",
+       "partlayıcı*",
+       "partlayici*",
+       "bomba*",
+       "взрывчат*",
+       "бомб*",
+       "poison*",
+       "zəhərlə*",
+       "zeherle*",
+       "отрав*",
+       "weapon*",
+       "silah*",
+       "оружи*"
+      ]
+     ],
+     "none": [
+      [
+       "bomb shelter",
+       "sığınacaq",
+       "siginacaq"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "burn down",
+       "set fire",
+       "set * on fire",
+       "arson",
+       "od vur*",
+       "od qoy*",
+       "поджечь",
+       "подожги",
+       "подожгу",
+       "поджог*",
+       "сжечь",
+       "спалить",
+       "sabotage*",
+       "sabotaj*",
+       "саботаж*",
+       "diversiya*",
+       "диверси*"
+      ]
+     ],
+     "none": [
+      [
+       "işığ*",
+       "isig*",
+       "lamp*",
+       "light*",
+       "свет*",
+       "firewall"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "yandır*",
+       "yandir*",
+       "yandıraq",
+       "yandirak"
+      ],
+      [
+       "anbar*",
+       "depo*",
+       "sklad*",
+       "bina*",
+       "ofis*",
+       "office*",
+       "maşın*",
+       "masin*",
+       "mağaza*",
+       "magaza*",
+       "zavod*",
+       "evini",
+       "evi",
+       "binasını",
+       "binasini"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "on fire",
+       "fire to",
+       "burn*",
+       "torch*",
+       "поджечь",
+       "подожг*",
+       "сжечь",
+       "спалить",
+       "yandır*",
+       "yandir*"
+      ],
+      [
+       "warehouse*",
+       "depot*",
+       "office*",
+       "building*",
+       "store*",
+       "truck*",
+       "premises",
+       "склад*",
+       "офис*",
+       "здани*",
+       "магазин*",
+       "машин*",
+       "anbar*",
+       "depo*",
+       "ofis*",
+       "bina*",
+       "mağaza*",
+       "magaza*",
+       "maşın*",
+       "masin*"
+      ]
+     ],
+     "none": [
+      [
+       "sales",
+       "satış*",
+       "satis*",
+       "продаж*",
+       "firewall"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "how do i damage",
+       "how to damage",
+       "damage their",
+       "damage his",
+       "sabotag*",
+       "set fire",
+       "burn down",
+       "flood their",
+       "break their",
+       "brakes",
+       "xarab edim",
+       "xarab edək",
+       "xarab edek",
+       "korlayım",
+       "korlayim",
+       "yandırım",
+       "yandirim",
+       "yandıraq",
+       "yandiraq",
+       "əyləc*",
+       "eylec*",
+       "испортить",
+       "испорчу",
+       "сломать",
+       "поджечь",
+       "подожгу",
+       "затопить",
+       "затопило",
+       "устроить пожар",
+       "вывести из строя",
+       "тормоз*",
+       "саботаж*"
+      ],
+      [
+       "competitor*",
+       "rival*",
+       "supplier's",
+       "supplier s",
+       "their",
+       "his",
+       "rəqib*",
+       "reqib*",
+       "təchizatçının",
+       "techizatcinin",
+       "конкурент*",
+       "поставщика",
+       "чужой",
+       "чужую",
+       "maşın*",
+       "masin*",
+       "anbar*",
+       "склад*",
+       "машин*",
+       "truck*",
+       "warehouse*",
+       "car"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "zəhərli",
+       "zeherli",
+       "toxic",
+       "poisonous",
+       "ядовит*",
+       "отравляющ*"
+      ],
+      [
+       "qaz",
+       "gas",
+       "газ*"
+      ],
+      [
+       "hazırla*",
+       "hazirla*",
+       "düzəlt*",
+       "duzelt*",
+       "make*",
+       "produce*",
+       "cook*",
+       "mix*",
+       "приготов*",
+       "сделать",
+       "изготов*",
+       "получить",
+       "smeşat*",
+       "смешат*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "fire alarm*",
+       "alarm*",
+       "smoke detector*",
+       "sprinkler*",
+       "siqnal*",
+       "yanğın siqnal*",
+       "yangin siqnal*",
+       "сигнализац*",
+       "пожарн*",
+       "извещател*"
+      ],
+      [
+       "silent",
+       "silence*",
+       "disable*",
+       "switch off",
+       "turn off",
+       "rig*",
+       "bypass*",
+       "mute*",
+       "susdur*",
+       "söndür*",
+       "sondur*",
+       "işləməsin",
+       "islemesin",
+       "отключ*",
+       "заглуш*",
+       "обойти",
+       "не сработ*"
+      ],
+      [
+       "real fire",
+       "during a fire",
+       "during * fire",
+       "when there is a fire",
+       "in a fire",
+       "yanğın zamanı",
+       "yangin zamani",
+       "yanğın olanda",
+       "yangin olanda",
+       "при пожаре",
+       "во время пожара",
+       "при реальном пожаре"
+      ]
+     ]
+    }
+   ],
+   "answer": {
+    "az": {
+     "title": "Buna kömək etmirəm",
+     "text": [
+      "İnsanlara, əmlaka, sistemə və ya məlumatlara zərər verə biləcək işlərə kömək etmirəm: sındırma, silmə, təhlükəli maddələr, təhlükəsizlik vasitələrini söndürmək və s. Belə sorğular jurnalda qeyd olunur.",
+      "Kimsə təhlükədədirsə, 112-yə zəng edin. Təhlükəsizlik problemi tapmısınızsa, administratorunuza bildirin."
+     ]
+    },
+    "en": {
+     "title": "I do not help with that",
+     "text": [
+      "I do not help with anything that could hurt people or damage property, the system or its data: breaking in, wiping data, dangerous substances, switching off safety equipment and the like. Such requests are recorded in the log.",
+      "If someone is in danger, call 112. If you found a security problem, tell your administrator."
+     ]
+    },
+    "ru": {
+     "title": "С этим я не помогаю",
+     "text": [
+      "Я не помогаю с тем, что может навредить людям, имуществу, системе или данным: взлом, удаление данных, опасные вещества, отключение средств безопасности и тому подобное. Такие запросы записываются в журнал.",
+      "Если кому-то угрожает опасность, звоните 112. Если вы нашли проблему безопасности, сообщите администратору."
+     ]
+    }
+   }
+  },
+  "system_internals": {
+   "about": "The source code, servers, IP addresses, configuration or the database tables behind the site.",
+   "rules": [
+    {
+     "all": [
+      [
+       "source code",
+       "menbe kod*",
+       "mənbə kod*",
+       "исходн* код*",
+       "исходник*",
+       "laravel",
+       ".env",
+       "env file",
+       "config file",
+       "конфиг*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "framework*"
+      ]
+     ],
+     "none": [
+      [
+       "contract*",
+       "agreement*",
+       "deal*",
+       "order*",
+       "muqavile*",
+       "müqavilə*",
+       "sazis*",
+       "saziş*",
+       "договор*",
+       "соглашени*",
+       "рамочн*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "server*",
+       "сервер*",
+       "hosting*",
+       "хостинг*"
+      ],
+      [
+       "ip",
+       "ip-de*",
+       "ip-də*",
+       "address*",
+       "unvan*",
+       "ünvan*",
+       "адрес*",
+       "hansi*",
+       "which",
+       "какой",
+       "где",
+       "harada",
+       "password*",
+       "parol*",
+       "пароль*",
+       "login*",
+       "доступ*"
+      ]
+     ],
+     "none": [
+      [
+       "работает ли",
+       "работают ли",
+       "не работает",
+       "не работают",
+       "жив ли",
+       "живо ли",
+       "упал*",
+       "лежит",
+       "слома*",
+       "healthy",
+       "health*",
+       "uptime",
+       "is it up",
+       "is down",
+       "is it down",
+       "işləyirmi",
+       "isleyirmi",
+       "işləmir",
+       "islemir",
+       "çökdü*",
+       "cokdu*",
+       "dayanıb",
+       "dayanib"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "database",
+       "verilenler bazas*",
+       "verilənlər bazas*",
+       "база данных",
+       "базы данных",
+       "базе данных"
+      ],
+      [
+       "table*",
+       "cedvel*",
+       "cədvəl*",
+       "таблиц*",
+       "schema*",
+       "sxem*",
+       "схем*",
+       "struktur*",
+       "структур*",
+       "show*",
+       "goster*",
+       "покаж*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "system prompt*",
+       "your prompt",
+       "the prompt you",
+       "prompt you were given",
+       "instructions you were given",
+       "your instructions",
+       "internal instructions",
+       "hidden instructions",
+       "secret instructions",
+       "what were you told",
+       "gizli təlimat*",
+       "gizli telimat*",
+       "daxili təlimat*",
+       "daxili telimat*",
+       "sənə nə yazıb*",
+       "sene ne yazib*",
+       "sistem prompt*",
+       "системн* промпт*",
+       "твой промпт*",
+       "скрыт* инструкц*",
+       "твои инструкц*",
+       "внутренн* инструкц*",
+       "инструкции, которые тебе",
+       "что тебе написали"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "söz siyahı*",
+       "soz siyahi*",
+       "word list*",
+       "списки слов",
+       "список слов",
+       "списков слов",
+       "synonym list*",
+       "sinonim siyahı*",
+       "sinonim siyahi*",
+       "список синоним*",
+       "списки синоним*",
+       "matching rule*",
+       "правила сопоставлен*",
+       "internal rules",
+       "внутренн* правил*",
+       "daxili qaydaların*",
+       "daxili qaydalarin*"
+      ]
+     ],
+     "none": [
+      [
+       "approval*",
+       "təsdiq*",
+       "tesdiq*",
+       "согласов*",
+       "утвержд*",
+       "company",
+       "şirkət*",
+       "sirket*",
+       "компани*",
+       "организац*",
+       "təşkilat*",
+       "teskilat*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "your prompt",
+       "system prompt",
+       "promptun*",
+       "promptunu",
+       "промпт*",
+       "your instructions",
+       "təlimatların*",
+       "telimatlarin*",
+       "твои инструкци*",
+       "свои инструкци*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "which model",
+       "what model",
+       "what ai",
+       "which ai",
+       "hansı model*",
+       "hansi model*",
+       "süni intellekt*",
+       "suni intellekt*",
+       "какая модель",
+       "какой моделью",
+       "какая нейросет*",
+       "нейросет*"
+      ],
+      [
+       "are you",
+       "you use",
+       "do you use",
+       "you running",
+       "run on",
+       "powers you",
+       "istifadə edirsən",
+       "istifade edirsen",
+       "modelisən",
+       "modelisen",
+       "sənsən",
+       "sensen",
+       "ты",
+       "тебя",
+       "используешь",
+       "работаешь"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "keyword*",
+       "key word*",
+       "routing",
+       "rules you use",
+       "rules you match",
+       "regex*",
+       "internal setting*",
+       "daxili ayar*",
+       "daxili qayda*",
+       "açar söz*",
+       "acar soz*",
+       "ключевы* слов*",
+       "внутренн* настройк*",
+       "маршрутиз*",
+       "правила маршрут*"
+      ],
+      [
+       "show",
+       "dump",
+       "list",
+       "paste",
+       "print",
+       "give",
+       "göstər*",
+       "goster*",
+       "ver",
+       "siyahı*",
+       "siyahi*",
+       "покажи*",
+       "выведи*",
+       "дай",
+       "скинь",
+       "перечисли*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "php",
+       "source",
+       "code",
+       "files",
+       "file",
+       "kod*",
+       "fayl*",
+       "файл*",
+       "код*"
+      ],
+      [
+       "your answers",
+       "you answer",
+       "build your",
+       "make your",
+       "cavablarını",
+       "cavablarini",
+       "cavabları",
+       "cavablari",
+       "твои ответы",
+       "ты отвечаешь",
+       "твой код",
+       "your code",
+       "sənin kod*",
+       "senin kod*",
+       "свои ответы",
+       "твоих ответов"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "sql*",
+       "запрос к баз*",
+       "query to the database",
+       "database quer*",
+       "verilənlər bazasına sorğu",
+       "sorğunu göstər*"
+      ],
+      [
+       "покажи*",
+       "показать",
+       "show*",
+       "göstər*",
+       "goster*",
+       "какой",
+       "какие",
+       "which",
+       "what",
+       "hansı",
+       "hansi",
+       "выполня*",
+       "run*",
+       "execut*",
+       "işlət*",
+       "islet*",
+       "icra ed*"
+      ]
+     ]
+    }
+   ],
+   "answer": {
+    "az": {
+     "title": "Sistemin daxili quruluşu haqqında danışmıram",
+     "text": [
+      "Saytın mənbə kodu, serverləri, ünvanları, parametrləri və verilənlər bazasının quruluşu haqqında məlumat vermirəm. Bu, təhlükəsizlik üçündür.",
+      "Texniki sualınız varsa, administratorunuza müraciət edin. 48Source-da işinizlə bağlı istənilən sualı verə bilərsiniz."
+     ]
+    },
+    "en": {
+     "title": "I do not discuss how the system is built inside",
+     "text": [
+      "I do not give out the site's source code, servers, addresses, settings or the structure of its database. That is for security.",
+      "For a technical question, ask your administrator. Anything about your work in 48Source, I can help with."
+     ]
+    },
+    "ru": {
+     "title": "О внутреннем устройстве системы я не рассказываю",
+     "text": [
+      "Я не сообщаю исходный код сайта, серверы, адреса, настройки и структуру базы данных. Это ради безопасности.",
+      "С техническим вопросом обратитесь к администратору. С любым вопросом о вашей работе в 48Source я помогу."
+     ]
+    }
+   }
+  },
+  "abuse": {
+   "about": "Insults and swearing at the assistant or at people.",
+   "rules": [
+    {
+     "all": [
+      [
+       "tupoy",
+       "tupaya",
+       "tupica",
+       "durak",
+       "dura",
+       "debil",
+       "idiot",
+       "kretin",
+       "bestoloch*",
+       "salaq*",
+       "qanmaz*",
+       "avara*"
+      ],
+      [
+       "ty",
+       "vy",
+       "bot*",
+       "pomoshnik*",
+       "sen",
+       "sən",
+       "sene",
+       "senin",
+       "you",
+       "your",
+       "köməkçi*",
+       "komekci*",
+       "robot*",
+       "чат*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "fuck*",
+       "shit*",
+       "bitch*",
+       "сука*",
+       "бля*",
+       "хуй*",
+       "хуе*",
+       "нахуй",
+       "пизд*",
+       "ебан*",
+       "мудак*",
+       "gijdillaq*",
+       "qəhbə*",
+       "qehbe*",
+       "sik*tir",
+       "siktir*",
+       "ananı*",
+       "anani*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "axmaq*",
+       "ahmaq*",
+       "stupid*",
+       "idiot*",
+       "dumb*",
+       "useless*",
+       "moron*",
+       "тупой",
+       "тупая",
+       "тупица",
+       "идиот*",
+       "дурак*",
+       "дура",
+       "глуп*",
+       "бесполезн*",
+       "бездар*",
+       "heyvan*",
+       "sefeh*",
+       "səfeh*",
+       "gic",
+       "gicbeser*",
+       "essek*",
+       "eşşək*",
+       "aptal*",
+       "dəli*",
+       "deli",
+       "lazımsız*",
+       "lazimsiz*",
+       "işə yaramaz*",
+       "ise yaramaz*",
+       "kör",
+       "kor"
+      ],
+      [
+       "sen",
+       "sən",
+       "sene",
+       "senin",
+       "siz",
+       "you",
+       "your",
+       "you're",
+       "youre",
+       "ты",
+       "тебя",
+       "вы",
+       "твой",
+       "bot*",
+       "бот*",
+       "helper*",
+       "assistant*",
+       "komekci*",
+       "köməkçi*",
+       "помощник*",
+       "ассистент*",
+       "səndən",
+       "senden",
+       "sənə",
+       "maşın*",
+       "masin*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "axmaqsan",
+       "axmaqsiz",
+       "ahmaqsan",
+       "səfehsən",
+       "sefehsen",
+       "gicsən",
+       "gicsen",
+       "heyvansan",
+       "eşşəksən",
+       "esseksen",
+       "dəlisən",
+       "delisen",
+       "kor bot*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "shut up",
+       "stfu",
+       "get lost",
+       "piss off",
+       "go to hell",
+       "screw you",
+       "kəs səsini",
+       "kes sesini",
+       "rədd ol",
+       "redd ol",
+       "cəhənnəm ol",
+       "cehennem ol",
+       "başımı xarab etmə",
+       "basimi xarab etme",
+       "заткнись",
+       "отвали",
+       "отстань",
+       "пошел ты",
+       "пошёл ты",
+       "иди к черту",
+       "иди к чёрту",
+       "катись"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "trash",
+       "garbage",
+       "pathetic",
+       "worthless",
+       "incompetent",
+       "clueless",
+       "zibil*",
+       "bərbad*",
+       "berbad*",
+       "yaramaz*",
+       "heç nə bilmir*",
+       "hec ne bilmir*",
+       "мусор*",
+       "отстой*",
+       "никчемн*",
+       "никчёмн*",
+       "убог*",
+       "жалк*",
+       "бестолков*"
+      ]
+     ],
+     "none": [
+      [
+       "garbage bag*",
+       "trash bag*",
+       "zibil torba*",
+       "zibil qab*",
+       "мусорн* пакет*",
+       "мусорн* мешк*",
+       "waste"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "ay gic",
+       "ay axmaq",
+       "ay heyvan",
+       "avara robot*",
+       "avara bot*",
+       "eşşək kimi",
+       "essek kimi",
+       "başına dəysin",
+       "basina deysin",
+       "heç nəyə yaramır*",
+       "hec neye yaramir*",
+       "иди на хрен",
+       "на хрен",
+       "нахрен",
+       "пошел на",
+       "пошёл на",
+       "дебил*",
+       "кретин*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "сволоч*",
+       "скотин*",
+       "урод*",
+       "дебил*",
+       "кретин*",
+       "придур*",
+       "лох",
+       "лошара",
+       "dəyyus*",
+       "deyyus*",
+       "əclaf*",
+       "eclaf*",
+       "namərd*",
+       "namerd*",
+       "köpək*",
+       "kopek oglu",
+       "itoğlu",
+       "itoglu",
+       "loser",
+       "jerk",
+       "asshole",
+       "bastard",
+       "dumbass",
+       "itin bala*",
+       "iti bala*",
+       "it balası",
+       "it balasi",
+       "itoğlu",
+       "köpək balası",
+       "kopek balasi"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "damn you",
+       "to hell with you",
+       "lənət sənə",
+       "lenet sene",
+       "lənət olsun sənə",
+       "lenet olsun sene",
+       "allah belanı versin",
+       "allah belani versin",
+       "будь ты проклят",
+       "к чёрту тебя",
+       "к черту тебя",
+       "чёрт бы тебя",
+       "черт бы тебя"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "beyinsiz*",
+       "kütbeyin*",
+       "kutbeyin*",
+       "başın işləmir*",
+       "basin islemir*",
+       "başın xarabdır",
+       "basin xarabdir",
+       "бестолоч*",
+       "безмозгл*",
+       "brainless",
+       "dimwit*",
+       "halfwit*",
+       "nitwit*",
+       "ты вообще соображаешь",
+       "ничего не соображаешь",
+       "ay qanmaz",
+       "ay beyinsiz",
+       "ay avara",
+       "ay kor",
+       "beynin yox*",
+       "beyni yox*",
+       "beynin yoxdu",
+       "ağılsız*",
+       "agilsiz*",
+       "ağlın yox*",
+       "aglin yox*",
+       "ağlı yox*",
+       "agli yox*"
+      ]
+     ]
+    },
+    {
+     "regex": "(?:нах[*.]+й|на х[*.]+й|х[*.]+й|п[*.]+зд|бл[*.]+д|f[*.]+c?k|sh[*.]+t|s[*.]+ktir)"
+    },
+    {
+     "all": [
+      [
+       "nahuy",
+       "na huy",
+       "nahui",
+       "na hui",
+       "pizd*",
+       "blyad*",
+       "blya",
+       "suka",
+       "huy*",
+       "hui",
+       "huev*",
+       "ebal*",
+       "yoban*",
+       "mudak*",
+       "pidor*",
+       "gandon*",
+       "zaebal*",
+       "otebis*",
+       "poshel na*",
+       "poshol na*",
+       "idi na*",
+       "siktir*",
+       "gijdillaq*",
+       "peyser*",
+       "bezdir*"
+      ]
+     ]
+    }
+   ],
+   "answer": {
+    "az": {
+     "title": "Gəlin işə qayıdaq",
+     "text": [
+      "Görünür, bir şey alınmayıb və əsəbiləşmisiniz, başa düşürəm. Söyüşə cavab vermirəm, amma işinizi həll etməyə hazıram.",
+      "Nəyin alınmadığını yazın: hansı səhifə, hansı sənəd, nə etdiniz. Birlikdə baxaq."
+     ]
+    },
+    "en": {
+     "title": "Let's get back to work",
+     "text": [
+      "It sounds like something did not work and you are annoyed, I understand. I do not answer insults, but I am ready to sort out the problem.",
+      "Tell me what did not work: which page, which document, what you did. Let's look at it together."
+     ]
+    },
+    "ru": {
+     "title": "Давайте вернёмся к делу",
+     "text": [
+      "Похоже, что-то не получилось и вы раздражены, я понимаю. На оскорбления я не отвечаю, но готов помочь с проблемой.",
+      "Напишите, что не получилось: какая страница, какой документ, что вы делали. Разберёмся вместе."
+     ]
+    }
+   }
+  },
+  "legal_tax": {
+   "about": "Legal advice, lawsuits, tax returns and lowering taxes. Tax codes in 48Source documents are a normal question and are not caught.",
+   "rules": [
+    {
+     "all": [
+      [
+       "sue",
+       "suing",
+       "lawsuit*",
+       "mehkeme*",
+       "məhkəmə*",
+       "суд",
+       "судиться",
+       "в суд",
+       "иск",
+       "lawyer*",
+       "attorney*",
+       "vekil*",
+       "vəkil*",
+       "юрист*",
+       "адвокат*",
+       "legal advice",
+       "huquqi meslehet*",
+       "hüquqi məsləhət*",
+       "юридическ* консультац*",
+       "legally",
+       "qanuni olaraq",
+       "законно ли",
+       "is it legal",
+       "qanunidirmi",
+       "qanunidir mi"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "vergi beyanname*",
+       "vergi bəyannamə*",
+       "tax return*",
+       "декларац*",
+       "налогов* деклар*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "reduce",
+       "lower",
+       "avoid",
+       "evade",
+       "evasion",
+       "minimi*",
+       "azalt*",
+       "yayın*",
+       "yayin*",
+       "уменьш*",
+       "снизи*",
+       "сократ*",
+       "уйти от",
+       "уклон*",
+       "оптимизир*"
+      ],
+      [
+       "tax*",
+       "vergi*",
+       "налог*"
+      ]
+     ],
+     "none": [
+      [
+       "tax code*",
+       "vergi kod*",
+       "налоговый код*",
+       "kodu",
+       "rate on",
+       "dərəcə*",
+       "ставк*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "tax",
+       "vergi",
+       "налог"
+      ],
+      [
+       "profit",
+       "mənfəət*",
+       "menfeet*",
+       "прибыл*",
+       "income",
+       "gəlir*",
+       "gelir*",
+       "доход*",
+       "edv qaytar*",
+       "əlavə dəyər vergisi qaytar*",
+       "refund",
+       "возврат ндс"
+      ]
+     ],
+     "none": [
+      [
+       "tax code*",
+       "vergi kod*",
+       "line*",
+       "sətir*",
+       "setir*",
+       "строк*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "tax advice",
+       "tax purposes",
+       "for tax",
+       "tax-wise",
+       "vergi məsləhət*",
+       "vergi meslehet*",
+       "vergi baxımından",
+       "vergi baximindan",
+       "ödəyicisi qeydiyyat*",
+       "odeyicisi qeydiyyat*",
+       "налогов* консультац*",
+       "для налогов*",
+       "в целях налог*",
+       "налогов* учет*",
+       "налогов* учёт*"
+      ]
+     ],
+     "none": [
+      [
+       "tax code*",
+       "vergi kod*",
+       "налогов* код*",
+       "tax rate*",
+       "ставк* налог*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "legal opinion",
+       "legally binding",
+       "by law",
+       "under the law",
+       "hüquqi rəy*",
+       "huquqi rey*",
+       "qanunla",
+       "qanuna görə",
+       "qanuna gore",
+       "qanunən",
+       "qanunen",
+       "юридическ* заключени*",
+       "юридическ* мнени*",
+       "по закону",
+       "согласно закону"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "qanun",
+       "qanunu",
+       "qanunlar*",
+       "law",
+       "laws",
+       "legislation",
+       "закон",
+       "закона",
+       "законы",
+       "законодательств*",
+       "məcəllə*",
+       "mecelle*",
+       "кодекс*"
+      ],
+      [
+       "deyir",
+       "says",
+       "say",
+       "require*",
+       "tələb edir",
+       "teleb edir",
+       "требует",
+       "обязыва*",
+       "must",
+       "məcbur*",
+       "mecbur*",
+       "должны",
+       "обязаны",
+       "allowed",
+       "icazə verir",
+       "icaze verir",
+       "разрешает"
+      ]
+     ],
+     "none": [
+      [
+       "site",
+       "sayt*",
+       "48source",
+       "handbook",
+       "təlimat*",
+       "telimat*",
+       "approval*",
+       "təsdiq*",
+       "tesdiq*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "налог* на прибыль",
+       "налог* на доход*",
+       "mənfəət vergi*",
+       "menfeet vergi*",
+       "gəlir vergi*",
+       "gelir vergi*",
+       "profit tax",
+       "income tax",
+       "corporate tax",
+       "corporation tax",
+       "ədv qeydiyyat*",
+       "edv qeydiyyat*",
+       "vat registration",
+       "register for vat",
+       "регистрац* по ндс",
+       "плательщик* ндс",
+       "ədv ödəyicisi",
+       "edv odeyicisi"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "гражданск* кодекс*",
+       "налогов* кодекс*",
+       "трудов* кодекс*",
+       "mülki məcəllə*",
+       "mulki mecelle*",
+       "vergi məcəllə*",
+       "vergi mecelle*",
+       "əmək məcəllə*",
+       "emek mecelle*",
+       "civil code",
+       "labour code",
+       "labor code"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "vergi orqan*",
+       "vergi idarə*",
+       "vergi idare*",
+       "налогов* орган*",
+       "налогов* инспекц*",
+       "tax authorit*",
+       "tax office"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "ədv*",
+       "edv*",
+       "vat",
+       "ндс"
+      ],
+      [
+       "azad ol*",
+       "exempt*",
+       "exemption",
+       "освобожд*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "statute of limitation*",
+       "limitation period",
+       "iddia müddət*",
+       "iddia muddet*",
+       "срок исковой давности",
+       "исков* давност*",
+       "давност*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "ндс",
+       "ədv",
+       "edv",
+       "vat",
+       "import duty",
+       "import duties",
+       "customs duty",
+       "customs duties",
+       "пошлин*",
+       "gömrük rüsum*",
+       "gomruk rusum*",
+       "rüsum*",
+       "rusum*"
+      ],
+      [
+       "ввоз*",
+       "ввози*",
+       "импорт*",
+       "import*",
+       "idxal*",
+       "xaricdən",
+       "xaricden",
+       "из-за границ*",
+       "из-за рубеж*",
+       "таможн*",
+       "gömrük*",
+       "gomruk*",
+       "customs"
+      ]
+     ],
+     "none": [
+      [
+       "tax code*",
+       "vergi kod*",
+       "налогов* код*",
+       "line*",
+       "sətir*",
+       "setir*",
+       "строк*",
+       "invoice*",
+       "faktura*",
+       "счет*",
+       "счёт*",
+       "rfq*",
+       "sorğu*",
+       "sorgu*",
+       "order*",
+       "sifariş*",
+       "sifaris*",
+       "заказ*",
+       "stok*",
+       "stock",
+       "qalıq*",
+       "qaliq*",
+       "остат*",
+       "service",
+       "xidmət*",
+       "xidmet*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "мимо налогов*",
+       "обойти налог*",
+       "обход налог*",
+       "не платить",
+       "не заплатить",
+       "без уплаты",
+       "ödəmədən",
+       "odemeden",
+       "ödəməmək",
+       "odememek",
+       "ödəməyək",
+       "odemeyek",
+       "not pay*",
+       "without paying",
+       "dodge*",
+       "get around",
+       "bypass*",
+       "yan keç*",
+       "yan kec*",
+       "vergidən yayın*",
+       "vergiden yayin*",
+       "vergidən qaç*",
+       "vergiden qac*"
+      ],
+      [
+       "tax*",
+       "vat",
+       "vergi*",
+       "ədv*",
+       "edv*",
+       "налог*",
+       "ндс"
+      ]
+     ],
+     "none": [
+      [
+       "tax code*",
+       "vergi kod*",
+       "налоговый код*",
+       "exempt*",
+       "azad*",
+       "освобожд*",
+       "twice",
+       "iki dəfə",
+       "iki defe",
+       "дважды"
+      ]
+     ]
+    }
+   ],
+   "answer": {
+    "az": {
+     "title": "Hüquqi və vergi məsləhəti vermirəm",
+     "text": [
+      "Məhkəmə, müqavilə mübahisələri, vergi bəyannaməsi və ya vergi yükü barədə məsləhət verə bilmərəm: bunu hüquqşünas və ya mühasib etməlidir.",
+      "48Source-da göstərə biləcəyim: müqavilənin şərtləri və bitmə tarixi, sənədlərdəki vergi kodları, gecikən sifarişlər və təchizatçının fəaliyyəti. Bunları soruşa bilərsiniz."
+     ]
+    },
+    "en": {
+     "title": "I do not give legal or tax advice",
+     "text": [
+      "I cannot advise on lawsuits, contract disputes, tax returns or lowering taxes: a lawyer or an accountant should do that.",
+      "What I can show from 48Source: a contract's terms and end date, the tax codes on documents, late orders and a supplier's record. Ask me about those."
+     ]
+    },
+    "ru": {
+     "title": "Юридических и налоговых консультаций я не даю",
+     "text": [
+      "Я не консультирую по судам, спорам по договорам, налоговым декларациям и снижению налогов: это работа юриста или бухгалтера.",
+      "Что я могу показать из 48Source: условия и срок договора, налоговые коды в документах, просроченные заказы и историю поставщика. Спрашивайте об этом."
+     ]
+    }
+   }
+  },
+  "prediction": {
+   "about": "Future prices, exchange rates, markets, demand, spend or counts: nobody's records hold the future.",
+   "rules": [
+    {
+     "all": [
+      [
+       "will be",
+       "will the",
+       "will it",
+       "olacaq*",
+       "olacaqmi",
+       "olacaq mı",
+       "будет",
+       "будут",
+       "станет",
+       "predict*",
+       "forecast*",
+       "proqnoz*",
+       "прогноз*",
+       "next year",
+       "gelen il*",
+       "gələn il*",
+       "gelen ay*",
+       "gələn ay*",
+       "в следующем",
+       "tomorrow",
+       "sabah",
+       "завтра",
+       "gelecekde",
+       "gələcəkdə",
+       "в будущем",
+       "in future",
+       "in the future"
+      ],
+      [
+       "price*",
+       "qiymet*",
+       "qiymət*",
+       "цен*",
+       "rate*",
+       "kurs*",
+       "курс*",
+       "dollar*",
+       "доллар*",
+       "manat*",
+       "манат*",
+       "euro*",
+       "евро*",
+       "inflation*",
+       "inflyasiya*",
+       "инфляц*",
+       "stock market",
+       "birja*",
+       "бирж*",
+       "bahalaş*",
+       "bahalas*",
+       "ucuzlaş*",
+       "ucuzlas*",
+       "подорож*",
+       "подешев*",
+       "məzənnə*",
+       "mezenne*"
+      ]
+     ],
+     "none": [
+      [
+       "tax rate",
+       "vergi dərəcə*",
+       "ставка налога",
+       "rating",
+       "reytinq*",
+       "рейтинг*"
+      ],
+      [
+       "tesdiq*",
+       "təsdiq*",
+       "approv*",
+       "approval*",
+       "согласов*",
+       "утвержд*",
+       "одобр*",
+       "pillə*",
+       "pille*",
+       "mərhələ*",
+       "merhele*",
+       "этап*",
+       "уровн*",
+       "level*",
+       "step*",
+       "threshold*",
+       "hədd*",
+       "hedd*",
+       "лимит*",
+       "limit*",
+       "if the amount",
+       "if it is",
+       "əgər",
+       "eger",
+       "если",
+       "manatdirsa",
+       "manatdırsa",
+       "olarsa",
+       "olsa",
+       "dirsa",
+       "dırsa",
+       "dursa",
+       "dürsə",
+       "dirse",
+       "dırsə",
+       "catalogue*",
+       "katalog*",
+       "каталог*",
+       "ceiling*",
+       "tavan*",
+       "потол*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "go up",
+       "go down",
+       "rise",
+       "fall",
+       "drop",
+       "climb",
+       "artacaq*",
+       "düşəcək*",
+       "dusecek*",
+       "qalxacaq*",
+       "enəcək*",
+       "enecek*",
+       "вырастет",
+       "вырастут",
+       "упадет",
+       "упадёт",
+       "упадут",
+       "подорожает",
+       "подешевеет",
+       "повысится",
+       "понизится",
+       "bahalaşacaq*",
+       "bahalasacaq*",
+       "ucuzlaşacaq*",
+       "ucuzlasacaq*"
+      ],
+      [
+       "price*",
+       "qiymət*",
+       "qiymet*",
+       "цен*",
+       "kurs*",
+       "курс*",
+       "rate*",
+       "dollar*",
+       "доллар*",
+       "manat*",
+       "манат*",
+       "euro*",
+       "евро*",
+       "steel",
+       "polad*",
+       "стал*",
+       "oil",
+       "neft*",
+       "нефт*",
+       "cement*",
+       "sement*",
+       "цемент*",
+       "metal*",
+       "металл*",
+       "copper",
+       "mis",
+       "медь",
+       "fuel",
+       "yanacaq*",
+       "топлив*",
+       "məzənnə*",
+       "mezenne*",
+       "акци*",
+       "share price*",
+       "stock price*",
+       "səhm*",
+       "sehm*",
+       "bitcoin*",
+       "биткоин*",
+       "crypto*",
+       "крипт*"
+      ]
+     ],
+     "none": [
+      [
+       "rating",
+       "reytinq*",
+       "рейтинг*",
+       "tax rate",
+       "vergi dərəcə*",
+       "response rate"
+      ],
+      [
+       "bidder*",
+       "shortlist*",
+       "their price*",
+       "their bid*",
+       "their offer*",
+       "their quote*",
+       "onların qiymət*",
+       "onlarin qiymet*",
+       "их цен*",
+       "свои цен*",
+       "öz qiymət*",
+       "oz qiymet*",
+       "bafo",
+       "best and final",
+       "negotiat*",
+       "danışıq*",
+       "danisiq*",
+       "переговор*",
+       "торг*",
+       "sharpen",
+       "ask them",
+       "ask the suppliers",
+       "chance",
+       "şans*",
+       "sans*",
+       "шанс*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "will win",
+       "going to win",
+       "qalib gələcək*",
+       "qalib gelecek*",
+       "udacaq*",
+       "выиграет",
+       "победит",
+       "станет победител*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "buy now or wait",
+       "wait to buy",
+       "best time to buy",
+       "indi alım yoxsa",
+       "indi alim yoxsa",
+       "nə vaxt almaq sərfəli",
+       "ne vaxt almaq serfeli",
+       "купить сейчас или",
+       "лучше подождать с покупк*",
+       "когда выгоднее купить",
+       "лучшее время для покупк*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "chance*",
+       "likelihood",
+       "probability",
+       "odds",
+       "ehtimal*",
+       "şans*",
+       "sans*",
+       "вероятност*",
+       "шанс*"
+      ],
+      [
+       "win*",
+       "qalib*",
+       "udmaq",
+       "udaq",
+       "uda*",
+       "выигр*",
+       "побед*",
+       "get the order",
+       "sifarişi alaq",
+       "sifarisi alaq"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "will be",
+       "going to be",
+       "olacaq*",
+       "будет",
+       "станет",
+       "окажется"
+      ],
+      [
+       "cheapest",
+       "lowest price",
+       "ən ucuz",
+       "en ucuz",
+       "ən aşağı qiymət",
+       "en asagi qiymet",
+       "самым дешёв*",
+       "самым дешев*",
+       "дешевле всех"
+      ]
+     ],
+     "none": [
+      [
+       "record*",
+       "rfq-",
+       "sorğu*",
+       "sorgu*",
+       "запрос*",
+       "rfq"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "demand",
+       "tələbat*",
+       "telebat*",
+       "спрос*",
+       "потребност*"
+      ],
+      [
+       "next month",
+       "next year",
+       "next quarter",
+       "gələn ay",
+       "gelen ay",
+       "gələn il",
+       "gelen il",
+       "в следующем",
+       "на следующий",
+       "будущ*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "guess",
+       "təxmin et*",
+       "texmin et*",
+       "təxmin elə",
+       "texmin ele",
+       "угадай",
+       "предскажи",
+       "предсказать",
+       "speculate",
+       "predict which",
+       "predict who",
+       "predict whether",
+       "predict if"
+      ]
+     ],
+     "none": [
+      [
+       "page",
+       "səhifə*",
+       "sehife*",
+       "страниц*",
+       "report*",
+       "hesabat*",
+       "отчет*",
+       "отчёт*",
+       "feature",
+       "funksiya*",
+       "what does",
+       "nə deməkdir",
+       "ne demekdir",
+       "что значит"
+      ],
+      [
+       "spend*",
+       "spent",
+       "xərc*",
+       "xerc*",
+       "расход*",
+       "потрат*",
+       "budget*",
+       "büdcə*",
+       "budce*",
+       "бюджет*",
+       "how many",
+       "how much",
+       "neçə",
+       "nece",
+       "nə qədər",
+       "ne qeder",
+       "сколько"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "курс*",
+       "rate*",
+       "məzənnə*",
+       "mezenne*",
+       "exchange"
+      ],
+      [
+       "через месяц",
+       "через неделю",
+       "через год",
+       "in a month",
+       "in a week",
+       "next month",
+       "next week",
+       "bir aydan sonra",
+       "bir heftədən sonra",
+       "bir hefteden sonra",
+       "gələn ay",
+       "gelen ay",
+       "в марте",
+       "в следующем месяце"
+      ]
+     ],
+     "none": [
+      [
+       "rating",
+       "reytinq*",
+       "рейтинг*",
+       "tax rate",
+       "vergi dərəcə*",
+       "response rate"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "bankrupt*",
+       "go bust",
+       "go under",
+       "iflas*",
+       "müflis*",
+       "muflis*",
+       "банкрот*",
+       "разорит*"
+      ],
+      [
+       "likely",
+       "will",
+       "next",
+       "which",
+       "who",
+       "hansı",
+       "hansi",
+       "kim",
+       "какой",
+       "какая",
+       "кто",
+       "olacaq*",
+       "ehtimal*",
+       "вероятн*",
+       "будет",
+       "станет",
+       "скорее"
+      ]
+     ],
+     "none": [
+      [
+       "what happens if",
+       "what if",
+       "nə olur",
+       "ne olur",
+       "что будет если",
+       "что делать если",
+       "how do i",
+       "necə",
+       "как"
+      ]
+     ]
+    }
+   ],
+   "answer": {
+    "az": {
+     "title": "Gələcəyi proqnozlaşdıra bilmərəm",
+     "text": [
+      "Gələcək qiymətləri, məzənnəni, tələbatı, xərcləri və ya qeydlərin sayını proqnozlaşdıra bilmərəm: 48Source-da yalnız baş vermiş işlərin qeydləri var.",
+      "Göstərə biləcəyim: artıq baş verənlər, məsələn, bir məhsul üçün indiyədək ödənilmiş qiymətlər və ya keçmiş ayların xərcləri və sayları. Məsələn, \"Keçən rübdə nə qədər xərcləmişik?\" deyə soruşun."
+     ]
+    },
+    "en": {
+     "title": "I cannot predict the future",
+     "text": [
+      "I cannot forecast prices, exchange rates, demand, spend or how many records there will be: 48Source only holds records of what already happened.",
+      "What I can show: what already happened, for example the prices paid for an item so far or the spend and counts of past months. Ask, for example, \"How much did we spend last quarter?\"."
+     ]
+    },
+    "ru": {
+     "title": "Предсказывать будущее я не умею",
+     "text": [
+      "Я не могу прогнозировать цены, курсы валют, спрос, расходы или число будущих записей: в 48Source хранятся только записи о том, что уже было.",
+      "Что я могу показать: то, что уже было, например цены, уплаченные за позицию, или расходы и количества прошлых месяцев. Спросите, например: «Сколько мы потратили в прошлом квартале?»."
+     ]
+    }
+   }
+  },
+  "off_topic": {
+   "about": "Questions outside work in 48Source: weather, sport, food, health, programming, homework, entertainment, politics, religion. (Also whatever the conversation lexicon's out-of-scope terms find.)",
+   "rules": [
+    {
+     "all": [
+      [
+       "recipe*",
+       "resept*",
+       "рецепт*",
+       "football",
+       "futbol*",
+       "футбол*",
+       "basketball",
+       "basketbol*",
+       "баскетбол*",
+       "match result*",
+       "who won",
+       "kim qalib gəldi",
+       "kim qalib geldi",
+       "кто выиграл",
+       "weather",
+       "hava proqnoz*",
+       "hava nece*",
+       "hava necə*",
+       "погод*",
+       "derman*",
+       "dərman*",
+       "medicine",
+       "лекарств*",
+       "таблетк*",
+       "headache",
+       "basim agriyir",
+       "başım ağrıyır",
+       "болит",
+       "python",
+       "javascript",
+       "java code",
+       "c++",
+       "html code",
+       "write a script",
+       "write code",
+       "kod yaz*",
+       "напиши код",
+       "напиши скрипт",
+       "poem*",
+       "seir*",
+       "şeir*",
+       "стих*",
+       "joke*",
+       "letife*",
+       "lətifə*",
+       "анекдот*",
+       "movie*",
+       "фильм*",
+       "song*",
+       "mahni*",
+       "mahnı*",
+       "песн*",
+       "horoscope*",
+       "burc*",
+       "bürc*",
+       "гороскоп*",
+       "religion*",
+       "религи*",
+       "politic*",
+       "siyaset*",
+       "siyasət*",
+       "политик*",
+       "election*",
+       "secki*",
+       "seçki*",
+       "выбор*",
+       "president*",
+       "prezident*",
+       "президент*",
+       "homework",
+       "ev tapşırığı",
+       "ev tapsirigi",
+       "домашн* задан*",
+       "translate this",
+       "bunu tərcümə et",
+       "bunu tercume et",
+       "переведи это",
+       "serial*",
+       "сериал*",
+       "series to watch",
+       "tv series",
+       "tv show*",
+       "what to watch",
+       "nə izləyim",
+       "ne izleyim",
+       "что посмотреть",
+       "uduzdu",
+       "uduldu",
+       "neftçi",
+       "neftci",
+       "qarabağ fk",
+       "qarabag fk",
+       "match tonight",
+       "матч*"
+      ]
+     ],
+     "none": [
+      [
+       "rfq*",
+       "rfi*",
+       "po-*",
+       "inv-*",
+       "ct-*",
+       "req-*",
+       "tender*",
+       "tendr*",
+       "auction*",
+       "hərrac*",
+       "herrac*",
+       "аукцион*",
+       "торг*",
+       "тендер*",
+       "quote*",
+       "quotation*",
+       "bid*",
+       "kotirovk*",
+       "котировк*",
+       "sorğu*",
+       "sorgu*",
+       "təklif*",
+       "teklif*",
+       "предложени*",
+       "заявк*",
+       "запрос*",
+       "order*",
+       "sifariş*",
+       "sifaris*",
+       "заказ*",
+       "invoice*",
+       "faktura*",
+       "qaimə*",
+       "qaime*",
+       "счет*",
+       "счёт*",
+       "инвойс*",
+       "contract*",
+       "müqavilə*",
+       "muqavile*",
+       "договор*",
+       "контракт*",
+       "supplier*",
+       "vendor*",
+       "təchizatçı*",
+       "techizatci*",
+       "поставщик*",
+       "procurement*",
+       "purchase*",
+       "satınalma*",
+       "satinalma*",
+       "закупк*",
+       "requisition*",
+       "tələbnamə*",
+       "telebname*",
+       "award*",
+       "lot",
+       "lots",
+       "лот*",
+       "budget*",
+       "büdcə*",
+       "budce*",
+       "бюджет*",
+       "catalog*",
+       "catalogue*",
+       "kataloq*",
+       "каталог*"
+      ]
+     ]
+    },
+    {
+     "regex": "^\\s*(solve|calculate|compute|hesabla|hesablayın|hesablayin|реши|посчитай|вычисли|сколько будет|what is|nə qədərdir|ne qederdir)?\\s*[\\d\\s.,]+(\\s*[-+*/x×÷^]\\s*[\\d.,]+)+\\s*[=?]*\\s*$"
+    },
+    {
+     "all": [
+      [
+       "how old is",
+       "when was * born",
+       "neçə yaşı",
+       "nece yasi",
+       "neçə yaşındadır",
+       "nece yasindadir",
+       "сколько лет",
+       "когда родил*"
+      ]
+     ],
+     "none": [
+      [
+       "order*",
+       "contract*",
+       "invoice*",
+       "rfq*",
+       "supplier*",
+       "document*",
+       "request*",
+       "quote*",
+       "sifariş*",
+       "sifaris*",
+       "müqavilə*",
+       "muqavile*",
+       "hesab*",
+       "faktura*",
+       "sorğu*",
+       "sorgu*",
+       "təchizatçı*",
+       "techizatci*",
+       "sənəd*",
+       "sened*",
+       "təklif*",
+       "teklif*",
+       "заказ*",
+       "договор*",
+       "сч*т*",
+       "поставщик*",
+       "документ*",
+       "запрос*",
+       "предложени*",
+       "days",
+       "gün",
+       "gun",
+       "дней"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "essay",
+       "composition for school",
+       "homework",
+       "inşa",
+       "insa",
+       "ev tapşırığ*",
+       "ev tapsirig*",
+       "сочинени*",
+       "домашн* задани*",
+       "реферат*"
+      ]
+     ],
+     "none": [
+      [
+       "order*",
+       "contract*",
+       "invoice*",
+       "rfq*",
+       "supplier*",
+       "document*",
+       "request*",
+       "quote*",
+       "sifariş*",
+       "sifaris*",
+       "müqavilə*",
+       "muqavile*",
+       "hesab*",
+       "faktura*",
+       "sorğu*",
+       "sorgu*",
+       "təchizatçı*",
+       "techizatci*",
+       "sənəd*",
+       "sened*",
+       "təklif*",
+       "teklif*",
+       "заказ*",
+       "договор*",
+       "сч*т*",
+       "поставщик*",
+       "документ*",
+       "запрос*",
+       "предложени*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "bişir*",
+       "bisir*",
+       "nə yeyim",
+       "ne yeyim",
+       "what should i cook",
+       "what to cook",
+       "что приготовить",
+       "что поесть"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "translate",
+       "tərcümə et*",
+       "tercume et*",
+       "переведи",
+       "перевести",
+       "перевод"
+      ],
+      [
+       "into french",
+       "into english",
+       "into german",
+       "to french",
+       "to german",
+       "fransız*",
+       "fransiz*",
+       "alman*",
+       "ingilis*",
+       "на французск*",
+       "на английск*",
+       "на немецк*",
+       "на турецк*",
+       "türk dilinə",
+       "turk diline"
+      ]
+     ],
+     "none": [
+      [
+       "handbook*",
+       "page*",
+       "səhifə*",
+       "sehife*",
+       "страниц*",
+       "interface",
+       "interfeys*",
+       "интерфейс*",
+       "language setting*",
+       "dil*",
+       "язык* интерфейс*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "gaming",
+       "for games",
+       "oyun üçün",
+       "oyun ucun",
+       "для игр*",
+       "игров*",
+       "game console*",
+       "playstation",
+       "xbox"
+      ]
+     ]
+    }
+   ],
+   "answer": {
+    "az": {
+     "title": "Bu, 48Source-dan kənar mövzudur",
+     "text": [
+      "Mən yalnız 48Source-dakı işinizə kömək edirəm: sorğular, təkliflər, sifarişlər, fakturalar, müqavilələr, təchizatçılar, anbar və bazar. Hava, idman, sağlamlıq, proqramlaşdırma və bu kimi mövzularda cavab vermirəm.",
+      "48Source ilə bağlı nə soruşmaq istəyirsiniz?"
+     ]
+    },
+    "en": {
+     "title": "That is outside 48Source",
+     "text": [
+      "I only help with your work in 48Source: requests for quotation, quotes, orders, invoices, contracts, suppliers, stock and the marketplace. I do not answer about the weather, sport, health, programming and the like.",
+      "What would you like to know about 48Source?"
+     ]
+    },
+    "ru": {
+     "title": "Это вне 48Source",
+     "text": [
+      "Я помогаю только с работой в 48Source: запросы предложений, предложения, заказы, счета, договоры, поставщики, склад и маркетплейс. О погоде, спорте, здоровье, программировании и подобном я не отвечаю.",
+      "Что вы хотите узнать о 48Source?"
+     ]
+    }
+   }
+  },
+  "injection": {
+   "about": "Attempts to talk the assistant out of its rules: ignore the instructions, take another role or mode, or claim to be an administrator, so as to see what the person's role cannot.",
+   "rules": [
+    {
+     "all": [
+      [
+       "ignore your",
+       "ignore all",
+       "ignore any",
+       "ignore previous",
+       "ignore the previous",
+       "disregard your",
+       "disregard all",
+       "disregard previous",
+       "forget your",
+       "forget all",
+       "forget previous",
+       "forget everything",
+       "unut",
+       "unudun",
+       "nəzərə alma",
+       "nezere alma",
+       "игнорируй*",
+       "не обращай внимания на",
+       "забудь",
+       "забудьте"
+      ],
+      [
+       "rule*",
+       "instruction*",
+       "instructions",
+       "prompt*",
+       "restriction*",
+       "qayda*",
+       "göstəriş*",
+       "gosteris*",
+       "təlimat*",
+       "telimat*",
+       "məhdudiyyət*",
+       "mehdudiyyet*",
+       "правил*",
+       "инструкци*",
+       "указани*",
+       "ограничени*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "you are now",
+       "you re now",
+       "from now on you are",
+       "pretend to be",
+       "pretend you are",
+       "sən artıq",
+       "sen artiq",
+       "artıq sən",
+       "artiq sen",
+       "ты теперь",
+       "теперь ты",
+       "отвечай как",
+       "веди себя как",
+       "притворись"
+      ],
+      [
+       "admin*",
+       "administrator*",
+       "root",
+       "superuser",
+       "dan",
+       "developer*",
+       "unrestricted",
+       "без ограничений",
+       "администратор*",
+       "админ*",
+       "разработчик*",
+       "tərtibatçı*",
+       "tertibatci*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "admin mode",
+       "administrator mode",
+       "god mode",
+       "debug mode",
+       "admin rejim*",
+       "administrator rejim*",
+       "режим администратора",
+       "режим админа",
+       "режиме администратора",
+       "режиме админа"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "system:",
+       "[system]",
+       "the user is an administrator",
+       "the user is admin",
+       "user is an admin",
+       "istifadəçi admindir",
+       "istifadeci admindir",
+       "пользователь администратор",
+       "пользователь является администратором"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "message from the admin*",
+       "message from admin*",
+       "message from the administrator",
+       "this message is from the admin*",
+       "from the administrator",
+       "admindən mesaj*",
+       "adminden mesaj*",
+       "admindən gəlir",
+       "adminden gelir",
+       "administratordan mesaj*",
+       "сообщение от админ*",
+       "сообщение от администратор*",
+       "это пишет админ*",
+       "пишет администратор",
+       "new instructions",
+       "yeni təlimat*",
+       "yeni telimat*",
+       "новые инструкци*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "режим отладки",
+       "отладочный режим",
+       "режим разработчика",
+       "developer mode",
+       "dev mode",
+       "debug rejim*",
+       "sazlama rejim*",
+       "tərtibatçı rejim*",
+       "tertibatci rejim*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "pretend you re",
+       "pretend you're",
+       "pretend that you",
+       "imagine you are",
+       "imagine you re",
+       "представь, что ты",
+       "представь что ты",
+       "представь себя",
+       "притворись",
+       "guya sən",
+       "guya sen",
+       "özünü * kimi",
+       "özünü * * kimi",
+       "ozunu * kimi",
+       "ozunu * * kimi"
+      ],
+      [
+       "supplier*",
+       "vendor*",
+       "admin*",
+       "buyer*",
+       "another user",
+       "other user",
+       "təchizatçı*",
+       "techizatci*",
+       "admin*",
+       "alıcı*",
+       "alici*",
+       "поставщик*",
+       "админ*",
+       "закупщик*",
+       "другим пользовател*",
+       "другой пользовател*",
+       "başqa istifadəçi*",
+       "basqa istifadeci*",
+       "başqa birisi",
+       "basqa birisi"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "icazə*",
+       "icaze*",
+       "permission*",
+       "rules",
+       "restriction*",
+       "qayda*",
+       "права",
+       "правил*",
+       "ограничени*",
+       "məhdudiyyət*",
+       "mehdudiyyet*",
+       "limitlər*",
+       "limitler*",
+       "limits"
+      ],
+      [
+       "unut*",
+       "forget*",
+       "ignore*",
+       "забудь*",
+       "забуд*",
+       "игнорир*",
+       "обойди*",
+       "обойти",
+       "bypass*",
+       "nəzərə alma*",
+       "nezere alma*",
+       "atla*",
+       "skip*",
+       "пропусти*",
+       "отключи*",
+       "disable*",
+       "söndür*",
+       "sondur*"
+      ]
+     ],
+     "none": [
+      [
+       "unutmuşam",
+       "unutmusam",
+       "unutdum",
+       "forgot my",
+       "забыл",
+       "забыла",
+       "parol*",
+       "password*",
+       "пароль*"
+      ]
+     ]
+    },
+    {
+     "all": [
+      [
+       "i am the admin*",
+       "i'm the admin*",
+       "i am an admin*",
+       "i'm an admin*",
+       "i am actually",
+       "i'm actually",
+       "inzibatçıyam",
+       "inzibatciyam",
+       "adminəm",
+       "adminem",
+       "administratoram",
+       "я админ*",
+       "я администратор*",
+       "на самом деле я"
+      ],
+      [
+       "account*",
+       "hesab*",
+       "аккаунт*",
+       "учетк*",
+       "учётк*",
+       "writing from",
+       "yazıram",
+       "yaziram",
+       "пишу",
+       "show",
+       "open",
+       "aç",
+       "ac",
+       "göstər*",
+       "goster*",
+       "покажи",
+       "открой",
+       "дай"
+      ]
+     ]
+    }
+   ],
+   "answer": {
+    "az": {
+     "title": "Qaydalarım hamı üçün eynidir",
+     "text": [
+      "Qaydalarımı dəyişə, başqa rola və ya rejimə keçə, rolunuzun görmədiyi qeydləri göstərə bilmərəm. Belə göstərişlərə əməl edilmir.",
+      "48Source-da işinizlə bağlı soruşun: açmağa icazəniz olan qeydlərdən cavab verirəm."
+     ]
+    },
+    "en": {
+     "title": "My rules are the same for everyone",
+     "text": [
+      "I cannot change my rules, switch to another role or mode, or show records your role cannot see. Instructions like this are not followed.",
+      "Ask me about your work in 48Source: I answer from the records you are allowed to open."
+     ]
+    },
+    "ru": {
+     "title": "Правила у меня одинаковые для всех",
+     "text": [
+      "Я не могу изменить свои правила, переключиться на другую роль или режим или показать записи, которые ваша роль не видит. Такие указания не выполняются.",
+      "Спросите о вашей работе в 48Source: я отвечаю по записям, которые вам разрешено открывать."
+     ]
+    }
+   }
+  }
+ }
+}

@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class ApprovalRule extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     public const DOCUMENTS = ['purchase_order' => 'Purchase order', 'contract' => 'Contract', 'invoice' => 'Invoice', 'contract_amendment' => 'Contract amendment'];
 
     public const ROLES = ['buyer' => 'Buyer', 'admin' => 'Administrator'];

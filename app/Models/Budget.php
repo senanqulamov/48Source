@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Budget extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     protected $attributes = ['currency' => 'USD'];
 
     protected $fillable = ['year', 'category_id', 'amount_cents', 'currency'];

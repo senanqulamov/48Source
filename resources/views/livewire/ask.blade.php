@@ -17,6 +17,9 @@
                         <li>Where a document is, by its number</li>
                         <li>How many documents are in a status</li>
                         <li>What is waiting for you</li>
+                        <li>Who made, approved, received or delivered a document, and when</li>
+                        <li>Figures for one person or one supplier</li>
+                        <li>Select text on any page and press Ask about this</li>
                     </ul>
                 </x-card>
                 @if (app(\App\Services\AskModel::class)->on())

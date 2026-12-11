@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Auction extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     protected $fillable = ['rfq_id', 'opened_by', 'status', 'starts_at', 'ends_at', 'min_step_bp', 'extend_minutes', 'applied_at'];
     protected $attributes = ['status' => 'live', 'min_step_bp' => 50, 'extend_minutes' => 2, 'applied_at' => null];
 

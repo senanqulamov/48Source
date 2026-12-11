@@ -100,12 +100,12 @@
             <x-field label="Comment" for="sc-c" :opt="true"><textarea id="sc-c" class="textarea" rows="2" wire:model="card.comment"></textarea></x-field></div>
             <x-slot:foot><button type="button" class="btn" x-on:click="bye()">Cancel</button><button type="button" class="btn btn-p" wire:click="saveCard">Save scorecard</button></x-slot:foot></x-modal>
     @elseif ($modal === 'act')
-        <x-modal title="Add an action"><div class="stack" style="gap:14px"><x-field label="What has to be done" for="ac-t"><input id="ac-t" class="input" wire:model="act.title" autofocus></x-field><x-field label="Due" for="ac-d"><input id="ac-d" type="date" class="input" min="{{ now()->format('Y-m-d') }}" wire:model="act.due_on"></x-field><x-field label="Details" for="ac-x" :opt="true"><textarea id="ac-x" class="textarea" rows="2" wire:model="act.detail"></textarea></x-field></div>
+        <x-modal title="Add an action"><div class="stack" style="gap:14px"><x-field label="What has to be done" for="ac-t"><input id="ac-t" class="input" wire:model="act.title" autofocus></x-field><x-field label="Due" for="ac-d"><input id="ac-d" type="date" class="input" min="{{ \App\Support\UserTime::today() }}" wire:model="act.due_on"></x-field><x-field label="Details" for="ac-x" :opt="true"><textarea id="ac-x" class="textarea" rows="2" wire:model="act.detail"></textarea></x-field></div>
             <x-slot:foot><button type="button" class="btn" x-on:click="bye()">Cancel</button><button type="button" class="btn btn-p" wire:click="addAction">Add action</button></x-slot:foot></x-modal>
     @elseif ($modal === 'fa')
         <x-modal title="Request a field assessment"><div class="stack" style="gap:14px"><x-field label="Title" for="f2-t"><input id="f2-t" class="input" wire:model="fa.title"></x-field>
             <x-field label="Assign to" for="f2-a" :opt="true" help="Leave empty to let the supplier decide."><select id="f2-a" class="select" wire:model="fa.assignee"><option value="">Anyone at the supplier</option>@foreach ($workers as $w)<option value="{{ $w->id }}">{{ $w->name }} - {{ $w->roleLabel() }}</option>@endforeach</select></x-field>
-            <x-field label="Due" for="f2-d" :opt="true"><input id="f2-d" type="date" class="input" min="{{ now()->format('Y-m-d') }}" wire:model="fa.due_on"></x-field></div>
+            <x-field label="Due" for="f2-d" :opt="true"><input id="f2-d" type="date" class="input" min="{{ \App\Support\UserTime::today() }}" wire:model="fa.due_on"></x-field></div>
             <x-slot:foot><button type="button" class="btn" x-on:click="bye()">Cancel</button><button type="button" class="btn btn-p" wire:click="requestAssessment">Request assessment</button></x-slot:foot></x-modal>
     @endif
 </div>

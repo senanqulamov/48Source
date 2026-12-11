@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** One question to the built-in helper and the answer it gave. */
 class AssistantMessage extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     protected $fillable = ['user_id', 'question', 'lang', 'kind', 'topic', 'confident', 'answer', 'helpful'];
 
     protected $attributes = ['topic' => null, 'confident' => true, 'helpful' => null];

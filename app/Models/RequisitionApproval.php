@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class RequisitionApproval extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     protected $fillable = ['requisition_id', 'step', 'role', 'label', 'status', 'approver_id', 'comment', 'decided_at'];
     protected $attributes = ['status' => 'waiting', 'approver_id' => null, 'comment' => null, 'decided_at' => null];
 

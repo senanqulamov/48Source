@@ -45,7 +45,7 @@ class AskData
         'unpaid' => 'unpaid|not paid|outstanding|owe|payable|to pay|odenilme|odenme|borc|неоплач|не оплач|долг|должн|задолж|к оплате',
         'order' => 'order|deliver|shipment|sifaris|catdiril|tehvil|заказ|поставк|доставк',
         'upcoming' => 'arriv|expected|coming|upcoming|gelecek|gozlenil|catacaq|прибуд|ожида|придет|придут|приедет',
-        'spend' => 'spend|spent|expens|purchased|bought|buy from|xerc|потрат|расход|затрат|закупили|закупки на',
+        'spend' => 'spend|spent|expens|трат|committed|did we commit|have we commit|we commit|purchased|purchases|satinalmalar|alislar|покупк|покупок|bought|buy from|business (?:did|have|has) we|business we did|done business|did business|turnover|is gormus|is gordu|ish gormus|оборот|наторговал|money went out|went out|how much (?:money )?(?:has |have )?(?:went|gone|go) to|ne qeder pul (?:getdi|gedib|getmisdir)|сколько (?:денег )?ушло|serf et|pul serf|денег ушло|ушло денег|xerc|потрат|расход|затрат|закупили|закупки на|закупок|сумма закупок|объем закупок',
         'top' => 'top |biggest|largest|most |main |en cox|en boyuk|esas|крупнейш|больше всего|топ|основн|главн',
         // "From whom do we buy most?" asks for suppliers too.
         'supplier' => 'supplier|vendor|techizatci|поставщик|kimden |kimlerden |у кого |from whom|who do we buy|who we buy',
@@ -59,6 +59,37 @@ class AskData
         'about' => 'about|tell me|info|profile|who is|haqqinda|melumat|kimdir|о поставщике|расскажи|информаци|кто так',
         'compare' => 'compar|muqayise|сравн|versus|vs ',
         'share' => 'share|percent|faiz|payi|payini|paylar|доля|долю|доли|процент',
+    ];
+
+    /** Azerbaijani and Russian names of the categories, as people write them ("İT büdcəsi", "бюджет на стройматериалы"). */
+    private const CATEGORY_WORDS = [
+        'Construction materials' => 'tikinti material\w*|tikinti mallar\w*|строительн\w* материал\w*|стройматериал\w*',
+        'Electrical & automation' => 'elektrik\w* ve avtomatika\w*|elektrik avadanlig\w*|elektrotexnika\w*|электротехни\w*|электрооборудован\w*|электрик\w* и автоматик\w*',
+        'Mechanical & HVAC' => 'mexaniki ve hvac|mexanika ve hvac|isitme,? ventilyasiya ve kondisioner\w*|овик|механик\w* и овик|отоплени\w*,? вентиляци\w* и кондиционир\w*',
+        'IT & telecommunications' => 'informasiya texnologiya\w*|telekommunikasiya\w*|it ve telekom\w*|it (?:budce\w*|xerc\w*|avadanlig\w*|mehsul\w*|alis\w*)|информационн\w* технолог\w*|телекоммуникаци\w*|ит и телеком\w*|ит|ит-оборудован\w*',
+        'Security & fire protection' => 'tehlukesizlik ve yangin\w*|yangin(?:dan)? muhafize\w*|yangin tehlukesizliy\w*|безопасност\w* и пожар\w*|пожарн\w* безопасност\w*|противопожарн\w*',
+        'Office & furniture' => 'ofis ve mebel\w*|ofis mallar\w*|ofis levazimat\w*|офис\w* и мебел\w*|офисн\w* товар\w*',
+        'Office furniture' => 'ofis mebel\w*|офисн\w* мебел\w*',
+        'Paper & stationery' => 'defterxana\w*|dəftərxana\w*|kargu?zarliq\w*|канцеляр\w*|канцтовар\w*',
+        'Cleaning supplies' => 'temizlik (?:vesait|mallar|mehsul|levazimat)\w*|моющ\w* средств\w*|чистящ\w* средств\w*|средств\w* для уборки',
+        'Industrial equipment' => 'senaye avadanlig\w*|промышленн\w* оборудован\w*',
+        'Power tools' => 'elektrik aletler\w*|elektroalet\w*|электроинструмент\w*',
+        'Automotive & transport' => 'avtomobil\w* ve neqliyyat\w*|автомобил\w* и транспорт\w*|автотранспорт\w*',
+        'Healthcare & laboratory' => 'sehiyye\w*|tibb ve laboratoriya\w*|здравоохранени\w*|медицин\w* и лаборатор\w*',
+        'Medical consumables' => 'tibbi serf\w*|tibbi material\w*|медицинск\w* расходн\w*',
+        'Laboratory equipment' => 'laboratoriya avadanlig\w*|лабораторн\w* оборудован\w*',
+        'Food & hospitality' => 'qida ve qonaqperverlik|qida mehsul\w*|erzaq\w*|продукт\w* питания|пищев\w* продукт\w*|питани\w* и гостеприимств\w*',
+        'Agriculture & environment' => 'kend teserrufat\w*|сельск\w* хозяйств\w*|сельхоз\w*',
+        'Professional services' => 'pesekar xidmet\w*|professional xidmet\w*|профессиональн\w* услуг\w*',
+        'IT services' => 'it xidmet\w*|ит-услуг\w*|ит услуг\w*',
+        'Engineering services' => 'muhendislik xidmet\w*|инженерн\w* услуг\w*',
+        'Transport & logistics' => 'neqliyyat ve logistika\w*|logistika\w*|логистик\w*',
+        'Training & consulting' => 'telim ve konsalting\w*|konsalting\w*|обучени\w* и консалтинг\w*|консалтинг\w*',
+        'Ventilation' => 'ventilyasiya\w*|вентиляци\w*',
+        'Heating & cooling' => 'isitme ve soyutma\w*|отоплени\w* и охлажд\w*',
+        'Video surveillance' => 'video ?musahide\w*|videomusahide\w*|видеонаблюдени\w*',
+        'Waste management' => 'tullanti\w*|отход\w*|вывоз мусора',
+        'Transport services' => 'neqliyyat xidmet\w*|транспортн\w* услуг\w*',
     ];
 
     /** Words that never name a product or a supplier. */
@@ -92,7 +123,22 @@ class AskData
     /** @param  array{tool?:string,args?:array}|null  $before what the previous answer was about, for "and last month?" */
     public function answer(User $user, string $question, string $lang, ?array $before = null): ?array
     {
+        $a = $this->records($user, $question, $lang, $before);
+        // "a forecast of my spending this quarter": the figures so far, said to be no forecast.
+        if ($a && preg_match('~ (?:forecast\w*|predict\w*|proqnoz\w*|прогноз\w*|estimate) ~u', ' '.AskService::plain($question).' ')) {
+            $a['text'][] = $this->say('I only show what has happened: I cannot forecast or estimate future figures.');
+        }
+
+        return $a;
+    }
+
+    private function records(User $user, string $question, string $lang, ?array $before = null): ?array
+    {
         $this->q = AskService::plain($question);
+        // "ən çox pul hansı kateqoriyaya gedib?", "where did the money go?", "куда ушли деньги?": spending.
+        if (preg_match('~ (?:pul|pullar\w*|money|деньг\w*|денег) ~u', $this->q) && preg_match('~ (?:ged\w*|getdi\w*|getib\w*|xerclen\w*|went|go(?:es)? to|spent|ушл\w*|уход\w*|потрачен\w*) ~u', $this->q)) {
+            $this->q = rtrim($this->q).' spend ';
+        }
         $this->lang = $lang;
         $period = $this->periodKey();
         $supplier = $this->supplier($user, $question);
@@ -105,7 +151,46 @@ class AskData
             || (! $supplier && $this->has('haqqinda|tell me about|what can you tell|расскажи|что ты знаешь'))) {
             return null;
         }
+        if ($subset = $this->subset($user, $before)) {
+            return $subset;
+        }
+        // "how much did we spend with Kür?" when several suppliers are called Kür: which one is asked back; the total of
+        // every supplier is not the answer.
+        if (! $supplier && ($alike = $this->suppliersAlike($user, $question))) {
+            $first = AskService::words((string) $alike[0]->name)[0] ?? '';
+            $a = $this->blank('which', [], $this->say('Which supplier do you mean?'));
+            $a['kind'] = 'clarify';
+            $a['confident'] = false;
+            // The figures asked about stay the context: "Kür Elektrik" next is their spend with that supplier.
+            $a['ctx'] = $this->is('spend') ? ['tool' => 'spend', 'args' => ['period' => $period, 'supplier' => null]] : null;
+            $a['text'][] = $this->say(':n suppliers fit that name: :names.', [':n' => count($alike), ':names' => implode(', ', array_map(fn ($s) => $s->name, $alike))]);
+            foreach (array_slice($alike, 0, 8) as $s) {
+                $a['more'][] = $first !== '' && preg_match('~(?<![\pL])'.preg_quote($first, '~').'[\pL\-]*~iu', $question)
+                    ? (string) preg_replace('~(?<![\pL])'.preg_quote($first, '~').'[\pL\-]*~iu', $s->name, $question, 1)
+                    : $question.' - '.$s->name;
+            }
+
+            return $a;
+        }
         $args = ['period' => $period, 'supplier' => $supplier?->id];
+        // A category named with spend ("Firefighting kateqoriyasına nə qədər xərcləmişik?"), or after spend figures ("bəs
+        // Disinfection-a?"): the spend on that category.
+        $category = $user->allowed('spend') ? $this->categoryNamed($question) : null;
+        $afterSpend = in_array($before['tool'] ?? null, ['spend', 'rank'], true) && count(array_filter(explode(' ', trim($this->q)))) <= 6;
+        // The budget of a category ("бюджет на Food & hospitality"), or another category after budget figures ("а на IT?").
+        $afterBudget = ($before['tool'] ?? null) === 'budgets' && count(array_filter(explode(' ', trim($this->q)))) <= 6;
+        // "büdcə ilə xərc arasındakı fərq", "how much of the budget is left": the budget, with what is left of it.
+        $gap = $this->is('budget') && $this->has('fer[gq]|difference|differ|left|remain|qalib|qalan|qaliq|разниц|остал|остат|осталось');
+        if ($category && ($this->is('budget') || $afterBudget) && (! $this->is('spend') || $gap)) {
+            $prev = $afterBudget ? (array) ($before['args'] ?? []) : [];
+
+            return $this->budgets($user, ['period' => $period ?? ($prev['period'] ?? null), 'supplier' => null, 'category' => $category->id]);
+        }
+        if ($category && ($this->is('spend') || $afterSpend)) {
+            $prev = $afterSpend ? (array) ($before['args'] ?? []) : [];
+
+            return $this->spend($user, ['period' => $period ?? ($prev['period'] ?? null), 'supplier' => $supplier?->id, 'mode' => 'total', 'category' => $category->id]);
+        }
         // Rankings first: best and worst products, most ordered, growth and fall, low and unused stock (AskRank).
         if ($rank = app(AskRank::class)->answer($user, $this->q, $lang, $before)) {
             return $rank;
@@ -154,6 +239,92 @@ class AskData
         return null;
     }
 
+    /** @return array<int,int> the category and every category under it, at any depth */
+    private function categoryAndBelow(int $id): array
+    {
+        $ids = [$id];
+        for ($level = [$id]; $level && count($ids) < 500; ) {
+            $level = \App\Models\Category::query()->whereIn('parent_id', $level)->pluck('id')->map(fn ($x) => (int) $x)->diff($ids)->values()->all();
+            $ids = [...$ids, ...$level];
+        }
+
+        return $ids;
+    }
+
+    /**
+     * "which of them are based in Mingəçevir?", "onlardan hansı Bakıdadır?", "какие из них в Гяндже?" after suppliers were
+     * ranked or listed: those of them in that city, or with that rating or status. Null when it is not such a question.
+     */
+    private function subset(User $user, ?array $before): ?array
+    {
+        if (! $user->isSourcing() || ! $user->allowed('suppliers') || ! preg_match('~ (?:of them|of those|of these|among them|which ones|onlardan|bunlardan|onlarin|bunlarin|icinden|arasindan|из них|из этих|среди них|какие из|кто из) ~u', $this->q)) {
+            return null;
+        }
+        $tool = (string) ($before['tool'] ?? '');
+        $col = match (true) {
+            $tool === 'spend' && ($before['args']['mode'] ?? null) === 'suppliers' => 0,
+            $tool === 'rank' && ($before['args']['group'] ?? null) === 'supplier' => 1,
+            default => null,
+        };
+        $last = $col === null ? null : \App\Models\AssistantMessage::where('user_id', $user->id)->latest('id')->first();
+        $names = $last ? array_values(array_filter(array_map(fn ($r) => is_array($r[$col] ?? null) ? (string) $r[$col][0] : (string) ($r[$col] ?? ''), (array) ($last->answer['table']['rows'] ?? [])))) : [];
+        if (! $names) {
+            return null;
+        }
+        $city = null;
+        foreach (Supplier::query()->whereNotNull('city')->distinct()->pluck('city') as $c) {
+            $f = AskService::plain((string) $c);
+            if (preg_match('~ '.preg_quote(trim($f), '~').'\w* ~u', $this->q)) {
+                $city = (string) $c;
+            }
+        }
+        if ($city === null) {
+            return null;
+        }
+        $rows = Supplier::query()->whereIn('name', $names)->where('city', $city)->orderBy('name')->get(['id', 'name', 'city', 'rating_tenths']);
+        $a = $this->blank('suppliers', ['city' => $city], $this->say('Supplier').' - '.$city);
+        $a['facts'][] = [$this->say('Count'), $rows->count().' / '.count($names)];
+        $a['text'][] = $rows->isEmpty() ? $this->say('None of them.') : $rows->pluck('name')->implode(', ').'.';
+        foreach ($rows as $r) {
+            $a['points'][] = $r->name.' - '.$r->city;
+        }
+
+        return $a;
+    }
+
+    /** A category whose name (in English, Azerbaijani or Russian) the question holds: every longer word of it. */
+    private function categoryNamed(string $question): ?\App\Models\Category
+    {
+        $q = AskService::plain($question);
+        $best = null;
+        $len = 0;
+        foreach (\App\Models\Category::query()->get(['id', 'name']) as $c) {
+            // "the IT budget": a capital short name of the category ("IT & telecommunications"), written in capitals, never the word "it".
+            if ($len < 2 && preg_match_all('~\b([A-Z]{2,5})\b~', (string) $c->name, $caps)) {
+                foreach ($caps[1] as $cap) {
+                    if (preg_match('~(?<![\p{L}\d])'.$cap.'(?![\p{L}\d])~u', $question)) {
+                        [$best, $len] = [$c, 2];
+                    }
+                }
+            }
+            foreach (['en', 'az', 'ru'] as $l) {
+                $words = array_values(array_filter(AskService::words($l === 'en' ? (string) $c->name : Translator::text((string) $c->name, $l)), fn ($w) => mb_strlen($w) >= 4));
+                if ($words && ! array_filter($words, fn ($w) => ! str_contains($q, ' '.mb_substr($w, 0, max(4, mb_strlen($w) - 2)))) && array_sum(array_map('mb_strlen', $words)) > $len) {
+                    [$best, $len] = [$c, array_sum(array_map('mb_strlen', $words))];
+                }
+            }
+        }
+
+        // The same in the words of the other languages; the longest name said wins.
+        foreach (self::CATEGORY_WORDS as $name => $words) {
+            if (preg_match('~ (?:'.$words.') ~u', ' '.trim($q).' ', $m) && mb_strlen(trim($m[0])) > $len && ($c = \App\Models\Category::query()->where('name', $name)->first())) {
+                [$best, $len] = [$c, mb_strlen(trim($m[0]))];
+            }
+        }
+
+        return $best;
+    }
+
     /** The figures a question asks for, by its words; null when it names none. */
     private function found(User $user, string $question, array $args, ?Supplier $supplier, ?string $period): ?array
     {
@@ -166,7 +337,7 @@ class AskData
             $this->is('upcoming') => $this->orders($user, $args + ['mode' => 'coming', 'days' => $this->days(7)]),
             $this->is('overdue') && ($this->is('invoice') || $this->has('pay|oden|плат|оплат')) => $this->invoices($user, $args + ['mode' => 'overdue']),
             $this->is('unpaid') => $this->invoices($user, $args + ['mode' => 'unpaid']),
-            $this->is('top') && $this->is('supplier') => $this->spend($user, $args + ['mode' => 'suppliers']),
+            $this->is('top') && $this->is('supplier') => $this->spend($user, $args + ['mode' => 'suppliers', 'top' => preg_match('~ (?:top|топ|ilk|first|перв\w*) (\d{1,2}) | (\d{1,2}) (?:en |ən )?(?:\w+ )?(?:supplier\w*|techizatci\w*|tedarukcu\w*|поставщик\w*) ~u', $this->q, $tm) ? (int) ($tm[1] ?: $tm[2]) : null]),
             // "The share of each supplier in %": the spend by supplier, with the share of each.
             $this->is('share') && $this->is('supplier') && ! $supplier => $this->spend($user, $args + ['mode' => 'suppliers']),
             // "Compare this year with last year": the spend, which is always shown against the period before.
@@ -191,7 +362,7 @@ class AskData
         if ($name !== '' && ! $supplier && $user->role !== 'supplier') {
             return ['error' => 'No supplier with a name like "'.$name.'" was found among the suppliers this person may see. Ask for the exact name.'];
         }
-        $period = preg_match('~^(week|month|last_month|quarter|last_quarter|year|last_year|y:20\d\d|days:\d{1,3})$~', (string) ($in['period'] ?? '')) ? (string) $in['period'] : null;
+        $period = preg_match('~^(week|month|last_month|quarter|last_quarter|year|last_year|y:20\d\d|q:20\d\d:[1-4]|days:\d{1,3})$~', (string) ($in['period'] ?? '')) ? (string) $in['period'] : null;
         $args = ['period' => $period, 'supplier' => $supplier?->id];
         $mode = (string) ($in['mode'] ?? '');
         $days = fn (int $default) => max(1, min(365, (int) ($in['days'] ?? $default)));
@@ -230,7 +401,7 @@ class AskData
         $own = $user->role === 'supplier';
         $supplier = $own ? null : $this->supplierById($args['supplier'] ?? null);
         $base = Invoice::visibleTo($user)->whereIn('status', self::UNPAID)
-            ->when($overdue, fn ($w) => $w->whereDate('due_on', '<', now()->toDateString()))
+            ->when($overdue, fn ($w) => $w->whereDate('due_on', '<', \App\Support\UserTime::now()->toDateString()))
             ->when($supplier, fn ($w) => $w->where('supplier_id', $supplier->id));
         $all = (clone $base)->get(['id', 'currency', 'total_cents', 'tax_cents', 'due_on']);
         $a = $this->blank('invoices', $args, $this->say($overdue ? 'Overdue invoices' : 'Invoices not paid yet').($supplier ? ' - '.$supplier->name : ''));
@@ -244,14 +415,20 @@ class AskData
             if (! $overdue && ($line = AskTemplates::fill('invoices.unpaid', $this->lang, ['n' => $all->count(), 'to_pay' => $toPay] + ($late->count() ? ['overdue' => $late->count()] : ['none_overdue' => ''])))) {
                 $a['text'][] = $line;
             }
+            // Overdue: how many and how much, said first, not only in the table.
+            if ($overdue) {
+                $a['text'][] = $this->say('Overdue invoices').': '.$all->count().' - '.$toPay.'.';
+            }
             if (! $overdue) {
                 $a['facts'][] = [$this->say('Overdue'), $late->count().($late->count() ? ' - '.$this->sums($late->groupBy('currency')->map(fn ($g) => (int) $g->sum(fn (Invoice $i) => $i->payableCents()))) : '')];
             }
-            $rows = (clone $base)->with('supplier:id,name')->orderByRaw('due_on is null')->orderBy('due_on')->limit(8)->get();
-            $a['table'] = ['head' => array_values(array_filter([$this->say('Invoice'), $own ? null : $this->say('Supplier'), $this->say('Due'), $this->say('Days late'), $this->say('Amount')])), 'num' => $own ? [2, 3] : [3, 4], 'rows' => []];
+            $rows = (clone $base)->with(['supplier:id,name', 'order:id,number'])->orderByRaw('due_on is null')->orderBy('due_on')->limit(8)->get();
+            // The order of each invoice too: "which of my orders are not paid yet" is answered by the same table.
+            $a['table'] = ['head' => array_values(array_filter([$this->say('Invoice'), $own ? null : $this->say('Supplier'), $this->say('Due'), $this->say('Days late'), $this->say('Amount'), $this->say('Order')])), 'num' => $own ? [2, 3] : [3, 4], 'rows' => []];
             foreach ($rows as $i) {
-                $days = $i->due_on && $i->due_on->isPast() ? (int) $i->due_on->diffInDays(now()->startOfDay()) : 0;
-                $a['table']['rows'][] = array_values(array_filter([[$i->number, route('invoices.show', ['number' => $i->number])], $own ? null : $i->supplier->name, $i->due_on?->format('d.m.Y') ?? '-', $days > 0 ? (string) $days : '-', Money::format($i->payableCents(), $i->currency)], fn ($c) => $c !== null));
+                $days = $i->due_on && $i->due_on->isPast() ? -\App\Support\UserTime::daysFromToday($i->due_on) : 0;
+                $po = $i->order?->number;
+                $a['table']['rows'][] = array_values(array_filter([[$i->number, route('invoices.show', ['number' => $i->number])], $own ? null : $i->supplier->name, $i->due_on?->format('d.m.Y') ?? '-', $days > 0 ? (string) $days : '-', Money::format($i->payableCents(), $i->currency), $po ? [$po, route('orders.show', ['number' => $po])] : '-'], fn ($c) => $c !== null));
             }
             if ($all->count() > $rows->count()) {
                 $a['text'][] = $this->say('The :n with the earliest due date are shown.', [':n' => $rows->count()]);
@@ -275,7 +452,7 @@ class AskData
         $supplier = $own ? null : $this->supplierById($args['supplier'] ?? null);
         $base = PurchaseOrder::visibleTo($user)->whereIn('status', self::MOVING)->whereNotNull('expected_at')
             // Dates are compared as dates, as the pages do: an order due today is not late yet, and it is expected this week.
-            ->when($late, fn ($w) => $w->whereDate('expected_at', '<', now()->toDateString()), fn ($w) => $w->whereDate('expected_at', '>=', now()->toDateString())->whereDate('expected_at', '<=', now()->addDays($days)->toDateString()))
+            ->when($late, fn ($w) => $w->whereDate('expected_at', '<', \App\Support\UserTime::now()->toDateString()), fn ($w) => $w->whereDate('expected_at', '>=', \App\Support\UserTime::now()->toDateString())->whereDate('expected_at', '<=', \App\Support\UserTime::now()->addDays($days)->toDateString()))
             ->when($supplier, fn ($w) => $w->where('supplier_id', $supplier->id));
         $n = (clone $base)->count();
         $a = $this->blank('orders', $args, ($late ? $this->say('Late orders') : $this->say('Orders expected in the next :n days', [':n' => $days])).($supplier ? ' - '.$supplier->name : ''));
@@ -287,8 +464,8 @@ class AskData
             $a['facts'][] = [$this->say('Value'), $value];
             if ($late) {
                 // Days late counted as the table counts them: whole days from the expected date to today.
-                $oldest = CarbonImmutable::parse((clone $base)->min('expected_at'))->startOfDay();
-                $line = AskTemplates::fill('orders.late', $this->lang, ['n' => $n, 'value' => $value, 'max_days' => max(1, (int) $oldest->diffInDays(now()->startOfDay()))]);
+                $oldest = \App\Support\UserTime::read((clone $base)->min('expected_at'))->startOfDay();
+                $line = AskTemplates::fill('orders.late', $this->lang, ['n' => $n, 'value' => $value, 'max_days' => max(1, -\App\Support\UserTime::daysFromToday($oldest))]);
                 if ($line) {
                     $a['text'][] = $line;
                 }
@@ -296,7 +473,7 @@ class AskData
             $rows = (clone $base)->with('supplier:id,name')->orderBy('expected_at')->limit(8)->get();
             $a['table'] = ['head' => array_values(array_filter([$this->say('Order'), $own ? null : $this->say('Supplier'), $this->say('Expected'), $late ? $this->say('Days late') : null, $this->say('Status'), $this->say('Amount')])), 'num' => [], 'rows' => []];
             foreach ($rows as $o) {
-                $a['table']['rows'][] = array_values(array_filter([[$o->number, route('orders.show', ['number' => $o->number])], $own ? null : $o->supplier->name, $o->expected_at->format('d.m.Y'), $late ? (string) max(1, (int) $o->expected_at->diffInDays(now()->startOfDay())) : null, $this->say(PurchaseOrder::STATUSES[$o->status]), Money::format($o->total_cents, $o->currency)], fn ($c) => $c !== null));
+                $a['table']['rows'][] = array_values(array_filter([[$o->number, route('orders.show', ['number' => $o->number])], $own ? null : $o->supplier->name, $o->expected_at->format('d.m.Y'), $late ? (string) max(1, -\App\Support\UserTime::daysFromToday($o->expected_at)) : null, $this->say(PurchaseOrder::STATUSES[$o->status]), Money::format($o->total_cents, $o->currency)], fn ($c) => $c !== null));
             }
             $a['table']['num'] = [count($a['table']['head']) - 1];
             if ($n > $rows->count()) {
@@ -324,9 +501,13 @@ class AskData
         $mode = $args['mode'] ?? 'total';
         [$from, $to, $label, $prevFrom, $prevTo] = $this->period($args['period'] ?? null);
         $supplier = $this->supplierById($args['supplier'] ?? null);
-        $query = fn ($f, $t) => PurchaseOrder::visibleTo($user)->whereNotIn('status', ['draft', 'cancelled'])->whereBetween('created_at', [$f, $t])->when($supplier, fn ($w) => $w->where('supplier_id', $supplier->id));
+        $category = ($args['category'] ?? null) ? \App\Models\Category::find($args['category']) : null;
+        $query = fn ($f, $t) => PurchaseOrder::visibleTo($user)->whereNotIn('status', ['draft', 'cancelled'])->whereBetween('created_at', [$f, $t])->when($supplier, fn ($w) => $w->where('supplier_id', $supplier->id))
+            // A category with the ones under it ("Professional services" holds its sub-categories' orders too).
+            ->when($category, fn ($w) => $w->whereHas('rfq', fn ($r) => $r->whereIn('category_id', $this->categoryAndBelow($category->id))));
         $orders = $query($from, $to)->with('supplier:id,name', 'rfq:id,category_id', 'rfq.category:id,name')->latest('id')->get();
         $title = match (true) {
+            $category !== null => $this->say('Spend on :name', [':name' => Translator::text((string) $category->name, $this->lang)]),
             $supplier !== null => $this->say('Spend with :name', [':name' => $supplier->name]),
             $mode === 'suppliers' => $this->say('Suppliers by spend'),
             $mode === 'categories' => $this->say('Spend by category'),
@@ -334,8 +515,35 @@ class AskData
         };
         $a = $this->blank('spend', $args, $title.' - '.$label);
         $a['from'] = $from->format('d.m.Y').' - '.$to->format('d.m.Y').'. '.$this->say('Orders issued or later, without cancelled ones.');
+        // "This month compared with last month", "bu ay keçən aya nisbətən": the same days before and the whole period before,
+        // each with its own dates, also when this period has no order yet.
+        $whole = $this->is('compare') || $this->has('nisbet|against|по сравнению|в сравнении|than |чем в |чем за ');
+        $earlier = function () use ($query, $prevFrom, $prevTo, $args): array {
+            $lines = [];
+            $runs = ['week' => 'Week', 'month' => 'Month', 'quarter' => 'Quarter', 'year' => 'Year'];
+            $spans = [[$prevFrom, $prevTo, 'Same days of the period before', 'The same days of the period before (:from - :to): :spend in :n orders.']];
+            if (isset($runs[$args['period'] ?? 'year'])) {
+                $unit = $runs[$args['period'] ?? 'year'];
+                $start = \App\Support\UserTime::now()->{'startOf'.$unit}();
+                $spans[] = [$start->{'sub'.$unit.'sNoOverflow'}(1), $start->subSecond(), 'The whole period before', 'The whole period before (:from - :to): :spend in :n orders.'];
+            }
+            foreach ($spans as [$f, $t, $label, $line]) {
+                $rows = $query($f, $t)->get(['id', 'currency', 'total_cents']);
+                $sum = $this->sums($rows->groupBy('currency')->map(fn ($g) => (int) $g->sum('total_cents')));
+                $lines[] = [[$this->say($label), $sum.' ('.$rows->count().')', $f->format('d.m.Y').' - '.$t->format('d.m.Y')],
+                    $this->say($line, [':from' => $f->format('d.m.Y'), ':to' => $t->format('d.m.Y'), ':spend' => $sum, ':n' => $rows->count()])];
+            }
+
+            return $lines;
+        };
         if ($orders->isEmpty()) {
             $a['text'][] = $this->say('There is no order in this period.');
+            if ($whole) {
+                foreach ($earlier() as [$fact, $line]) {
+                    $a['facts'][] = $fact;
+                    $a['text'][] = $line;
+                }
+            }
             $a['more'] = [$this->say('Spend this year'), $this->say('Spend last month')];
 
             return $a;
@@ -353,22 +561,35 @@ class AskData
             $a['facts'][] = [$this->say('Against the period before'), $change.' ('.Money::format($before, $main).')', $prevFrom->format('d.m.Y').' - '.$prevTo->format('d.m.Y')];
             $a['text'][] = (string) AskTemplates::fill('spend.change', $this->lang, ['change' => $change, 'before' => Money::format($before, $main), 'prev_from' => $prevFrom->format('d.m.Y'), 'prev_to' => $prevTo->format('d.m.Y')]);
         }
+        if ($whole) {
+            foreach (array_slice($earlier(), 1) as [$fact, $line]) {
+                $a['facts'][] = $fact;
+                $a['text'][] = $line;
+            }
+        }
         $a['text'] = array_values(array_filter($a['text']));
         $inMain = $orders->where('currency', $main);
         $total = max(1, (int) $inMain->sum('total_cents'));
-        $rank = function (callable $key, string $head) use ($inMain, $total, $main, &$a) {
+        // "top 5 suppliers": as many rows as asked.
+        $top = max(1, min(20, (int) ($args['top'] ?? 8)));
+        $rank = function (callable $key, string $head) use ($inMain, $total, $main, $top, &$a) {
             $groups = $inMain->groupBy($key)->map(fn (Collection $g, $name) => [(string) $name, $g->count(), (int) $g->sum('total_cents')])->sortByDesc(fn ($r) => $r[2])->values();
-            $a['table'] = ['head' => [$head, $this->say('Orders'), $this->say('Amount'), $this->say('Share')], 'num' => [1, 2, 3], 'rows' => $groups->take(8)->map(fn ($r) => [$r[0], (string) $r[1], Money::format($r[2], $main), self::share($r[2], $total).'%'])->all()];
+            $a['table'] = ['head' => [$head, $this->say('Orders'), $this->say('Amount'), $this->say('Share')], 'num' => [1, 2, 3], 'rows' => $groups->take($top)->map(fn ($r) => [$r[0], (string) $r[1], Money::format($r[2], $main), self::share($r[2], $total).'%'])->all()];
             if ($groups->count() > 1) {
-                $a['text'][] = $this->say(':name takes :pct% of the spend.', [':name' => $groups[0][0], ':pct' => self::share($groups[0][2], $total)]);
+                $a['text'][] = $this->say(':name takes :pct% of the spend: :sum in :n orders.', [':name' => $groups[0][0], ':pct' => self::share($groups[0][2], $total), ':sum' => Money::format($groups[0][2], $main), ':n' => $groups[0][1]]);
             }
         };
-        if ($supplier) {
+        if ($supplier || $category) {
             $a['table'] = ['head' => [$this->say('Order'), $this->say('Date'), $this->say('Status'), $this->say('Amount')], 'num' => [3], 'rows' => $orders->take(8)->map(fn (PurchaseOrder $o) => [[$o->number, route('orders.show', ['number' => $o->number])], $o->created_at->format('d.m.Y'), $this->say(PurchaseOrder::STATUSES[$o->status]), Money::format($o->total_cents, $o->currency)])->all()];
         } elseif ($mode === 'categories') {
             $rank(fn (PurchaseOrder $o) => $o->rfq?->category?->name ?? $this->say('No category'), $this->say('Category'));
         } else {
             $rank(fn (PurchaseOrder $o) => $o->supplier->name, $this->say('Supplier'));
+            // The first of the ranking, for "сколько у него счетов?" next; none when two share the first place.
+            $sums = $inMain->groupBy('supplier_id')->map(fn (Collection $g) => (int) $g->sum('total_cents'))->sortDesc();
+            if ($sums->count() > 0 && ($sums->count() === 1 || $sums->values()[0] > $sums->values()[1])) {
+                $a['ctx']['top_supplier'] = (int) $sums->keys()->first();
+            }
         }
         if ($totals->count() > 1 && ! $supplier) {
             $a['text'][] = $this->say('The table counts orders in :currency only.', [':currency' => $main]);
@@ -392,7 +613,11 @@ class AskData
         [$from] = $this->period($args['period'] ?? null);
         $year = (int) $from->format('Y');
         $rows = app(ReportService::class)->budgets($user, $year);
-        $a = $this->blank('budgets', $args, $this->say('Budgets').' - '.$year);
+        $category = ($args['category'] ?? null) ? \App\Models\Category::find($args['category']) : null;
+        if ($category) {
+            $rows = $rows->filter(fn ($r) => (int) $r['budget']->category_id === (int) $category->id)->values();
+        }
+        $a = $this->blank('budgets', $args, $this->say('Budgets').' - '.$year.($category ? ' - '.$this->say($category->name) : ''));
         if ($rows->isEmpty()) {
             $a['text'][] = $this->say('No budget is set for this year.');
         } else {
@@ -403,6 +628,25 @@ class AskData
             if ($over->isNotEmpty()) {
                 $a['text'][] = $this->say('Over budget: :names.', [':names' => $over->pluck('name')->take(5)->implode(', ')]);
             }
+            // "The biggest budget", "most used", "what is left the least": that row first, said in words.
+            $top = $this->has('biggest|largest|highest|most|maximum|en boyuk|en cox|en yuksek|сам\w+ (?:больш|крупн|высок)|наибольш|крупнейш|больше всего');
+            $low = $this->has('smallest|lowest|least|minimum|en kicik|en az|en asagi|сам\w+ (?:мал|низк)|наименьш|меньше всего');
+            $by = match (true) {
+                $this->has('left|remain|qalib|qalan|qaliq|остал|остат') => 'left',
+                $this->has('used|spent|istifade|xercl|использ|потрач|израсход|освоен') => 'pct',
+                default => 'amount',
+            };
+            if ($top || $low) {
+                $rows = ($top ? $rows->sortByDesc($by) : $rows->sortBy($by))->values();
+                $r = $rows->first();
+                $label = ['amount' => 'Budget', 'pct' => 'Used', 'left' => 'Left'][$by];
+                $a['text'][] = $this->say($label).' - '.($top ? $this->say('highest') : $this->say('lowest')).': '.$r['name'].' - '.Money::format($r['amount'], $r['currency']).' ('.$this->say('Used').': '.Money::format($r['used'], $r['currency']).', '.$r['pct'].'%; '.$this->say('Left').': '.Money::format($r['left'], $r['currency']).').';
+            }
+            $a['text'][] = $this->say('Budget').': '.$a['facts'][0][1].'; '.$this->say('Used').': '.$a['facts'][1][1].'; '.$this->say('Over budget').': '.$over->count().'.';
+            // The difference between the budget and what is used, said in words ("büdcə ilə xərc arasındakı fərq").
+            $left = $this->sums($rows->groupBy('currency')->map(fn ($g) => (int) $g->sum('left')));
+            $a['facts'][] = [$this->say('Left'), $left];
+            $a['text'][] = $this->say('Left').': '.$left.'.';
             $a['table'] = ['head' => [$this->say('Category'), $this->say('Budget'), $this->say('Used'), $this->say('Left'), '%'], 'num' => [1, 2, 3, 4], 'rows' => $rows->take(10)->map(fn ($r) => [$r['name'], Money::format($r['amount'], $r['currency']), Money::format($r['used'], $r['currency']), Money::format($r['left'], $r['currency']), $r['pct'].'%'])->all()];
         }
         $a['links'][] = [$this->say('Open spend and budgets'), route('spend.index')];
@@ -418,19 +662,24 @@ class AskData
             return null;
         }
         $ending = ($args['mode'] ?? 'ending') === 'ending';
+        // "which contract has the most left", "how much is left on our contracts together": ranked or summed by AskStats.
+        if (! $ending && $this->has('left|remain|qalib|qalan|qaliq|остал|остат|свобод')
+            && $this->has('which|what|most|least|second|third|together|total|all|sum|hansi|en cox|en az|ikinci|ucuncu|birlikde|cemi|umumi|hamisi|какой|какая|больше|меньше|втор|трет|вместе|всего|итого|сумм')) {
+            return null;
+        }
         $days = (int) ($args['days'] ?? 60);
         $own = $user->role === 'supplier';
         $supplier = $own ? null : $this->supplierById($args['supplier'] ?? null);
         $base = Contract::visibleTo($user)->where('status', 'active')->when($supplier, fn ($w) => $w->where('supplier_id', $supplier->id));
         $a = $this->blank('contracts', $args, ($ending ? $this->say('Contracts that end in the next :n days', [':n' => $days]) : $this->say('How much of each contract is used')).($supplier ? ' - '.$supplier->name : ''));
         if ($ending) {
-            $rows = (clone $base)->whereBetween('ends_on', [now()->toDateString(), now()->addDays($days)->toDateString()])->with('supplier:id,name')->orderBy('ends_on')->limit(10)->get();
+            $rows = (clone $base)->whereBetween('ends_on', [\App\Support\UserTime::now()->toDateString(), \App\Support\UserTime::now()->addDays($days)->toDateString()])->with('supplier:id,name')->orderBy('ends_on')->limit(10)->get();
             if ($rows->isEmpty()) {
                 $a['text'][] = $this->say('No active contract ends in that time.');
             } else {
                 $a['table'] = ['head' => array_values(array_filter([$this->say('Contract'), $own ? null : $this->say('Supplier'), $this->say('Ends'), $this->say('Days left'), $this->say('Still free')])), 'num' => $own ? [2, 3] : [3, 4], 'rows' => []];
                 foreach ($rows as $c) {
-                    $a['table']['rows'][] = array_values(array_filter([[$c->number, route('contracts.show', ['number' => $c->number])], $own ? null : $c->supplier->name, $c->ends_on->format('d.m.Y'), (string) (int) now()->startOfDay()->diffInDays($c->ends_on), $c->remainingCents() === null ? $this->say('No ceiling') : Money::format($c->remainingCents(), $c->currency)], fn ($v) => $v !== null));
+                    $a['table']['rows'][] = array_values(array_filter([[$c->number, route('contracts.show', ['number' => $c->number])], $own ? null : $c->supplier->name, $c->ends_on->format('d.m.Y'), (string) (int) \App\Support\UserTime::now()->startOfDay()->diffInDays($c->ends_on), $c->remainingCents() === null ? $this->say('No ceiling') : Money::format($c->remainingCents(), $c->currency)], fn ($v) => $v !== null));
                 }
                 $a['text'][] = $this->say('The first to end is :number, on :date.', [':number' => $rows[0]->number, ':date' => $rows[0]->ends_on->format('d.m.Y')]);
             }
@@ -442,6 +691,12 @@ class AskData
                 $a['table'] = ['head' => array_values(array_filter([$this->say('Contract'), $own ? null : $this->say('Supplier'), $this->say('Ceiling'), $this->say('Still free'), $this->say('Used')])), 'num' => $own ? [1, 2, 3] : [2, 3, 4], 'rows' => []];
                 foreach ($rows as $c) {
                     $a['table']['rows'][] = array_values(array_filter([[$c->number, route('contracts.show', ['number' => $c->number])], $own ? null : $c->supplier->name, Money::format($c->ceiling_cents, $c->currency), Money::format($c->remainingCents(), $c->currency), intdiv($c->released_cents * 100, $c->ceiling_cents).'%'], fn ($v) => $v !== null));
+                }
+                // One to three contracts: each said in words, the amount still free first.
+                if ($rows->count() <= 3) {
+                    foreach ($rows as $c) {
+                        $a['text'][] = $this->say(':number: still free :free of the ceiling :ceiling; released so far :released (:pct%).', [':number' => $c->number, ':free' => Money::format($c->remainingCents(), $c->currency), ':ceiling' => Money::format($c->ceiling_cents, $c->currency), ':released' => Money::format((int) $c->released_cents, $c->currency), ':pct' => intdiv((int) $c->released_cents * 100, (int) $c->ceiling_cents)]);
+                    }
                 }
                 $full = $rows->filter(fn (Contract $c) => $c->released_cents * 100 >= $c->ceiling_cents * 80)->count();
                 if ($full) {
@@ -555,14 +810,14 @@ class AskData
     {
         $a = $this->blank('card', ['supplier' => $s->id], $s->name);
         $a['from'] = implode(', ', array_filter([$s->category?->name, $s->city, $s->country]));
-        $year = now()->startOfYear();
+        $year = \App\Support\UserTime::now()->startOfYear();
         $orders = PurchaseOrder::visibleTo($user)->where('supplier_id', $s->id)->whereNotIn('status', ['draft', 'cancelled']);
         $a['facts'][] = [$this->say('Status'), $this->say($s->statusLabel())];
         $a['facts'][] = [$this->say('Rating'), $s->rating()];
         if ($user->allowed('orders')) {
             $a['facts'][] = [$this->say('Spend this year'), $this->sums((clone $orders)->where('created_at', '>=', $year)->selectRaw('currency, sum(total_cents) as s')->groupBy('currency')->pluck('s', 'currency')->map(fn ($v) => (int) $v)), $this->say('Orders: :n', [':n' => (clone $orders)->where('created_at', '>=', $year)->count()])];
             $open = (clone $orders)->whereIn('status', self::MOVING);
-            $late = (clone $open)->whereNotNull('expected_at')->whereDate('expected_at', '<', now()->toDateString())->count();
+            $late = (clone $open)->whereNotNull('expected_at')->whereDate('expected_at', '<', \App\Support\UserTime::now()->toDateString())->count();
             $a['facts'][] = [$this->say('Open orders'), (string) (clone $open)->count(), $late ? $this->say('Late: :n', [':n' => $late]) : ''];
             $done = (clone $orders)->whereNotNull('delivered_at')->whereNotNull('expected_at')->get(['id', 'delivered_at', 'expected_at']);
             if ($done->isNotEmpty()) {
@@ -644,6 +899,57 @@ class AskData
             return 'days:'.max(1, min(730, 7 * (int) $m[1]));
         }
 
+        // "the second quarter", "Q2 2026", "2-ci rüb", "второй квартал": that quarter of the year named, else of this year.
+        $nth = ['first' => 1, '1st' => 1, 'birinci' => 1, 'ilk' => 1, '1 ci' => 1, '1ci' => 1, 'перв\w*' => 1, '1 й' => 1, 'second' => 2, '2nd' => 2, 'ikinci' => 2, '2 ci' => 2, '2ci' => 2, 'втор\w*' => 2, '2 й' => 2,
+            'third' => 3, '3rd' => 3, 'ucuncu' => 3, '3 cu' => 3, '3cu' => 3, 'трет\w*' => 3, '3 й' => 3, 'fourth' => 4, '4th' => 4, 'dorduncu' => 4, '4 cu' => 4, '4cu' => 4, 'четв[её]рт\w*' => 4, '4 й' => 4];
+        foreach ($nth as $w => $i) {
+            if (preg_match('~ '.$w.' (?:quarter|rub\w*|kvartal\w*|квартал\w*)~u', $this->q)) {
+                return 'q:'.(preg_match('~ (20\d\d) ~', $this->q, $y) ? $y[1] : \App\Support\UserTime::now()->year).':'.$i;
+            }
+        }
+        if (preg_match('~ q([1-4])(?: (20\d\d))? ~u', $this->q, $m)) {
+            return 'q:'.($m[2] ?? \App\Support\UserTime::now()->year).':'.$m[1];
+        }
+        // "the first half of the year", "H2", "ilin ikinci yarısı", "первое полугодие": six months of the year named, else of this one.
+        $year = preg_match('~ (20\d\d) ~', $this->q, $y) ? (int) $y[1] : null;
+        if (preg_match('~ (?:(first|second|1st|2nd) half|h([12])|(birinci|ikinci|ilk|1 ci|2 ci) yari\w*|(перв|втор)\w* (?:полугоди\w*|половин\w* (?:года|\d{4}))|([12]) (?:е |ое |м )?полугоди\w*) ~u', $this->q, $m)) {
+            $second = in_array(implode('', array_slice($m, 1)), ['second', '2nd', '2', 'ikinci', '2 ci', 'втор'], true);
+
+            return 'mr:'.($year ?? \App\Support\UserTime::now()->year).':'.($second ? '7:12' : '1:6');
+        }
+        // "in October", "oktyabrda", "в октябре", "March 2026": that month, of the year named, else the latest one that has begun.
+        $months = [1 => 'january|jan|yanvar\w*|январ\w*', 2 => 'february|feb|fevral\w*|феврал\w*', 3 => 'march|mart|marta|martda|martin|martdan|marttan|март\w*', 4 => 'april|apr|aprel\w*|апрел\w*',
+            5 => 'in may|and may|to may|through may|thru may|till may|until may|may 20\d\d|mayda|mayin|майск\w*|мая|мае|май', 6 => 'june|jun|iyun\w*|июн\w*', 7 => 'july|jul|iyul\w*|июл\w*', 8 => 'august|aug|avqust\w*|август\w*',
+            9 => 'september|sept|sep|sentyabr\w*|сентябр\w*', 10 => 'october|oct|oktyabr\w*|октябр\w*', 11 => 'november|nov|noyabr\w*|ноябр\w*', 12 => 'december|dec|dekabr\w*|декабр\w*'];
+        $named = [];
+        $at = [];
+        foreach ($months as $i => $re) {
+            if (preg_match('~ (?:'.$re.') ~u', $this->q, $mm, PREG_OFFSET_CAPTURE)) {
+                $named[] = $i;
+                $at[$i] = $mm[0][1];
+            }
+        }
+        // "January through June", "iyul-sentyabr", "с июля по сентябрь": the months from the first named to the last, of one year.
+        if (count($named) === 2) {
+            asort($at);
+            [$a, $b] = array_keys($at);
+            if ($a < $b) {
+                return 'mr:'.($year ?? ($b > \App\Support\UserTime::now()->month ? \App\Support\UserTime::now()->year - 1 : \App\Support\UserTime::now()->year)).':'.$a.':'.$b;
+            }
+        }
+        // "since October", "oktyabrdan bəri", "с октября": from that month to today.
+        if (count($named) === 1 && AskStats::sinceMonth($this->q, $months[$named[0]])) {
+            $y = $year ?? ($named[0] > \App\Support\UserTime::now()->month ? \App\Support\UserTime::now()->year - 1 : \App\Support\UserTime::now()->year);
+            if ($y === \App\Support\UserTime::now()->year && $named[0] < \App\Support\UserTime::now()->month) {
+                return 'mr:'.$y.':'.$named[0].':'.\App\Support\UserTime::now()->month;
+            }
+        }
+        if (count($named) === 1) {
+            $year = preg_match('~ (20\d\d) ~', $this->q, $y) ? (int) $y[1] : ($named[0] > \App\Support\UserTime::now()->month ? \App\Support\UserTime::now()->year - 1 : \App\Support\UserTime::now()->year);
+
+            return 'm:'.$year.':'.$named[0];
+        }
+
         return match (true) {
             $this->has('this week|bu hefte|на этой недел|эт\w+ недел|текущ\w+ недел') => 'week',
             // "This month compared with last month" is about this month: the answer compares it with the one before.
@@ -662,12 +968,32 @@ class AskData
     /** @return array{0:CarbonImmutable,1:CarbonImmutable,2:string,3:CarbonImmutable,4:CarbonImmutable} from, to, name, and the period before it */
     private function period(?string $key): array
     {
-        $now = CarbonImmutable::now();
+        $now = \App\Support\UserTime::now();
         $key ??= 'year';
         if (str_starts_with($key, 'days:')) {
             $n = (int) substr($key, 5);
 
             return [$now->subDays($n)->startOfDay(), $now, $this->say('last :n days', [':n' => $n]), $now->subDays(2 * $n)->startOfDay(), $now->subDays($n)->startOfDay()->subSecond()];
+        }
+        if (preg_match('~^q:(20\d\d):([1-4])$~', $key, $m)) {
+            $from = $now->setDate((int) $m[1], 3 * (int) $m[2] - 2, 1)->startOfDay();
+
+            return [$from, $from->endOfQuarter(), 'Q'.$m[2].' '.$m[1], $from->subMonthsNoOverflow(3), $from->subSecond()];
+        }
+        if (preg_match('~^mr:(\d{4}):(\d{1,2}):(\d{1,2})$~', $key, $m)) {
+            $from = $now->setDate((int) $m[1], (int) $m[2], 1)->startOfDay();
+            $end = $now->setDate((int) $m[1], (int) $m[3], 1)->endOfMonth();
+            $to = $end->greaterThan($now) ? $now : $end;
+            $n = (int) $m[3] - (int) $m[2] + 1;
+            $name = $from->locale($this->lang)->translatedFormat('F').' - '.$end->locale($this->lang)->translatedFormat('F Y');
+
+            return [$from, $to, $name, $from->subMonthsNoOverflow($n), $from->subSecond()];
+        }
+        if (preg_match('~^m:(\d{4}):(\d{1,2})$~', $key, $m)) {
+            $from = $now->setDate((int) $m[1], (int) $m[2], 1)->startOfDay();
+            $to = $from->endOfMonth()->greaterThan($now) ? $now : $from->endOfMonth();
+
+            return [$from, $to, $from->locale($this->lang)->translatedFormat('F Y'), $from->subMonthNoOverflow(), $from->subSecond()];
         }
         if (str_starts_with($key, 'y:')) {
             $y = $now->setDate((int) substr($key, 2), 1, 1)->startOfYear();
@@ -687,17 +1013,85 @@ class AskData
         };
     }
 
+    /**
+     * The spend or the budget of a category named in the question ("а на логистику?", "İT xidmətlərinə xərc"), read on the
+     * words as typed, before the vocabulary puts a site word in place of the category's name ("логистика" → "доставка").
+     */
+    public function categoryFigures(User $user, string $question, string $lang, ?array $before = null): ?array
+    {
+        if (! $user->allowed('spend') || ! $this->categoryNamed($question)) {
+            return null;
+        }
+        $a = $this->answer($user, $question, $lang, $before);
+
+        return $a && in_array($a['ctx']['tool'] ?? null, ['spend', 'budgets'], true) && ($a['ctx']['args']['category'] ?? null) ? $a : null;
+    }
+
     /** The supplier named in the question, for people who work with all suppliers. */
     private function supplier(User $user, string $question): ?Supplier
     {
         if (! $user->isSourcing() || ! $user->allowed('suppliers')) {
             return null;
         }
+        $best = $this->supplierBest($question);
+
+        return count($best) !== 1 ? null : Supplier::with('category:id,name')->find($best[0]->id);
+    }
+
+    /**
+     * "contracts with Kür" when seven suppliers are called Kür …: the suppliers the name fits equally well, so the question
+     * can be asked back instead of answered for one of them, or for none.
+     *
+     * @return list<Supplier>
+     */
+    public function suppliersAlike(User $user, string $question): array
+    {
+        if (! $user->isSourcing() || ! $user->allowed('suppliers')) {
+            return [];
+        }
+        $best = $this->supplierBest($question);
+        if (count($best) > 1) {
+            return $best;
+        }
+        if ($best) {
+            return [];
+        }
+        // The first word of a name alone ("Kür", "Qaya-nın"), shared by several suppliers. A city is a filter of its own,
+        // and an everyday word ("sahil", "ulduz") counts only when written with a capital letter, as a name is.
+        $cities = [];
+        foreach (Supplier::query()->distinct()->pluck('city') as $c) {
+            foreach (AskService::words((string) $c) as $w) {
+                $cities[$w] = true;
+            }
+        }
+        $everyday = ['sahil', 'ulduz', 'cənub', 'cenub', 'şimal', 'simal', 'zəfər', 'zefer', 'bərəkət', 'bereket', 'zirvə', 'zirve', 'atlas', 'buta', 'qaya'];
         $words = AskService::words($question);
-        $best = null;
+        $groups = [];
+        foreach (Supplier::query()->orderBy('name')->get(['id', 'name']) as $s) {
+            $first = AskService::words((string) $s->name)[0] ?? '';
+            if (mb_strlen($first) < 3 || isset($cities[$first])) {
+                continue;
+            }
+            foreach ($words as $x) {
+                if ($x === $first || (str_starts_with($x, $first) && mb_strlen($x) - mb_strlen($first) <= 4)) {
+                    if (! in_array($first, $everyday, true) || preg_match('~(?<![\pL])'.preg_quote(mb_convert_case($first, MB_CASE_TITLE), '~').'~u', $question)) {
+                        $groups[$first][] = $s;
+                    }
+                    break;
+                }
+            }
+        }
+
+        return count($groups) === 1 && count(reset($groups)) > 1 ? reset($groups) : [];
+    }
+
+    /** @return list<Supplier> the suppliers with the best score for the words of the question */
+    private function supplierBest(string $question): array
+    {
+        $words = AskService::words($question);
+        $best = [];
         $bestScore = 0;
-        $tie = false;
-        foreach (Supplier::query()->get(['id', 'name']) as $s) {
+        foreach (Supplier::query()->orderBy('name')->get(['id', 'name']) as $s) {
             $own = array_values(array_filter(AskService::words($s->name), fn ($w) => ! in_array($w, self::COMMON, true) && mb_strlen($w) >= 3));
             if (! $own) {
                 continue;
@@ -718,13 +1112,27 @@ class AskData
             }
             $score = $hit * 10 - count($own);
             if ($score > $bestScore) {
-                [$best, $bestScore, $tie] = [$s, $score, false];
+                [$best, $bestScore] = [[$s], $score];
             } elseif ($score === $bestScore) {
-                $tie = true;
+                $best[] = $s;
+            }
+        }
+        // "Dalğa İstilik Sistemləri QSC" when there is an ASC of the same name too: the one whose every word, its legal form
+        // included, is in the question.
+        if (count($best) > 1) {
+            $whole = array_values(array_filter($best, fn ($s) => ! array_diff(AskService::words($s->name), $words)));
+            if (count($whole) === 1) {
+                return $whole;
             }
         }
 
-        return $tie || ! $best ? null : Supplier::with('category:id,name')->find($best->id);
+        return $best;
+    }
+
+    /** The supplier a question names, among the suppliers this person may see (for the figures of AskStats). */
+    public function supplierNamed(User $user, string $question): ?Supplier
+    {
+        return $this->supplier($user, $question);
     }
 
     private function supplierById(?int $id): ?Supplier

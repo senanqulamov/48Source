@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** How much of one product a store holds in one warehouse. */
 class StockLevel extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     public const STATES = ['out' => 'Out of stock', 'low' => 'Low', 'ok' => 'In stock', 'over' => 'Overstock'];
 
     protected $fillable = ['offer_id', 'warehouse_id', 'store_id', 'on_hand_milli', 'reserved_milli', 'reorder_milli', 'target_milli'];

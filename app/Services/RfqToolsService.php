@@ -136,7 +136,7 @@ class RfqToolsService
             $copy = Rfq::create(['number' => Sequence::next('RFQ'), 'title' => mb_strimwidth($rfq->title, 0, 240, '').' (copy)', 'description' => $rfq->description, 'type' => $rfq->type, 'category_id' => $rfq->category_id, 'buyer_id' => $by->id, 'status' => 'draft',
                 'currency' => $rfq->currency, 'budget_cents' => $rfq->budget_cents, 'delivery_location' => $rfq->delivery_location, 'requirements' => $rfq->requirements, 'payment_terms' => $rfq->payment_terms, 'scoring_preset' => $rfq->scoring_preset, 'sealed' => $rfq->sealed]);
             foreach ($rfq->items as $i => $it) {
-                $copy->items()->create(['position' => $i + 1, 'name' => $it->name, 'description' => $it->description, 'quantity_milli' => $it->quantity_milli, 'unit' => $it->unit, 'target_price_cents' => $it->target_price_cents, 'cost_center_id' => $it->cost_center_id, 'project_id' => $it->project_id]);
+                $copy->items()->create(['position' => $i + 1, 'name' => $it->name, 'description' => $it->description, 'quantity_milli' => $it->quantity_milli, 'unit' => $it->unit, 'target_price_cents' => $it->target_price_cents, 'cost_center_id' => $it->cost_center_id, 'project_id' => $it->project_id] + \App\Support\Units::copy($it));
             }
             foreach ($rfq->invitations()->whereHas('supplier', fn ($s) => $s->where('status', 'active'))->pluck('supplier_id') as $sid) {
                 $copy->invitations()->create(['supplier_id' => $sid]);
@@ -157,7 +157,7 @@ class RfqToolsService
         if ($rfq->openBafo() || $rfq->auction()->exists()) {
             throw new BusinessRule('This request already had a best-and-final round or an auction and cannot be opened again.');
         }
-        $at = \Illuminate\Support\Carbon::parse($deadline ?: 'now');
+        $at = \App\Support\UserTime::input($deadline) ?? now();
         if ($at->isPast()) {
             throw new BusinessRule('The new deadline must be in the future.');
         }

@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class Attachment extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     protected $fillable = ['attachable_type', 'attachable_id', 'uploaded_by', 'supplier_id', 'path', 'name', 'size'];
 
     protected $attributes = ['supplier_id' => null, 'size' => 0];

@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** A place goods are delivered to. */
 class Site extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     public const TYPES = ['office' => 'Office', 'site' => 'Construction site', 'warehouse' => 'Warehouse', 'depot' => 'Depot', 'store' => 'Store', 'other' => 'Other'];
 
     protected $fillable = ['company_id', 'code', 'name', 'type', 'address', 'contact_name', 'contact_phone', 'receiving_hours', 'is_active'];

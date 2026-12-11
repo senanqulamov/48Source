@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 /** One module, submodule or table the owner has turned off. Absent means on. */
 class FeatureState extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     protected $primaryKey = 'key';
 
     public $incrementing = false;

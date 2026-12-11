@@ -28,7 +28,7 @@ class Form extends Component
     {
         abort_unless($this->me()->isSourcing(), 403);
         $this->need('rfqs', $number ? 'E' : 'C');
-        $this->f['deadline_at'] = now()->addDays(7)->format('Y-m-d\T17:00');
+        $this->f['deadline_at'] = \App\Support\UserTime::now()->addDays(7)->format('Y-m-d\T17:00');
         if ($number) {
             $r = Rfi::visibleTo($this->me())->where('number', $number)->where('status', 'draft')->firstOrFail();
             $this->number = $number;

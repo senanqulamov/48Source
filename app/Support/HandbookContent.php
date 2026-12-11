@@ -473,7 +473,7 @@ final class HandbookContent
             'name' => 'Settings',
             'what' => 'Your own account.',
             'can' => [
-                'Change your name and contact details under Profile',
+                'Change your name, phone number and language under Profile',
                 'Turn two-step sign-in on or off and choose which notifications you get',
                 'Change your password: at least 10 characters, with letters and numbers',
             ],
@@ -518,6 +518,7 @@ final class HandbookContent
                 'Questions: supplier questions and your answers',
                 'Files: documents attached to the request, with Upload',
                 'Audit pack: everything about the request in one file',
+                'Cancel request (draft, open or closed): give a reason; invited suppliers are told, and it cannot be undone',
             ],
             'tip' => 'Administrators also get admin controls: change status or type, and a price adjustment tool for quotations.',
         ],
@@ -1121,6 +1122,16 @@ final class HandbookContent
                 ['Approved', 'Approved. Export the bank file and pay.'],
                 ['Paid', 'Paid. Every invoice in it is Paid.'],
                 ['Cancelled', 'Stopped. Its invoices are free for another run.'],
+            ],
+        ],
+        [
+            'name' => 'Field assessment',
+            'rows' => [
+                ['Assigned', 'Sent to the supplier. Nobody has started the checklist yet.'],
+                ['In progress', 'The supplier has saved answers but has not submitted it yet.'],
+                ['Submitted', 'Sent by the supplier and waiting for the buyer to approve it or return it for correction.'],
+                ['Approved', 'Accepted by the buyer. Nothing more to do.'],
+                ['Rejected', 'Returned for correction with a note. The supplier corrects it and submits it again.'],
             ],
         ],
     ];

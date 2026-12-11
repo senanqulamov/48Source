@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Requisition extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     public const STATUSES = ['draft' => 'Draft', 'pending' => 'Awaiting approval', 'approved' => 'Approved', 'rejected' => 'Rejected', 'converted' => 'Converted to RFQ', 'cancelled' => 'Cancelled'];
 
     protected $fillable = ['number', 'requester_id', 'category_id', 'rfq_id', 'title', 'justification', 'needed_by', 'currency', 'total_cents', 'status', 'submitted_at', 'decided_at', 'company_id', 'site_id'];

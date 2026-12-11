@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** The supplier's report of work done on service lines of an order, accepted in full or in part by the buyer. */
 class ServiceAct extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     public const STATUSES = ['submitted' => 'Waiting for acceptance', 'accepted' => 'Accepted', 'partly' => 'Partly accepted', 'rejected' => 'Rejected'];
 
     protected $fillable = ['number', 'purchase_order_id', 'supplier_id', 'status', 'period_from', 'period_to', 'note', 'path', 'original_name', 'submitted_by', 'decided_by', 'decided_at', 'decision_note'];

@@ -1,0 +1,3118 @@
+#id	type	cat	head	az	syn	var	sense
+ru00001	w	greet	привет	salam	здравствуй|здорово|хай|приветик	приветик@razg|прив@text|здарова@slang|хай@slang|салам@slang	
+ru00002	w	greet	здравствуйте	salam (rəsmi)	добрый день|приветствую|доброго времени суток	здрасте@razg|здрасьте@razg|здрасти@text	
+ru00003	w	greet	здравствуй	salam (sən)	привет|здорово		
+ru00004	c	greet	доброе утро	sabahınız xeyir	с добрым утром|утро доброе	доброе@razg|добр утро@text	
+ru00005	c	greet	добрый день	günortanız xeyir	здравствуйте|день добрый		
+ru00006	c	greet	добрый вечер	axşamınız xeyir	вечер добрый		
+ru00007	c	bye	спокойной ночи	gecəniz xeyrə qalsın	доброй ночи|сладких снов	спок ночи@text|споки@slang|спокойки@slang	
+ru00008	c	bye	сладких снов	şirin yuxular	спокойной ночи|приятных снов		
+ru00009	c	greet	добро пожаловать	xoş gəlmisiniz	милости просим|рады видеть		
+ru00010	c	greet	рад вас видеть	sizi görməyə şadam	рад встрече|как хорошо что пришли	рад видеть@razg	
+ru00011	c	greet	приятно познакомиться	tanış olmağıma şadam	очень приятно|рад знакомству|рада знакомству		
+ru00012	c	greet	очень приятно	çox şadam	приятно познакомиться|взаимно		
+ru00013	c	greet	давайте познакомимся	gəlin tanış olaq	давай знакомиться|позвольте представиться		
+ru00014	c	greet	как дела?	işlər necədir?	как ты|как поживаешь|как жизнь|что нового	как дела@text|кд@text|как делишки@razg|каг дила@slang	
+ru00015	c	greet	как вы?	necəsiniz?	как поживаете|как ваши дела|как здоровье		
+ru00016	c	greet	как поживаешь?	necə yaşayırsan?	как дела|как жизнь		
+ru00017	c	greet	как жизнь?	həyat necədir?	как дела|как поживаешь		
+ru00018	c	greet	что нового?	nə yenilik var?	какие новости|что слышно|как дела	чё нового@slang|че нового@text	
+ru00019	c	greet	сколько лет, сколько зим	çoxdandır görüşmürük	давно не виделись|сто лет не виделись		
+ru00020	c	greet	давно не виделись	çoxdandır görüşmürük	сколько лет сколько зим|сто лет не виделись		
+ru00021	c	answer	хорошо	yaxşı	нормально|отлично|неплохо|ладно	хор@text|харашо@slang	
+ru00022	c	answer	нормально	normal	ничего|неплохо|сойдёт	норм@slang|нормас@slang|нрм@text	
+ru00023	c	answer	отлично	əla	прекрасно|замечательно|супер|превосходно	отл@text	
+ru00024	c	answer	неплохо	pis deyil	нормально|ничего|сносно		
+ru00025	c	answer	так себе	belə-belə	средне|ни то ни сё|ничего особенного		
+ru00026	c	answer	плохо	pis	неважно|ужасно|так себе		
+ru00027	c	answer	всё хорошо	hər şey yaxşıdır	всё в порядке|всё нормально|всё отлично	всё ок@slang|всё норм@slang	
+ru00028	c	answer	всё в порядке	hər şey qaydasındadır	всё хорошо|всё нормально|порядок		
+ru00029	c	answer	а у тебя?	bəs səndə?	а ты как|а как у тебя|а у вас	а у тя@text	
+ru00030	c	answer	и я тоже	mən də	я тоже|и мне|мне тоже		
+ru00031	c	answer	взаимно	qarşılıqlı	и вам тоже|и тебе того же		
+ru00032	c	bye	до свидания	sağ olun	прощайте|всего доброго|до встречи	до свиданья@razg|досвидос@slang|дасвиданья@text	
+ru00033	c	bye	пока	hələlik	до встречи|увидимся|бывай|счастливо|пока что	покеда@slang|пока-пока@razg|бб@text|пк@text	
+ru00034	c	bye	до встречи	görüşənədək	увидимся|до скорого|пока		
+ru00035	c	bye	увидимся	görüşərik	до встречи|пока|до скорого		
+ru00036	c	bye	до завтра	sabaha qədər	увидимся завтра|до завтрашнего дня		
+ru00037	c	bye	до скорого	tezliklə görüşərik	до встречи|увидимся|до скорой встречи		
+ru00038	c	bye	всего доброго	hər şey yaxşı olsun	всего хорошего|счастливо|всех благ		
+ru00039	c	bye	всего хорошего	hər şey yaxşı olsun	всего доброго|удачи		
+ru00040	c	bye	счастливо	xoşbəxt qal / sağ ol	всего доброго|удачи|пока		
+ru00041	c	bye	прощай	əlvida	прощайте|до свидания навсегда		
+ru00042	c	bye	берегите себя	özünüzə yaxşı baxın	будь здоров|береги себя	береги себя@razg	
+ru00043	c	bye	удачи	uğurlar	ни пуха ни пера|всего хорошего|успехов	удачки@razg	
+ru00044	c	bye	счастливого пути	yolunuz açıq olsun	доброго пути|в добрый путь|хорошей дороги		
+ru00045	c	bye	хорошего дня	gününüz xoş keçsin	удачного дня|прекрасного дня		
+ru00046	c	bye	хороших выходных	xoş həftəsonu	приятных выходных		
+ru00047	c	bye	мне пора	getməliyəm	я пошёл|мне надо идти|я побежал	я погнал@slang	
+ru00048	c	bye	я пошёл	mən getdim	мне пора|я ухожу	я пошла@f	
+ru00049	c	bye	передавай привет	salam söylə	привет передавай|кланяйся		
+ru00050	c	bye	созвонимся	zəngləşərik	позвоню|наберу|спишемся		
+ru00051	c	bye	спишемся	yazışarıq	созвонимся|напишу		
+ru00052	w	polite	спасибо	sağ ol	благодарю|спасибочки|мерси	спс@text|пасиб@razg|спасибки@razg|сенкс@slang|мерси@slang	
+ru00053	c	polite	большое спасибо	çox sağ olun	огромное спасибо|спасибо большое|благодарю вас	спасибо огромное@razg	
+ru00054	c	polite	благодарю	təşəkkür edirəm	спасибо|признателен		
+ru00055	c	polite	спасибо за помощь	köməyə görə sağ olun	благодарю за помощь|спасибо что помогли		
+ru00056	c	polite	я вам благодарен	sizə minnətdaram	признателен|благодарю		
+ru00057	c	polite	пожалуйста	zəhmət olmasa / buyurun / dəyməz	будьте добры|прошу|не за что	пжл@text|плиз@slang|пж@text|пожалуста@text	
+ru00058	c	polite	не за что	dəyməz	пожалуйста|не стоит благодарности|на здоровье	нзч@text|незачто@text	
+ru00059	c	polite	не стоит	dəyməz	не за что|пустяки		
+ru00060	c	polite	на здоровье	nuş olsun / dəyməz	не за что|пожалуйста		
+ru00061	c	polite	с удовольствием	məmnuniyyətlə	охотно|с радостью|конечно		
+ru00062	c	polite	будьте добры	zəhmət olmasa	пожалуйста|будьте любезны|не могли бы вы		
+ru00063	c	polite	извините	bağışlayın	простите|прошу прощения|пардон	извиняюсь@razg|сорри@slang|сори@text	
+ru00064	c	polite	простите	bağışlayın	извините|прошу прощения		
+ru00065	c	polite	прошу прощения	üzr istəyirəm	извините|простите|виноват		
+ru00066	c	polite	извини	bağışla	прости|сорри	сорян@slang|звиняй@slang	
+ru00067	c	polite	прости	bağışla	извини		
+ru00068	c	polite	виноват	günahkaram	извините|моя вина		
+ru00069	c	polite	ничего страшного	eybi yoxdur	ничего|всё нормально|не страшно|бывает		
+ru00070	c	polite	не волнуйтесь	narahat olmayın	не беспокойтесь|всё будет хорошо|не переживайте	не парься@slang	
+ru00071	c	polite	не переживай	narahat olma	не волнуйся|не беспокойся	не парься@slang	
+ru00072	c	polite	поздравляю	təbrik edirəm	мои поздравления|с праздником	поздравляшки@slang	
+ru00073	c	polite	с днём рождения	ad günün mübarək	с днюхой|поздравляю с днём рождения	с др@text|с днюхой@slang	
+ru00074	c	polite	с новым годом	yeni iliniz mübarək	с праздником|счастливого нового года	с нг@text	
+ru00075	c	polite	с праздником	bayramınız mübarək	поздравляю с праздником		
+ru00076	c	polite	приятного аппетита	nuş olsun	кушайте на здоровье|приятного		
+ru00077	c	polite	будьте здоровы	sağlam olun (asqıranda)	будь здоров|на здоровье		
+ru00078	c	polite	выздоравливайте	tez sağalın	поправляйтесь|скорейшего выздоровления		
+ru00079	c	polite	мои соболезнования	başınız sağ olsun	соболезную|примите соболезнования		
+ru00080	c	polite	царство небесное	Allah rəhmət eləsin	земля пухом|светлая память		
+ru00081	c	polite	проходите	keçin	заходите|входите|прошу		
+ru00082	c	polite	садитесь	əyləşin	присаживайтесь|прошу садиться		
+ru00083	c	polite	угощайтесь	buyurun (yeməyə)	берите|кушайте		
+ru00084	c	polite	чувствуйте себя как дома	özünüzü evinizdəki kimi hiss edin	будьте как дома		
+ru00085	c	polite	можно?	olarmı?	разрешите|позволите|можно войти		
+ru00086	c	polite	разрешите	icazə verin	позвольте|можно		
+ru00087	c	polite	не могли бы вы...?	... edə bilərdinizmi?	будьте добры|можете ли вы		
+ru00088	c	polite	если вам не трудно	əgər çətin deyilsə	если можно|будьте добры		
+ru00089	c	polite	господин	cənab	сударь|мистер		
+ru00090	c	polite	госпожа	xanım	сударыня|мадам		
+ru00091	c	polite	уважаемый	hörmətli	дорогой|многоуважаемый		
+ru00092	c	polite	с уважением	hörmətlə	искренне ваш|с наилучшими пожеланиями		
+ru00093	w	answer	да	bəli	ага|угу|конечно|так точно	ага@razg|угу@razg|да-да@razg|дя@slang	
+ru00094	w	answer	нет	xeyr	не|неа|никак нет	неа@razg|не-а@razg|нит@slang	
+ru00095	w	answer	ага	hə	да|угу		
+ru00096	w	answer	конечно	əlbəttə	разумеется|безусловно|естественно|ещё бы	конеш@razg|канеш@slang|кнч@text|конечн@text	
+ru00097	w	answer	разумеется	əlbəttə	конечно|естественно		
+ru00098	w	answer	естественно	təbii ki	конечно|разумеется		
+ru00099	w	answer	безусловно	şübhəsiz	конечно|несомненно		
+ru00100	w	answer	обязательно	mütləq	непременно|конечно|точно		
+ru00101	w	answer	точно	dəqiq	верно|правильно|именно	точняк@slang	
+ru00102	w	answer	именно	məhz	точно|вот именно|как раз		
+ru00103	w	answer	правильно	düzdür	верно|точно|так		
+ru00104	w	answer	верно	doğrudur	правильно|точно|так и есть		
+ru00105	c	answer	вы правы	haqlısınız	ты прав|верно|согласен		
+ru00106	c	answer	ладно	yaxşı / oldu	хорошо|ок|договорились|окей	лан@slang|ладушки@razg|ок@text|окей@slang	
+ru00107	c	answer	ок	oldu	ладно|хорошо|окей	оке@slang|окс@slang	
+ru00108	c	answer	договорились	razılaşdıq	ладно|по рукам|идёт|окей		
+ru00109	c	answer	идёт	oldu (razıyam)	договорились|ладно|пойдёт		
+ru00110	c	answer	согласен	razıyam	да|верно|поддерживаю	согласна@f	
+ru00111	c	answer	не согласен	razı deyiləm	возражаю|не согласна		
+ru00112	c	answer	может быть	ola bilsin	возможно|наверное|вероятно	мб@text|может@razg	
+ru00113	w	answer	возможно	mümkündür	может быть|вероятно		
+ru00114	w	answer	наверное	yəqin	вероятно|может быть|скорее всего	наверно@razg|наверн@text	
+ru00115	w	answer	вероятно	ehtimal ki	наверное|возможно		
+ru00116	c	answer	скорее всего	çox güman	наверное|вероятно		
+ru00117	c	answer	не знаю	bilmirəm	понятия не имею|без понятия|кто знает	хз@slang|незнаю@text	
+ru00118	c	answer	без понятия	heç bir fikrim yoxdur	не знаю|понятия не имею		
+ru00119	c	answer	понятно	aydındır	ясно|понял|понятно-понятно	понятн@text|пнятно@text	
+ru00120	c	answer	ясно	aydındır	понятно|ясненько|солнечно	ясн@text|ясненько@razg	
+ru00121	c	answer	понял	başa düşdüm	ясно|понятно|принято	поняла@f|пон@slang	
+ru00122	c	answer	не понял	başa düşmədim	не понимаю|не ясно|что-что	не поняла@f|непонял@text	
+ru00123	c	answer	не понимаю	başa düşmürəm	не ясно|не врубаюсь	не врубаюсь@slang	
+ru00124	c	answer	что вы имеете в виду?	nə demək istəyirsiniz?	в смысле|что ты имеешь в виду	в смысле?@razg	
+ru00125	c	answer	повторите, пожалуйста	təkrar edin zəhmət olmasa / təkrar edin	ещё раз|что вы сказали|не расслышал		
+ru00126	c	answer	правда?	doğrudanmı?	серьёзно|неужели|да ладно|разве		
+ru00127	c	answer	серьёзно?	ciddisən?	правда|неужели|да ладно	серьёзно@razg|сирьезна@slang	
+ru00128	c	answer	неужели?	məgər?	правда|серьёзно|да ну		
+ru00129	c	answer	да ладно!	ola bilməz!	не может быть|серьёзно|да ну		
+ru00130	c	answer	не может быть	ola bilməz	невероятно|да ладно|быть не может		
+ru00131	c	answer	шучу	zarafat edirəm	я пошутил|прикалываюсь	прикалываюсь@slang	
+ru00132	c	answer	я серьёзно	ciddiyəm	без шуток|я не шучу		
+ru00133	c	answer	неважно	fərqi yoxdur	не важно|всё равно|без разницы		
+ru00134	c	answer	всё равно	fərqi yoxdur	без разницы|неважно|не важно	пофиг@slang|по барабану@slang	
+ru00135	c	answer	без разницы	fərqi yoxdur	всё равно|неважно		
+ru00136	c	answer	как хотите	necə istəyirsiniz	как хочешь|на ваше усмотрение|решайте сами		
+ru00137	c	answer	почему бы и нет	niyə də yox	давай|можно|почему нет		
+ru00138	c	answer	ни в коем случае	heç bir halda	ни за что|никогда|нельзя		
+ru00139	c	answer	ни за что	heç vaxt	ни в коем случае|никогда		
+ru00140	w	answer	никогда	heç vaxt	ни разу|ни за что		
+ru00141	c	answer	не совсем	tam yox	не очень|не то чтобы		
+ru00142	c	answer	более-менее	az-çox	так себе|нормально|сносно		
+ru00143	c	answer	надеюсь	ümid edirəm	надеюсь что да|хочется верить		
+ru00144	c	answer	слава богу	Allaha şükür	к счастью|ну и хорошо		
+ru00145	c	answer	дай бог	inşallah	даст бог|надеюсь		
+ru00146	c	answer	подождите	gözləyin	минуточку|секундочку|одну минуту	подожди@razg|щас@slang|сек@slang	
+ru00147	c	answer	минуточку	bir dəqiqə	секундочку|одну минуту|подождите	минутку@razg	
+ru00148	c	answer	одну секунду	bir saniyə	секунду|сейчас|минутку	сек@slang|секундочку@razg	
+ru00149	c	answer	сейчас	indi	сию минуту|прямо сейчас|щас|теперь|в данный момент	щас@slang|ща@slang|счас@razg	
+ru00150	c	answer	вот	budur	вот здесь|держите|пожалуйста		
+ru00151	c	answer	держите	buyurun (götürün)	вот|возьмите|пожалуйста	держи@razg	
+ru00152	c	answer	хватит	bəsdir	достаточно|довольно|прекрати		
+ru00153	c	answer	достаточно	kifayətdir	хватит|довольно		
+ru00154	w	interj	ой	ay	ах|ох	ой-ой@razg	
+ru00155	w	interj	ах	ah	ох|ой		
+ru00156	w	interj	ох	of	ах|эх		
+ru00157	w	interj	эх	eh (təəssüf)	ах|жаль		
+ru00158	w	interj	ну	yaxşı / hə	так|ладно|ну и	ну-у@razg	
+ru00159	w	interj	ура	ura	ураа|супер	урааа@text	
+ru00160	w	interj	ого	vay	ничего себе|вау	огого@razg	
+ru00161	w	interj	вау	vay	ого|ничего себе|класс		
+ru00162	c	interj	ничего себе	vay belə! / vay belə	ого|вот это да|офигеть	офигеть@slang	
+ru00163	c	interj	вот это да	vay	ничего себе|ого		
+ru00164	w	interj	блин	ay aman (yüngül söyüş)	чёрт|ёлки-палки		
+ru00165	w	interj	чёрт	lənət olsun	блин|проклятье	чёрт@razg	
+ru00166	w	interj	увы	heyf	к сожалению|жаль		
+ru00167	w	interj	жаль	heyf	жалко|к сожалению|обидно	жалко@razg	
+ru00168	c	interj	как жаль	nə heyf	очень жаль|какая жалость		
+ru00169	w	interj	фу	tfu (iyrənc)	фу-фу|гадость		
+ru00170	w	interj	тсс	sus	тише|молчи		
+ru00171	w	interj	эй	hey	слушай|алло		
+ru00172	w	interj	алло	alo	да|слушаю	алё@razg	
+ru00173	w	interj	браво	əhsən	молодец|отлично		
+ru00174	w	interj	молодец	afərin	умница|браво|отлично	маладец@slang|молодчина@razg	
+ru00175	w	interj	умница	ağıllı (afərin)	молодец|умничка	умничка@razg	
+ru00176	w	interj	класс	əla	супер|отлично|круто	клас@text	
+ru00177	w	interj	супер	super	класс|отлично|круто		
+ru00178	w	interj	круто	əla	класс|супер|здорово	круть@slang	
+ru00179	w	interj	здорово	əla	отлично|классно|круто		
+ru00180	w	interj	отстой	bərbad (slanq)	плохо|ужас		
+ru00181	w	interj	ужас	dəhşət	кошмар|жуть|ужасно		
+ru00182	w	interj	кошмар	dəhşət	ужас|жуть		
+ru00183	c	interj	боже мой	aman Allah	о господи|боже|господи	омг@slang	
+ru00184	c	interj	осторожно	ehtiyatlı olun	аккуратно|берегись|внимание		
+ru00185	c	interj	внимание	diqqət	осторожно|слушайте|интерес|забота		
+ru00186	c	interj	быстрее	tez olun	скорее|давай быстро|поторопись	быстрей@razg	
+ru00187	c	interj	давай	haydı / gəl	пошли|ну давай|вперёд|давайте	дафай@slang|давайте@pl	
+ru00188	c	interj	пошли	gedək	пойдём|идём|давай		
+ru00189	c	interj	тише	sakit olun	потише|успокойтесь		
+ru00190	c	interj	успокойся	sakitləş	не нервничай|расслабься|тише		
+ru00191	c	interj	отстань	əl çək	отвали|оставь в покое	отвали@slang	
+ru00192	c	interj	помогите!	kömək edin!	на помощь|спасите		
+ru00193	c	interj	что случилось?	nə olub?	в чём дело|что такое|что произошло	чё случилось@slang	
+ru00194	c	interj	в чём дело?	məsələ nədir?	что случилось|что такое		
+ru00195	c	interj	ничего	heç nə / eybi yox	ничего страшного|пустяки|ничто	ничё@slang|ниче@text	
+ru00196	c	smalltalk	как вас зовут?	adınız nədir?	как тебя зовут|ваше имя|как к вам обращаться	как зовут@razg	
+ru00197	c	smalltalk	меня зовут...	mənim adım...	я...|моё имя...		
+ru00198	c	smalltalk	откуда вы?	haralısınız?	откуда ты|где вы живёте		
+ru00199	c	smalltalk	я из баку	mən Bakıdanam	я бакинец|я из азербайджана		
+ru00200	c	smalltalk	сколько вам лет?	neçə yaşınız var?	сколько тебе лет		
+ru00201	c	smalltalk	кем вы работаете?	nə işləyirsiniz?	чем вы занимаетесь|где работаете		
+ru00202	c	smalltalk	что делаешь?	nə edirsən?	чем занимаешься|чё делаешь	чд@text|чё делаешь@slang|че делаешь@text	
+ru00203	c	smalltalk	ничего особенного	xüsusi bir şey yox	да так|ничего|всё по-старому		
+ru00204	c	smalltalk	всё по-старому	hər şey əvvəlki kimidir	ничего нового|как всегда		
+ru00205	c	smalltalk	где вы живёте?	harada yaşayırsınız?	где ты живёшь		
+ru00206	c	smalltalk	вы говорите по-русски?	rusca danışırsınız?	говорите по-русски		
+ru00207	c	smalltalk	я немного говорю	bir az danışıram	чуть-чуть|немножко		
+ru00208	c	smalltalk	который час?	saat neçədir?	сколько времени|скажите время	скока время@slang	
+ru00209	c	smalltalk	сколько времени?	saat neçədir?	который час		
+ru00210	c	smalltalk	какая погода?	hava necədir?	как погода|что на улице		
+ru00211	c	smalltalk	сегодня жарко	bu gün istidir	жара|очень жарко		
+ru00212	c	smalltalk	сегодня холодно	bu gün soyuqdur	холодина|прохладно	холодрыга@slang	
+ru00213	c	smalltalk	идёт дождь	yağış yağır	дождь|льёт		
+ru00214	c	smalltalk	я голоден	acmışam	хочу есть|я голодна	я голодная@f|жрать хочу@slang	
+ru00215	c	smalltalk	я устал	yorulmuşam	я устала|нет сил|вымотался	устала@f	
+ru00216	c	smalltalk	я занят	məşğulam	я занята|некогда|нет времени	занята@f	
+ru00217	c	smalltalk	я свободен	boşam	я свободна|есть время	свободна@f	
+ru00218	c	smalltalk	я скучаю	darıxıram	скучаю по тебе|соскучился	скучаю@razg|соскучилась@f	
+ru00219	c	smalltalk	я тебя люблю	səni sevirəm	люблю тебя	лю@text|люблю@razg	
+ru00220	c	smalltalk	позвони мне	mənə zəng et	набери меня|звякни	набери@razg|звякни@slang	
+ru00221	c	smalltalk	напиши мне	mənə yaz	пиши|черкни	черкни@slang	
+ru00222	c	smalltalk	дай знать	xəbər ver	сообщи|скажи		
+ru00223	c	smalltalk	давай встретимся	gəl görüşək	встретимся|пересечёмся	пересечёмся@slang	
+ru00224	c	smalltalk	я в пути	yoldayam	еду|скоро буду|уже иду	скоро буду@razg	
+ru00225	c	smalltalk	я опаздываю	gecikirəm	задерживаюсь|не успеваю		
+ru00226	c	smalltalk	извини за опоздание	gecikdiyim üçün bağışla	простите что опоздал		
+ru00227	c	smalltalk	как ты думаешь?	sən necə düşünürsən?	что скажешь|твоё мнение		
+ru00228	c	smalltalk	по-моему	məncə	мне кажется|я думаю|на мой взгляд	помоему@text	
+ru00229	c	smalltalk	честно говоря	düzünü desəm	если честно|откровенно говоря	чесн@slang|честно@razg	
+ru00230	c	smalltalk	кстати	yeri gəlmişkən	между прочим|к слову	кст@text	
+ru00231	c	smalltalk	короче	qısası	в общем|короче говоря|словом	крч@text|кароч@slang	
+ru00232	c	smalltalk	в общем	ümumiyyətlə / qısası	короче|в целом|вообще	вообщем@text	
+ru00233	c	smalltalk	на самом деле	əslində	в действительности|вообще-то	насамомделе@text	
+ru00234	c	smalltalk	вообще-то	əslində	на самом деле|вообще		
+ru00235	c	smalltalk	например	məsələn	к примеру|допустим	напр@text	
+ru00236	c	smalltalk	то есть	yəni	иначе говоря|значит|т.е.	т.е.@text	
+ru00237	c	smalltalk	значит	deməli	так|итак|следовательно		
+ru00238	c	smalltalk	дай подумать	qoy fikirləşim	сейчас подумаю|надо подумать		
+ru00239	c	smalltalk	я забыл	unutdum	забыл|вылетело из головы	забыла@f	
+ru00240	c	smalltalk	я помню	yadımdadır	не забыл|помню		
+ru00241	c	smalltalk	обещаю	söz verirəm	клянусь|даю слово		
+ru00242	c	smalltalk	клянусь	and içirəm	честное слово|обещаю|зуб даю	зуб даю@slang	
+ru00243	c	smalltalk	хорошая идея	yaxşı fikirdir	отличная мысль|неплохая идея		
+ru00244	c	smalltalk	не твоё дело	sənin işin deyil	не лезь|не твоя забота		
+ru00245	c	smalltalk	не сдавайся	təslim olma	держись|не опускай руки		
+ru00246	c	smalltalk	держись	dözüm göstər	не сдавайся|крепись		
+ru00247	c	smalltalk	всё будет хорошо	hər şey yaxşı olacaq	всё наладится|не переживай		
+ru00248	c	smalltalk	я с тобой	mən səninləyəm	я рядом|я на твоей стороне		
+ru00249	g	pron	я	mən	сам|собственной персоной		
+ru00250	g	pron	ты	sən			
+ru00251	g	pron	он	o (kişi)			
+ru00252	g	pron	она	o (qadın)			
+ru00253	g	pron	оно	o (əşya)	это		
+ru00254	g	pron	мы	biz			
+ru00255	g	pron	вы	siz			
+ru00256	g	pron	они	onlar			
+ru00257	g	pron	меня	məni		мя@text	
+ru00258	g	pron	тебя	səni		тя@text	
+ru00259	g	pron	его	onu / onun (kişi)			
+ru00260	g	pron	её	onu / onun (qadın)			
+ru00261	g	pron	нас	bizi			
+ru00262	g	pron	вас	sizi			
+ru00263	g	pron	их	onları / onların			
+ru00264	g	pron	мне	mənə			
+ru00265	g	pron	тебе	sənə		те@text	
+ru00266	g	pron	ему	ona (kişi)			
+ru00267	g	pron	ей	ona (qadın)			
+ru00268	g	pron	нам	bizə			
+ru00269	g	pron	вам	sizə			
+ru00270	g	pron	им	onlara			
+ru00271	g	pron	мной	mənimlə	мною		
+ru00272	g	pron	тобой	səninlə	тобою		
+ru00273	g	pron	ним	onunla			
+ru00274	g	pron	ней	onunla (qadın)			
+ru00275	g	pron	нами	bizimlə			
+ru00276	g	pron	вами	sizinlə			
+ru00277	g	pron	ними	onlarla			
+ru00278	g	pron	мой	mənim	моя|моё|мои	моя@f|моё@n|мои@pl	
+ru00279	g	pron	твой	sənin	твоя|твоё|твои	твоя@f|твои@pl	
+ru00280	g	pron	наш	bizim	наша|наше|наши	наша@f|наши@pl	
+ru00281	g	pron	ваш	sizin	ваша|ваше|ваши	ваша@f|ваши@pl	
+ru00282	g	pron	свой	öz	своя|своё|свои	свои@pl	
+ru00283	g	pron	себя	özünü	сам себя		
+ru00284	g	pron	сам	özü	сама|сами|лично	сама@f|сами@pl	
+ru00285	g	pron	друг друга	bir-birini	взаимно		
+ru00286	g	pron	этот	bu	эта|это|эти	эта@f|это@n|эти@pl	
+ru00287	g	pron	тот	o (uzaq)	та|то|те	та@f|то@n|те@pl	
+ru00288	g	pron	это	bu	вот это		
+ru00289	g	pron	такой	belə	такая|такое|такие	такая@f	
+ru00290	g	pron	весь	bütün	вся|всё|все|целый	вся@f|всё@n|все@pl	
+ru00291	g	pron	все	hamı	каждый|всякий|все люди		
+ru00292	g	pron	всё	hər şey	всё на свете		
+ru00293	g	pron	каждый	hər bir	всякий|любой		
+ru00294	g	pron	любой	istənilən	всякий|каждый		
+ru00295	g	pron	другой	başqa	иной|не такой		
+ru00296	g	pron	кто-то	kimsə	кто-нибудь|некто	ктото@text	
+ru00297	g	pron	что-то	nə isə	что-нибудь|кое-что	чтото@text|чё-то@slang	
+ru00298	g	pron	кто-нибудь	kimsə	кто-то|кто-либо		
+ru00299	g	pron	что-нибудь	bir şey	что-то|что-либо		
+ru00300	g	pron	где-то	haradasa	где-нибудь	гдето@text	
+ru00301	g	pron	никто	heç kim	ни один человек		
+ru00302	g	pron	ничто	heç nə	ничего		
+ru00303	g	pron	нигде	heç yerdə			
+ru00304	g	pron	никуда	heç yerə			
+ru00305	g	pron	некоторые	bəziləri	несколько|кое-кто		
+ru00306	g	pron	несколько	bir neçə	пара|некоторые		
+ru00307	g	pron	много	çox	полно|масса|куча	куча@razg	
+ru00308	g	pron	мало	az	немного|чуть-чуть		
+ru00309	g	pron	немного	bir az	чуть-чуть|слегка|немножко	немножко@razg|чуток@razg	
+ru00310	g	pron	чуть-чуть	azca	немного|капельку		
+ru00311	g	pron	больше	daha çox	более|побольше		
+ru00312	g	pron	меньше	daha az	менее|поменьше		
+ru00313	g	pron	достаточно	kifayət qədər	хватит|довольно		
+ru00314	g	pron	оба	hər ikisi	обе|и тот и другой	обе@f	
+ru00315	g	q	кто?	kim?		хто@slang	
+ru00316	g	q	что?	nə?		чё@slang|че@text|шо@slang	
+ru00317	g	q	где?	harada?			
+ru00318	g	q	куда?	hara?			
+ru00319	g	q	откуда?	haradan?			
+ru00320	g	q	когда?	nə vaxt?	в какое время	кода@slang	
+ru00321	g	q	почему?	niyə?	отчего|зачем|по какой причине	пачему@text|почему@razg	
+ru00322	g	q	зачем?	nə üçün?	для чего|почему		
+ru00323	g	q	как?	necə?	каким образом		
+ru00324	g	q	сколько?	nə qədər? / neçə?		скока@slang|скок@slang	
+ru00325	g	q	какой?	hansı?	который|что за	какая@f|какое@n|какие@pl	
+ru00326	g	q	который?	hansı (sıra)?	какой		
+ru00327	g	q	чей?	kimin?		чья@f|чьё@n|чьи@pl	
+ru00328	g	q	кого?	kimi?			
+ru00329	g	q	кому?	kimə?			
+ru00330	g	q	с кем?	kiminlə?			
+ru00331	g	q	о чём?	nə haqqında?	про что		
+ru00332	g	q	что за...?	bu nə ...dır?	какой		
+ru00333	g	q	сколько стоит?	neçəyədir?	какая цена|почём|цена|какая стоимость	почём@razg|скока стоит@slang	
+ru00334	g	q	разве?	məgər?	неужели		
+ru00335	g	q	ли	-mı / -mi (sual)			
+ru00336	g	conj	и	və	а также|да		
+ru00337	g	conj	а	amma / bəs	но|зато		
+ru00338	g	conj	но	lakin	однако|а|зато		
+ru00339	g	conj	или	və ya	либо|или же		
+ru00340	g	conj	либо	ya da	или		
+ru00341	g	conj	однако	lakin	но|тем не менее		
+ru00342	g	conj	зато	əvəzində / amma əvəzində	но|однако		
+ru00343	g	conj	потому что	çünki	так как|поскольку|ибо	потомучто@text|патамушта@slang	
+ru00344	g	conj	так как	çünki	потому что|поскольку		
+ru00345	g	conj	поэтому	ona görə	поэтому-то|вот почему|следовательно		
+ru00346	g	conj	поскольку	madam ki	так как|потому что		
+ru00347	g	conj	если	əgər	в случае если		
+ru00348	g	conj	если бы	əgər ... olsaydı			
+ru00349	g	conj	хотя	baxmayaraq ki	несмотря на то что		
+ru00350	g	conj	что	ki			
+ru00351	g	conj	чтобы	ki / üçün	для того чтобы	штобы@text	
+ru00352	g	conj	когда	nə vaxt ki			
+ru00353	g	conj	пока	hələ ki / -dək	до тех пор пока		
+ru00354	g	conj	как только	... kimi (dərhal)	едва|сразу как		
+ru00355	g	conj	будто	sanki	словно|как будто		
+ru00356	g	conj	как будто	sanki	будто|словно		
+ru00357	g	conj	также	həmçinin	тоже|ещё		
+ru00358	g	conj	тоже	də (həmçinin)	также		
+ru00359	g	conj	ни...ни	nə ... nə də			
+ru00360	g	conj	не только...но и	təkcə ... yox, həm də			
+ru00361	g	conj	кроме того	bundan başqa	к тому же|помимо этого		
+ru00362	g	conj	к тому же	üstəlik	кроме того|вдобавок		
+ru00363	g	conj	во-первых	birincisi	прежде всего		
+ru00364	g	conj	во-вторых	ikincisi			
+ru00365	g	conj	наконец	nəhayət	в конце концов|в итоге		
+ru00366	g	conj	в итоге	nəticədə	в результате|в конце концов		
+ru00367	g	conj	тем не менее	buna baxmayaraq	всё же|однако		
+ru00368	g	conj	всё-таки	yenə də	всё же|тем не менее	всетаки@text	
+ru00369	g	conj	итак	beləliklə	значит|таким образом		
+ru00370	g	conj	вообще	ümumiyyətlə	в общем|в целом	ваще@slang	
+ru00371	g	prep	в	-da / -a	во		
+ru00372	g	prep	на	üstündə / -a			
+ru00373	g	prep	с	ilə / -dan	со		
+ru00374	g	prep	без	-sız			
+ru00375	g	prep	для	üçün	ради		
+ru00376	g	prep	к	-a doğru	ко		
+ru00377	g	prep	от	-dan			
+ru00378	g	prep	до	-dək	вплоть до		
+ru00379	g	prep	из	-dan (içindən)			
+ru00380	g	prep	у	yanında / -da var			
+ru00381	g	prep	о	haqqında	об|про		
+ru00382	g	prep	про	haqqında	о|об		
+ru00383	g	prep	по	üzrə / boyunca			
+ru00384	g	prep	за	arxasında / üçün			
+ru00385	g	prep	под	altında			
+ru00386	g	prep	над	üstündə			
+ru00387	g	prep	перед	qarşısında / əvvəl			
+ru00388	g	prep	после	sonra			
+ru00389	g	prep	между	arasında			
+ru00390	g	prep	около	yanında / təxminən	возле|рядом с|примерно		
+ru00391	g	prep	рядом	yanında	возле|около|поблизости		
+ru00392	g	prep	возле	yaxınlığında	около|рядом с		
+ru00393	g	prep	через	vasitəsilə / sonra	сквозь|спустя		
+ru00394	g	prep	против	əleyhinə			
+ru00395	g	prep	вместо	əvəzinə	взамен		
+ru00396	g	prep	кроме	başqa	помимо|за исключением		
+ru00397	g	prep	вокруг	ətrafında	кругом		
+ru00398	g	prep	внутри	içində			
+ru00399	g	prep	снаружи	bayırda			
+ru00400	g	prep	напротив	qarşısında			
+ru00401	g	prep	благодаря	sayəsində			
+ru00402	g	prep	из-за	ucbatından	по причине		
+ru00403	g	prep	вместе с	birlikdə	с		
+ru00404	g	prep	согласно	-a görə	по		
+ru00405	g	part	не	yox / deyil			
+ru00406	g	part	ни	heç			
+ru00407	g	part	вон	ora bax			
+ru00408	g	part	же	ki (vurğu)			
+ru00409	g	part	ведь	axı	же		
+ru00410	g	part	даже	hətta			
+ru00411	g	part	только	yalnız	лишь|всего		
+ru00412	g	part	лишь	yalnız	только		
+ru00413	g	part	уже	artıq		уж@razg	
+ru00414	g	part	ещё	hələ / daha		исчо@slang	
+ru00415	g	part	почти	demək olar ki	чуть не|едва не		
+ru00416	g	part	просто	sadəcə	всего лишь		
+ru00417	g	part	разве	məgər	неужели		
+ru00418	g	part	пусть	qoy	пускай	пускай@razg	
+ru00419	g	part	бы	-ardı (şərt)		б@razg	
+ru00420	g	part	-то	(vurğu)			
+ru00421	g	part	-нибудь	hər hansı			
+ru00422	g	deg	очень	çox	весьма|крайне|сильно	оч@text|очень-очень@razg	
+ru00423	g	deg	слишком	həddən artıq	чересчур|чрезмерно		
+ru00424	g	deg	совсем	tamamilə	совершенно|вообще|полностью		
+ru00425	g	deg	совершенно	tamamilə	совсем|абсолютно		
+ru00426	g	deg	абсолютно	tamamilə	совершенно|полностью		
+ru00427	g	deg	полностью	tam	целиком|совсем		
+ru00428	g	deg	довольно	olduqca	достаточно|весьма		
+ru00429	g	deg	так	belə	настолько|так сильно		
+ru00430	g	deg	настолько	o qədər	так		
+ru00431	g	deg	чуть	azca	немного|слегка		
+ru00432	g	deg	слегка	bir az	немного|чуть		
+ru00433	g	deg	примерно	təxminən	около|приблизительно|где-то		
+ru00434	g	deg	приблизительно	təqribən	примерно|около		
+ru00435	g	deg	ровно	düz / dəqiq	точно		
+ru00436	g	deg	хотя бы	heç olmasa	по крайней мере		
+ru00437	g	deg	по крайней мере	ən azı	хотя бы		
+ru00438	g	time	теперь	indi	сейчас		
+ru00439	g	time	сегодня	bu gün	сейчас|в этот день	сёдня@slang|седня@text	
+ru00440	g	time	завтра	sabah			
+ru00441	g	time	вчера	dünən	прошлым днём		
+ru00442	g	time	послезавтра	birisigün			
+ru00443	g	time	позавчера	srağagün			
+ru00444	g	time	скоро	tezliklə	вскоре|в ближайшее время		
+ru00445	g	time	потом	sonra	затем|позже		
+ru00446	g	time	позже	daha sonra	потом|попозже	попозже@razg	
+ru00447	g	time	раньше	əvvəllər / tez	прежде|ранее		
+ru00448	g	time	рано	erkən	спозаранку		
+ru00449	g	time	поздно	gec	допоздна		
+ru00450	g	time	всегда	həmişə	постоянно|вечно		
+ru00451	g	time	часто	tez-tez	нередко|постоянно		
+ru00452	g	time	иногда	bəzən	порой|временами		
+ru00453	g	time	редко	nadir hallarda	изредка		
+ru00454	g	time	обычно	adətən	как правило|как обычно		
+ru00455	g	time	опять	yenə	снова|вновь		
+ru00456	g	time	снова	yenidən	опять|вновь		
+ru00457	g	time	сразу	dərhal	немедленно|тут же|сейчас же		
+ru00458	g	time	немедленно	dərhal	сразу|срочно		
+ru00459	g	time	вдруг	birdən	внезапно|неожиданно		
+ru00460	g	time	недавно	bu yaxınlarda	на днях|только что		
+ru00461	g	time	только что	indicə	недавно|сейчас		
+ru00462	g	time	давно	çoxdan	долго|издавна		
+ru00463	g	time	долго	uzun müddət	давно|длительно		
+ru00464	g	time	сначала	əvvəlcə	вначале|сперва		
+ru00465	g	time	затем	sonra	потом		
+ru00466	g	time	вовремя	vaxtında	в срок|своевременно		
+ru00467	g	time	каждый день	hər gün	ежедневно		
+ru00468	g	time	утром	səhər			
+ru00469	g	time	днём	gündüz			
+ru00470	g	time	вечером	axşam			
+ru00471	g	time	ночью	gecə			
+ru00472	g	time	на днях	bu günlərdə	недавно|скоро		
+ru00473	g	time	в прошлом году	keçən il			
+ru00474	g	time	в следующем году	gələn il			
+ru00475	g	time	на прошлой неделе	keçən həftə			
+ru00476	g	time	на следующей неделе	gələn həftə			
+ru00477	g	time	назад	əvvəl (keçmiş)	тому назад		
+ru00478	g	time	навсегда	həmişəlik	навечно|насовсем		
+ru00479	g	num	ноль	sıfır	нуль	0@text	
+ru00480	g	num	один	bir	одна|одно	одна@f|1@text	
+ru00481	g	num	два	iki	две	две@f|2@text	
+ru00482	g	num	три	üç		3@text	
+ru00483	g	num	четыре	dörd		4@text	
+ru00484	g	num	пять	beş		5@text	
+ru00485	g	num	шесть	altı		6@text	
+ru00486	g	num	семь	yeddi		7@text	
+ru00487	g	num	восемь	səkkiz		8@text	
+ru00488	g	num	девять	doqquz		9@text	
+ru00489	g	num	десять	on		10@text	
+ru00490	g	num	одиннадцать	on bir		11@text	
+ru00491	g	num	двенадцать	on iki		12@text	
+ru00492	g	num	пятнадцать	on beş			
+ru00493	g	num	двадцать	iyirmi		20@text	
+ru00494	g	num	тридцать	otuz			
+ru00495	g	num	сорок	qırx			
+ru00496	g	num	пятьдесят	əlli			
+ru00497	g	num	сто	yüz	сотня	100@text	
+ru00498	g	num	тысяча	min	тыща	тыща@razg|косарь@slang	
+ru00499	g	num	миллион	milyon	лям	лям@slang	
+ru00500	g	num	миллиард	milyard	ярд		
+ru00501	g	num	первый	birinci		1-й@text	
+ru00502	g	num	второй	ikinci		2-й@text	
+ru00503	g	num	третий	üçüncü		3-й@text	
+ru00504	g	num	последний	sonuncu / ən son	крайний	крайний@razg	
+ru00505	g	num	половина	yarı	пол	пол@razg	
+ru00506	g	num	четверть	dörddə bir			
+ru00507	g	num	пара	cüt / dərs (universitet)	двое|два		noun=pair|noun=university class|noun=steam (пар)
+ru00508	g	num	процент	faiz		%@text	
+ru00509	g	num	номер	nömrə		№@text	
+ru00510	g	num	раз	dəfə			
+ru00511	g	num	штука	ədəd		шт@text	
+ru00512	w	fam	семья	ailə	родня|родные|домашние		
+ru00513	w	fam	родители	valideynlər	отец и мать|папа с мамой	предки@slang|родаки@slang	
+ru00514	w	fam	отец	ata	папа|батя|папаша	папа@razg|батя@slang|пап@razg	
+ru00515	w	fam	папа	ata (danışıq)	отец|папочка	папуля@razg	
+ru00516	w	fam	мать	ana	мама|матушка|мамочка	мама@razg|мамуля@razg|мам@razg	
+ru00517	w	fam	мама	ana (danışıq)	мать|мамочка	мамуля@razg	
+ru00518	w	fam	сын	oğul	сынок|сыночек	сынок@razg	
+ru00519	w	fam	дочь	qız (övlad)	дочка|доченька	дочка@razg	
+ru00520	w	fam	ребёнок	uşaq	дитя|малыш|чадо	малой@slang	
+ru00521	w	fam	дети	uşaqlar	ребята|детвора|малыши	детки@razg	
+ru00522	w	fam	малыш	körpə / balaca	младенец|ребёнок|кроха	малышка@f	
+ru00523	w	fam	младенец	körpə	малыш|грудничок		
+ru00524	w	fam	брат	qardaş	братишка|братец	братан@slang|бро@slang	
+ru00525	w	fam	сестра	bacı	сестрёнка|сестрица	сестрёнка@razg|систр@slang	
+ru00526	w	fam	старший брат	böyük qardaş			
+ru00527	w	fam	младшая сестра	kiçik bacı			
+ru00528	w	fam	близнецы	əkizlər	двойняшки		
+ru00529	w	fam	дедушка	baba	дед|дедуля	дед@razg|деда@razg	
+ru00530	w	fam	бабушка	nənə	бабуля|баба	бабуля@razg|ба@razg	
+ru00531	w	fam	внук	nəvə (oğlan)			
+ru00532	w	fam	внучка	nəvə (qız)			
+ru00533	w	fam	дядя	əmi / dayı		дядь@razg	
+ru00534	w	fam	тётя	bibi / xala		тёть@razg	
+ru00535	w	fam	двоюродный брат	əmioğlu / xalaoğlu	кузен	кузен@razg	
+ru00536	w	fam	двоюродная сестра	əmiqızı / xalaqızı	кузина		
+ru00537	w	fam	племянник	qardaşoğlu / bacıoğlu			
+ru00538	w	fam	племянница	qardaşqızı / bacıqızı			
+ru00539	w	fam	родственник	qohum	родня|родной		
+ru00540	w	fam	родственники	qohum-əqrəba	родня|родные		
+ru00541	w	fam	муж	ər	супруг	муженёк@razg	
+ru00542	w	fam	жена	arvad / həyat yoldaşı	супруга	жёнушка@razg	
+ru00543	w	fam	супруг	həyat yoldaşı (kişi)	муж		
+ru00544	w	fam	супруга	həyat yoldaşı (qadın)	жена		
+ru00545	w	fam	парень	oğlan / sevgili	молодой человек|бойфренд		
+ru00546	w	fam	девушка	qız / sevgili	барышня|подруга		
+ru00547	w	fam	жених	bəy / nişanlı			
+ru00548	w	fam	невеста	gəlin / nişanlı			
+ru00549	w	fam	свёкор	qayınata (ərin atası)			
+ru00550	w	fam	свекровь	qayınana (ərin anası)			
+ru00551	w	fam	тесть	qaynata (arvadın atası)			
+ru00552	w	fam	тёща	qaynana (arvadın anası)			
+ru00553	w	fam	зять	kürəkən			
+ru00554	w	fam	невестка	gəlin (oğulun arvadı)	сноха		
+ru00555	w	fam	отчим	ögey ata			
+ru00556	w	fam	мачеха	ögey ana			
+ru00557	w	fam	сирота	yetim			
+ru00558	w	fam	вдова	dul qadın			
+ru00559	w	fam	вдовец	dul kişi			
+ru00560	w	fam	холост	subay (kişi)	неженат	холостяк@razg	
+ru00561	w	fam	не замужем	subay (qadın)	свободна		
+ru00562	w	fam	женат	evli (kişi)			
+ru00563	w	fam	замужем	evli (qadın)			
+ru00564	w	fam	разведён	boşanmış	в разводе	разведена@f	
+ru00565	w	fam	фамилия	soyad			
+ru00566	w	fam	имя	ad			
+ru00567	w	fam	отчество	ata adı			
+ru00568	w	fam	прозвище	ləqəb	кличка|никнейм	ник@slang|погоняло@slang	
+ru00569	w	people	человек	insan	личность|персона	чел@slang	
+ru00570	w	people	люди	insanlar	народ|публика	народ@razg	
+ru00571	w	people	мужчина	kişi	мужик|муж|господин	мужик@razg	
+ru00572	w	people	женщина	qadın	дама|леди		
+ru00573	w	people	мальчик	oğlan uşağı	пацан|паренёк	пацан@slang	
+ru00574	w	people	девочка	qız uşağı	девчонка	девчонка@razg	
+ru00575	w	people	подросток	yeniyetmə	тинейджер|юноша		
+ru00576	w	people	молодёжь	gənclər	молодые люди		
+ru00577	w	people	взрослый	böyük (yaşlı)			
+ru00578	w	people	старик	qoca kişi	пожилой человек|дедушка		
+ru00579	w	people	старушка	qarı	пожилая женщина|бабушка		
+ru00580	w	people	пожилой	yaşlı	старый|в возрасте		
+ru00581	w	people	друг	dost	приятель|товарищ|кореш	кореш@slang|бро@slang|дружище@razg	
+ru00582	w	people	подруга	rəfiqə	приятельница	подружка@razg	
+ru00583	w	people	лучший друг	ən yaxın dost	закадычный друг		
+ru00584	w	people	приятель	tanış / dost	друг|знакомый		
+ru00585	w	people	знакомый	tanış	приятель		
+ru00586	w	people	коллега	həmkar	сослуживец|сотрудник		
+ru00587	w	people	сосед	qonşu	соседка	соседка@f	
+ru00588	w	people	гость	qonaq	посетитель		
+ru00589	w	people	хозяин	sahib / ev sahibi	владелец	хозяйка@f	
+ru00590	w	people	незнакомец	yad adam	чужой|посторонний		
+ru00591	w	people	иностранец	əcnəbi	зарубежный гость		
+ru00592	w	people	гражданин	vətəndaş		гражданка@f	
+ru00593	w	people	житель	sakin	жилец|обитатель		
+ru00594	w	people	народ	xalq	люди|население		
+ru00595	w	people	толпа	izdiham	масса|народ		
+ru00596	w	people	команда	komanda	группа|коллектив		
+ru00597	w	people	начальник	rəis	шеф|босс|руководитель	шеф@razg|босс@slang	
+ru00598	w	people	руководитель	rəhbər	начальник|директор|глава		
+ru00599	w	people	директор	direktor	руководитель|глава		
+ru00600	w	people	сотрудник	əməkdaş	работник|служащий		
+ru00601	w	people	работник	işçi	сотрудник|рабочий		
+ru00602	w	people	клиент	müştəri	покупатель|заказчик		
+ru00603	w	people	покупатель	alıcı	клиент		
+ru00604	w	people	продавец	satıcı	продавщица	продавщица@f	
+ru00605	w	people	учитель	müəllim	преподаватель|педагог	училка@slang	
+ru00606	w	people	преподаватель	müəllim (ali məktəb)	учитель|педагог	препод@slang	
+ru00607	w	people	студент	tələbə	учащийся	студентка@f	
+ru00608	w	people	школьник	şagird	ученик		
+ru00609	w	people	врач	həkim	доктор|медик	доктор@razg|док@slang	
+ru00610	w	people	медсестра	tibb bacısı	сестра		
+ru00611	w	people	пациент	xəstə	больной		
+ru00612	w	people	стоматолог	stomatoloq	зубной врач|дантист	зубной@razg	
+ru00613	w	people	хирург	cərrah			
+ru00614	w	people	фармацевт	əczaçı	аптекарь		
+ru00615	w	people	инженер	mühəndis			
+ru00616	w	people	программист	proqramçı	разработчик|кодер	прогер@slang	
+ru00617	w	people	водитель	sürücü	шофёр	шофер@text	
+ru00618	w	people	полицейский	polis	полиция|мент	мент@slang	
+ru00619	w	people	военный	hərbçi	солдат		
+ru00620	w	people	юрист	hüquqşünas	адвокат		
+ru00621	w	people	судья	hakim			
+ru00622	w	people	повар	aşpaz	кулинар|шеф-повар		
+ru00623	w	people	официант	ofisiant	официантка	официантка@f	
+ru00624	w	people	строитель	inşaatçı			
+ru00625	w	people	уборщица	xadimə	уборщик		
+ru00626	w	people	бухгалтер	mühasib		бухгалтерша@razg	
+ru00627	w	people	секретарь	katib	секретарша		
+ru00628	w	people	журналист	jurnalist	корреспондент		
+ru00629	w	people	художник	rəssam			
+ru00630	w	people	певец	müğənni	певица	певица@f	
+ru00631	w	people	актёр	aktyor	артист	актриса@f	
+ru00632	w	people	писатель	yazıçı	автор		
+ru00633	w	people	учёный	alim	исследователь		
+ru00634	w	people	специалист	mütəxəssis	эксперт|профессионал	спец@slang	
+ru00635	w	people	мастер	usta	специалист		
+ru00636	w	people	герой	qəhrəman			
+ru00637	w	people	враг	düşmən	противник|неприятель		
+ru00638	w	body	тело	bədən	организм		
+ru00639	w	body	голова	baş	башка	башка@slang	
+ru00640	w	body	лицо	üz			
+ru00641	w	body	волосы	saç			
+ru00642	w	body	глаз	göz		глаза@pl	
+ru00643	w	body	ухо	qulaq		уши@pl	
+ru00644	w	body	нос	burun			
+ru00645	w	body	рот	ağız			
+ru00646	w	body	губа	dodaq		губы@pl	
+ru00647	w	body	язык	dil / dil (orqan) / dil (lisan)			noun=tongue|noun=language
+ru00648	w	body	зуб	diş		зубы@pl	
+ru00649	w	body	подбородок	çənə			
+ru00650	w	body	щека	yanaq			
+ru00651	w	body	лоб	alın			
+ru00652	w	body	бровь	qaş			
+ru00653	w	body	шея	boyun			
+ru00654	w	body	горло	boğaz	глотка		
+ru00655	w	body	плечо	çiyin			
+ru00656	w	body	спина	arxa / kürək			
+ru00657	w	body	грудь	sinə			
+ru00658	w	body	живот	qarın	пузо	пузо@slang	
+ru00659	w	body	желудок	mədə			
+ru00660	w	body	рука	əl / qol		руки@pl	
+ru00661	w	body	локоть	dirsək			
+ru00662	w	body	палец	barmaq		пальцы@pl	
+ru00663	w	body	ноготь	dırnaq			
+ru00664	w	body	нога	ayaq		ноги@pl	
+ru00665	w	body	колено	diz			
+ru00666	w	body	стопа	ayaq pəncəsi			
+ru00667	w	body	пятка	daban			
+ru00668	w	body	кожа	dəri			
+ru00669	w	body	кость	sümük			
+ru00670	w	body	кровь	qan			
+ru00671	w	body	сердце	ürək			
+ru00672	w	body	мозг	beyin			
+ru00673	w	body	лёгкие	ağciyər			
+ru00674	w	body	печень	qaraciyər			
+ru00675	w	body	почка	böyrək			
+ru00676	w	body	мышца	əzələ	мускул		
+ru00677	w	body	позвоночник	onurğa			
+ru00678	w	body	борода	saqqal			
+ru00679	w	body	усы	bığ			
+ru00680	w	body	голос	səs			
+ru00681	w	body	дыхание	nəfəs			
+ru00682	w	body	рост	boy			
+ru00683	w	body	вес	çəki			
+ru00684	w	health	здоровье	sağlamlıq	самочувствие		
+ru00685	w	health	болезнь	xəstəlik	заболевание|недуг		
+ru00686	w	health	больной	xəstə	нездоровый|пациент		
+ru00687	w	health	здоровый	sağlam	крепкий		
+ru00688	w	health	боль	ağrı			
+ru00689	w	health	болит	ağrıyır	ноет		
+ru00690	w	health	головная боль	baş ağrısı	мигрень		
+ru00691	w	health	зубная боль	diş ağrısı			
+ru00692	w	health	боль в животе	qarın ağrısı	живот болит		
+ru00693	w	health	температура	temperatur / qızdırma	жар	темпа@slang	
+ru00694	w	health	жар	qızdırma	температура|лихорадка		
+ru00695	w	health	простуда	soyuqdəymə	насморк|ОРВИ		
+ru00696	w	health	грипп	qrip			
+ru00697	w	health	кашель	öskürək			
+ru00698	w	health	насморк	zökəm	сопли	сопли@razg	
+ru00699	w	health	аллергия	allergiya			
+ru00700	w	health	сыпь	səpki			
+ru00701	w	health	тошнота	ürəkbulanma			
+ru00702	w	health	рвота	qusma			
+ru00703	w	health	понос	ishal	диарея	диарея@formal	
+ru00704	w	health	запор	qəbizlik			
+ru00705	w	health	головокружение	baş gicəllənməsi			
+ru00706	w	health	слабость	halsızlıq	усталость		
+ru00707	w	health	усталость	yorğunluq	утомление		
+ru00708	w	health	травма	zədə	повреждение|ранение		
+ru00709	w	health	рана	yara	порез		
+ru00710	w	health	синяк	göyərmə	ушиб		
+ru00711	w	health	ожог	yanıq			
+ru00712	w	health	перелом	sınıq			
+ru00713	w	health	растяжение	burxulma			
+ru00714	w	health	опухоль	şiş	отёк		
+ru00715	w	health	воспаление	iltihab			
+ru00716	w	health	инфекция	infeksiya			
+ru00717	w	health	вирус	virus			
+ru00718	w	health	давление	təzyiq	кровяное давление		
+ru00719	w	health	высокое давление	yüksək təzyiq	гипертония		
+ru00720	w	health	диабет	şəkər xəstəliyi	сахарный диабет	сахар@razg	
+ru00721	w	health	инфаркт	infarkt	сердечный приступ		
+ru00722	w	health	инсульт	insult			
+ru00723	w	health	рак	xərçəng / xərçəng (xəstəlik) / xərçəng (heyvan)	онкология		homonym=cancer|homonym=crayfish
+ru00724	w	health	астма	astma			
+ru00725	w	health	депрессия	depressiya			
+ru00726	w	health	стресс	stress			
+ru00727	w	health	бессонница	yuxusuzluq			
+ru00728	w	health	беременная	hamilə	в положении		
+ru00729	w	health	инвалид	əlil	человек с инвалидностью		
+ru00730	w	health	лекарство	dərman	медикамент|препарат	лекарства@pl	
+ru00731	w	health	таблетка	həb	пилюля	таблетки@pl|колёса@slang	
+ru00732	w	health	обезболивающее	ağrıkəsici	анальгетик		
+ru00733	w	health	антибиотик	antibiotik			
+ru00734	w	health	рецепт	resept			
+ru00735	w	health	укол	iynə	инъекция		
+ru00736	w	health	прививка	peyvənd	вакцина		
+ru00737	w	health	капли	damcı			
+ru00738	w	health	мазь	məlhəm	крем		
+ru00739	w	health	бинт	bint	повязка		
+ru00740	w	health	пластырь	plastır			
+ru00741	w	health	доза	doza	дозировка		
+ru00742	w	health	побочный эффект	yan təsir			
+ru00743	w	health	лечение	müalicə	терапия		
+ru00744	w	health	операция	əməliyyat			
+ru00745	w	health	осмотр	müayinə	обследование		
+ru00746	w	health	анализ	analiz		анализы@pl	
+ru00747	w	health	анализ крови	qan analizi			
+ru00748	w	health	рентген	rentgen			
+ru00749	w	health	УЗИ	USM (ultrasəs)	ультразвук		
+ru00750	w	health	МРТ	MRT			
+ru00751	w	health	диагноз	diaqnoz			
+ru00752	w	health	симптом	simptom	признак		
+ru00753	w	health	приём	qəbul	запись к врачу		
+ru00754	w	health	больница	xəstəxana	госпиталь|стационар	больничка@slang	
+ru00755	w	health	поликлиника	poliklinika	клиника		
+ru00756	w	health	аптека	aptek			
+ru00757	w	health	скорая помощь	təcili yardım	скорая|неотложка	скорая@razg	
+ru00758	w	health	реанимация	reanimasiya			
+ru00759	w	health	палата	palata			
+ru00760	w	health	страховка	sığorta	медстраховка|полис		
+ru00761	w	health	больничный	xəstəlik vərəqəsi	больничный лист		
+ru00762	w	health	выздороветь	sağalmaq	поправиться		
+ru00763	w	health	поправиться	sağalmaq / kökəlmək	выздороветь|набрать вес		
+ru00764	w	health	заболеть	xəstələnmək	простудиться		
+ru00765	w	health	простудиться	soyuqlamaq	заболеть		
+ru00766	w	health	болеть	ağrımaq / xəstə olmaq			
+ru00767	w	health	кашлять	öskürmək			
+ru00768	w	health	чихать	asqırmaq			
+ru00769	w	health	дышать	nəfəs almaq			
+ru00770	w	health	кровоточить	qanamaq			
+ru00771	w	health	потерять сознание	huşunu itirmək	упасть в обморок		
+ru00772	w	health	очки	eynək			
+ru00773	w	time	время	vaxt	пора|срок		
+ru00774	w	time	момент	an	миг|мгновение		
+ru00775	w	time	секунда	saniyə		сек@text	
+ru00776	w	time	минута	dəqiqə		мин@text	
+ru00777	w	time	час	saat	60 минут	ч@text	noun=hour|noun=time (который час)
+ru00778	w	time	день	gün	сутки		
+ru00779	w	time	сутки	sutka	24 часа		
+ru00780	w	time	неделя	həftə	семь дней	нед@text	
+ru00781	w	time	месяц	ay		мес@text	
+ru00782	w	time	год	il		г.@text	
+ru00783	w	time	век	əsr	столетие		
+ru00784	w	time	утро	səhər	рассвет|раннее время		
+ru00785	w	time	полдень	günorta	середина дня		
+ru00786	w	time	день	gündüz			
+ru00787	w	time	вечер	axşam	сумерки		
+ru00788	w	time	ночь	gecə	тёмное время суток		
+ru00789	w	time	полночь	gecəyarısı			
+ru00790	w	time	рассвет	dan yeri	заря		
+ru00791	w	time	закат	gün batımı			
+ru00792	w	time	выходные	həftəsonu	уикенд		
+ru00793	w	time	будни	iş günləri	рабочие дни		
+ru00794	w	time	праздник	bayram	торжество		
+ru00795	w	time	отпуск	məzuniyyət	каникулы		
+ru00796	w	time	каникулы	tətil (məktəb)	отпуск		
+ru00797	w	time	понедельник	bazar ertəsi		пн@text	
+ru00798	w	time	вторник	çərşənbə axşamı		вт@text	
+ru00799	w	time	среда	çərşənbə / mühit		ср@text	homonym=wednesday|homonym=environment
+ru00800	w	time	четверг	cümə axşamı		чт@text	
+ru00801	w	time	пятница	cümə		пт@text	
+ru00802	w	time	суббота	şənbə		сб@text	
+ru00803	w	time	воскресенье	bazar		вс@text	
+ru00804	w	time	январь	yanvar		янв@text	
+ru00805	w	time	февраль	fevral		фев@text	
+ru00806	w	time	март	mart			
+ru00807	w	time	апрель	aprel		апр@text	
+ru00808	w	time	май	may			
+ru00809	w	time	июнь	iyun			
+ru00810	w	time	июль	iyul			
+ru00811	w	time	август	avqust		авг@text	
+ru00812	w	time	сентябрь	sentyabr		сен@text	
+ru00813	w	time	октябрь	oktyabr		окт@text	
+ru00814	w	time	ноябрь	noyabr		ноя@text	
+ru00815	w	time	декабрь	dekabr		дек@text	
+ru00816	w	time	время года	fəsil	сезон		
+ru00817	w	time	весна	yaz			
+ru00818	w	time	лето	yay			
+ru00819	w	time	осень	payız			
+ru00820	w	time	зима	qış			
+ru00821	w	time	дата	tarix	число		
+ru00822	w	time	число	tarix / rəqəm	дата|цифра		
+ru00823	w	time	календарь	təqvim	ежедневник|расписание		
+ru00824	w	time	расписание	cədvəl	график		
+ru00825	w	time	срок	müddət	дедлайн|период	дедлайн@slang	
+ru00826	w	time	день рождения	ad günü	др|днюха	днюха@slang|др@text	
+ru00827	w	time	годовщина	ildönümü	юбилей		
+ru00828	w	time	прошлое	keçmiş	минувшее|история		
+ru00829	w	time	настоящее	indiki zaman			
+ru00830	w	time	будущее	gələcək	грядущее|завтрашний день		
+ru00831	w	time	перерыв	fasilə	пауза|обед		
+ru00832	w	time	очередь	növbə	черёд|ряд		
+ru00833	w	weather	погода	hava			
+ru00834	w	weather	прогноз	proqnoz	прогноз погоды		
+ru00835	w	weather	климат	iqlim			
+ru00836	w	weather	солнце	günəş			
+ru00837	w	weather	солнечно	günəşlidir	ясно		
+ru00838	w	weather	дождь	yağış	ливень|морось		
+ru00839	w	weather	ливень	leysan	проливной дождь		
+ru00840	w	weather	снег	qar			
+ru00841	w	weather	ветер	külək			
+ru00842	w	weather	ветрено	küləklidir			
+ru00843	w	weather	буря	tufan	шторм|ураган		
+ru00844	w	weather	гроза	ildırımlı tufan			
+ru00845	w	weather	гром	göy gurultusu			
+ru00846	w	weather	молния	ildırım			
+ru00847	w	weather	туман	duman	мгла		
+ru00848	w	weather	облако	bulud	туча		
+ru00849	w	weather	облачно	buludludur	пасмурно		
+ru00850	w	weather	пасмурно	tutqundur	облачно		
+ru00851	w	weather	жара	isti	зной		
+ru00852	w	weather	жарко	istidir	знойно		
+ru00853	w	weather	тепло	ilıqdır			
+ru00854	w	weather	прохладно	sərindir			
+ru00855	w	weather	холодно	soyuqdur	морозно		
+ru00856	w	weather	мороз	şaxta			
+ru00857	w	weather	лёд	buz			
+ru00858	w	weather	град	dolu			
+ru00859	w	weather	влажно	rütubətlidir	сыро		
+ru00860	w	weather	сухо	qurudur			
+ru00861	w	weather	градус	dərəcə		°@text	
+ru00862	w	weather	радуга	göy qurşağı			
+ru00863	w	weather	наводнение	daşqın	потоп		
+ru00864	w	weather	землетрясение	zəlzələ			
+ru00865	w	nature	природа	təbiət			
+ru00866	w	nature	окружающая среда	ətraf mühit	экология		
+ru00867	w	nature	земля	yer / torpaq	почва|мир		
+ru00868	w	nature	мир	dünya / sülh	свет|вселенная|покой|согласие		homonym=world|homonym=peace
+ru00869	w	nature	небо	göy			
+ru00870	w	nature	луна	ay			
+ru00871	w	nature	звезда	ulduz			
+ru00872	w	nature	гора	dağ			
+ru00873	w	nature	холм	təpə			
+ru00874	w	nature	долина	dərə			
+ru00875	w	nature	лес	meşə			
+ru00876	w	nature	дерево	ağac			
+ru00877	w	nature	ветка	budaq			
+ru00878	w	nature	лист	yarpaq / vərəq			noun=leaf|noun=sheet of paper
+ru00879	w	nature	цветок	gül / çiçək		цветы@pl	
+ru00880	w	nature	роза	qızılgül			
+ru00881	w	nature	трава	ot			
+ru00882	w	nature	растение	bitki			
+ru00883	w	nature	сад	bağ			
+ru00884	w	nature	парк	park			
+ru00885	w	nature	поле	tarla / sahə (forma)			noun=field|noun=form field
+ru00886	w	nature	море	dəniz			
+ru00887	w	nature	океан	okean			
+ru00888	w	nature	река	çay (axar)			
+ru00889	w	nature	озеро	göl			
+ru00890	w	nature	пляж	çimərlik			
+ru00891	w	nature	берег	sahil			
+ru00892	w	nature	остров	ada			
+ru00893	w	nature	пустыня	səhra			
+ru00894	w	nature	песок	qum			
+ru00895	w	nature	камень	daş			
+ru00896	w	nature	скала	qaya			
+ru00897	w	nature	пещера	mağara			
+ru00898	w	nature	вода	su		водичка@razg	
+ru00899	w	nature	огонь	od	пламя		
+ru00900	w	nature	дым	tüstü			
+ru00901	w	nature	воздух	hava			
+ru00902	w	nature	свет	işıq / dünya	электричество		homonym=light|homonym=world, society (высший свет)
+ru00903	w	nature	темнота	qaranlıq	тьма		
+ru00904	w	nature	тень	kölgə			
+ru00905	w	nature	родник	bulaq	источник		
+ru00906	w	animal	животное	heyvan	зверь		
+ru00907	w	animal	питомец	ev heyvanı	домашнее животное		
+ru00908	w	animal	собака	it	пёс|собачка	пёс@razg|собакен@slang	
+ru00909	w	animal	щенок	küçük			
+ru00910	w	animal	кошка	pişik	кот|котик	кот@razg|котик@razg	
+ru00911	w	animal	котёнок	pişik balası			
+ru00912	w	animal	птица	quş			
+ru00913	w	animal	лошадь	at	конь		
+ru00914	w	animal	корова	inək			
+ru00915	w	animal	овца	qoyun	баран		
+ru00916	w	animal	ягнёнок	quzu	барашек		
+ru00917	w	animal	коза	keçi			
+ru00918	w	animal	свинья	donuz			
+ru00919	w	animal	курица	toyuq / toyuq əti			
+ru00920	w	animal	петух	xoruz			
+ru00921	w	animal	утка	ördək			
+ru00922	w	animal	гусь	qaz			
+ru00923	w	animal	осёл	eşşək	ишак	ишак@razg	
+ru00924	w	animal	верблюд	dəvə			
+ru00925	w	animal	волк	canavar			
+ru00926	w	animal	медведь	ayı			
+ru00927	w	animal	лиса	tülkü			
+ru00928	w	animal	заяц	dovşan (çöl)			
+ru00929	w	animal	кролик	dovşan (ev)			
+ru00930	w	animal	мышь	siçan / kompüter siçanı			noun=mouse (animal)|noun=computer mouse
+ru00931	w	animal	крыса	siçovul			
+ru00932	w	animal	змея	ilan			
+ru00933	w	animal	рыба	balıq			
+ru00934	w	animal	пчела	arı			
+ru00935	w	animal	муха	milçək			
+ru00936	w	animal	комар	ağcaqanad			
+ru00937	w	animal	паук	hörümçək			
+ru00938	w	animal	бабочка	kəpənək			
+ru00939	w	animal	муравей	qarışqa			
+ru00940	w	animal	насекомое	həşərat			
+ru00941	w	animal	лев	şir			
+ru00942	w	animal	тигр	pələng			
+ru00943	w	animal	слон	fil			
+ru00944	w	animal	обезьяна	meymun			
+ru00945	w	animal	орёл	qartal			
+ru00946	w	animal	голубь	göyərçin			
+ru00947	w	animal	ворона	qarğa			
+ru00948	w	animal	черепаха	tısbağa			
+ru00949	w	color	цвет	rəng	оттенок		
+ru00950	w	color	белый	ağ			
+ru00951	w	color	чёрный	qara			
+ru00952	w	color	красный	qırmızı			
+ru00953	w	color	синий	göy (tünd mavi)			
+ru00954	w	color	голубой	mavi (açıq göy)			
+ru00955	w	color	зелёный	yaşıl			
+ru00956	w	color	жёлтый	sarı			
+ru00957	w	color	оранжевый	narıncı			
+ru00958	w	color	фиолетовый	bənövşəyi	сиреневый		
+ru00959	w	color	розовый	çəhrayı			
+ru00960	w	color	коричневый	qəhvəyi			
+ru00961	w	color	серый	boz			
+ru00962	w	color	золотой	qızılı			
+ru00963	w	color	серебряный	gümüşü			
+ru00964	w	color	бежевый	bej			
+ru00965	w	color	тёмный	tünd / qaranlıq			
+ru00966	w	color	светлый	açıq	ясный|яркий		
+ru00967	w	color	яркий	parlaq			
+ru00968	w	color	бледный	solğun			
+ru00969	w	color	разноцветный	rəngarəng	пёстрый		
+ru00970	w	food	еда	yemək	пища|питание	жратва@slang|хавка@slang	
+ru00971	w	food	блюдо	xörək	кушанье		
+ru00972	w	food	завтрак	səhər yeməyi			
+ru00973	w	food	обед	nahar			
+ru00974	w	food	ужин	şam yeməyi			
+ru00975	w	food	перекус	qəlyanaltı	закуска		
+ru00976	w	food	закуска	qəlyanaltı	закусон		
+ru00977	w	food	десерт	desert	сладкое		
+ru00978	w	food	хлеб	çörək		хлебушек@razg	
+ru00979	w	food	лаваш	lavaş			
+ru00980	w	food	рис	düyü			
+ru00981	w	food	плов	plov			
+ru00982	w	food	суп	şorba			
+ru00983	w	food	салат	salat			
+ru00984	w	food	бутерброд	buterbrod	сэндвич		
+ru00985	w	food	мясо	ət			
+ru00986	w	food	говядина	mal əti			
+ru00987	w	food	баранина	qoyun əti			
+ru00988	w	food	шашлык	kabab	кебаб		
+ru00989	w	food	котлета	kotlet			
+ru00990	w	food	колбаса	kolbasa			
+ru00991	w	food	сосиска	sosiska			
+ru00992	w	food	яйцо	yumurta		яйца@pl	
+ru00993	w	food	яичница	qayğanaq	омлет		
+ru00994	w	food	сыр	pendir			
+ru00995	w	food	масло	yağ	сливочное масло		
+ru00996	w	food	молоко	süd			
+ru00997	w	food	кефир	kefir			
+ru00998	w	food	йогурт	yoqurt / qatıq			
+ru00999	w	food	сметана	xama			
+ru01000	w	food	творог	şor			
+ru01001	w	food	соль	duz			
+ru01002	w	food	перец	istiot / bibər			
+ru01003	w	food	сахар	şəkər			
+ru01004	w	food	мёд	bal			
+ru01005	w	food	варенье	mürəbbə	джем		
+ru01006	w	food	мука	un			
+ru01007	w	food	макароны	makaron	паста		
+ru01008	w	food	пицца	pizza			
+ru01009	w	food	картошка фри	kartof fri	фри		
+ru01010	w	food	специи	ədviyyat	приправы		
+ru01011	w	food	чеснок	sarımsaq			
+ru01012	w	food	лук	soğan / yay (silah)			homonym=onion|homonym=bow (weapon)
+ru01013	w	food	картофель	kartof	картошка	картошка@razg	
+ru01014	w	food	помидор	pomidor	томат		
+ru01015	w	food	огурец	xiyar			
+ru01016	w	food	баклажан	badımcan			
+ru01017	w	food	морковь	yerkökü			
+ru01018	w	food	капуста	kələm			
+ru01019	w	food	фасоль	lobya			
+ru01020	w	food	зелень	göyərti			
+ru01021	w	food	овощи	tərəvəz			
+ru01022	w	food	фрукты	meyvə			
+ru01023	w	food	яблоко	alma			
+ru01024	w	food	груша	armud			
+ru01025	w	food	гранат	nar			
+ru01026	w	food	виноград	üzüm			
+ru01027	w	food	абрикос	ərik			
+ru01028	w	food	персик	şaftalı			
+ru01029	w	food	черешня	gilas			
+ru01030	w	food	вишня	albalı			
+ru01031	w	food	арбуз	qarpız			
+ru01032	w	food	дыня	yemiş			
+ru01033	w	food	лимон	limon			
+ru01034	w	food	апельсин	portağal			
+ru01035	w	food	мандарин	naringi			
+ru01036	w	food	банан	banan			
+ru01037	w	food	клубника	çiyələk			
+ru01038	w	food	орехи	qoz-fındıq			
+ru01039	w	food	грецкий орех	qoz			
+ru01040	w	food	фундук	fındıq			
+ru01041	w	food	сладости	şirniyyat	сладкое		
+ru01042	w	food	конфета	konfet			
+ru01043	w	food	шоколад	şokolad		шоколадка@razg	
+ru01044	w	food	торт	tort		тортик@razg	
+ru01045	w	food	печенье	peçenye			
+ru01046	w	food	мороженое	dondurma		мороженка@razg	
+ru01047	w	food	пирог	piroq			
+ru01048	w	food	пахлава	paxlava			
+ru01049	w	drink	напиток	içki	питьё		
+ru01050	w	drink	вода	su			
+ru01051	w	drink	чай	çay	чаёк	чаёк@razg|чаек@text	
+ru01052	w	drink	кофе	qəhvə	кофеёк	кофеёк@razg	
+ru01053	w	drink	сок	şirə			
+ru01054	w	drink	газировка	qazlı içki	лимонад|газированная вода		
+ru01055	w	drink	минеральная вода	mineral su	минералка	минералка@razg	
+ru01056	w	drink	компот	kompot			
+ru01057	w	drink	вино	şərab			
+ru01058	w	drink	пиво	pivə		пивко@razg	
+ru01059	w	drink	алкоголь	spirtli içki	спиртное	бухло@slang	
+ru01060	w	drink	чашка	fincan	кружка		
+ru01061	w	drink	стакан	stəkan			
+ru01062	w	drink	бутылка	butulka			
+ru01063	w	drink	чайник	çaydan			
+ru01064	w	food	кухня	mətbəx			
+ru01065	w	food	тарелка	boşqab			
+ru01066	w	food	миска	kasa			
+ru01067	w	food	ложка	qaşıq			
+ru01068	w	food	вилка	çəngəl			
+ru01069	w	food	нож	bıçaq			
+ru01070	w	food	кастрюля	qazan			
+ru01071	w	food	сковорода	tava	сковородка	сковородка@razg	
+ru01072	w	food	холодильник	soyuducu		холодос@slang	
+ru01073	w	food	плита	plita			
+ru01074	w	food	духовка	duxovka			
+ru01075	w	food	готовить	bişirmək	варить|стряпать	приготовить@сов	
+ru01076	w	food	варить	qaynatmaq / bişirmək		сварить@сов	
+ru01077	w	food	жарить	qızartmaq		пожарить@сов	
+ru01078	w	food	печь	sobada bişirmək	выпекать	испечь@сов	
+ru01079	w	food	резать	kəsmək / doğramaq	нарезать	порезать@сов	
+ru01080	w	food	вкусный	dadlı	аппетитный|вкуснющий	вкусно@razg|вкусняшка@slang	
+ru01081	w	food	вкусно	dadlıdır	аппетитно|объедение	вкуснятина@razg	
+ru01082	w	food	невкусный	dadsız	безвкусный		
+ru01083	w	food	сладкий	şirin / sevimli			adj=sweet|fig=cute
+ru01084	w	food	кислый	turş			
+ru01085	w	food	горький	acı			
+ru01086	w	food	острый	acı (istiotlu) / iti / acı	пряный		adj=sharp|adj=spicy|adj=acute (pain)
+ru01087	w	food	солёный	duzlu			
+ru01088	w	food	свежий	təzə			
+ru01089	w	food	чёрствый	bayat	несвежий		
+ru01090	w	food	сырой	çiy			
+ru01091	w	food	голодный	ac	проголодавшийся		
+ru01092	w	food	сытый	tox	наелся		
+ru01093	w	food	аппетит	iştaha			
+ru01094	w	food	порция	porsiya			
+ru01095	w	food	кусок	tikə / parça	кусочек	кусочек@razg	
+ru01096	w	food	ресторан	restoran			
+ru01097	w	food	кафе	kafe	кофейня		
+ru01098	w	food	столовая	yeməkxana			
+ru01099	w	food	меню	menyu			
+ru01100	w	food	заказ	sifariş			
+ru01101	w	food	счёт	hesab / hesab (bank) / hesab (restoran) / hesab (oyun)			noun=bank account|noun=bill|noun=score
+ru01102	w	food	чаевые	çaypulu			
+ru01103	w	food	доставка	çatdırılma			
+ru01104	w	food	с собой	özünlə aparmaq üçün	на вынос	на вынос@razg	
+ru01105	c	food	меню, пожалуйста	menyu zəhmət olmasa	можно меню|дайте меню		
+ru01106	c	food	счёт, пожалуйста	hesab zəhmət olmasa	можно счёт|рассчитайте нас	счет пожалуйста@text	
+ru01107	c	food	я хочу заказать	sifariş vermək istəyirəm	можно заказать|мы готовы заказать		
+ru01108	c	food	что вы посоветуете?	nə məsləhət görürsünüz?	что порекомендуете|что у вас вкусное		
+ru01109	c	food	это острое?	bu acıdır?	острое?		
+ru01110	c	food	у меня аллергия на...	...-a allergiyam var	мне нельзя		
+ru01111	w	shop	магазин	mağaza	лавка|супермаркет	магаз@slang	
+ru01112	w	shop	супермаркет	supermarket	гипермаркет|универсам		
+ru01113	w	shop	рынок	bazar	базар	базар@razg	
+ru01114	w	shop	торговый центр	ticarət mərkəzi	ТЦ|молл	тц@text	
+ru01115	w	shop	пекарня	çörəkxana	булочная		
+ru01116	w	shop	покупки	alış-veriş	шопинг	шопинг@slang	
+ru01117	w	shop	продукты	ərzaq			
+ru01118	w	shop	купить	almaq	приобрести|взять	брать@несов|покупать@несов	
+ru01119	w	shop	продать	satmaq		продавать@несов	
+ru01120	w	shop	платить	ödəmək	оплачивать	заплатить@сов	
+ru01121	w	shop	цена	qiymət	стоимость		
+ru01122	w	shop	стоимость	dəyər	цена		
+ru01123	w	shop	дорого	bahadır	дороговато|недёшево	дорогой@adj	
+ru01124	w	shop	дешёво	ucuzdur	недорого|за копейки		
+ru01125	w	shop	недорого	baha deyil	дёшево|доступно		
+ru01126	w	shop	скидка	endirim	акция|распродажа	скидос@slang	
+ru01127	w	shop	распродажа	endirimli satış	скидки|акция|сейл	сейл@slang	
+ru01128	w	shop	акция	aksiya	скидка|спецпредложение		
+ru01129	w	shop	бесплатно	pulsuz	даром|халява	халява@slang|на халяву@slang	
+ru01130	w	shop	чек	qəbz / çek			
+ru01131	w	shop	касса	kassa			
+ru01132	w	shop	корзина	səbət			
+ru01133	w	shop	тележка	araba			
+ru01134	w	shop	пакет	paket	кулёк	кулек@razg	
+ru01135	w	shop	размер	ölçü			
+ru01136	w	shop	товар	mal	продукт|изделие		
+ru01137	w	shop	качество	keyfiyyət			
+ru01138	w	shop	вернуть	qaytarmaq	возвратить	возвращать@несов	
+ru01139	w	shop	обменять	dəyişmək	поменять		
+ru01140	w	shop	возврат	geri qaytarma	возврат денег		
+ru01141	w	shop	гарантия	zəmanət			
+ru01142	w	shop	килограмм	kiloqram	кило	кг@text|кило@razg	
+ru01143	w	shop	грамм	qram		г@text|гр@text	
+ru01144	w	shop	литр	litr		л@text	
+ru01145	w	shop	метр	metr		м@text	
+ru01146	c	shop	сколько это стоит?	bu neçəyədir?	почём это|какая цена|сколько стоит	почем@text|скока стоит@slang	
+ru01147	c	shop	слишком дорого	çox bahadır	дороговато|очень дорого		
+ru01148	c	shop	можно скидку?	endirim olar?	сделайте скидку|уступите		
+ru01149	c	shop	я просто смотрю	sadəcə baxıram	просто смотрю		
+ru01150	c	shop	можно примерить?	geyinib baxa bilərəm?	где примерочная		
+ru01151	c	shop	есть другой размер?	başqa ölçü var?	а побольше есть|а поменьше есть		
+ru01152	c	shop	можно оплатить картой?	kartla ödəmək olar?	картой можно|принимаете карты		
+ru01153	c	shop	я возьму это	bunu götürürəm	беру|давайте это		
+ru01154	w	money	деньги	pul	средства|финансы	бабки@slang|бабло@slang|лавэ@slang	
+ru01155	w	money	наличные	nağd pul	наличка|кэш	наличка@razg|нал@slang|кэш@slang	
+ru01156	w	money	монета	sikkə			
+ru01157	w	money	мелочь	xırda pul	сдача		
+ru01158	w	money	сдача	qalıq (pul)	мелочь		
+ru01159	w	money	купюра	əskinas	банкнота		
+ru01160	w	money	карта	kart / xəritə	банковская карта|карточка	карточка@razg	noun=map|noun=bank card|noun=playing card
+ru01161	w	money	банк	bank			
+ru01162	w	money	банкомат	bankomat			
+ru01163	w	money	баланс	balans	остаток		
+ru01164	w	money	оплата	ödəniş	платёж		
+ru01165	w	money	платёж	ödəniş	оплата		
+ru01166	w	money	перевод	köçürmə / tərcümə			
+ru01167	w	money	кредит	kredit	заём|ссуда		
+ru01168	w	money	долг	borc	задолженность		
+ru01169	w	money	вклад	əmanət	депозит		
+ru01170	w	money	зарплата	maaş	оклад|заработная плата	зп@text	
+ru01171	w	money	доход	gəlir	заработок		
+ru01172	w	money	прибыль	mənfəət	доход		
+ru01173	w	money	расходы	xərclər	траты		
+ru01174	w	money	налог	vergi			
+ru01175	w	money	штраф	cərimə			
+ru01176	w	money	бюджет	büdcə			
+ru01177	w	money	сбережения	yığım	накопления		
+ru01178	w	money	пенсия	təqaüd (pensiya)			
+ru01179	w	money	богатый	varlı	состоятельный|обеспеченный		
+ru01180	w	money	бедный	kasıb	нищий|малоимущий		
+ru01181	w	money	валюта	valyuta			
+ru01182	w	money	курс	məzənnə / kurs			
+ru01183	w	money	доллар	dollar		бакс@slang	
+ru01184	w	money	евро	avro			
+ru01185	w	money	рубль	rubl			
+ru01186	w	money	манат	manat			
+ru01187	c	money	сколько я должен?	nə qədər borcluyam?	сколько с меня	сколько с меня@razg	
+ru01188	c	money	одолжи денег	borc pul ver	займи денег|дай в долг	займи@razg	
+ru01189	c	money	у меня нет денег	pulum yoxdur	я на мели|денег нет	на мели@slang	
+ru01190	w	home	дом	ev	жилище	домик@razg|хата@slang	
+ru01191	w	home	квартира	mənzil	жильё	хата@slang	
+ru01192	w	home	здание	bina	строение|сооружение|постройка		
+ru01193	w	home	этаж	mərtəbə			
+ru01194	w	home	комната	otaq	помещение|покой		
+ru01195	w	home	спальня	yataq otağı			
+ru01196	w	home	гостиная	qonaq otağı	зал	зал@razg	
+ru01197	w	home	ванная	hamam otağı	ванная комната|санузел		
+ru01198	w	home	туалет	tualet	уборная|санузел		
+ru01199	w	home	коридор	dəhliz	прихожая		
+ru01200	w	home	балкон	eyvan			
+ru01201	w	home	лестница	pilləkən	ступеньки		
+ru01202	w	home	лифт	lift			
+ru01203	w	home	дверь	qapı	вход		
+ru01204	w	home	окно	pəncərə			
+ru01205	w	home	стена	divar			
+ru01206	w	home	крыша	dam			
+ru01207	w	home	потолок	tavan			
+ru01208	w	home	пол	döşəmə			
+ru01209	w	home	двор	həyət	дворик|площадка		
+ru01210	w	home	забор	hasar	ограда		
+ru01211	w	home	ворота	darvaza	въезд		
+ru01212	w	home	гараж	qaraj			
+ru01213	w	home	подвал	zirzəmi	погреб		
+ru01214	w	home	ключ	açar / bulaq		ключи@pl	homonym=key (door)|homonym=spring (water source)|fig=key to a problem
+ru01215	w	home	замок	kilid / qala			homonym=castle (зáмок)|homonym=lock (замóк)
+ru01216	w	home	мебель	mebel			
+ru01217	w	home	стол	masa			
+ru01218	w	home	стул	stul			
+ru01219	w	home	диван	divan			
+ru01220	w	home	кресло	kreslo			
+ru01221	w	home	кровать	çarpayı	постель|койка		
+ru01222	w	home	подушка	yastıq			
+ru01223	w	home	одеяло	yorğan	плед|покрывало		
+ru01224	w	home	ковёр	xalça	палас|коврик		
+ru01225	w	home	штора	pərdə	занавеска		
+ru01226	w	home	шкаф	şkaf	гардероб		
+ru01227	w	home	полка	rəf			
+ru01228	w	home	зеркало	güzgü			
+ru01229	w	home	лампа	lampa	светильник|лампочка		
+ru01230	w	home	электричество	elektrik	свет		
+ru01231	w	home	газ	qaz			
+ru01232	w	home	отопление	istilik			
+ru01233	w	home	кондиционер	kondisioner		кондей@slang	
+ru01234	w	home	телевизор	televizor	ТВ|телек	телек@slang	
+ru01235	w	home	стиральная машина	paltaryuyan	стиралка	стиралка@razg	
+ru01236	w	home	пылесос	tozsoran			
+ru01237	w	home	утюг	ütü			
+ru01238	w	home	мусор	zibil	отходы		
+ru01239	w	home	мусорное ведро	zibil qabı			
+ru01240	w	home	ремонт	təmir	починка|отделка		
+ru01241	w	home	аренда	kirayə	съём		
+ru01242	w	home	снимать квартиру	mənzil kirayələmək	арендовать		
+ru01243	w	home	коммунальные услуги	kommunal xidmətlər	коммуналка	коммуналка@razg	
+ru01244	w	home	адрес	ünvan	местонахождение|координаты		
+ru01245	w	home	район	rayon / məhəllə	квартал|округ		
+ru01246	w	home	деревня	kənd	село		
+ru01247	w	home	родина	vətən	отечество		
+ru01248	w	city	город	şəhər	населённый пункт|мегаполис		
+ru01249	w	city	столица	paytaxt			
+ru01250	w	city	страна	ölkə	государство		
+ru01251	w	city	улица	küçə	дорога|переулок	ул.@text	
+ru01252	w	city	проспект	prospekt		пр.@text	
+ru01253	w	city	площадь	meydan			
+ru01254	w	city	центр	mərkəz	середина|сердце города		
+ru01255	w	city	мост	körpü			
+ru01256	w	city	угол	künc	поворот		
+ru01257	w	city	тротуар	səki			
+ru01258	w	city	светофор	işıqfor			
+ru01259	w	city	парковка	dayanacaq (maşın)	стоянка		
+ru01260	w	city	мечеть	məscid			
+ru01261	w	city	церковь	kilsə			
+ru01262	w	city	школа	məktəb			
+ru01263	w	city	университет	universitet	вуз	универ@slang	
+ru01264	w	city	почта	poçt			
+ru01265	w	city	музей	muzey			
+ru01266	w	city	театр	teatr			
+ru01267	w	city	кинотеатр	kinoteatr	кино		
+ru01268	w	city	стадион	stadion			
+ru01269	w	city	спортзал	idman zalı	фитнес-клуб|качалка	качалка@slang	
+ru01270	w	city	библиотека	kitabxana			
+ru01271	w	city	гостиница	mehmanxana	отель	отель@razg	
+ru01272	w	city	офис	ofis	контора|бюро		
+ru01273	w	city	полиция	polis	отделение полиции		
+ru01274	w	city	посольство	səfirlik			
+ru01275	w	city	завод	zavod	фабрика		
+ru01276	w	city	памятник	abidə			
+ru01277	w	city	кладбище	qəbiristanlıq			
+ru01278	w	travel	путешествие	səyahət	поездка|путь|тур		
+ru01279	w	travel	поездка	səfər	путешествие|вояж		
+ru01280	w	travel	турист	turist	путешественник		
+ru01281	w	travel	пассажир	sərnişin			
+ru01282	w	travel	транспорт	nəqliyyat			
+ru01283	w	travel	машина	maşın	автомобиль|авто|тачка	тачка@slang	
+ru01284	w	travel	автобус	avtobus			
+ru01285	w	travel	маршрутка	marşrut taksi			
+ru01286	w	travel	такси	taksi	тачка|машина	тачка@slang	
+ru01287	w	travel	метро	metro	подземка		
+ru01288	w	travel	поезд	qatar	электричка		
+ru01289	w	travel	самолёт	təyyarə	лайнер|борт		
+ru01290	w	travel	корабль	gəmi	судно		
+ru01291	w	travel	лодка	qayıq			
+ru01292	w	travel	велосипед	velosiped		велик@slang|велек@text	
+ru01293	w	travel	мотоцикл	motosiklet	байк	байк@slang	
+ru01294	w	travel	грузовик	yük maşını	фура		
+ru01295	w	travel	аэропорт	hava limanı	терминал		
+ru01296	w	travel	вокзал	vağzal	станция		
+ru01297	w	travel	станция	stansiya			
+ru01298	w	travel	остановка	dayanacaq	пункт остановки		
+ru01299	w	travel	билет	bilet	проездной|талон		
+ru01300	w	travel	рейс	reys	полёт		
+ru01301	w	travel	вылет	uçuş (yola düşmə)	отправление		
+ru01302	w	travel	прилёт	eniş (gəliş)	прибытие		
+ru01303	w	travel	задержка	gecikmə	опоздание		
+ru01304	w	travel	паспорт	pasport			
+ru01305	w	travel	виза	viza			
+ru01306	w	travel	удостоверение личности	şəxsiyyət vəsiqəsi	ID-карта		
+ru01307	w	travel	багаж	baqaj	вещи		
+ru01308	w	travel	чемодан	çamadan			
+ru01309	w	travel	рюкзак	bel çantası			
+ru01310	w	travel	карта	xəritə			
+ru01311	w	travel	бронирование	rezerv	бронь	бронь@razg	
+ru01312	w	travel	таможня	gömrük			
+ru01313	w	travel	граница	sərhəd			
+ru01314	w	travel	пробка	tıxac	затор		
+ru01315	w	travel	авария	qəza	ДТП	дтп@text	
+ru01316	w	travel	заправка	yanacaqdoldurma	АЗС	азс@text	
+ru01317	w	travel	бензин	benzin	топливо		
+ru01318	w	travel	права	sürücülük vəsiqəsi	водительское удостоверение		
+ru01319	w	travel	дорога	yol	путь|трасса		
+ru01320	w	travel	скорость	sürət	темп|быстрота		
+ru01321	w	dir	направление	istiqamət			
+ru01322	w	dir	налево	sola	влево		
+ru01323	w	dir	направо	sağa	вправо		
+ru01324	w	dir	прямо	düz	вперёд		
+ru01325	w	dir	слева	solda			
+ru01326	w	dir	справа	sağda			
+ru01327	w	dir	вперёд	irəli			
+ru01328	w	dir	назад	geri	обратно|вернуться		
+ru01329	w	dir	вверх	yuxarı	наверх		
+ru01330	w	dir	вниз	aşağı			
+ru01331	w	dir	север	şimal			
+ru01332	w	dir	юг	cənub			
+ru01333	w	dir	восток	şərq			
+ru01334	w	dir	запад	qərb			
+ru01335	w	dir	близко	yaxındır	рядом|недалеко		
+ru01336	w	dir	далеко	uzaqdır			
+ru01337	w	dir	здесь	burada	тут	тут@razg	
+ru01338	w	dir	там	orada			
+ru01339	w	dir	сюда	bura			
+ru01340	w	dir	туда	ora			
+ru01341	w	dir	отсюда	buradan			
+ru01342	w	dir	оттуда	oradan			
+ru01343	w	dir	внутри	içəridə			
+ru01344	w	dir	снаружи	çöldə	на улице		
+ru01345	w	dir	наверху	yuxarıda			
+ru01346	w	dir	внизу	aşağıda			
+ru01347	w	dir	перекрёсток	yolayrıcı			
+ru01348	c	dir	где находится...?	... harada yerləşir?	где|как найти		
+ru01349	c	dir	как пройти к...?	...-a necə gedim?	как добраться до|как дойти до		
+ru01350	c	dir	это далеко?	bu uzaqdır?	далеко ли		
+ru01351	c	dir	идите прямо	düz gedin	прямо		
+ru01352	c	dir	поверните налево	sola dönün	налево		
+ru01353	c	dir	поверните направо	sağa dönün	направо		
+ru01354	c	dir	я заблудился	azmışam	я потерялся	заблудилась@f	
+ru01355	c	dir	остановите здесь	burada saxlayın	здесь остановите|тормозните тут		
+ru01356	c	travel	один билет до...	...-a bir bilet	билет до		
+ru01357	c	travel	во сколько отправление?	saat neçədə yola düşür?	когда отправляется		
+ru01358	c	travel	у меня бронь	rezervasiyam var	я бронировал		
+ru01359	w	act	быть	olmaq	существовать|находиться		
+ru01360	w	act	делать	etmək	заниматься|выполнять	сделать@сов	
+ru01361	w	act	сделать	etmək (bitmiş)	выполнить|совершить	делать@несов	
+ru01362	w	act	иметь	sahib olmaq	обладать		
+ru01363	w	act	идти	getmək (piyada) / getmək / yaraşmaq / yağmaq	ходить|шагать	пойти@сов|ходить@несов	verb=walk|verb=suit (тебе идёт)|verb=rain/snow falls (идёт дождь)|verb=be showing (идёт фильм)
+ru01364	w	act	ехать	getmək (nəqliyyatla)	ездить	поехать@сов|ездить@несов	
+ru01365	w	act	приходить	gəlmək	являться	прийти@сов	
+ru01366	w	act	прийти	gəlmək (gəlib çatmaq)	явиться	приходить@несов	
+ru01367	w	act	приезжать	gəlmək (nəqliyyatla)	прибывать	приехать@сов	
+ru01368	w	act	уходить	getmək / tərk etmək	покидать	уйти@сов	
+ru01369	w	act	уезжать	yola düşmək	покидать	уехать@сов	
+ru01370	w	act	возвращаться	qayıtmaq	приходить обратно	вернуться@сов	
+ru01371	w	act	входить	daxil olmaq	заходить	войти@сов|зайти@сов	
+ru01372	w	act	выходить	çıxmaq / alınmaq	покидать|выбираться|уходить	выйти@сов	verb=exit|verb=turn out (выходит хорошо)|verb=get married (выходить замуж)
+ru01373	w	act	оставаться	qalmaq	пребывать|задерживаться|не уходить	остаться@сов	
+ru01374	w	act	останавливаться	dayanmaq	прекращать|тормозить|переставать	остановиться@сов	
+ru01375	w	act	начинать	başlamaq	приступать|стартовать|браться за	начать@сов	
+ru01376	w	act	заканчивать	bitirmək	завершать|кончать	закончить@сов|кончить@сов	
+ru01377	w	act	продолжать	davam etmək	не прекращать|дальше делать	продолжить@сов	
+ru01378	w	act	ждать	gözləmək	ожидать	подождать@сов	
+ru01379	w	act	торопиться	tələsmək	спешить	поторопиться@сов	
+ru01380	w	act	спешить	tələsmək	торопиться		
+ru01381	w	act	бежать	qaçmaq	мчаться|нестись|удирать	побежать@сов|бегать@несов	
+ru01382	w	act	сидеть	oturmaq (oturmuş olmaq) / oturmaq / həbsdə olmaq	восседать|находиться	посидеть@сов	verb=sit|colloq=be in prison|verb=fit (сидит хорошо)
+ru01383	w	act	садиться	oturmaq	присаживаться	сесть@сов	
+ru01384	w	act	стоять	durmaq / dəymək (qiymət)	находиться|быть на ногах	постоять@сов	verb=stand|verb=cost (сколько стоит)|verb=be stuck (пробка стоит)
+ru01385	w	act	вставать	qalxmaq	подниматься	встать@сов	
+ru01386	w	act	лежать	uzanmaq (uzanmış olmaq)	валяться|находиться	полежать@сов|валяться@razg	
+ru01387	w	act	спать	yatmaq	дремать	поспать@сов	
+ru01388	w	act	просыпаться	oyanmaq	пробуждаться|вставать	проснуться@сов	
+ru01389	w	act	отдыхать	dincəlmək	расслабляться	отдохнуть@сов	
+ru01390	w	act	есть	yemək	кушать	съесть@сов|поесть@сов|кушать@razg	
+ru01391	w	act	пить	içmək	выпивать|глотать|хлебать	выпить@сов|попить@сов	
+ru01392	w	act	говорить	danışmaq / demək	разговаривать	сказать@сов|поговорить@сов	
+ru01393	w	act	сказать	demək	произнести|сообщить	говорить@несов	
+ru01394	w	act	разговаривать	söhbət etmək	беседовать|болтать	поговорить@сов	
+ru01395	w	act	болтать	çənə vurmaq	трепаться|разговаривать	поболтать@сов	
+ru01396	w	act	рассказывать	danışmaq (nəql)	повествовать	рассказать@сов	
+ru01397	w	act	спрашивать	soruşmaq	задавать вопрос	спросить@сов	
+ru01398	w	act	отвечать	cavab vermək	реагировать|откликаться	ответить@сов	
+ru01399	w	act	звонить	zəng etmək	набирать|вызывать|созваниваться	позвонить@сов|набрать@razg|набирать@razg	
+ru01400	w	act	кричать	qışqırmaq	орать	крикнуть@сов|орать@slang	
+ru01401	w	act	слушать	dinləmək	внимать|прислушиваться	послушать@сов	
+ru01402	w	act	слышать	eşitmək	улавливать|воспринимать	услышать@сов	
+ru01403	w	act	видеть	görmək	замечать|наблюдать|лицезреть	увидеть@сов	
+ru01404	w	act	смотреть	baxmaq	глядеть	посмотреть@сов	
+ru01405	w	act	замечать	fərqinə varmaq	видеть|обращать внимание|подмечать	заметить@сов	
+ru01406	w	act	чувствовать	hiss etmək	ощущать	почувствовать@сов	
+ru01407	w	act	трогать	toxunmaq	касаться|прикасаться|дотрагиваться	тронуть@сов	
+ru01408	w	act	читать	oxumaq	прочитывать|просматривать	прочитать@сов|почитать@сов	
+ru01409	w	act	писать	yazmaq	записывать|сочинять|набирать текст	написать@сов	
+ru01410	w	act	учить	öyrənmək / öyrətmək	изучать	выучить@сов	
+ru01411	w	act	учиться	oxumaq / öyrənmək	обучаться|заниматься|осваивать	научиться@сов	
+ru01412	w	act	изучать	öyrənmək (tədqiq)	исследовать|учить|осваивать	изучить@сов	
+ru01413	w	act	знать	bilmək	ведать|быть в курсе|разбираться	узнать@сов	
+ru01414	w	act	узнавать	öyrənmək / tanımaq	выяснять	узнать@сов	
+ru01415	w	act	понимать	başa düşmək	осознавать|соображать|врубаться	понять@сов|врубаться@slang	
+ru01416	w	act	думать	düşünmək	размышлять|соображать|полагать|считать	подумать@сов	
+ru01417	w	act	верить	inanmaq	доверять|полагаться	поверить@сов	
+ru01418	w	act	помнить	xatırlamaq	не забывать|держать в памяти	вспомнить@сов	
+ru01419	w	act	забывать	unutmaq	упускать из виду|выкидывать из головы	забыть@сов	
+ru01420	w	act	решать	qərar vermək / həll etmək	принимать решение|определять|решаться	решить@сов	
+ru01421	w	act	выбирать	seçmək	отбирать|избирать|предпочитать	выбрать@сов	
+ru01422	w	act	хотеть	istəmək	желать	захотеть@сов|хочу@1sg	
+ru01423	w	act	любить	sevmək	обожать	полюбить@сов	
+ru01424	w	act	нравиться	xoşuna gəlmək	быть по душе|приходиться по вкусу	понравиться@сов	
+ru01425	w	act	ненавидеть	nifrət etmək	не выносить|терпеть не мочь	возненавидеть@сов	
+ru01426	w	act	надеяться	ümid etmək	рассчитывать|уповать|верить	понадеяться@сов	
+ru01427	w	act	мечтать	arzulamaq	грезить|желать	помечтать@сов	
+ru01428	w	act	пытаться	cəhd etmək	стараться|пробовать	попытаться@сов	
+ru01429	w	act	стараться	çalışmaq	пытаться	постараться@сов	
+ru01430	w	act	пробовать	sınamaq / dadmaq	пытаться|испытывать|дегустировать	попробовать@сов	
+ru01431	w	act	помогать	kömək etmək	поддерживать|выручать|содействовать	помочь@сов	
+ru01432	w	act	давать	vermək	вручать|предоставлять|отдавать	дать@сов	
+ru01433	w	act	брать	götürmək / almaq	хватать|забирать|получать	взять@сов	verb=take|verb=buy (беру это)|verb=charge (берут деньги)
+ru01434	w	act	приносить	gətirmək	доставлять|приводить|привозить	принести@сов	
+ru01435	w	act	отправлять	göndərmək	посылать	отправить@сов|послать@сов	
+ru01436	w	act	получать	almaq (qəbul)	принимать|обретать|добывать	получить@сов	
+ru01437	w	act	класть	qoymaq	ставить	положить@сов|поставить@сов	
+ru01438	w	act	держать	tutmaq	удерживать|хранить	подержать@сов	
+ru01439	w	act	находить	tapmaq	обнаруживать|отыскивать	найти@сов	
+ru01440	w	act	искать	axtarmaq	разыскивать|подыскивать|шарить	поискать@сов	
+ru01441	w	act	терять	itirmək	утрачивать|лишаться	потерять@сов	
+ru01442	w	act	выигрывать	udmaq	побеждать	выиграть@сов	
+ru01443	w	act	проигрывать	uduzmaq	терпеть поражение|сливать	проиграть@сов|сливать@slang	
+ru01444	w	act	играть	oynamaq / çalmaq	развлекаться|резвиться	поиграть@сов	verb=play (game)|verb=play (instrument)|verb=act (role)
+ru01445	w	act	работать	işləmək	трудиться	поработать@сов	
+ru01446	w	act	строить	tikmək	сооружать|возводить	построить@сов	
+ru01447	w	act	создавать	yaratmaq	делать|творить|разрабатывать	создать@сов	
+ru01448	w	act	чинить	təmir etmək	ремонтировать	починить@сов	
+ru01449	w	act	ломать	sındırmaq	разбивать|крушить|портить	сломать@сов	
+ru01450	w	act	мыть	yumaq	отмывать|чистить|полоскать	помыть@сов	
+ru01451	w	act	убирать	yığışdırmaq	прибирать|наводить порядок|чистить	убрать@сов	
+ru01452	w	act	одеваться	geyinmək	наряжаться|облачаться	одеться@сов	
+ru01453	w	act	носить	geymək / daşımaq	таскать|быть одетым в		
+ru01454	w	act	менять	dəyişmək	изменять	поменять@сов|изменить@сов	
+ru01455	w	act	переезжать	köçmək	перебираться|менять место жительства	переехать@сов	
+ru01456	w	act	путешествовать	səyahət etmək	ездить|странствовать		
+ru01457	w	act	водить	sürmək (maşın)	управлять		
+ru01458	w	act	летать	uçmaq	парить|лететь самолётом	полететь@сов	
+ru01459	w	act	плавать	üzmək	купаться|плыть	поплавать@сов	
+ru01460	w	act	падать	yıxılmaq / düşmək	валиться|рушиться|грохнуться	упасть@сов|грохнуться@razg	verb=fall|fig=drop (цены падают)|tech=crash
+ru01461	w	act	прыгать	tullanmaq	скакать|подпрыгивать	прыгнуть@сов	
+ru01462	w	act	танцевать	rəqs etmək	плясать	потанцевать@сов	
+ru01463	w	act	петь	oxumaq (mahnı)	напевать|исполнять	спеть@сов	
+ru01464	w	act	смеяться	gülmək	хохотать|ржать	засмеяться@сов|ржать@slang	
+ru01465	w	act	улыбаться	gülümsəmək	усмехаться	улыбнуться@сов	
+ru01466	w	act	плакать	ağlamaq	рыдать|реветь	заплакать@сов|реветь@razg	
+ru01467	w	act	бояться	qorxmaq	опасаться|страшиться	испугаться@сов	
+ru01468	w	act	волноваться	narahat olmaq	переживать|беспокоиться		
+ru01469	w	act	переживать	narahat olmaq	волноваться		
+ru01470	w	act	тратить	xərcləmək	расходовать|растрачивать	потратить@сов	
+ru01471	w	act	копить	yığmaq (pul)	откладывать|собирать|экономить	накопить@сов	
+ru01472	w	act	зарабатывать	qazanmaq	получать доход|добывать	заработать@сов	
+ru01473	w	act	занимать	borc almaq / tutmaq	одалживать|брать взаймы|занимать место	занять@сов	
+ru01474	w	act	одалживать	borc vermək	давать в долг	одолжить@сов	
+ru01475	w	act	считать	saymaq / hesab etmək	подсчитывать|полагать	посчитать@сов	
+ru01476	w	act	проверять	yoxlamaq	контролировать|сверять|тестировать	проверить@сов	
+ru01477	w	act	сравнивать	müqayisə etmək	сопоставлять	сравнить@сов	
+ru01478	w	act	соглашаться	razılaşmaq	одобрять|принимать|соглашаться с	согласиться@сов	
+ru01479	w	act	спорить	mübahisə etmək	дискутировать|препираться	поспорить@сов	
+ru01480	w	act	ссориться	dalaşmaq	ругаться|конфликтовать	поссориться@сов|ругаться@razg	
+ru01481	w	act	мириться	barışmaq	примиряться|улаживать	помириться@сов	
+ru01482	w	act	разрешать	icazə vermək	позволять	разрешить@сов	
+ru01483	w	act	запрещать	qadağan etmək	не разрешать|не позволять	запретить@сов	
+ru01484	w	act	обещать	söz vermək	давать слово|клясться	пообещать@сов	
+ru01485	w	act	извиняться	üzr istəmək	просить прощения	извиниться@сов	
+ru01486	w	act	благодарить	təşəkkür etmək	говорить спасибо	поблагодарить@сов	
+ru01487	w	act	прощать	bağışlamaq	извинять|не держать зла	простить@сов	
+ru01488	w	act	приглашать	dəvət etmək	звать	пригласить@сов|позвать@сов	
+ru01489	w	act	встречать	qarşılamaq / rastlaşmaq	принимать|приветствовать	встретить@сов	
+ru01490	w	act	встречаться	görüşmək	видеться|пересекаться	встретиться@сов|пересекаться@slang	
+ru01491	w	act	знакомиться	tanış olmaq	представляться	познакомиться@сов	
+ru01492	w	act	жениться	evlənmək (kişi)	вступать в брак		
+ru01493	w	act	выходить замуж	ərə getmək	вступать в брак	выйти замуж@сов	
+ru01494	w	act	жить	yaşamaq	проживать	пожить@сов	
+ru01495	w	act	умирать	ölmək	скончаться|уходить из жизни	умереть@сов	
+ru01496	w	act	расти	böyümək	вырастать|увеличиваться	вырасти@сов	
+ru01497	w	act	увеличивать	artırmaq	повышать|расширять	увеличить@сов	
+ru01498	w	act	уменьшать	azaltmaq	снижать	уменьшить@сов	
+ru01499	w	act	улучшать	yaxşılaşdırmaq	совершенствовать	улучшить@сов	
+ru01500	w	act	планировать	planlaşdırmaq	намечать|задумывать	запланировать@сов	
+ru01501	w	act	готовиться	hazırlaşmaq	собираться|подготавливаться	подготовиться@сов	
+ru01502	w	act	объяснять	izah etmək	пояснять|растолковывать	объяснить@сов	
+ru01503	w	act	показывать	göstərmək	демонстрировать|предъявлять	показать@сов	
+ru01504	w	act	прятать	gizlətmək	скрывать|укрывать	спрятать@сов	
+ru01505	w	act	использовать	istifadə etmək	применять		
+ru01506	w	act	делиться	paylaşmaq	разделять|рассказывать	поделиться@сов	
+ru01507	w	act	добавлять	əlavə etmək	прибавлять|дополнять	добавить@сов	
+ru01508	w	act	удалять	silmək	стирать|убирать	удалить@сов	
+ru01509	w	act	отменять	ləğv etmək	аннулировать|отказываться от	отменить@сов	
+ru01510	w	act	бронировать	rezerv etmək	резервировать	забронировать@сов	
+ru01511	w	act	заказывать	sifariş etmək	оформлять заказ	заказать@сов	
+ru01512	w	act	доставлять	çatdırmaq	привозить|приносить	доставить@сов	
+ru01513	w	act	жаловаться	şikayət etmək	сетовать|ныть	пожаловаться@сов|ныть@razg	
+ru01514	w	act	советовать	məsləhət görmək	рекомендовать	посоветовать@сов	
+ru01515	w	act	предлагать	təklif etmək	советовать|выдвигать	предложить@сов	
+ru01516	w	act	предупреждать	xəbərdar etmək	оповещать|уведомлять	предупредить@сов	
+ru01517	w	act	сообщать	məlumat vermək	информировать|уведомлять|говорить	сообщить@сов	
+ru01518	w	act	подтверждать	təsdiqləmək	удостоверять|соглашаться	подтвердить@сов	
+ru01519	w	act	отказываться	imtina etmək	отклонять|не соглашаться	отказаться@сов	
+ru01520	w	act	принимать	qəbul etmək	брать|соглашаться	принять@сов	
+ru01521	w	act	случаться	baş vermək	происходить	случиться@сов|произойти@сов	
+ru01522	w	act	казаться	görünmək (elə gəlmək)	представляться|выглядеть	показаться@сов	
+ru01523	w	act	исчезать	yox olmaq	пропадать|теряться	исчезнуть@сов	
+ru01524	w	act	зависеть	asılı olmaq	определяться		
+ru01525	w	act	значить	məna vermək	означать		
+ru01526	w	act	беспокоить	narahat etmək	мешать	побеспокоить@сов	
+ru01527	w	act	мешать	mane olmaq	беспокоить	помешать@сов	
+ru01528	w	act	красть	oğurlamaq	воровать	украсть@сов	
+ru01529	w	act	врать	yalan danışmaq	лгать	соврать@сов	
+ru01530	w	act	обманывать	aldatmaq	врать|надувать|кидать	обмануть@сов|кидать@slang	
+ru01531	w	act	кормить	yedirtmək	питать|угощать	покормить@сов	
+ru01532	w	act	скачивать	yükləmək (endirmək)	загружать	скачать@сов	
+ru01533	w	act	устанавливать	quraşdırmaq	инсталлировать|ставить	установить@сов	
+ru01534	w	act	обновлять	yeniləmək	апдейтить|освежать	обновить@сов	
+ru01535	w	act	входить в систему	daxil olmaq	логиниться	залогиниться@slang	
+ru01536	w	act	регистрироваться	qeydiyyatdan keçmək	записываться|создавать аккаунт	зарегистрироваться@сов	
+ru01537	w	act	подписывать	imzalamaq	ставить подпись	подписать@сов	
+ru01538	w	act	заполнять	doldurmaq	вписывать|дополнять	заполнить@сов	
+ru01539	w	act	заряжать	şarj etmək	подзаряжать	зарядить@сов	
+ru01540	w	act	включать	yandırmaq (cihaz)	запускать|врубать	включить@сов|врубать@slang	
+ru01541	w	act	выключать	söndürmək (cihaz)	отключать|вырубать	выключить@сов|вырубать@slang	
+ru01542	w	act	открывать	açmaq	отпирать|распахивать	открыть@сов	
+ru01543	w	act	закрывать	bağlamaq	запирать|захлопывать	закрыть@сов	
+ru01544	w	act	покупать	almaq (satın)	приобретать|брать	купить@сов	
+ru01545	w	qual	хороший	yaxşı	добрый|отличный|неплохой	хорошая@f|норм@slang	
+ru01546	w	qual	плохой	pis	скверный|нехороший	плохая@f|отстойный@slang	
+ru01547	w	qual	отличный	əla	прекрасный|превосходный|замечательный		
+ru01548	w	qual	прекрасный	gözəl / əla	замечательный|чудесный		
+ru01549	w	qual	замечательный	əla	прекрасный|чудесный		
+ru01550	w	qual	ужасный	dəhşətli	страшный|кошмарный		
+ru01551	w	qual	красивый	gözəl	прекрасный|симпатичный|привлекательный	красивая@f	
+ru01552	w	qual	симпатичный	yaraşıqlı	милый|привлекательный		
+ru01553	w	qual	милый	şirin / sevimli	славный|симпатичный	милая@f	
+ru01554	w	qual	некрасивый	çirkin	уродливый		
+ru01555	w	qual	большой	böyük	крупный|огромный		
+ru01556	w	qual	огромный	nəhəng	громадный|большой		
+ru01557	w	qual	маленький	kiçik	небольшой|крошечный	маленькая@f	
+ru01558	w	qual	крошечный	xırda	малюсенький		
+ru01559	w	qual	длинный	uzun	долгий|протяжённый		
+ru01560	w	qual	короткий	qısa	краткий|недолгий		
+ru01561	w	qual	высокий	hündür	рослый|долговязый		
+ru01562	w	qual	низкий	alçaq	невысокий|приземистый		
+ru01563	w	qual	широкий	geniş	просторный|обширный		
+ru01564	w	qual	узкий	dar	тесный		
+ru01565	w	qual	толстый	qalın / kök	полный		
+ru01566	w	qual	тонкий	nazik	худой|изящный		
+ru01567	w	qual	худой	arıq	стройный		
+ru01568	w	qual	тяжёлый	ağır / çətin	увесистый|трудный		adj=heavy|adj=difficult|adj=serious (illness)
+ru01569	w	qual	лёгкий	yüngül / asan	простой		adj=light (weight)|adj=easy
+ru01570	w	qual	простой	sadə	лёгкий|несложный		
+ru01571	w	qual	трудный	çətin	сложный|тяжёлый		
+ru01572	w	qual	сложный	mürəkkəb	трудный|запутанный		
+ru01573	w	qual	чистый	təmiz	опрятный|аккуратный|свежий		
+ru01574	w	qual	грязный	çirkli	неопрятный|запачканный		
+ru01575	w	qual	новый	yeni	свежий|современный		
+ru01576	w	qual	старый	köhnə / qoca	древний|пожилой		
+ru01577	w	qual	молодой	cavan	юный		
+ru01578	w	qual	современный	müasir	новый		
+ru01579	w	qual	горячий	isti (qaynar) / isti / qızğın	жаркий|раскалённый		adj=hot|fig=passionate|adj=urgent (горячая линия = hotline)
+ru01580	w	qual	холодный	soyuq / laqeyd	прохладный|ледяной|морозный		adj=cold|fig=unfriendly
+ru01581	w	qual	тёплый	ilıq / mehriban	нагретый|уютный		adj=warm|fig=friendly
+ru01582	w	qual	сухой	quru	засушливый		
+ru01583	w	qual	мокрый	yaş	влажный		
+ru01584	w	qual	мягкий	yumşaq	нежный|пушистый		
+ru01585	w	qual	твёрдый	bərk	жёсткий|крепкий		
+ru01586	w	qual	сильный	güclü	мощный		
+ru01587	w	qual	слабый	zəif	хилый|немощный		
+ru01588	w	qual	быстрый	sürətli	скорый		
+ru01589	w	qual	медленный	yavaş	неторопливый|тихий		
+ru01590	w	qual	громкий	bərk (səs)	шумный		
+ru01591	w	qual	тихий	sakit	спокойный		
+ru01592	w	qual	спокойный	sakit	тихий		
+ru01593	w	qual	удобный	rahat	комфортный		
+ru01594	w	qual	неудобный	narahat	неуютный|неловкий		
+ru01595	w	qual	правильный	düzgün	верный		
+ru01596	w	qual	неправильный	səhv	ошибочный		
+ru01597	w	qual	настоящий	həqiqi	реальный|подлинный		
+ru01598	w	qual	фальшивый	saxta	поддельный|липовый	липовый@slang	
+ru01599	w	qual	важный	vacib	значимый|существенный		
+ru01600	w	qual	нужный	lazımlı	необходимый		
+ru01601	w	qual	необходимый	zəruri	нужный		
+ru01602	w	qual	полезный	faydalı	нужный|выгодный		
+ru01603	w	qual	бесполезный	faydasız	ненужный|напрасный		
+ru01604	w	qual	опасный	təhlükəli	рискованный|небезопасный		
+ru01605	w	qual	безопасный	təhlükəsiz	надёжный|защищённый		
+ru01606	w	qual	возможный	mümkün	реальный|осуществимый		
+ru01607	w	qual	невозможный	qeyri-mümkün	нереальный|немыслимый		
+ru01608	w	qual	готовый	hazır	подготовленный	готов@short	
+ru01609	w	qual	занятый	məşğul	загруженный	занят@short	
+ru01610	w	qual	свободный	azad / boş	незанятый|вольный	свободен@short	
+ru01611	w	qual	полный	dolu	заполненный|целый		
+ru01612	w	qual	пустой	boş	порожний|незаполненный		
+ru01613	w	qual	открытый	açıq	отпертый|доступный	открыто@short	
+ru01614	w	qual	закрытый	bağlı	запертый	закрыто@short	
+ru01615	w	qual	одинаковый	eyni	такой же		
+ru01616	w	qual	разный	müxtəlif	различный		
+ru01617	w	qual	похожий	oxşar	схожий|подобный		
+ru01618	w	qual	странный	qəribə	необычный		
+ru01619	w	qual	обычный	adi	нормальный		
+ru01620	w	qual	особый	xüsusi	особенный		
+ru01621	w	qual	известный	məşhur	знаменитый		
+ru01622	w	qual	популярный	populyar	известный|модный		
+ru01623	w	qual	интересный	maraqlı	увлекательный|занятный		
+ru01624	w	qual	скучный	darıxdırıcı	нудный|неинтересный		
+ru01625	w	qual	смешной	gülməli	забавный		
+ru01626	w	qual	серьёзный	ciddi	важный|строгий		
+ru01627	w	qual	счастливый	xoşbəxt	радостный|довольный		
+ru01628	w	qual	грустный	kədərli	печальный		
+ru01629	w	qual	весёлый	şən	радостный|жизнерадостный		
+ru01630	w	qual	злой	hirsli / pis	сердитый		
+ru01631	w	qual	сердитый	acıqlı	злой		
+ru01632	w	qual	добрый	mehriban / xeyirxah	сердечный|отзывчивый		
+ru01633	w	qual	вежливый	nəzakətli	учтивый|воспитанный		
+ru01634	w	qual	грубый	kobud	невежливый|хамский		
+ru01635	w	qual	честный	dürüst	правдивый|порядочный		
+ru01636	w	qual	умный	ağıllı	смышлёный|толковый|сообразительный		
+ru01637	w	qual	глупый	axmaq	тупой|недалёкий	тупой@slang	
+ru01638	w	qual	ленивый	tənbəl	нерадивый		
+ru01639	w	qual	трудолюбивый	zəhmətkeş	работящий|старательный		
+ru01640	w	qual	смелый	cəsur	храбрый		
+ru01641	w	qual	стеснительный	utancaq	застенчивый		
+ru01642	w	qual	дорогой	baha / əziz	дорогостоящий|милый		
+ru01643	w	qual	дешёвый	ucuz	недорогой|бюджетный		
+ru01644	w	qual	усталый	yorğun	уставший		
+ru01645	w	qual	голодный	ac			
+ru01646	w	qual	живой	diri	бодрый|подвижный		
+ru01647	w	qual	мёртвый	ölü	умерший|неживой		
+ru01648	w	qual	светлый	işıqlı			
+ru01649	w	qual	глубокий	dərin	бездонный		
+ru01650	w	qual	сломанный	sınıq / xarab	поломанный|неисправный	сломан@short	
+ru01651	w	qual	потерянный	itmiş	пропавший		
+ru01652	w	qual	главный	əsas	основной		
+ru01653	w	qual	основной	əsas	главный		
+ru01654	w	qual	дополнительный	əlavə	добавочный|лишний		
+ru01655	w	qual	личный	şəxsi	частный		
+ru01656	w	qual	частный	özəl	личный		
+ru01657	w	qual	общий	ümumi	совместный|всеобщий		
+ru01658	w	qual	официальный	rəsmi	формальный		
+ru01659	w	qual	местный	yerli	здешний		
+ru01660	w	qual	иностранный	xarici	зарубежный		
+ru01661	w	qual	международный	beynəlxalq	интернациональный		
+ru01662	w	qual	натуральный	təbii	природный		
+ru01663	w	qual	точный	dəqiq	верный|чёткий		
+ru01664	w	qual	ясный	aydın	понятный		
+ru01665	w	qual	понятный	anlaşıqlı	ясный		
+ru01666	w	qual	следующий	növbəti	ближайший|очередной		
+ru01667	w	qual	предыдущий	əvvəlki	прошлый		
+ru01668	w	qual	прошлый	keçən	минувший|прежний		
+ru01669	w	qual	текущий	cari	нынешний|актуальный		
+ru01670	w	qual	редкий	nadir	нечастый|уникальный		
+ru01671	w	qual	частый	tez-tez olan	регулярный		
+ru01672	w	qual	идеальный	mükəmməl	безупречный|совершенный		
+ru01673	w	qual	срочный	təcili	неотложный|экстренный		
+ru01674	w	qual	ценный	dəyərli	дорогой|важный		
+ru01675	w	qual	справедливый	ədalətli	честный		
+ru01676	w	qual	родной	doğma	свой|близкий		
+ru01677	w	qual	близкий	yaxın	недалёкий|родной		
+ru01678	w	qual	далёкий	uzaq	дальний|отдалённый		
+ru01679	w	qual	одинокий	tənha	одиночный|покинутый		
+ru01680	w	qual	гордый	qürurlu	надменный		
+ru01681	w	qual	ревнивый	qısqanc			
+ru01682	w	qual	щедрый	səxavətli	великодушный		
+ru01683	w	qual	жадный	xəsis	скупой		
+ru01684	w	qual	вредный	zərərli	опасный|зловредный		
+ru01685	w	qual	нормальный	normal	обычный|стандартный		
+ru01686	w	qual	классный	əla	крутой		
+ru01687	w	qual	крутой	əla / sərt	классный		
+ru01688	w	adv	быстро	tez			
+ru01689	w	adv	медленно	yavaş			
+ru01690	w	adv	осторожно	ehtiyatla			
+ru01691	w	adv	легко	asanlıqla			
+ru01692	w	adv	вместе	birlikdə			
+ru01693	w	adv	один	tək	сам	одна@f	
+ru01694	w	adv	действительно	həqiqətən	правда		
+ru01695	w	adv	почти	az qala			
+ru01696	w	adv	особенно	xüsusilə			
+ru01697	w	adv	везде	hər yerdə	повсюду		
+ru01698	w	adv	где-нибудь	haradasa			
+ru01699	w	adv	домой	evə			
+ru01700	w	adv	дома	evdə			
+ru01701	w	adv	за границей	xaricdə			
+ru01702	w	adv	онлайн	onlayn			
+ru01703	w	adv	громко	ucadan			
+ru01704	w	adv	тихо	sakitcə			
+ru01705	w	adv	прямо	birbaşa			
+ru01706	w	adv	лично	şəxsən			
+ru01707	w	adv	честно	səmimi			
+ru01708	w	adv	к счастью	xoşbəxtlikdən			
+ru01709	w	adv	к сожалению	təəssüf ki			
+ru01710	w	adv	специально	qəsdən	нарочно		
+ru01711	w	adv	случайно	təsadüfən			
+ru01712	w	adv	заранее	əvvəlcədən			
+ru01713	w	adv	вместо этого	əvəzinə			
+ru01714	w	adv	иначе	əks halda			
+ru01715	w	adv	впереди	qabaqda			
+ru01716	w	adv	сзади	arxada			
+ru01717	w	adv	вслух	ucadan (oxumaq)			
+ru01718	w	adv	пешком	piyada			
+ru01719	w	adv	срочно	təcili			
+ru01720	w	work	работа	iş	труд|служба|дело|занятие	работка@razg	
+ru01721	w	work	профессия	peşə	специальность		
+ru01722	w	work	должность	vəzifə	пост|позиция		
+ru01723	w	work	задача	tapşırıq	задание|поручение		
+ru01724	w	work	задание	tapşırıq	задача		
+ru01725	w	work	обязанность	vəzifə borcu	долг		
+ru01726	w	work	ответственность	məsuliyyət			
+ru01727	w	work	проект	layihə			
+ru01728	w	work	план	plan			
+ru01729	w	work	цель	məqsəd			
+ru01730	w	work	результат	nəticə	итог|исход|последствие		
+ru01731	w	work	успех	uğur	удача|победа		
+ru01732	w	work	неудача	uğursuzluq	провал		
+ru01733	w	work	проблема	problem	вопрос|трудность		
+ru01734	w	work	вопрос	sual / məsələ			
+ru01735	w	work	решение	həll / qərar			
+ru01736	w	work	совещание	iclas	собрание|встреча		
+ru01737	w	work	собрание	yığıncaq	совещание		
+ru01738	w	work	встреча	görüş	свидание|собрание		
+ru01739	w	work	презентация	təqdimat		през@slang	
+ru01740	w	work	отчёт	hesabat	доклад|рапорт		
+ru01741	w	work	документ	sənəd	бумага	док@slang	
+ru01742	w	work	договор	müqavilə	контракт|соглашение		
+ru01743	w	work	заявление	ərizə			
+ru01744	w	work	заявка	müraciət / sorğu	запрос		
+ru01745	w	work	анкета	anket			
+ru01746	w	work	подпись	imza			
+ru01747	w	work	печать	möhür			
+ru01748	w	work	правило	qayda	норма|порядок		
+ru01749	w	work	закон	qanun	право|кодекс		
+ru01750	w	work	инструкция	təlimat			
+ru01751	w	work	график	qrafik			
+ru01752	w	work	список	siyahı			
+ru01753	w	work	компания	şirkət	фирма|организация		
+ru01754	w	work	фирма	firma	компания		
+ru01755	w	work	организация	təşkilat			
+ru01756	w	work	отдел	şöbə	департамент		
+ru01757	w	work	филиал	filial	отделение		
+ru01758	w	work	коллектив	kollektiv	команда		
+ru01759	w	work	премия	mükafat (pul)	бонус		
+ru01760	w	work	повышение	vəzifə artımı			
+ru01761	w	work	собеседование	müsahibə			
+ru01762	w	work	резюме	CV / tərcümeyi-hal			
+ru01763	w	work	опыт	təcrübə	стаж|практика|навык		
+ru01764	w	work	стаж	staj	опыт работы		
+ru01765	w	work	навык	bacarıq	умение		
+ru01766	w	work	знания	bilik			
+ru01767	w	work	обучение	təlim			
+ru01768	w	work	безработный	işsiz			
+ru01769	w	work	уволить	işdən çıxarmaq			
+ru01770	w	work	уволиться	işdən çıxmaq			
+ru01771	w	work	нанять	işə götürmək			
+ru01772	w	work	командировка	ezamiyyət			
+ru01773	w	work	выходной	istirahət günü			
+ru01774	w	work	партнёр	tərəfdaş			
+ru01775	w	work	бизнес	biznes	дело		
+ru01776	w	work	услуга	xidmət	сервис|помощь		
+ru01777	w	work	сервис	servis	обслуживание		
+ru01778	w	work	данные	məlumatlar	информация		
+ru01779	w	work	информация	məlumat	сведения	инфа@slang	
+ru01780	w	work	статистика	statistika			
+ru01781	w	work	анализ	təhlil			
+ru01782	w	work	исследование	tədqiqat			
+ru01783	w	work	электронная почта	e-poçt	имейл|мейл	почта@razg|мыло@slang	
+ru01784	w	tech	компьютер	kompüter	ПК	комп@slang	
+ru01785	w	tech	ноутбук	noutbuk	лэптоп	ноут@slang	
+ru01786	w	tech	телефон	telefon	мобильный|смартфон	мобила@slang|тел@text	
+ru01787	w	tech	смартфон	smartfon	телефон		
+ru01788	w	tech	планшет	planşet			
+ru01789	w	tech	экран	ekran	дисплей		
+ru01790	w	tech	клавиатура	klaviatura		клава@slang	
+ru01791	w	tech	мышка	siçan (kompüter)			
+ru01792	w	tech	принтер	printer			
+ru01793	w	tech	интернет	internet	сеть	инет@slang	
+ru01794	w	tech	вайфай	Wi-Fi	wi-fi	вафля@slang	
+ru01795	w	tech	сеть	şəbəkə			
+ru01796	w	tech	пароль	parol	код доступа|пин-код		
+ru01797	w	tech	логин	login	имя пользователя		
+ru01798	w	tech	аккаунт	hesab	учётная запись|профиль	акк@slang	
+ru01799	w	tech	профиль	profil			
+ru01800	w	tech	приложение	tətbiq	программа	прога@slang|аппка@slang	
+ru01801	w	tech	программа	proqram	приложение	прога@slang	
+ru01802	w	tech	сайт	sayt	веб-сайт		
+ru01803	w	tech	страница	səhifə	веб-страница|лист		
+ru01804	w	tech	ссылка	link	линк|урл		
+ru01805	w	tech	файл	fayl			
+ru01806	w	tech	папка	qovluq			
+ru01807	w	tech	сообщение	mesaj	смс	смска@razg|сообщ@text	
+ru01808	w	tech	звонок	zəng	вызов		
+ru01809	w	tech	номер телефона	telefon nömrəsi	номер		
+ru01810	w	tech	батарея	batareya	аккумулятор		
+ru01811	w	tech	зарядка	şarj cihazı / şarj (slanq)	зарядное устройство		
+ru01812	w	tech	камера	kamera			
+ru01813	w	tech	фото	foto	фотография|снимок	фотка@razg	
+ru01814	w	tech	видео	video	ролик	видос@slang	
+ru01815	w	tech	скриншот	ekran şəkli	снимок экрана	скрин@slang	
+ru01816	w	tech	память	yaddaş			
+ru01817	w	tech	обновление	yeniləmə	апдейт	апдейт@slang	
+ru01818	w	tech	версия	versiya			
+ru01819	w	tech	ошибка	xəta	баг|сбой|промах|оплошность|косяк	баг@slang|глюк@slang|косяк@slang	
+ru01820	w	tech	сбой	nasazlıq	ошибка|глюк		
+ru01821	w	tech	настройки	ayarlar	параметры		
+ru01822	w	tech	кнопка	düymə			
+ru01823	w	tech	поиск	axtarış	розыск|поисковик		
+ru01824	w	tech	уведомление	bildiriş	оповещение|пуш	пуш@slang	
+ru01825	w	tech	устройство	cihaz	гаджет		
+ru01826	w	tech	технология	texnologiya			
+ru01827	w	tech	искусственный интеллект	süni intellekt	ИИ|AI	ии@text	
+ru01828	w	tech	робот	robot			
+ru01829	w	tech	чат-бот	çatbot	бот	бот@razg	
+ru01830	w	tech	помощник	köməkçi	ассистент		
+ru01831	w	tech	сервер	server			
+ru01832	w	tech	база данных	verilənlər bazası	БД	бд@text	
+ru01833	w	tech	соцсети	sosial şəbəkələr	социальные сети		
+ru01834	w	tech	безопасность	təhlükəsizlik			
+ru01835	w	tech	код	kod			
+ru01836	w	tech	наушники	qulaqlıq	гарнитура|уши	уши@slang	
+ru01837	w	tech	пульт	pult			
+ru01838	w	edu	образование	təhsil	обучение|учёба		
+ru01839	w	edu	урок	dərs	занятие		
+ru01840	w	edu	занятие	məşğələ	урок|пара	пара@razg	
+ru01841	w	edu	лекция	mühazirə			
+ru01842	w	edu	экзамен	imtahan	испытание|сессия	экз@slang	
+ru01843	w	edu	тест	test	проверка|контрольная		
+ru01844	w	edu	домашнее задание	ev tapşırığı	домашка	домашка@razg|дз@text	
+ru01845	w	edu	оценка	qiymət	балл		
+ru01846	w	edu	балл	bal			
+ru01847	w	edu	диплом	diplom			
+ru01848	w	edu	сертификат	sertifikat			
+ru01849	w	edu	книга	kitab	издание|томик	книжка@razg	
+ru01850	w	edu	учебник	dərslik			
+ru01851	w	edu	тетрадь	dəftər			
+ru01852	w	edu	ручка	qələm / dəstək			noun=pen|noun=handle (door handle)|noun=little hand
+ru01853	w	edu	карандаш	karandaş			
+ru01854	w	edu	бумага	kağız			
+ru01855	w	edu	доска	lövhə			
+ru01856	w	edu	слово	söz	термин|лексема		
+ru01857	w	edu	предложение	cümlə / təklif			
+ru01858	w	edu	фраза	ifadə	выражение		
+ru01859	w	edu	значение	məna	смысл		
+ru01860	w	edu	словарь	lüğət	лексикон|глоссарий		
+ru01861	w	edu	грамматика	qrammatika			
+ru01862	w	edu	буква	hərf			
+ru01863	w	edu	алфавит	əlifba	азбука		
+ru01864	w	edu	математика	riyaziyyat		матеша@slang	
+ru01865	w	edu	история	tarix / hekayə	рассказ		
+ru01866	w	edu	наука	elm			
+ru01867	w	edu	пример	misal	образец		
+ru01868	w	edu	упражнение	çalışma			
+ru01869	w	edu	ответ	cavab	решение|отклик		
+ru01870	w	edu	ошибка	səhv			
+ru01871	w	edu	стипендия	təqaüd (tələbə)		стипуха@slang	
+ru01872	w	clothes	одежда	paltar	шмотки	шмотки@slang	
+ru01873	w	clothes	рубашка	köynək			
+ru01874	w	clothes	футболка	futbolka	майка		
+ru01875	w	clothes	брюки	şalvar	штаны	штаны@razg	
+ru01876	w	clothes	джинсы	cins			
+ru01877	w	clothes	шорты	şort			
+ru01878	w	clothes	платье	don			
+ru01879	w	clothes	юбка	ətək			
+ru01880	w	clothes	костюм	kostyum			
+ru01881	w	clothes	куртка	gödəkçə	ветровка|пуховик		
+ru01882	w	clothes	пальто	palto			
+ru01883	w	clothes	свитер	sviter	кофта		
+ru01884	w	clothes	обувь	ayaqqabı	туфли|ботинки		
+ru01885	w	clothes	туфли	ayaqqabı (tufli)			
+ru01886	w	clothes	ботинки	botinka			
+ru01887	w	clothes	сапоги	çəkmə			
+ru01888	w	clothes	кроссовки	idman ayaqqabısı	кеды	кроссы@slang	
+ru01889	w	clothes	тапочки	başmaq	тапки	тапки@razg	
+ru01890	w	clothes	носки	corab			
+ru01891	w	clothes	шапка	papaq	головной убор		
+ru01892	w	clothes	кепка	kepka			
+ru01893	w	clothes	шарф	şərf			
+ru01894	w	clothes	перчатки	əlcək			
+ru01895	w	clothes	ремень	kəmər	пояс		
+ru01896	w	clothes	галстук	qalstuk			
+ru01897	w	clothes	карман	cib			
+ru01898	w	clothes	кольцо	üzük			
+ru01899	w	clothes	часы	saat			
+ru01900	w	clothes	зонт	çətir	зонтик	зонтик@razg	
+ru01901	w	clothes	сумка	çanta	сумочка|портфель		
+ru01902	w	clothes	кошелёк	pul kisəsi			
+ru01903	w	clothes	пижама	pijama			
+ru01904	w	clothes	форма	forma			
+ru01905	w	home	полотенце	dəsmal			
+ru01906	w	home	мыло	sabun			
+ru01907	w	home	шампунь	şampun			
+ru01908	w	home	зубная щётка	diş fırçası			
+ru01909	w	home	зубная паста	diş məcunu			
+ru01910	w	home	расчёска	daraq			
+ru01911	w	home	фен	fen			
+ru01912	w	home	салфетка	salfet			
+ru01913	w	home	туалетная бумага	tualet kağızı			
+ru01914	w	home	коробка	qutu	ящик|упаковка		
+ru01915	w	home	ведро	vedrə			
+ru01916	w	home	лестница-стремянка	nərdivan	стремянка		
+ru01917	w	home	молоток	çəkic			
+ru01918	w	home	гвоздь	mismar			
+ru01919	w	home	верёвка	ip	шнур|канат		
+ru01920	w	home	скотч	skotç	клейкая лента		
+ru01921	w	home	клей	yapışqan			
+ru01922	w	home	ножницы	qayçı			
+ru01923	w	home	иголка	iynə	игла		
+ru01924	w	home	нитка	sap			
+ru01925	w	home	свеча	şam			
+ru01926	w	home	спички	kibrit			
+ru01927	w	home	зажигалка	alışqan			
+ru01928	w	home	фонарик	fənər			
+ru01929	w	home	розетка	rozetka			
+ru01930	w	home	лампочка	lampa (işıq)			
+ru01931	w	home	будильник	zəngli saat	звонок		
+ru01932	w	home	ваза	vaza			
+ru01933	w	home	вешалка	asılqan			
+ru01934	w	home	матрас	döşək			
+ru01935	w	abstract	идея	fikir / ideya	мысль|задумка		
+ru01936	w	abstract	мысль	fikir	идея		
+ru01937	w	abstract	мнение	rəy	точка зрения|взгляд		
+ru01938	w	abstract	причина	səbəb	повод		
+ru01939	w	abstract	повод	bəhanə / səbəb	причина		
+ru01940	w	abstract	следствие	nəticə	последствие		
+ru01941	w	abstract	смысл	məna	значение		
+ru01942	w	abstract	шанс	şans	возможность		
+ru01943	w	abstract	возможность	imkan	шанс		
+ru01944	w	abstract	выбор	seçim	вариант		
+ru01945	w	abstract	вариант	variant	выбор		
+ru01946	w	abstract	способ	üsul	метод|путь		
+ru01947	w	abstract	вещь	əşya / şey	предмет	вещи@pl	
+ru01948	w	abstract	часть	hissə	доля		
+ru01949	w	abstract	вид	növ / görünüş	тип|сорт		
+ru01950	w	abstract	жизнь	həyat	существование|бытие		
+ru01951	w	abstract	смерть	ölüm			
+ru01952	w	abstract	любовь	sevgi	влюблённость|чувство		
+ru01953	w	abstract	дружба	dostluq			
+ru01954	w	abstract	счастье	xoşbəxtlik	радость|блаженство		
+ru01955	w	abstract	радость	sevinc	веселье|счастье		
+ru01956	w	abstract	грусть	kədər	печаль|тоска		
+ru01957	w	abstract	тоска	həsrət / kədər	грусть|скука		
+ru01958	w	abstract	страх	qorxu	боязнь		
+ru01959	w	abstract	гнев	qəzəb	злость		
+ru01960	w	abstract	злость	hirs	гнев		
+ru01961	w	abstract	надежда	ümid	упование|вера		
+ru01962	w	abstract	мечта	arzu	желание|цель		
+ru01963	w	abstract	правда	həqiqət	истина		
+ru01964	w	abstract	ложь	yalan	враньё	враньё@razg	
+ru01965	w	abstract	тайна	sirr	секрет		
+ru01966	w	abstract	секрет	sirr	тайна		
+ru01967	w	abstract	свобода	azadlıq	воля|независимость		
+ru01968	w	abstract	война	müharibə			
+ru01969	w	abstract	уважение	hörmət	почтение		
+ru01970	w	abstract	доверие	etibar	вера|уверенность		
+ru01971	w	abstract	помощь	kömək	поддержка		
+ru01972	w	abstract	поддержка	dəstək	помощь		
+ru01973	w	abstract	совет	məsləhət	рекомендация		
+ru01974	w	abstract	новости	xəbərlər			
+ru01975	w	abstract	новость	xəbər			
+ru01976	w	abstract	шутка	zarafat	прикол|анекдот		
+ru01977	w	abstract	игра	oyun	забава|матч		
+ru01978	w	abstract	хобби	hobbi	увлечение		
+ru01979	w	abstract	музыка	musiqi			
+ru01980	w	abstract	песня	mahnı		песенка@razg	
+ru01981	w	abstract	фильм	film	кино	фильмец@slang	
+ru01982	w	abstract	сериал	serial			
+ru01983	w	abstract	спорт	idman			
+ru01984	w	abstract	футбол	futbol			
+ru01985	w	abstract	культура	mədəniyyət			
+ru01986	w	abstract	традиция	ənənə	обычай		
+ru01987	w	abstract	религия	din	вера		
+ru01988	w	abstract	бог	Allah	господь		
+ru01989	w	abstract	молитва	dua			
+ru01990	w	abstract	свадьба	toy			
+ru01991	w	abstract	вечеринка	məclis	тусовка	туса@slang|тусовка@slang	
+ru01992	w	abstract	подарок	hədiyyə	презент|сувенир		
+ru01993	w	abstract	удача	uğur / bəxt	везение		
+ru01994	w	abstract	судьба	tale	участь		
+ru01995	w	abstract	ситуация	vəziyyət	положение		
+ru01996	w	abstract	положение	vəziyyət	ситуация		
+ru01997	w	abstract	условие	şərt			
+ru01998	w	abstract	случай	hal / təsadüf			
+ru01999	w	abstract	событие	hadisə			
+ru02000	w	abstract	происшествие	hadisə	инцидент		
+ru02001	w	abstract	опасность	təhlükə	угроза		
+ru02002	w	abstract	риск	risk			
+ru02003	w	abstract	разница	fərq	отличие|различие		
+ru02004	w	abstract	изменение	dəyişiklik	перемена		
+ru02005	w	abstract	количество	miqdar			
+ru02006	w	abstract	место	yer	пункт|точка|локация		
+ru02007	w	abstract	сторона	tərəf			
+ru02008	w	abstract	начало	başlanğıc	старт|запуск		
+ru02009	w	abstract	конец	son	окончание		
+ru02010	w	abstract	середина	orta			
+ru02011	w	abstract	звук	səs			
+ru02012	w	abstract	шум	səs-küy	гам|грохот		
+ru02013	w	abstract	запах	iy	аромат|вонь		
+ru02014	w	abstract	вкус	dad			
+ru02015	w	abstract	поведение	davranış			
+ru02016	w	abstract	привычка	vərdiş	обычай|манера		
+ru02017	w	abstract	характер	xasiyyət	нрав|натура		
+ru02018	w	abstract	забота	qayğı			
+ru02019	w	abstract	отношения	münasibət			
+ru02020	w	abstract	связь	əlaqə	контакт		
+ru02021	w	abstract	разрешение	icazə			
+ru02022	w	abstract	просьба	xahiş			
+ru02023	w	abstract	жалоба	şikayət	претензия		
+ru02024	w	abstract	обещание	vəd			
+ru02025	w	abstract	сомнение	şübhə			
+ru02026	w	abstract	воспоминание	xatirə			
+ru02027	w	abstract	сила	güc	мощь|энергия		
+ru02028	w	abstract	энергия	enerji			
+ru02029	w	abstract	красота	gözəllik			
+ru02030	w	abstract	ценность	dəyər			
+ru02031	w	abstract	уровень	səviyyə			
+ru02032	w	abstract	шаг	addım	этап		
+ru02033	w	abstract	этап	mərhələ	стадия		
+ru02034	w	abstract	система	sistem			
+ru02035	w	abstract	процесс	proses			
+ru02036	w	abstract	порядок	qayda / nizam	система|последовательность		
+ru02037	w	abstract	беспорядок	qarışıqlıq	бардак	бардак@slang	
+ru02038	w	abstract	беда	bəla	несчастье		
+ru02039	w	feel	чувство	hiss	эмоция|ощущение		
+ru02040	w	feel	эмоция	emosiya	чувство		
+ru02041	w	feel	настроение	əhval	расположение духа	настрой@razg	
+ru02042	w	feel	удовольствие	həzz	наслаждение|радость		
+ru02043	w	feel	гордость	qürur			
+ru02044	w	feel	стыд	utanc	позор		
+ru02045	w	feel	вина	günah			
+ru02046	w	feel	сожаление	təəssüf	раскаяние		
+ru02047	w	feel	ревность	qısqanclıq			
+ru02048	w	feel	одиночество	tənhalıq			
+ru02049	w	feel	удивление	təəccüb	изумление		
+ru02050	w	feel	любопытство	maraq			
+ru02051	w	feel	терпение	səbir	выдержка		
+ru02052	w	feel	смелость	cəsarət	храбрость		
+ru02053	w	feel	облегчение	rahatlama	послабление		
+ru02054	w	feel	разочарование	məyusluq			
+ru02055	w	feel	благодарность	minnətdarlıq			
+ru02056	w	feel	горе	dərd	беда|скорбь		
+ru02057	w	feel	волнение	həyəcan			
+ru02058	w	feel	скука	darıxma	тоска		
+ru02059	w	feel	рад	şadam	доволен	рада@f	
+ru02060	w	feel	доволен	razıyam	рад	довольна@f	
+ru02061	w	feel	грустно	kədərliyəm	печально|тоскливо		
+ru02062	w	feel	страшно	qorxuram	боюсь		
+ru02063	w	feel	скучно	darıxıram			
+ru02064	w	feel	обидно	incimişəm			
+ru02065	w	feel	стыдно	utanıram			
+ru02066	w	feel	жалко	yazığım gəlir			
+ru02067	w	feel	злюсь	hirslənirəm			
+ru02068	w	feel	устал	yorulmuşam			
+ru02069	w	feel	надоело	bezmişəm	достало	достало@slang	
+ru02070	w	feel	нравится	xoşuma gəlir			
+ru02071	w	feel	не нравится	xoşuma gəlmir			
+ru02072	w	feel	люблю	sevirəm			
+ru02073	w	feel	скучаю	darıxıram			
+ru02074	w	feel	волнуюсь	həyəcanlıyam	переживаю		
+ru02075	w	feel	счастлив	xoşbəxtəm		счастлива@f	
+ru02076	w	feel	расстроен	üzgünəm		расстроена@f	
+ru02077	w	feel	удивлён	təəccüblənmişəm		удивлена@f	
+ru02078	w	feel	спокоен	sakitəm		спокойна@f	
+ru02079	w	feel	уверен	əminəm		уверена@f	
+ru02080	w	feel	не уверен	əmin deyiləm		не уверена@f	
+ru02081	w	feel	благодарен	minnətdaram		благодарна@f	
+ru02082	w	feel	влюблён	aşiqəm		влюблена@f	
+ru02083	w	feel	нервничаю	əsəbiləşirəm			
+ru02084	w	feel	в шоке	şokdayam			
+ru02085	w	feel	в восторге	heyranam			
+ru02086	e	idiom	бить баклуши	boş-boş gəzmək	бездельничать|валять дурака		lit=beat wooden blocks
+ru02087	e	idiom	валять дурака	boş işlərlə məşğul olmaq	бездельничать|дурачиться		lit=roll the fool
+ru02088	e	idiom	водить за нос	aldatmaq	обманывать|морочить голову		lit=lead by the nose
+ru02089	e	idiom	морочить голову	başını qatmaq / aldatmaq	обманывать|водить за нос		lit=fog the head
+ru02090	e	idiom	вешать лапшу на уши	yalan danışmaq	врать|обманывать		lit=hang noodles on ears
+ru02091	e	idiom	делать из мухи слона	milçəkdən fil düzəltmək	преувеличивать|раздувать		lit=make an elephant out of a fly
+ru02092	e	idiom	как с гуся вода	vecinə olmamaq	всё нипочём|без последствий		lit=like water off a goose
+ru02093	e	idiom	ни пуха ни пера	uğurlar	удачи		lit=neither fluff nor feather
+ru02094	e	idiom	к чёрту	rədd olsun ("ни пуха ни пера"ya cavab)			lit=to the devil
+ru02095	e	idiom	когда рак на горе свистнет	heç vaxt	никогда|после дождичка в четверг		lit=when the crayfish whistles on the hill
+ru02096	e	idiom	после дождичка в четверг	heç vaxt	когда рак на горе свистнет		lit=after the rain on thursday
+ru02097	e	idiom	руки не доходят	əlim çatmır	нет времени|некогда		lit=hands don't reach
+ru02098	e	idiom	золотые руки	qızıl əllər	мастер на все руки		lit=golden hands
+ru02099	e	idiom	мастер на все руки	əlindən hər iş gələn	золотые руки		lit=master of all hands
+ru02100	e	idiom	сидеть сложа руки	əlini qoynuna qoyub oturmaq	бездельничать		lit=sit with folded arms
+ru02101	e	idiom	опустить руки	ruhdan düşmək	сдаться|отчаяться		lit=lower one's hands
+ru02102	e	idiom	как без рук	əlsiz kimi	беспомощен		lit=like without hands
+ru02103	e	idiom	рукой подать	bir addımlıqdadır	очень близко|рядом		lit=a hand's reach
+ru02104	e	idiom	на всякий случай	hər ehtimala qarşı	на всякий пожарный	на всякий@razg	lit=for any case
+ru02105	e	idiom	на всякий пожарный	hər ehtimala qarşı	на всякий случай		lit=for any fire case
+ru02106	e	idiom	душа нараспашку	açıqürəkli	открытый человек		lit=soul wide open
+ru02107	e	idiom	от всей души	ürəkdən	искренне|от всего сердца		lit=from the whole soul
+ru02108	e	idiom	от всего сердца	bütün qəlbimlə	от всей души		lit=from the whole heart
+ru02109	e	idiom	душа болит	ürəyim ağrıyır (dərdən)	переживаю		lit=the soul hurts
+ru02110	e	idiom	камень с души	ürəyimdən daş götürüldü	облегчение		lit=a stone off the soul
+ru02111	e	idiom	сердце не на месте	ürəyim yerində deyil	волнуюсь|тревожно		lit=heart not in its place
+ru02112	e	idiom	принимать близко к сердцу	ürəyinə salmaq	переживать|обижаться		lit=take close to heart
+ru02113	e	idiom	с ног валиться	əldən düşmək	очень устать		lit=falling off one's feet
+ru02114	e	idiom	встать не с той ноги	pis əhvalla oyanmaq	быть не в духе		lit=get up on the wrong foot
+ru02115	e	idiom	не в духе	kefsiz	в плохом настроении		lit=not in spirit
+ru02116	e	idiom	на седьмом небе	yeddinci göydə	очень счастлив		lit=on the seventh sky
+ru02117	e	idiom	голова идёт кругом	başım fırlanır	запутался|слишком много дел		lit=head goes round
+ru02118	e	idiom	выкинуть из головы	başından çıxarmaq	забыть		lit=throw out of the head
+ru02119	e	idiom	вылетело из головы	yadımdan çıxdı	забыл		lit=flew out of the head
+ru02120	e	idiom	ломать голову	baş sındırmaq	думать|размышлять		lit=break one's head
+ru02121	e	idiom	держать в курсе	xəbərdar etmək	информировать		lit=keep in the course
+ru02122	e	idiom	быть в курсе	xəbərdar olmaq	знать		lit=be in the course
+ru02123	e	idiom	иметь в виду	nəzərdə tutmaq	подразумевать		lit=have in view
+ru02124	e	idiom	не стоит того	dəyməz	не стоит		
+ru02125	e	idiom	дело в шляпе	iş düzəldi	всё готово|успех		lit=the deal is in the hat
+ru02126	e	idiom	проще простого	çox asan	легче лёгкого|раз плюнуть	раз плюнуть@slang	lit=simpler than simple
+ru02127	e	idiom	раз плюнуть	çox asan	проще простого		lit=one spit
+ru02128	e	idiom	себе дороже	baha başa gələr	невыгодно		lit=more expensive for oneself
+ru02129	e	idiom	влететь в копеечку	baha başa gəlmək	дорого стоить		lit=fly into a kopeck
+ru02130	e	idiom	денег куры не клюют	pulu ağzından daşır	очень богат		lit=chickens don't peck the money
+ru02131	e	idiom	сидеть на шее	boynuna minmək (asılı olmaq)	жить за чужой счёт		lit=sit on the neck
+ru02132	e	idiom	кот наплакал	çox az	очень мало		lit=the cat cried (that much)
+ru02133	e	idiom	как две капли воды	eynən (çox oxşar)	очень похожи		lit=like two drops of water
+ru02134	e	idiom	яблоку негде упасть	iynə atsan yerə düşməz	очень много людей		lit=no place for an apple to fall
+ru02135	e	idiom	в двух шагах	iki addımlıqda	рядом|рукой подать		lit=two steps away
+ru02136	e	idiom	под рукой	əl altında	рядом|доступно		lit=under hand
+ru02137	e	idiom	с головой	başı ilə (tamamilə)	полностью		
+ru02138	e	idiom	от а до я	başdan-ayağa	полностью|целиком		lit=from A to Z
+ru02139	e	idiom	сломя голову	başını itirərək (çox tez)	очень быстро		lit=breaking the head
+ru02140	e	idiom	во весь дух	var gücü ilə	очень быстро		lit=with all spirit
+ru02141	e	idiom	первый блин комом	ilk iş həmişə alınmır	первая попытка неудачна		lit=the first pancake is lumpy
+ru02142	e	idiom	не в своей тарелке	özünü narahat hiss etmək	неуютно|неловко		lit=not in one's plate
+ru02143	e	idiom	как рыба в воде	suda balıq kimi	уверенно|комфортно		lit=like a fish in water
+ru02144	e	idiom	ни рыба ни мясо	nə o, nə bu	посредственный		lit=neither fish nor meat
+ru02145	e	idiom	тянуть резину	uzatmaq (ləngitmək)	медлить|затягивать		lit=pull the rubber
+ru02146	e	idiom	спустя рукава	səliqəsiz (diqqətsiz)	небрежно		lit=with sleeves lowered
+ru02147	e	idiom	засучив рукава	qolları çırmalayıb	усердно		lit=with rolled-up sleeves
+ru02148	e	idiom	взять себя в руки	özünü ələ almaq	успокоиться		lit=take oneself in hand
+ru02149	e	idiom	держи карман шире	arzuna çatmayacaqsan	не надейся		lit=hold the pocket wider
+ru02150	e	idiom	бабушка надвое сказала	hələ məlum deyil	неизвестно		lit=grandma said in two ways
+ru02151	e	idiom	медвежья услуга	ayı xidməti	вредная помощь		lit=bear's service
+ru02152	e	idiom	белая ворона	qara qoyun (fərqli)	не такой как все		lit=white crow
+ru02153	e	idiom	гора с плеч	ürəyimdən daş götürüldü	облегчение		lit=mountain off the shoulders
+ru02154	e	idiom	гнать в шею	qovmaq	выгнать		lit=chase by the neck
+ru02155	e	idiom	зарубить на носу	yaxşı yadda saxlamaq	запомнить		lit=notch it on the nose
+ru02156	e	idiom	клевать носом	mürgüləmək	дремать		lit=peck with the nose
+ru02157	e	idiom	водой не разольёшь	ayrılmaz dostlar	неразлучные		lit=can't be separated by water
+ru02158	e	idiom	душа в душу	can-ciyər	дружно		lit=soul in soul
+ru02159	e	idiom	гол как сокол	lüt-üryan (kasıb)	очень бедный		lit=naked as a falcon
+ru02160	e	idiom	ни свет ни заря	səhər tezdən	очень рано		lit=neither light nor dawn
+ru02161	e	idiom	на ходу	ayaqüstü	в спешке		lit=on the go
+ru02162	e	idiom	с пустыми руками	əliboş	ничего не принеся		lit=with empty hands
+ru02163	e	idiom	своими глазами	öz gözlərimlə	лично		lit=with my own eyes
+ru02164	e	idiom	с глазу на глаз	təkbətək	наедине		lit=eye to eye
+ru02165	e	idiom	глаза разбегаются	gözlərim qamaşır (seçim çoxdur)	трудно выбрать		lit=eyes run apart
+ru02166	e	idiom	не верить своим глазам	gözlərimə inanmıram	удивляться		lit=not believe one's eyes
+ru02167	e	idiom	держать язык за зубами	dilini saxlamaq	молчать		lit=hold tongue behind teeth
+ru02168	e	idiom	язык без костей	dili uzun	болтун		lit=tongue without bones
+ru02169	e	idiom	на языке вертится	dilimin ucundadır	почти вспомнил		lit=spinning on the tongue
+ru02170	e	idiom	найти общий язык	ortaq dil tapmaq	договориться|понять друг друга		lit=find a common language
+ru02171	e	idiom	прикусить язык	dilini dişləmək	замолчать		lit=bite one's tongue
+ru02172	e	idiom	уши вянут	qulaqlarım batır (dinləmək xoş deyil)	противно слушать		lit=ears wither
+ru02173	e	idiom	по уши	boğazacan	полностью		lit=up to the ears
+ru02174	e	idiom	пропускать мимо ушей	qulaqardına vurmaq	игнорировать		lit=let pass by the ears
+ru02175	e	idiom	навострить уши	qulaq kəsilmək	внимательно слушать		lit=prick up ears
+ru02176	e	idiom	задирать нос	burnu havada olmaq	зазнаваться		lit=raise the nose
+ru02177	e	idiom	вешать нос	ruhdan düşmək	грустить		lit=hang the nose
+ru02178	e	idiom	под носом	burnunun dibində	рядом		lit=under the nose
+ru02179	e	idiom	водить компанию	dostluq etmək	дружить		
+ru02180	e	idiom	от нечего делать	işsizlikdən	со скуки		lit=from having nothing to do
+ru02181	e	idiom	ни в зуб ногой	heç nə bilməmək	ничего не знать		lit=not even a foot to the tooth
+ru02182	e	idiom	коту под хвост	boşa getdi	зря		lit=under the cat's tail
+ru02183	e	idiom	зря	boş yerə	напрасно|впустую		
+ru02184	e	idiom	ещё бы	əlbəttə ki	конечно		lit=still would
+ru02185	e	idiom	как бы не так	elə bilirsən!	ни за что		
+ru02186	e	idiom	ну и ну	vay-vay	вот это да		
+ru02187	e	idiom	будь что будет	nə olacaq olsun	будь как будет		lit=let be what will be
+ru02188	e	idiom	живи и давай жить другим	yaşa və başqalarını yaşat			
+ru02189	e	idiom	руки опускаются	əlim-qolum boşalır	нет сил|отчаяние		lit=hands drop
+ru02190	e	idiom	руки чешутся	əlim qaşınır (etmək istəyirəm)	очень хочется		lit=hands itch
+ru02191	p	saying	без труда не выловишь и рыбку из пруда	zəhmətsiz bal yemək olmaz	без труда ничего не получится		meaning=nothing without effort
+ru02192	p	saying	друг познаётся в беде	dost dar gündə tanınar			meaning=a friend in need
+ru02193	p	saying	тише едешь — дальше будешь	yavaş gedən uzağa gedər	поспешишь — людей насмешишь		meaning=slow and steady wins
+ru02194	p	saying	поспешишь — людей насмешишь	tələsən təndirə düşər	тише едешь дальше будешь		meaning=haste makes waste
+ru02195	p	saying	семь раз отмерь, один раз отрежь	yeddi ölç, bir biç			meaning=think before acting
+ru02196	p	saying	лучше поздно, чем никогда	gec olsun, güc olmasın			meaning=better late than never
+ru02197	p	saying	не откладывай на завтра то, что можно сделать сегодня	bu günün işini sabaha qoyma			meaning=do it today
+ru02198	p	saying	время — деньги	vaxt qızıldır			meaning=time is valuable
+ru02199	p	saying	знание — сила	bilik gücdür			meaning=knowledge is power
+ru02200	p	saying	повторение — мать учения	təkrar biliyin anasıdır			meaning=practice makes perfect
+ru02201	p	saying	слово — серебро, молчание — золото	söz gümüşdürsə, susmaq qızıldır			meaning=silence is golden
+ru02202	p	saying	что посеешь, то и пожнёшь	nə əkərsən, onu biçərsən			meaning=you reap what you sow
+ru02203	p	saying	не всё то золото, что блестит	hər parıldayan qızıl deyil	внешность обманчива		meaning=appearances deceive
+ru02204	p	saying	встречают по одёжке, провожают по уму	paltarla qarşılayar, ağılla yola salarlar			meaning=first impression vs real worth
+ru02205	p	saying	старый друг лучше новых двух	köhnə dost iki yeni dostdan yaxşıdır			meaning=old friends are best
+ru02206	p	saying	не имей сто рублей, а имей сто друзей	yüz manatın olmasın, yüz dostun olsun			meaning=friends over money
+ru02207	p	saying	в гостях хорошо, а дома лучше	qonaqlıq yaxşıdır, ev daha yaxşı			meaning=no place like home
+ru02208	p	saying	яблоко от яблони недалеко падает	alma ağacından uzağa düşməz			meaning=children resemble parents
+ru02209	p	saying	цыплят по осени считают	cücəni payızda sayarlar			meaning=judge by results
+ru02210	p	saying	с глаз долой — из сердца вон	gözdən uzaq, könüldən iraq			meaning=out of sight out of mind
+ru02211	p	saying	терпение и труд всё перетрут	səbr və zəhmət hər şeyi həll edər			meaning=patience and work win
+ru02212	p	saying	утро вечера мудренее	səhər axşamdan müdrikdir			meaning=sleep on it
+ru02213	p	saying	на вкус и цвет товарищей нет	zövqlər müxtəlifdir			meaning=tastes differ
+ru02214	p	saying	лучше синица в руках, чем журавль в небе	əldəki sərçə göydəki durnadan yaxşıdır			meaning=a bird in the hand
+ru02215	p	saying	любишь кататься — люби и саночки возить	gülü sevən tikanına dözər			meaning=take the bad with the good
+ru02216	p	saying	кто рано встаёт, тому бог подаёт	tez duranın ruzisi bol olar			meaning=early bird gets the worm
+ru02217	p	saying	нет дыма без огня	od olmayan yerdən tüstü çıxmaz			meaning=rumors have a basis
+ru02218	p	saying	одна голова хорошо, а две лучше	bir baş yaxşıdır, iki baş daha yaxşı			meaning=two heads better than one
+ru02219	p	saying	в тихом омуте черти водятся	sakit suyun altı dərin olar			meaning=still waters run deep
+ru02220	p	saying	дарёному коню в зубы не смотрят	bağışlanan atın dişinə baxmazlar			meaning=don't criticize gifts
+ru02221	p	saying	на ошибках учатся	səhvlərdən öyrənirlər			meaning=learn from mistakes
+ru02222	p	saying	всё хорошо, что хорошо кончается	sonu yaxşı olan hər şey yaxşıdır			meaning=all's well that ends well
+ru02223	p	saying	аппетит приходит во время еды	iştaha yeyərkən açılar			meaning=desire grows with action
+ru02224	p	saying	за двумя зайцами погонишься — ни одного не поймаешь	iki dovşanın dalınca qaçan heç birini tuta bilməz			meaning=focus on one goal
+ru02225	p	saying	не плюй в колодец — пригодится воды напиться	su içdiyin quyuya tüpürmə			meaning=don't burn bridges
+ru02226	s	bot	здравствуйте, мне нужна помощь	salam, kömək lazımdır	помогите пожалуйста|у меня вопрос|можете помочь	нужна помощь@razg|помогите@razg	
+ru02227	s	bot	кто ты?	sən kimsən?	ты бот|ты кто|как тебя зовут	ты кто@razg	
+ru02228	s	bot	что ты умеешь?	nə bacarırsan?	чем можешь помочь|что ты можешь		
+ru02229	s	bot	ты робот?	sən robotsan?	ты человек|я говорю с ботом		
+ru02230	s	bot	хочу поговорить с оператором	operatorla danışmaq istəyirəm	соедините с оператором|позовите человека|живой оператор	оператора@razg	
+ru02231	s	bot	ты меня не понимаешь	məni başa düşmürsən	не то|неправильно понял		
+ru02232	s	bot	это не то	bu deyil	не то|я не это спрашивал		
+ru02233	s	bot	да, именно	bəli, məhz	точно|верно|то что надо		
+ru02234	s	bot	спасибо, помогло	sağ ol, kömək etdi	спасибо помог|отлично спасибо	спс помогло@text	
+ru02235	s	bot	не помогло	kömək etmədi	не работает|всё равно не получается		
+ru02236	s	bot	начать заново	yenidən başla	сначала|сброс|заново		
+ru02237	s	bot	главное меню	əsas menyu	меню|в начало		
+ru02238	s	bot	у меня ещё вопрос	başqa sualım var	ещё вопрос|и ещё		
+ru02239	s	bot	больше вопросов нет	başqa sualım yoxdur	всё|это всё		
+ru02240	s	bot	расскажи подробнее	ətraflı danış	подробнее|больше информации|поясни		
+ru02241	s	bot	короче	qısaca	кратко|в двух словах		
+ru02242	s	bot	приведи пример	nümunə göstər	например|покажи пример		
+ru02243	s	bot	пришли ссылку	linki göndər	дай ссылку|ссылку пожалуйста	скинь ссылку@slang	
+ru02244	s	bot	как зарегистрироваться?	necə qeydiyyatdan keçim?	регистрация|как создать аккаунт		
+ru02245	s	bot	не могу войти	daxil ola bilmirəm	не получается войти|не пускает в аккаунт		
+ru02246	s	bot	я забыл пароль	parolu unutmuşam	восстановить пароль|забыла пароль|сбросить пароль	забыла пароль@f	
+ru02247	s	bot	как сменить пароль?	parolu necə dəyişim?	поменять пароль|изменить пароль		
+ru02248	s	bot	удалите мой аккаунт	hesabımı silin	удалить аккаунт|закрыть аккаунт		
+ru02249	s	bot	приложение не работает	tətbiq işləmir	приложение вылетает|не открывается|зависает	прога не работает@slang	
+ru02250	s	bot	выдаёт ошибку	xəta verir	пишет ошибку|выскакивает ошибка		
+ru02251	s	bot	сайт не открывается	sayt açılmır	сайт не грузится|сайт лежит		
+ru02252	s	bot	нет интернета	internet yoxdur	пропал интернет|нет сети	инета нет@slang	
+ru02253	s	bot	у меня жалоба	şikayətim var	хочу пожаловаться|я недоволен		
+ru02254	s	bot	у меня предложение	təklifim var	есть идея|хочу предложить		
+ru02255	s	bot	где мой заказ?	sifarişim haradadır?	статус заказа|заказ не пришёл|отследить заказ		
+ru02256	s	bot	отменить заказ	sifarişi ləğv et	хочу отменить заказ		
+ru02257	s	bot	хочу вернуть деньги	pulumu geri istəyirəm	возврат денег|верните деньги		
+ru02258	s	bot	оплата не прошла	ödəniş keçmədi	платёж не прошёл|карта не проходит		
+ru02259	s	bot	деньги списали дважды	pul iki dəfə tutulub	двойное списание		
+ru02260	s	bot	какой у вас график работы?	iş saatlarınız nədir?	до скольки работаете|часы работы|когда открываетесь		
+ru02261	s	bot	вы сегодня работаете?	bu gün işləyirsiniz?	открыто сегодня|работаете в воскресенье		
+ru02262	s	bot	где вы находитесь?	harada yerləşirsiniz?	ваш адрес|как вас найти		
+ru02263	s	bot	какой у вас номер телефона?	telefon nömrəniz?	как с вами связаться|контакты		
+ru02264	s	bot	есть скидки?	endirim var?	акции есть|промокод		
+ru02265	s	bot	есть доставка?	çatdırılma var?	вы доставляете|доставка на дом		
+ru02266	s	bot	сколько идёт доставка?	çatdırılma nə qədər çəkir?	когда привезут|сроки доставки		
+ru02267	s	bot	хочу записаться на приём	qəbula yazılmaq istəyirəm	записаться к врачу|запись		
+ru02268	s	bot	хочу перенести запись	qəbulu başqa vaxta keçirmək istəyirəm	перенести приём|изменить время		
+ru02269	s	bot	отмените запись	qəbulu ləğv edin	не смогу прийти		
+ru02270	s	bot	какие документы нужны?	hansı sənədlər lazımdır?	что взять с собой		
+ru02271	s	bot	это бесплатно?	bu pulsuzdur?	платно или бесплатно		
+ru02272	s	bot	можно подробнее?	daha ətraflı olar?	больше информации		
+ru02273	s	bot	что это значит?	bu nə deməkdir?	что значит|поясните		
+ru02274	s	bot	что мне делать?	nə etməliyəm?	что делать|как быть	чё делать@slang	
+ru02275	s	bot	сколько ждать?	nə qədər gözləməliyəm?	долго ждать|когда будет готово		
+ru02276	s	bot	это срочно	bu təcilidir	срочно|очень надо		
+ru02277	s	bot	перезвоните мне	mənə geri zəng edin	позвоните мне|наберите меня		
+ru02278	s	bot	смените язык	dili dəyişin	другой язык		
+ru02279	s	bot	говори по-русски	rusca danış	на русском пожалуйста		
+ru02280	s	bot	говори по-азербайджански	azərbaycanca danış	на азербайджанском		
+ru02281	s	bot	говори по-английски	ingiliscə danış	на английском		
+ru02282	s	bot	код не пришёл	kod gəlmədi	смс не приходит|не пришла смс		
+ru02283	s	bot	отправьте код ещё раз	kodu yenidən göndərin	повторно отправить код		
+ru02284	s	bot	как оплатить?	necə ödəyim?	способы оплаты		
+ru02285	s	bot	можно в рассрочку?	hissə-hissə ödəmək olar?	рассрочка|кредит		
+ru02286	s	bot	как это работает?	bu necə işləyir?	как пользоваться		
+ru02287	s	bot	мои данные в безопасности?	məlumatlarım təhlükəsizdir?	конфиденциальность		
+ru02288	s	bot	отпишите меня	abunəlikdən çıxarın	отписаться|не присылайте сообщения		
+ru02289	s	bot	спасибо, до свидания	sağ olun, hələlik	спасибо пока		
+ru02290	s	daily	доброе утро, как спалось?	sabahın xeyir, necə yatdın?	хорошо спал		
+ru02291	s	daily	я плохо спал	pis yatmışam	не выспался	не выспалась@f	
+ru02292	s	daily	что на завтрак?	səhər yeməyinə nə var?	что есть на завтрак|чем завтракаем		
+ru02293	s	daily	чай готов	çay hazırdır			
+ru02294	s	daily	тебе с сахаром?	şəkərli?	сахар класть		
+ru02295	s	daily	что надеть?	nə geyinim?	в чём пойти|что одеть		
+ru02296	s	daily	возьми зонт	çətir götür	будет дождь		
+ru02297	s	daily	оденься теплее	isti geyin	на улице холодно		
+ru02298	s	daily	ключи взял?	açarları götürdün?			
+ru02299	s	daily	где мой телефон?	telefonum haradadır?	не видел мой телефон		
+ru02300	s	daily	я потерял ключи	açarlarımı itirmişəm	не могу найти ключи		
+ru02301	s	daily	автобус опаздывает	avtobus gecikir	автобуса нет		
+ru02302	s	daily	большие пробки	tıxac çoxdur	всё стоит		
+ru02303	s	daily	я опоздаю на работу	işə gecikəcəyəm	опаздываю на работу		
+ru02304	s	daily	сегодня много работы	bu gün iş çoxdur	завал на работе	завал@slang	
+ru02305	s	daily	пойдём обедать?	nahara gedək?	пообедаем|пошли поедим|айда обедать		
+ru02306	s	daily	давай закажем еду	yemək sifariş edək	закажем доставку		
+ru02307	s	daily	сегодня я угощаю	bu gün mən qonaq edirəm	я плачу		
+ru02308	s	daily	давай пополам	yarı-yarı edək	скинемся	скинемся@razg	
+ru02309	s	daily	я ушёл с работы	işdən çıxdım	еду домой		
+ru02310	s	daily	что делаем вечером?	axşam nə edirik?	какие планы		
+ru02311	s	daily	давай останемся дома	evdə qalaq	никуда не пойдём		
+ru02312	s	daily	пойдём в кино	kinoya gedək	сходим в кино		
+ru02313	s	daily	пойдём погуляем	gəl gəzək	выйдем прогуляться		
+ru02314	s	daily	я спать	yatmağa gedirəm	пойду спать|я баиньки		
+ru02315	s	daily	поставь будильник	zəngli saatı qur	заведи будильник		
+ru02316	s	daily	разбуди меня рано	məni tezdən oyat	подними меня пораньше		
+ru02317	s	daily	какое сегодня число?	bu gün ayın neçəsidir?	какая сегодня дата|сегодня какое		
+ru02318	s	daily	что делаешь на выходных?	həftəsonu nə edirsən?	планы на выходные		
+ru02319	s	daily	мама готовит	anam yemək bişirir			
+ru02320	s	daily	дети спят	uşaqlar yatır			
+ru02321	s	daily	не шумите	səs salmayın	потише		
+ru02322	s	daily	хлеб закончился	çörək qurtarıb	хлеба нет|кончился хлеб		
+ru02323	s	daily	что купить?	nə alım?			
+ru02324	s	daily	тебе нужны деньги?	pul lazımdır?	деньги нужны|подкинуть денег		
+ru02325	s	daily	положи деньги на телефон	telefonuma pul at	пополни баланс		
+ru02326	s	daily	интернет закончился	internet paketi bitib	трафик закончился		
+ru02327	s	daily	какой пароль от вайфая?	Wi-Fi parolu nədir?	пароль от wi-fi		
+ru02328	s	daily	телефон садится	telefonun şarjı bitir	батарея садится		
+ru02329	s	daily	есть зарядка?	şarj cihazı var?			
+ru02330	s	daily	я скинул фото	şəkli göndərdim	отправил фотку	скинул@slang	
+ru02331	s	daily	всё нормально	hər şey normaldır	всё ок		
+ru02332	s	daily	иди сюда	bura gəl	подойди|давай сюда		
+ru02333	s	daily	где ты это купил?	bunu harada almısan?	откуда это|где брал		
+ru02334	s	daily	сколько заплатил?	neçəyə almısan?	за сколько взял|почём брал		
+ru02335	s	daily	с новой машиной!	maşın mübarək!			
+ru02336	s	daily	с новосельем!	ev mübarək!	поздравляю с новой квартирой		
+ru02337	s	daily	поздравляю со свадьбой	toyunuz mübarək			
+ru02338	s	daily	с рождением ребёнка!	uşağınız mübarək!			
+ru02339	s	daily	как он вырос!	necə böyüyüb!			
+ru02340	s	daily	всем привет	hamıya salam	привет всем|всем здрасте		
+ru02341	s	daily	когда ты приедешь?	nə vaxt gələcəksən?	когда будешь|когда приезжаешь		
+ru02342	s	daily	когда вернёшься?	nə vaxt qayıdacaqsan?	когда обратно|когда назад		
+ru02343	s	daily	скоро вернусь	tezliklə qayıdacağam	скоро буду|я ненадолго		
+ru02344	s	daily	как ты себя чувствуешь?	özünü necə hiss edirsən?	как самочувствие|как здоровье		
+ru02345	s	daily	мне уже лучше	artıq yaxşıyam	полегчало|я поправился		
+ru02346	s	daily	что сказал врач?	həkim nə dedi?			
+ru02347	s	daily	ты выпил лекарство?	dərmanını içdin?			
+ru02348	s	daily	пей больше воды	çox su iç			
+ru02349	s	daily	отдохни немного	bir az dincəl	передохни|расслабься		
+ru02350	s	daily	что тебя беспокоит?	səni nə narahat edir?	что случилось|что не так		
+ru02351	s	daily	поговори со мной	mənimlə danış	давай поговорим		
+ru02352	s	daily	я тебя понимаю	səni başa düşürəm	понимаю тебя		
+ru02353	s	daily	всё пройдёт	hər şey keçəcək	всё наладится		
+ru02354	s	daily	я сделаю всё возможное	əlimdən gələni edəcəyəm	постараюсь|сделаю что смогу		
+ru02355	s	daily	можешь на меня рассчитывать	mənə arxalana bilərsən	я помогу|положись на меня		
+ru02356	s	daily	чем могу помочь?	necə kömək edə bilərəm?	чем помочь|что нужно		
+ru02357	s	daily	одолжи мне это	bunu mənə borc ver			
+ru02358	s	daily	оставь себе	səndə qalsın			
+ru02359	s	daily	если что, звони	bir şey olsa, zəng et	звони если что|набирай если надо		
+ru02360	s	hosp	мне нужен врач	həkim lazımdır	позовите врача|нужен доктор		
+ru02361	s	hosp	где регистратура?	qeydiyyat haradadır?			
+ru02362	s	hosp	к какому врачу обратиться?	hansı həkimə müraciət edim?			
+ru02363	s	hosp	у меня болит голова	başım ağrıyır	голова болит|раскалывается голова		
+ru02364	s	hosp	у меня болит живот	qarnım ağrıyır	живот болит		
+ru02365	s	hosp	у меня температура	qızdırmam var	жар|поднялась температура		
+ru02366	s	hosp	у меня болит горло	boğazım ağrıyır	горло болит		
+ru02367	s	hosp	мне плохо	özümü pis hiss edirəm	тошнит		
+ru02368	s	hosp	кружится голова	başım gicəllənir			
+ru02369	s	hosp	мне трудно дышать	nəfəs almaq çətindir	не могу дышать		
+ru02370	s	hosp	болит здесь	burası ağrıyır			
+ru02371	s	hosp	как давно болит?	nə vaxtdan ağrıyır?			
+ru02372	s	hosp	как принимать это лекарство?	bu dərmanı necə içim?	дозировка		
+ru02373	s	hosp	три раза в день после еды	gündə üç dəfə yeməkdən sonra			
+ru02374	s	hosp	когда будут готовы анализы?	analizlər nə vaxt hazır olacaq?			
+ru02375	s	hosp	вызовите скорую	təcili yardım çağırın	звоните в скорую|позвоните в скорую помощь		
+ru02376	s	hosp	можно навестить больного?	xəstəni ziyarət etmək olar?	часы посещения		
+ru02377	s	hosp	когда меня выпишут?	məni nə vaxt evə buraxacaqlar?			
+ru02378	s	hosp	у меня есть страховка	sığortam var			
+ru02379	s	hosp	есть аналог подешевле?	daha ucuz analoqu var?			
+ru02380	s	hosp	у ребёнка температура	uşağın qızdırması var			
+ru02381	s	hosp	он потерял сознание	huşunu itirdi			
+ru02382	s	hosp	идёт кровь	qan axır	кровотечение		
+ru02383	s	work	во сколько совещание?	iclas saat neçədədir?			
+ru02384	s	work	совещание перенесли	iclası başqa vaxta keçirdilər			
+ru02385	s	work	ты отправил отчёт?	hesabatı göndərdin?			
+ru02386	s	work	я сегодня не приду на работу	bu gün işə gəlməyəcəyəm	я на больничном		
+ru02387	s	work	какой срок?	son müddət nə vaxtdır?	дедлайн		
+ru02388	s	work	я закончил	bitirdim	готово|всё сделал		
+ru02389	s	work	ещё не готово	hələ hazır deyil			
+ru02390	s	work	мне нужно больше времени	daha çox vaxt lazımdır			
+ru02391	s	work	кто за это отвечает?	buna kim cavabdehdir?			
+ru02392	s	work	я займусь этим	mən bununla məşğul olacağam			
+ru02393	s	work	держите меня в курсе	məni xəbərdar edin			
+ru02394	s	work	отправляю файл	faylı göndərirəm	скидываю файл|высылаю файл		
+ru02395	s	work	файл не пришёл	fayl gəlmədi			
+ru02396	s	work	отправьте ещё раз	yenidən göndərin			
+ru02397	s	work	я работаю из дома	evdən işləyirəm	я на удалёнке	удалёнка@razg	
+ru02398	s	work	я в отпуске	məzuniyyətdəyəm			
+ru02399	s	shop	у вас есть это?	bu sizdə var?			
+ru02400	s	shop	закончилось	qurtarıb	нет в наличии		
+ru02401	s	shop	где касса?	kassa haradadır?			
+ru02402	s	shop	вам нужен пакет?	paket lazımdır?			
+ru02403	s	shop	дайте чек	çeki verin			
+ru02404	s	shop	мне идёт?	mənə yaraşır?			
+ru02405	s	rest	столик на двоих	iki nəfərlik masa			
+ru02406	s	rest	мы ждём заказ	sifarişi gözləyirik			
+ru02407	s	rest	принесите воды	su gətirin			
+ru02408	s	rest	заверните с собой	qalanını qablaşdırın			
+ru02409	s	rest	было очень вкусно	çox dadlı idi			
+ru02410	s	taxi	мне нужно такси	taksi lazımdır	вызовите такси		
+ru02411	s	taxi	отвезите меня по этому адресу	məni bu ünvana aparın			
+ru02412	s	taxi	езжайте медленнее	yavaş sürün			
+ru02413	s	taxi	сдачи не надо	qalığı saxlayın			
+ru02414	s	feel	я так счастлив	çox xoşbəxtəm			
+ru02415	s	feel	мне грустно	kədərliyəm	грущу|мне тоскливо		
+ru02416	s	feel	я злюсь	hirsliyəm	я зол|меня бесит	бесит@slang	
+ru02417	s	feel	я волнуюсь	narahatam			
+ru02418	s	feel	мне страшно	qorxuram	боюсь		
+ru02419	s	feel	мне скучно	darıxıram	скучаю|нечем заняться		
+ru02420	s	feel	мне надоело	bezmişəm			
+ru02421	s	feel	мне нравится	xoşuma gəlir			
+ru02422	s	feel	я горжусь тобой	səninlə fəxr edirəm			
+ru02423	s	feel	я верю в тебя	sənə inanıram			
+ru02424	s	feel	не обижайся	inciməyin			
+ru02425	s	feel	прости меня	bağışla məni			
+ru02426	s	feel	я тебя прощаю	səni bağışlayıram			
+ru02427	s	feel	не бойся	qorxma			
+ru02428	s	feel	ты мне нужен	sənə ehtiyacım var	ты мне нужна@f		
+ru02429	w	poly	коса	hörük / dəryaz / dil (qum)			homonym=braid|homonym=scythe|homonym=sand spit
+ru02430	w	poly	кран	kran (su) / kran (qaldırıcı)			noun=tap|noun=crane
+ru02431	w	poly	норма	norma	стандарт		noun=norm|slang=okay (норм)
+ru02432	w	poly	кисть	fırça / əl (bilək)			noun=brush|noun=hand (wrist)|noun=bunch (grapes)
+ru02433	w	poly	глава	fəsil / başçı			noun=chapter|noun=head, chief
+ru02434	w	poly	лететь	uçmaq / tez getmək			verb=fly|fig=rush|slang=crash (сервер летит)
+ru02435	w	poly	висеть	asılmaq / donmaq (kompüter)	зависать		verb=hang|tech=freeze (компьютер висит)
+ru02436	w	poly	зависать	donmaq (proqram) / ilişmək	виснуть		tech=freeze|slang=hang out for long
+ru02437	w	poly	грузить	yükləmək / başını qatmaq			verb=load|slang=overload with talk
+ru02438	w	poly	тормозить	əyləc basmaq / ləng düşünmək			verb=brake|slang=be slow (to understand)
+ru02439	w	poly	гореть	yanmaq			verb=burn|fig=deadline burning (горит)|light is on (свет горит)
+ru02440	w	poly	ходить	gəzmək / getmək			verb=walk|verb=attend (ходить в школу)|verb=wear (ходить в куртке)
+ru02441	w	poly	поднимать	qaldırmaq		поднять@сов	verb=lift|verb=raise (question)|verb=pick up (phone)
+ru02442	w	poly	снимать	çıxarmaq / kirayələmək / çəkmək			verb=take off (clothes)|verb=rent|verb=film|verb=withdraw (money)
+ru02443	w	poly	сдавать	təhvil vermək / kirayə vermək / imtahan vermək			verb=hand in|verb=rent out|verb=take exam
+ru02444	w	poly	проходить	keçmək			verb=pass by|verb=go through (пройти тест)|verb=go away (боль прошла)
+ru02445	w	poly	отходить	uzaqlaşmaq / özünə gəlmək			verb=step away|verb=recover (отходить от шока)|verb=depart (поезд отходит)
+ru02446	c	colloc	принимать решение	qərar qəbul etmək	решать	принять решение@сов	
+ru02447	c	colloc	принимать душ	duş qəbul etmək	мыться	принять душ@сов	
+ru02448	c	colloc	принимать лекарство	dərman qəbul etmək	пить таблетки	принять лекарство@сов	
+ru02449	c	colloc	принимать участие	iştirak etmək	участвовать	принять участие@сов	
+ru02450	c	colloc	делать ошибку	səhv etmək	ошибаться	сделать ошибку@сов	
+ru02451	c	colloc	делать покупки	alış-veriş etmək	закупаться		
+ru02452	c	colloc	делать уборку	təmizlik etmək	убирать	сделать уборку@сов	
+ru02453	c	colloc	делать домашнее задание	ev tapşırığını etmək	делать уроки	делать уроки@razg	
+ru02454	c	colloc	делать зарядку	idman (səhər) etmək	заниматься спортом		
+ru02455	c	colloc	заниматься спортом	idmanla məşğul olmaq	тренироваться		
+ru02456	c	colloc	мыть посуду	qab yumaq	помыть тарелки	помыть посуду@сов	
+ru02457	c	colloc	стирать одежду	paltar yumaq		постирать@сов	
+ru02458	c	colloc	готовить ужин	şam yeməyi hazırlamaq			
+ru02459	c	colloc	накрывать на стол	süfrə açmaq		накрыть на стол@сов	
+ru02460	c	colloc	убирать со стола	süfrəni yığışdırmaq			
+ru02461	c	colloc	чистить зубы	dişləri fırçalamaq		почистить зубы@сов	
+ru02462	c	colloc	ложиться спать	yatmağa getmək	идти спать|укладываться	лечь спать@сов	
+ru02463	c	colloc	проснуться рано	tezdən oyanmaq			
+ru02464	c	colloc	ставить будильник	zəngli saat qurmaq		поставить будильник@сов	
+ru02465	c	colloc	смотреть телевизор	televizora baxmaq	смотреть ТВ|глядеть телек		
+ru02466	c	colloc	слушать музыку	musiqi dinləmək			
+ru02467	c	colloc	читать книгу	kitab oxumaq			
+ru02468	c	colloc	играть в футбол	futbol oynamaq			
+ru02469	c	colloc	кататься на велосипеде	velosiped sürmək			
+ru02470	c	colloc	водить машину	maşın sürmək			
+ru02471	c	colloc	переходить дорогу	yolu keçmək		перейти дорогу@сов	
+ru02472	c	colloc	садиться в автобус	avtobusa minmək		сесть в автобус@сов	
+ru02473	c	colloc	выходить из автобуса	avtobusdan düşmək		выйти@сов	
+ru02474	c	colloc	опоздать на автобус	avtobusa gecikmək			
+ru02475	c	colloc	брать такси	taksi tutmaq		взять такси@сов	
+ru02476	c	colloc	покупать билет	bilet almaq		купить билет@сов	
+ru02477	c	colloc	бронировать номер	otaq sifariş etmək		забронировать номер@сов	
+ru02478	c	colloc	снимать деньги	pul çıxarmaq	обналичивать|снять наличку	снять деньги@сов	
+ru02479	c	colloc	переводить деньги	pul köçürmək	отправлять деньги|скидывать деньги	перевести деньги@сов|кинуть деньги@slang	
+ru02480	c	colloc	пополнять баланс	balansı artırmaq	класть деньги на телефон	пополнить баланс@сов	
+ru02481	c	colloc	оплачивать картой	kartla ödəmək	платить картой	оплатить картой@сов	
+ru02482	c	colloc	платить наличными	nağd ödəmək		заплатить наличными@сов	
+ru02483	c	colloc	открывать счёт	hesab açmaq		открыть счёт@сов	
+ru02484	c	colloc	брать кредит	kredit götürmək		взять кредит@сов	
+ru02485	c	colloc	копить деньги	pul yığmaq			
+ru02486	c	colloc	тратить время	vaxt itirmək	терять время		
+ru02487	c	colloc	проводить время	vaxt keçirmək	коротать время|отдыхать	провести время@сов	
+ru02488	c	colloc	хорошо провести время	yaxşı vaxt keçirmək	повеселиться		
+ru02489	c	colloc	задавать вопрос	sual vermək	спрашивать	задать вопрос@сов	
+ru02490	c	colloc	просить помощи	kömək istəmək	обращаться за помощью	попросить помощи@сов	
+ru02491	c	colloc	отвечать на звонок	zəngə cavab vermək	брать трубку	взять трубку@сов	
+ru02492	c	colloc	отправлять сообщение	mesaj göndərmək	писать	отправить сообщение@сов	
+ru02493	c	colloc	проверять почту	poçtu yoxlamaq		проверить почту@сов	
+ru02494	c	colloc	заполнять анкету	anket doldurmaq		заполнить анкету@сов	
+ru02495	c	colloc	подписывать договор	müqavilə imzalamaq		подписать договор@сов	
+ru02496	c	colloc	записаться к врачу	həkimə yazılmaq			
+ru02497	c	colloc	сдавать анализы	analiz vermək		сдать анализы@сов	
+ru02498	c	colloc	измерять давление	təzyiq ölçmək		измерить давление@сов	
+ru02499	c	colloc	мерить температуру	qızdırmanı ölçmək		измерить температуру@сов	
+ru02500	c	colloc	ложиться в больницу	xəstəxanaya yatmaq		лечь в больницу@сов	
+ru02501	c	colloc	чувствовать себя лучше	özünü daha yaxşı hiss etmək			
+ru02502	c	colloc	худеть	arıqlamaq	сбрасывать вес	похудеть@сов	
+ru02503	c	colloc	толстеть	kökəlmək	набирать вес	потолстеть@сов	
+ru02504	c	colloc	засыпать	yuxuya getmək	погружаться в сон|отрубаться	заснуть@сов|уснуть@сов	
+ru02505	c	colloc	влюбляться	aşiq olmaq	терять голову	влюбиться@сов	
+ru02506	c	colloc	выходить в интернет	internetə çıxmaq			
+ru02507	c	colloc	скачивать приложение	tətbiq yükləmək		скачать приложение@сов	
+ru02508	c	colloc	общественный транспорт	ictimai nəqliyyat			
+ru02509	c	colloc	час пик	pik saatı	пробки|загруженное время		
+ru02510	c	colloc	рабочее время	iş vaxtı	часы работы		
+ru02511	c	colloc	обеденный перерыв	nahar fasiləsi	обед		
+ru02512	c	colloc	свободное время	boş vaxt	досуг		
+ru02513	c	colloc	полный рабочий день	tam iş günü	полный день		
+ru02514	c	colloc	неполный рабочий день	natamam iş günü			
+ru02515	c	colloc	дата рождения	doğum tarixi			
+ru02516	c	colloc	место рождения	doğum yeri			
+ru02517	c	colloc	адрес электронной почты	e-poçt ünvanı	имейл		
+ru02518	c	colloc	почтовый индекс	poçt indeksi	индекс		
+ru02519	c	colloc	банковская карта	bank kartı			
+ru02520	c	colloc	курс валют	valyuta məzənnəsi			
+ru02521	c	colloc	коммунальные платежи	kommunal ödənişlər	коммуналка		
+ru02522	c	colloc	б/у	ikinci əl	подержанный|бывший в употреблении	бу@text	
+ru02523	c	colloc	совершенно новый	tam yeni	новенький		
+ru02524	c	colloc	старый друг	köhnə dost			
+ru02525	c	colloc	член семьи	ailə üzvü			
+ru02526	c	colloc	родной город	doğma şəhər			
+ru02527	c	colloc	родной язык	ana dili			
+ru02528	c	colloc	иностранный язык	xarici dil			
+ru02529	c	colloc	фастфуд	fast-fud	быстрая еда		
+ru02530	c	colloc	домашняя еда	ev yeməyi			
+ru02531	c	colloc	чёрный чай	qara çay			
+ru02532	c	colloc	зелёный чай	yaşıl çay			
+ru02533	c	colloc	питьевая вода	içməli su			
+ru02534	c	colloc	свежий воздух	təmiz hava			
+ru02535	c	colloc	прогноз погоды	hava proqnozu			
+ru02536	c	colloc	центр города	şəhər mərkəzi			
+ru02537	c	colloc	автобусная остановка	avtobus dayanacağı			
+ru02538	c	colloc	железнодорожный вокзал	dəmiryol vağzalı			
+ru02539	c	colloc	новый год	yeni il			
+ru02540	c	colloc	хорошая новость	yaxşı xəbər			
+ru02541	c	colloc	плохая новость	pis xəbər			
+ru02542	c	colloc	раз в неделю	həftədə bir dəfə			
+ru02543	c	colloc	два раза в день	gündə iki dəfə			
+ru02544	c	colloc	после еды	yeməkdən sonra			
+ru02545	c	colloc	до еды	yeməkdən əvvəl			
+ru02546	c	colloc	натощак	ac qarına	на пустой желудок		
+ru02547	c	colloc	на машине	maşınla			
+ru02548	c	colloc	на автобусе	avtobusla			
+ru02549	c	colloc	по телефону	telefonla			
+ru02550	c	colloc	по почте	poçtla			
+ru02551	c	colloc	шаг за шагом	addım-addım	постепенно		
+ru02552	c	colloc	день за днём	gündən-günə			
+ru02553	c	colloc	понемногу	yavaş-yavaş	постепенно	потихоньку@razg	
+ru02554	c	colloc	по очереди	növbə ilə			
+ru02555	c	colloc	всё больше и больше	getdikcə daha çox			
+ru02556	c	colloc	снова и снова	dəfələrlə			
+ru02557	c	colloc	туда-сюда	o yan-bu yan			
+ru02558	c	colloc	рано или поздно	gec-tez	когда-нибудь|в конце концов		
+ru02559	c	colloc	как можно скорее	mümkün qədər tez	срочно|побыстрее|asap		
+ru02560	c	colloc	как обычно	həmişəki kimi	как всегда		
+ru02561	c	colloc	насколько я знаю	bildiyim qədər			
+ru02562	c	colloc	в конце концов	axırda	в итоге|наконец		
+ru02563	c	colloc	тем временем	bu arada	между тем|пока		
+ru02564	c	colloc	в целом	ümumiyyətlə	в общем|в основном		
+ru02565	c	colloc	в частности	xüsusilə			
+ru02566	c	colloc	в спешке	tələsik			
+ru02567	c	colloc	в любом случае	hər halda	всё равно|так или иначе		
+ru02568	c	colloc	в том числе	o cümlədən			
+ru02569	c	colloc	по ошибке	səhvən	случайно|нечаянно		
+ru02570	c	colloc	по пути	yolüstü			
+ru02571	c	colloc	на работе	işdə			
+ru02572	c	colloc	в отпуске	məzuniyyətdə			
+ru02573	c	colloc	в продаже	satışda			
+ru02574	c	colloc	нет в наличии	stokda yoxdur			
+ru02575	c	colloc	не работает	işləmir	сломан		
+ru02576	c	colloc	под контролем	nəzarət altında			
+ru02577	c	colloc	даром	pulsuz	бесплатно|задаром		
+ru02578	c	colloc	на продажу	satılır			
+ru02579	c	colloc	сдаётся	kirayə verilir			
+ru02580	c	colloc	пока что	hələlik			
+ru02581	c	colloc	кстати говоря	yeri gəlmişkən			
+ru02582	c	colloc	в данный момент	hazırda			
+ru02583	c	colloc	в то же время	eyni zamanda			
+ru02584	c	colloc	время от времени	arabir			
+ru02585	c	colloc	прямо сейчас	elə indi	немедленно|сию минуту		
+ru02586	c	colloc	ещё нет	hələ yox	пока нет|не ещё		
+ru02587	c	colloc	больше не	artıq ... yox			
+ru02588	c	colloc	несмотря ни на что	nəyə baxmayaraq			
+ru02589	c	colloc	без сомнения	şübhəsiz	несомненно|точно		
+ru02590	c	colloc	не удивительно	təəccüblü deyil			
+ru02591	c	colloc	до сих пор	indiyədək	по сей день|всё ещё		
+ru02592	c	colloc	слишком много	həddən artıq çox	чересчур|многовато		
+ru02593	d	slang	спс	sağ ol	спасибо		
+ru02594	d	slang	пжл	zəhmət olmasa	пожалуйста	пж@text|плз@text	
+ru02595	d	slang	норм	normal	нормально|нормас		
+ru02596	d	slang	хз	bilmirəm (kobud)	не знаю|без понятия		
+ru02597	d	slang	мб	bəlkə	может быть		
+ru02598	d	slang	кст	yeri gəlmişkən	кстати		
+ru02599	d	slang	щас	indi	сейчас|ща		
+ru02600	d	slang	чё	nə	что		
+ru02601	d	slang	чел	adam (slanq)	человек|парень		
+ru02602	d	slang	бро	qardaş (slanq)	братан|друг	братан@slang	
+ru02603	d	slang	кореш	dost (slanq)	друг|приятель		
+ru02604	d	slang	тусовка	məclis (slanq)	вечеринка|туса		
+ru02605	d	slang	тусить	vaxt keçirmək (slanq)	гулять|отдыхать		
+ru02606	d	slang	прикол	zarafat / maraqlı şey	шутка|забавно		
+ru02607	d	slang	прикольно	maraqlıdır (slanq)	забавно|интересно|клёво		
+ru02608	d	slang	клёво	əla (slanq)	круто|классно		
+ru02609	d	slang	кайф	ləzzət (slanq)	удовольствие|кайфово		
+ru02610	d	slang	офигеть	vay (slanq)	ничего себе|ого		
+ru02611	d	slang	жесть	dəhşət (slanq)	ужас|кошмар		
+ru02612	d	slang	треш	bərbad (slanq)	ужас|отстой		
+ru02613	d	slang	кринж	utanc verici (slanq)	стыдно|неловко		
+ru02614	d	slang	хайп	ajiotaj	шумиха		
+ru02615	d	slang	лайк	bəyənmə			
+ru02616	d	slang	лайкнуть	bəyənmək (sosial)			
+ru02617	d	slang	репост	paylaşım			
+ru02618	d	slang	сторис	stori	истории		
+ru02619	d	slang	подписчик	izləyici	фолловер		
+ru02620	d	slang	подписаться	abunə olmaq			
+ru02621	d	slang	отписаться	abunəlikdən çıxmaq			
+ru02622	d	slang	забанить	bloklamaq	заблокировать		
+ru02623	d	slang	скинуть	göndərmək (slanq)	отправить|прислать		
+ru02624	d	slang	скачать	yükləmək	загрузить		
+ru02625	d	slang	загуглить	Google-da axtarmaq	найти в интернете		
+ru02626	d	slang	зависнуть	donmaq (proqram) / ilişib qalmaq			
+ru02627	d	slang	глючить	xəta vermək (slanq)	сбоить		
+ru02628	d	slang	лагать	ləngimək (oyun/internet)	тормозить		
+ru02629	d	slang	баг	baq / xəta	ошибка		
+ru02630	d	slang	фича	funksiya (slanq)	функция		
+ru02631	d	slang	юзер	istifadəçi (slanq)	пользователь		
+ru02632	d	slang	юзать	istifadə etmək (slanq)	пользоваться		
+ru02633	d	slang	комп	kompüter (slanq)	компьютер		
+ru02634	d	slang	ноут	noutbuk (slanq)	ноутбук		
+ru02635	d	slang	мобила	telefon (slanq)	телефон		
+ru02636	d	slang	симка	SIM kart	сим-карта		
+ru02637	d	slang	инет	internet (slanq)	интернет		
+ru02638	d	slang	вайфай	Wi-Fi			
+ru02639	d	slang	смска	SMS	сообщение		
+ru02640	d	slang	голосовое	səsli mesaj	голосовое сообщение|войс		
+ru02641	d	slang	видос	video (slanq)	видео		
+ru02642	d	slang	фотка	şəkil (danışıq)	фото		
+ru02643	d	slang	селфи	selfi			
+ru02644	d	slang	мем	mem			
+ru02645	d	slang	халява	pulsuz şey (slanq)	бесплатно		
+ru02646	d	slang	бабки	pul (slanq)	деньги|бабло		
+ru02647	d	slang	копейки	qəpik-quruş	мелочь|гроши		
+ru02648	d	slang	тачка	maşın (slanq)	машина		
+ru02649	d	slang	хата	ev (slanq)	квартира|дом		
+ru02650	d	slang	шмотки	paltar (slanq)	одежда		
+ru02651	d	slang	жрать	yemək (kobud)	есть		
+ru02652	d	slang	вкусняшка	dadlı şey	сладость		
+ru02653	d	slang	днюха	ad günü (slanq)	день рождения		
+ru02654	d	slang	предки	valideynlər (slanq)	родители		
+ru02655	d	slang	училка	müəllimə (slanq)	учительница		
+ru02656	d	slang	препод	müəllim (slanq)	преподаватель		
+ru02657	d	slang	универ	universitet (slanq)	университет		
+ru02658	d	slang	домашка	ev tapşırığı (danışıq)	домашнее задание		
+ru02659	d	slang	пофиг	vecimə deyil (slanq)	всё равно|без разницы		
+ru02660	d	slang	облом	alınmadı (slanq)	неудача|разочарование		
+ru02661	d	slang	топ	ən yaxşı	лучший|топчик		
+ru02662	d	slang	лол	gülürəm	ха-ха|смешно		
+ru02663	d	slang	ахаха	ha-ha-ha	ха-ха|лол	хаха@text|ахах@text	
+ru02664	d	slang	кек	ha-ha (slanq)	смешно		
+ru02665	d	slang	имхо	məncə	по-моему		
+ru02666	d	slang	кринжово	utanc verici	стыдно		
+ru02667	d	slang	изи	asan (slanq)	легко|просто		
+ru02668	d	slang	го	gedək (slanq)	пошли|давай		
+ru02669	d	slang	ес	yes! (sevinc)	ура|да		
+ru02670	d	slang	фак	lənət (kobud)	блин		
+ru02671	d	slang	ваще	ümumiyyətlə (slanq)	вообще		
+ru02672	d	slang	типа	guya / məsələn	вроде|как бы		
+ru02673	d	slang	как бы	guya	типа|вроде		
+ru02674	d	slang	ладушки	oldu (şirin)	ладно|хорошо		
+ru02675	d	slang	окейси	oldu (slanq)	окей		
+ru02676	d	slang	приветик	salam (şirin)	привет		
+ru02677	d	slang	пасиб	sağ ol	спасибо		
+ru02678	d	slang	споки	gecən xeyrə (slanq)	спокойной ночи		
+ru02679	d	slang	покеда	hələlik (slanq)	пока		
+ru02680	d	slang	здарова	salam (slanq)	привет|здорово		
+ru02681	d	slang	салам	salam	привет		
+ru02682	d	slang	аллах	Allah	бог		
+ru02683	d	slang	иншаллах	inşallah	даст бог		
+ru02684	d	slang	машаллах	maşallah	молодец|чтоб не сглазить		
+ru02685	s	question	что это?	bu nədir?	что такое|это что такое|а это что		
+ru02686	s	question	кто это?	bu kimdir?	это кто|кто такой		
+ru02687	s	question	где туалет?	tualet haradadır?	где уборная|где тут туалет|где можно помыть руки		
+ru02688	s	question	вы можете мне помочь?	mənə kömək edə bilərsiniz?	помогите пожалуйста|можете помочь|поможете		
+ru02689	s	question	можно вас спросить?	sizdən soruşa bilərəm?	можно вопрос		
+ru02690	s	question	у вас есть минутка?	bir dəqiqəniz var?	есть минута|можно на минутку		
+ru02691	s	question	говорите медленнее	yavaş danışın	помедленнее пожалуйста		
+ru02692	s	question	как это пишется?	bu necə yazılır?			
+ru02693	s	question	как сказать по-русски...?	rusca ... necə deyilir?			
+ru02694	s	question	это далеко отсюда?	buradan uzaqdır?	далеко идти|долго добираться		
+ru02695	s	question	сколько времени это займёт?	nə qədər vaxt aparacaq?			
+ru02696	s	question	во сколько открывается?	saat neçədə açılır?	когда открываетесь|с какого времени работаете		
+ru02697	s	question	во сколько закрывается?	saat neçədə bağlanır?	до скольки работаете|когда закрываетесь		
+ru02698	s	question	здесь свободно?	bura boşdur?	место свободно		
+ru02699	s	question	можно сесть?	otura bilərəm?	можно присесть|не занято		
+ru02700	s	question	можно войти?	içəri girə bilərəm?	разрешите войти		
+ru02701	s	question	можно заплатить позже?	sonra ödəmək olar?			
+ru02702	s	question	завтрак включён?	səhər yeməyi daxildir?			
+ru02703	s	question	на сколько человек?	neçə nəfərlik?			
+ru02704	s	question	на сколько ночей?	neçə gecəlik?			
+ru02705	s	question	есть вопросы?	sualınız var?			
+ru02706	s	question	всё в порядке?	hər şey qaydasındadır?	всё хорошо|всё нормально		
+ru02707	s	question	ты в порядке?	yaxşısan?	всё хорошо	ты норм?@slang	
+ru02708	s	question	ты уверен?	əminsən?	точно		
+ru02709	s	question	ты готов?	hazırsan?	готов|собрался	ты готова?@f	
+ru02710	s	question	ты идёшь?	gəlirsən?	идёшь|ты с нами		
+ru02711	s	question	ты где?	haradasan?	где ты|где ты сейчас|ты куда пропал	ты где@razg	
+ru02712	s	question	что ты тут делаешь?	burada nə edirsən?			
+ru02713	s	question	что с тобой?	sənə nə olub?	что случилось|ты чего		
+ru02714	s	question	почему ты опоздал?	niyə gecikdin?	почему так поздно|что задержало		
+ru02715	s	question	что ты хочешь?	nə istəyirsən?	чего хочешь|что тебе надо		
+ru02716	s	question	что вы будете?	nə sifariş edəcəksiniz?	что желаете		
+ru02717	s	question	что-нибудь ещё?	başqa bir şey?	это всё		
+ru02718	s	question	это всё?	bu qədər?			
+ru02719	s	question	как всё прошло?	necə keçdi?	как прошло|как всё было		
+ru02720	s	question	тебе понравилось?	xoşuna gəldi?	понравилось|ну как		
+ru02721	s	question	а ты?	bəs sən?			
+ru02722	s	question	а завтра?	bəs sabah?			
+ru02723	s	question	ну что, пошли?	nə oldu, gedək?			
+ru02724	s	question	и что?	nə olsun?	ну и что		
+ru02725	s	question	кому какое дело?	kimin vecinədir?			
+ru02726	s	question	что происходит?	nə baş verir?	что тут творится|что такое		
+ru02727	s	question	как так?	bu necə olur?			
+ru02728	s	question	что с ним не так?	onun nəyi var?			
+ru02729	s	question	это работает?	bu işləyir?	работает ли|оно работает		
+ru02730	s	question	это сломано?	bu xarabdır?			
+ru02731	s	question	можете починить?	təmir edə bilərsiniz?	отремонтируете|можно исправить		
+ru02732	s	question	сколько стоит проезд?	yol haqqı nə qədərdir?			
+ru02733	s	question	какой автобус идёт до...?	hansı avtobus ...-a gedir?			
+ru02734	s	question	где мне выйти?	harada düşməliyəm?	на какой остановке выходить		
+ru02735	s	question	я правильно иду?	düz gedirəm?	я туда иду|правильная дорога		
+ru02736	s	question	вы принимаете карты?	kart qəbul edirsiniz?	можно картой|картой можно		
+ru02737	s	question	можно чек?	çek ala bilərəm?			
+ru02738	s	question	у вас есть вайфай?	Wi-Fi var?	есть интернет|есть wi-fi		
+ru02739	s	question	можно зарядить телефон?	telefonu şarj etmək olar?			
+ru02740	s	question	в чём проблема?	problem nədir?	что не так|что случилось		
+ru02741	s	question	когда это началось?	bu nə vaxt başladı?			
+ru02742	s	question	вы здесь впервые?	burada ilk dəfəsiniz?			
+ru02743	s	question	как прошли выходные?	həftəsonun necə keçdi?			
+ru02744	s	question	какой план?	plan nədir?	что будем делать|какие планы		
+ru02745	s	question	во сколько встречаемся?	saat neçədə görüşürük?			
+ru02746	s	question	где встретимся?	harada görüşək?	где пересечёмся|место встречи		
+ru02747	s	question	кто придёт?	kim gələcək?			
+ru02748	s	question	можно взять друга?	dost gətirmək olar?			
+ru02749	s	question	что принести?	nə gətirim?	что взять с собой		
+ru02750	w	misc	выход	çıxış			
+ru02751	w	misc	вход	giriş			
+ru02752	w	misc	запасной выход	ehtiyat çıxış			
+ru02753	w	misc	бюро находок	itmiş əşyalar bürosu			
+ru02754	w	misc	регистратура	qeydiyyat	ресепшн	ресепшн@razg	
+ru02755	w	misc	зал ожидания	gözləmə zalı			
+ru02756	w	misc	открыто	açıqdır			
+ru02757	w	misc	закрыто	bağlıdır			
+ru02758	w	misc	от себя	itələ			
+ru02759	w	misc	к себе	çək			
+ru02760	w	misc	не курить	siqaret çəkmək olmaz	курение запрещено		
+ru02761	w	misc	вход воспрещён	giriş qadağandır	посторонним вход запрещён		
+ru02762	w	misc	осторожно, окрашено	ehtiyatlı olun, boyanıb			
+ru02763	w	misc	только для персонала	yalnız işçilər üçün			
+ru02764	w	misc	самообслуживание	özünəxidmət			
+ru02765	w	misc	занято	məşğuldur			
+ru02766	w	misc	свободно	boşdur			
+ru02767	w	misc	забронировано	rezerv olunub			
+ru02768	w	misc	бесплатная доставка	pulsuz çatdırılma			
+ru02769	w	misc	только наличные	yalnız nağd			
+ru02770	w	noun	приключение	macəra			
+ru02771	w	noun	реклама	reklam	объявление|промо|пиар		
+ru02772	w	noun	возраст	yaş			
+ru02773	w	noun	агентство	agentlik			
+ru02774	w	noun	извинение	üzr	прощение|сожаление		
+ru02775	w	noun	спор	mübahisə	дискуссия|ссора|пари		
+ru02776	w	noun	армия	ordu			
+ru02777	w	noun	статья	məqalə	публикация|заметка|пост		
+ru02778	w	noun	попытка	cəhd	проба|старание		
+ru02779	w	noun	зрители	tamaşaçılar	публика|аудитория		
+ru02780	w	noun	автор	müəllif	создатель|писатель		
+ru02781	w	noun	награда	mükafat	приз		
+ru02782	w	noun	баланс	tarazlıq			
+ru02783	w	noun	мяч	top			
+ru02784	w	noun	группа	qrup	команда|коллектив|компания		
+ru02785	w	noun	битва	döyüş	сражение|бой		
+ru02786	w	noun	польза	fayda	выгода|толк		
+ru02787	w	noun	бренд	brend	марка		
+ru02788	w	noun	кампания	kampaniya			
+ru02789	w	noun	капитан	kapitan			
+ru02790	w	noun	цепь	zəncir			
+ru02791	w	noun	чемпион	çempion			
+ru02792	w	noun	канал	kanal			
+ru02793	w	noun	благотворительность	xeyriyyə			
+ru02794	w	noun	круг	dairə			
+ru02795	w	noun	тренер	məşqçi	инструктор|наставник		
+ru02796	w	noun	комментарий	şərh	отзыв|замечание	коммент@slang	
+ru02797	w	noun	конкурс	müsabiqə	соревнование		
+ru02798	w	noun	преступление	cinayət	правонарушение		
+ru02799	w	noun	кризис	böhran			
+ru02800	w	noun	обычай	adət	традиция|привычка		
+ru02801	w	noun	дизайн	dizayn			
+ru02802	w	noun	деталь	detal			
+ru02803	w	noun	расстояние	məsafə	дистанция|промежуток		
+ru02804	w	noun	выборы	seçki			
+ru02805	w	noun	двигатель	mühərrik	мотор		
+ru02806	w	noun	доказательство	sübut	аргумент|свидетельство		
+ru02807	w	noun	выставка	sərgi	экспозиция|ярмарка		
+ru02808	w	noun	мода	dəb	тренд|стиль		
+ru02809	w	noun	фестиваль	festival			
+ru02810	w	noun	флаг	bayraq			
+ru02811	w	noun	топливо	yanacaq			
+ru02812	w	noun	похороны	dəfn			
+ru02813	w	noun	правительство	hökumət	власть|кабинет министров		
+ru02814	w	noun	гид	bələdçi	экскурсовод		
+ru02815	w	noun	вершина	zirvə	пик|верх		
+ru02816	w	noun	тропинка	cığır	дорожка|тропа		
+ru02817	w	noun	куст	kol			
+ru02818	w	noun	семя	toxum			
+ru02819	w	noun	урожай	məhsul	сбор|плоды		
+ru02820	w	noun	ферма	ferma			
+ru02821	w	noun	вселенная	kainat	космос|мироздание		
+ru02822	w	noun	космос	kosmos			
+ru02823	w	noun	загрязнение	çirklənmə			
+ru02824	w	noun	дерево (материал)	taxta	древесина		
+ru02825	w	noun	металл	metal			
+ru02826	w	noun	железо	dəmir			
+ru02827	w	noun	золото	qızıl			
+ru02828	w	noun	серебро	gümüş			
+ru02829	w	noun	стекло	şüşə			
+ru02830	w	noun	пластик	plastik			
+ru02831	w	noun	хлопок	pambıq			
+ru02832	w	noun	шерсть	yun			
+ru02833	w	noun	шёлк	ipək			
+ru02834	w	noun	кожа (материал)	dəri			
+ru02835	w	noun	кирпич	kərpic			
+ru02836	w	noun	бетон	beton			
+ru02837	w	noun	грязь	palçıq / çirk	слякоть|нечистота		
+ru02838	w	noun	пыль	toz			
+ru02839	w	noun	волна	dalğa			
+ru02840	w	food	лосось	qızılbalıq	сёмга		
+ru02841	w	food	креветки	krevet			
+ru02842	w	food	икра	kürü			
+ru02843	w	food	грибы	göbələk			
+ru02844	w	food	кукуруза	qarğıdalı			
+ru02845	w	food	тыква	balqabaq			
+ru02846	w	food	кабачок	qabaq			
+ru02847	w	food	шпинат	ispanaq			
+ru02848	w	food	редиска	turp			
+ru02849	w	food	салат-латук	kahı			
+ru02850	w	food	горох	noxud (yaşıl)			
+ru02851	w	food	нут	noxud			
+ru02852	w	food	оливки	zeytun	маслины		
+ru02853	w	food	корица	darçın			
+ru02854	w	food	имбирь	zəncəfil			
+ru02855	w	food	мята	nanə			
+ru02856	w	food	базилик	reyhan			
+ru02857	w	food	петрушка	cəfəri			
+ru02858	w	food	укроп	şüyüd			
+ru02859	w	food	кинза	keşniş			
+ru02860	w	food	уксус	sirkə			
+ru02861	w	food	соус	sous			
+ru02862	w	food	кетчуп	ketçup			
+ru02863	w	food	майонез	mayonez			
+ru02864	w	food	горчица	xardal			
+ru02865	w	food	каша	sıyıq			
+ru02866	w	food	блины	blinçik			
+ru02867	w	food	пончик	ponçik			
+ru02868	w	food	орех	qoz-fındıq			
+ru02869	w	food	миндаль	badam			
+ru02870	w	food	изюм	kişmiş			
+ru02871	w	food	инжир	əncir			
+ru02872	w	food	слива	gavalı			
+ru02873	w	food	ананас	ananas			
+ru02874	w	food	хурма	xurma			
+ru02875	w	food	айва	heyva			
+ru02876	w	food	стейк	biftek			
+ru02877	w	food	остатки	artıq qalan yemək			
+ru02878	w	food	долма	dolma			
+ru02879	w	food	кутабы	qutab			
+ru02880	w	food	пити	piti			
+ru02881	w	food	довга	dovğa			
+ru02882	w	food	шекербура	şəkərbura			
+ru02883	w	act	достигать	nail olmaq	добиваться	достичь@сов	
+ru02884	w	act	восхищаться	heyran olmaq	любоваться|восторгаться		
+ru02885	w	act	признавать	etiraf etmək	сознаваться|соглашаться	признать@сов	
+ru02886	w	act	позволять себе	imkanı çatmaq		позволить себе@сов	
+ru02887	w	act	объявлять	elan etmək	сообщать|провозглашать	объявить@сов	
+ru02888	w	act	ценить	qiymətləndirmək	дорожить|уважать	оценить@сов	
+ru02889	w	act	одобрять	bəyənmək / təsdiqləmək	поддерживать|утверждать	одобрить@сов	
+ru02890	w	act	устраивать	təşkil etmək / qane etmək		устроить@сов	
+ru02891	w	act	прикреплять	əlavə etmək (fayl)		прикрепить@сов	
+ru02892	w	act	посещать	baş çəkmək / iştirak etmək	навещать|бывать	посетить@сов	
+ru02893	w	act	избегать	qaçmaq / çəkinmək	сторониться|уклоняться	избежать@сов	
+ru02894	w	act	побеждать	qalib gəlmək	выигрывать|одолевать	победить@сов	
+ru02895	w	act	винить	günahlandırmaq	обвинять		
+ru02896	w	act	кипятить	qaynatmaq		вскипятить@сов	
+ru02897	w	act	праздновать	bayram etmək	отмечать	отпраздновать@сов	
+ru02898	w	act	отмечать	qeyd etmək	праздновать	отметить@сов	
+ru02899	w	act	собирать	toplamaq	копить|складывать|коллекционировать	собрать@сов	
+ru02900	w	act	общаться	ünsiyyət qurmaq	разговаривать|контактировать	пообщаться@сов	
+ru02901	w	act	соревноваться	yarışmaq			
+ru02902	w	act	сосредоточиться	diqqəti cəmləmək	сконцентрироваться		
+ru02903	w	act	рассматривать	nəzərdən keçirmək		рассмотреть@сов	
+ru02904	w	act	связываться	əlaqə saxlamaq	контактировать|звонить	связаться@сов	
+ru02905	w	act	содержать	ehtiva etmək			
+ru02906	w	act	управлять	idarə etmək	руководить|рулить	рулить@slang	
+ru02907	w	act	копировать	köçürmək (surət)	дублировать|переписывать	скопировать@сов	
+ru02908	w	act	покрывать	örtmək		покрыть@сов	
+ru02909	w	act	повреждать	zədələmək	портить|ломать	повредить@сов	
+ru02910	w	act	заслуживать	layiq olmaq		заслужить@сов	
+ru02911	w	act	разрушать	dağıtmaq	ломать|уничтожать	разрушить@сов	
+ru02912	w	act	развивать	inkişaf etdirmək	улучшать|расширять	развить@сов	
+ru02913	w	act	открывать (обнаруживать)	kəşf etmək	обнаруживать	открыть@сов	
+ru02914	w	act	обсуждать	müzakirə etmək	говорить о|дискутировать	обсудить@сов	
+ru02915	w	act	делить	bölmək		разделить@сов	
+ru02916	w	act	сомневаться	şübhə etmək	колебаться|не верить		
+ru02917	w	act	рисовать	rəsm çəkmək	изображать|чертить	нарисовать@сов	
+ru02918	w	act	ронять	salmaq (yerə)		уронить@сов	
+ru02919	w	act	поощрять	həvəsləndirmək			
+ru02920	w	act	убегать	qaçmaq	сбегать|удирать	убежать@сов	
+ru02921	w	act	существовать	mövcud olmaq			
+ru02922	w	act	наполнять	doldurmaq		наполнить@сов	
+ru02923	w	act	подходить	uyğun gəlmək / yaxınlaşmaq	годиться|приближаться	подойти@сов	
+ru02924	w	act	складывать	qatlamaq / toplamaq		сложить@сов	
+ru02925	w	act	следовать	izləmək	идти за|соблюдать		
+ru02926	w	act	обнимать	qucaqlamaq	обхватывать	обнять@сов	
+ru02927	w	act	игнорировать	məhəl qoymamaq	не замечать|пренебрегать		
+ru02928	w	act	включать в себя	daxil etmək			
+ru02929	w	act	влиять	təsir etmək	воздействовать	повлиять@сов	
+ru02930	w	act	представлять	təqdim etmək / təsəvvür etmək		представить@сов	
+ru02931	w	act	изобретать	ixtira etmək		изобрести@сов	
+ru02932	w	act	целовать	öpmək	чмокать	поцеловать@сов	
+ru02933	w	act	стучать	döymək (qapını)		постучать@сов	
+ru02934	w	act	вести	aparmaq / rəhbərlik etmək		повести@сов	
+ru02935	w	act	упоминать	qeyd etmək	называть|вспоминать	упомянуть@сов	
+ru02936	w	act	смешивать	qarışdırmaq	мешать|сочетать	смешать@сов	
+ru02937	w	act	подчиняться	tabe olmaq	слушаться	подчиниться@сов	
+ru02938	w	act	владеть	sahib olmaq			
+ru02939	w	act	собирать вещи	əşyaları yığmaq	паковать	собраться@сов	
+ru02940	w	act	выполнять	yerinə yetirmək	исполнять|делать	выполнить@сов	
+ru02941	w	act	публиковать	dərc etmək	постить	опубликовать@сов|запостить@slang	
+ru02942	w	act	наливать	tökmək		налить@сов	
+ru02943	w	act	тренироваться	məşq etmək		потренироваться@сов	
+ru02944	w	act	молиться	dua etmək		помолиться@сов	
+ru02945	w	act	предсказывать	proqnozlaşdırmaq		предсказать@сов	
+ru02946	w	act	притворяться	özünü elə göstərmək		притвориться@сов	
+ru02947	w	act	предотвращать	qarşısını almaq		предотвратить@сов	
+ru02948	w	act	производить	istehsal etmək		произвести@сов	
+ru02949	w	act	защищать	qorumaq	охранять|оберегать	защитить@сов	
+ru02950	w	act	доказывать	sübut etmək	подтверждать	доказать@сов	
+ru02951	w	act	обеспечивать	təmin etmək	снабжать|гарантировать	обеспечить@сов	
+ru02952	w	act	наказывать	cəzalandırmaq		наказать@сов	
+ru02953	w	act	достигать цели	məqsədə çatmaq			
+ru02954	w	act	осознавать	dərk etmək		осознать@сов	
+ru02955	w	act	узнавать (лицо)	tanımaq			
+ru02956	w	act	записывать	yazıya almaq		записать@сов	
+ru02957	w	act	напоминать	xatırlatmaq	напомнить|быть похожим	напомнить@сов	
+ru02958	w	act	заменять	əvəz etmək	замещать|менять	заменить@сов	
+ru02959	w	act	требовать	tələb etmək	настаивать|просить	потребовать@сов	
+ru02960	w	act	спасать	xilas etmək	выручать	спасти@сов	
+ru02961	w	act	уважать	hörmət etmək	почитать|ценить		
+ru02962	w	act	грабить	soymaq		ограбить@сов	
+ru02963	w	act	служить	xidmət etmək			
+ru02964	w	act	трясти	silkələmək			
+ru02965	w	act	блестеть	parlamaq	сиять		
+ru02966	w	act	стрелять	atəş açmaq		выстрелить@сов	
+ru02967	w	act	тонуть	batmaq		утонуть@сов	
+ru02968	w	act	пропускать	buraxmaq	упускать|прогуливать	пропустить@сов	
+ru02969	w	act	скользить	sürüşmək		поскользнуться@сов	
+ru02970	w	act	распространять	yaymaq		распространить@сов	
+ru02971	w	act	страдать	əziyyət çəkmək	мучиться		
+ru02972	w	act	предполагать	güman etmək	допускать|думать	предположить@сов	
+ru02973	w	act	удивлять	təəccübləndirmək	поражать	удивить@сов	
+ru02974	w	act	выживать	sağ qalmaq		выжить@сов	
+ru02975	w	act	глотать	udmaq		проглотить@сов	
+ru02976	w	act	переключать	keçirmək		переключить@сов	
+ru02977	w	act	рвать	cırmaq		порвать@сов	
+ru02978	w	act	завязывать	bağlamaq		завязать@сов	
+ru02979	w	act	переводить	tərcümə etmək	перекладывать на другой язык	перевести@сов	
+ru02980	w	act	доверять	güvənmək	верить|полагаться		
+ru02981	w	act	голосовать	səs vermək		проголосовать@сов	
+ru02982	w	act	гулять	gəzmək	прогуливаться|бродить|тусить	погулять@сов	
+ru02983	w	act	разогревать	isitmək		разогреть@сов	
+ru02984	w	act	свистеть	fit çalmaq			
+ru02985	w	act	интересоваться	maraqlanmaq	увлекаться		
+ru02986	w	act	заворачивать	bükmək		завернуть@сов	
+ru02987	w	act	орать	bağırmaq	кричать		
+ru02988	w	qual	активный	aktiv	энергичный|деятельный		
+ru02989	w	qual	агрессивный	aqressiv	враждебный|злой		
+ru02990	w	qual	амбициозный	iddialı			
+ru02991	w	qual	тревожный	həyəcanlı	беспокойный		
+ru02992	w	qual	подходящий	uyğun	уместный|годный		
+ru02993	w	qual	привлекательный	cəlbedici	симпатичный|красивый		
+ru02994	w	qual	автоматический	avtomatik			
+ru02995	w	qual	средний	orta	обычный|посредственный		
+ru02996	w	qual	неловкий	yöndəmsiz	неуклюжий|смущённый		
+ru02997	w	qual	слепой	kor			
+ru02998	w	qual	краткий	qısa	короткий|сжатый		
+ru02999	w	qual	способный	bacarıqlı	талантливый|умелый		
+ru03000	w	qual	классический	klassik			
+ru03001	w	qual	неуклюжий	yöndəmsiz	неловкий		
+ru03002	w	qual	уверенный	inamlı	убеждённый|решительный		
+ru03003	w	qual	постоянный	daimi	неизменный|вечный		
+ru03004	w	qual	уютный	rahat (isti)	комфортный|тёплый		
+ru03005	w	qual	творческий	yaradıcı	креативный		
+ru03006	w	qual	переполненный	sıx (dolu)	забитый|битком	битком@razg	
+ru03007	w	qual	жестокий	qəddar	безжалостный		
+ru03008	w	qual	ежедневный	gündəlik	повседневный		
+ru03009	w	qual	глухой	kar			
+ru03010	w	qual	нежный	zərif	ласковый|мягкий		
+ru03011	w	qual	цифровой	rəqəmsal			
+ru03012	w	qual	прямой	birbaşa / düz	ровный|откровенный		
+ru03013	w	qual	отвратительный	iyrənc	мерзкий|противный		
+ru03014	w	qual	образованный	təhsilli			
+ru03015	w	qual	эффективный	səmərəli	результативный		
+ru03016	w	qual	элегантный	zərif	изящный|стильный		
+ru03017	w	qual	электрический	elektrik			
+ru03018	w	qual	эмоциональный	emosional			
+ru03019	w	qual	бесконечный	sonsuz	нескончаемый		
+ru03020	w	qual	существенный	əhəmiyyətli	важный|значительный		
+ru03021	w	qual	вечный	əbədi	бессмертный|постоянный		
+ru03022	w	qual	захватывающий	həyəcanlı	увлекательный		
+ru03023	w	qual	модный	dəbli	стильный|трендовый		
+ru03024	w	qual	плоский	yastı			
+ru03025	w	qual	гибкий	çevik	эластичный		
+ru03026	w	qual	свободно (язык)	səlis			
+ru03027	w	qual	хрупкий	kövrək	ломкий		
+ru03028	w	qual	замороженный	dondurulmuş			
+ru03029	w	qual	нежный	mülayim			
+ru03030	w	qual	подлинный	həqiqi	настоящий|оригинальный		
+ru03031	w	qual	гигантский	nəhəng	огромный		
+ru03032	w	qual	глобальный	qlobal			
+ru03033	w	qual	великолепный	möhtəşəm	прекрасный|роскошный		
+ru03034	w	qual	благодарный	minnətdar	признательный		
+ru03035	w	qual	виноватый	günahkar	провинившийся		
+ru03036	w	qual	удобный (практичный)	əlverişli			
+ru03037	w	qual	беспомощный	aciz	бессильный		
+ru03038	w	qual	пустотелый	içiboş			
+ru03039	w	qual	враждебный	düşmən mövqeli			
+ru03040	w	qual	независимый	müstəqil	самостоятельный		
+ru03041	w	qual	невиновный	günahsız			
+ru03042	w	qual	мгновенный	ani	моментальный		
+ru03043	w	qual	интенсивный	intensiv			
+ru03044	w	qual	невидимый	görünməz			
+ru03045	w	qual	младший	kiçik			
+ru03046	w	qual	жидкий	maye			
+ru03047	w	qual	логичный	məntiqli	разумный|последовательный		
+ru03048	w	qual	верный	sadiq	преданный|правильный		
+ru03049	w	qual	везучий	bəxtli	удачливый		
+ru03050	w	qual	роскошный	dəbdəbəli	шикарный		
+ru03051	w	qual	волшебный	sehrli			
+ru03052	w	qual	зрелый	yetkin	взрослый		
+ru03053	w	qual	медицинский	tibbi			
+ru03054	w	qual	мягкий (климат)	mülayim			
+ru03055	w	qual	мобильный	mobil			
+ru03056	w	qual	скромный	təvazökar	застенчивый		
+ru03057	w	qual	влажный	nəm			
+ru03058	w	qual	таинственный	sirli			
+ru03059	w	qual	противный	iyrənc	неприятный|мерзкий		
+ru03060	w	qual	озорной	dəcəl			
+ru03061	w	qual	аккуратный	səliqəli	опрятный|тщательный		
+ru03062	w	qual	отрицательный	mənfi			
+ru03063	w	qual	нейтральный	neytral			
+ru03064	w	qual	очевидный	aşkar	явный|понятный		
+ru03065	w	qual	необязательный	məcburi olmayan			
+ru03066	w	qual	выдающийся	görkəmli	знаменитый|отличный		
+ru03067	w	qual	болезненный	ağrılı			
+ru03068	w	qual	терпеливый	səbirli	выдержанный		
+ru03069	w	qual	физический	fiziki			
+ru03070	w	qual	приятный	xoş	милый|славный		
+ru03071	w	qual	довольный	məmnun	удовлетворённый		
+ru03072	w	qual	положительный	müsbət	позитивный		
+ru03073	w	qual	мощный	güclü	сильный		
+ru03074	w	qual	практичный	praktik	удобный|прагматичный		
+ru03075	w	qual	драгоценный	qiymətli			
+ru03076	w	qual	профессиональный	peşəkar	квалифицированный		
+ru03077	w	qual	чистый (без примесей)	saf			
+ru03078	w	qual	разумный	ağlabatan	благоразумный|здравый		
+ru03079	w	qual	регулярный	müntəzəm			
+ru03080	w	qual	надёжный	etibarlı	проверенный|верный		
+ru03081	w	qual	ответственный	məsuliyyətli	исполнительный		
+ru03082	w	qual	смешной (нелепый)	gülünc	нелепый		
+ru03083	w	qual	романтичный	romantik			
+ru03084	w	qual	гнилой	çürük			
+ru03085	w	qual	сельский	kənd			
+ru03086	w	qual	святой	müqəddəs			
+ru03087	w	qual	тайный	gizli	секретный|скрытый		
+ru03088	w	qual	чувствительный	həssas			
+ru03089	w	qual	блестящий	parlaq			
+ru03090	w	qual	искренний	səmimi	откровенный|честный		
+ru03091	w	qual	вонючий	iyli			
+ru03092	w	qual	твёрдый (прочный)	möhkəm			
+ru03093	w	qual	запасной	ehtiyat			
+ru03094	w	qual	стабильный	sabit	устойчивый		
+ru03095	w	qual	липкий	yapışqanlı			
+ru03096	w	qual	строгий	sərt	суровый		
+ru03097	w	qual	упрямый	inadkar	упёртый	упёртый@razg	
+ru03098	w	qual	стильный	dəbli			
+ru03099	w	qual	успешный	uğurlu	удачный		
+ru03100	w	qual	внезапный	qəfil	неожиданный		
+ru03101	w	qual	подозрительный	şübhəli	сомнительный		
+ru03102	w	qual	талантливый	istedadlı	одарённый		
+ru03103	w	qual	временный	müvəqqəti	непостоянный		
+ru03104	w	qual	заботливый	qayğıkeş	внимательный		
+ru03105	w	qual	тесный	dar			
+ru03106	w	qual	ядовитый	zəhərli	токсичный		
+ru03107	w	qual	традиционный	ənənəvi			
+ru03108	w	qual	типичный	tipik	характерный		
+ru03109	w	qual	уникальный	unikal	единственный		
+ru03110	w	qual	неизвестный	naməlum	незнакомый		
+ru03111	w	qual	городской	şəhər			
+ru03112	w	qual	действительный	etibarlı (sənəd)			
+ru03113	w	qual	виртуальный	virtual			
+ru03114	w	qual	видимый	görünən			
+ru03115	w	qual	мудрый	müdrik	умный		
+ru03116	w	qual	деревянный	taxta			
+ru03117	w	qual	ежегодный	illik			

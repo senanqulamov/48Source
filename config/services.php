@@ -56,6 +56,12 @@ return [
         // Part B Step 8: say why a question is not answered (another role's work, figures the role cannot see, a fact
         // the handbook does not hold, a forecast or opinion, sensitive data) instead of answering it (AskLimits).
         'limits' => filter_var(env('ASSISTANT_LIMITS', true), FILTER_VALIDATE_BOOL),
+        // The reviewed vocabulary (resources/assistant/vocabulary): another word for a site word is read as that word.
+        'vocabulary' => filter_var(env('ASSISTANT_VOCABULARY', true), FILTER_VALIDATE_BOOL),
+        // The knowledge database (php artisan assistant:knowledge): names, companies and dates in the records.
+        'knowledge' => filter_var(env('ASSISTANT_KNOWLEDGE', true), FILTER_VALIDATE_BOOL),
+        // When the rules have no answer, look through the handbook and the records the person may see (AskRag).
+        'rag' => filter_var(env('ASSISTANT_RAG', true), FILTER_VALIDATE_BOOL),
         // Part B Step 9: how long a conversation stays open for follow-ups ("bəs sonra?", "and last month?"), in minutes.
         // Only the last five turns within it are read.
         'context_minutes' => (int) env('ASSISTANT_CONTEXT_MINUTES', 60),
@@ -63,6 +69,24 @@ return [
         'thread' => filter_var(env('ASSISTANT_THREAD', true), FILTER_VALIDATE_BOOL),
         // Optional: low, medium or high, for models that think before answering. Low is faster.
         'effort' => env('ASSISTANT_EFFORT'),
+    ],
+
+    // Everyday questions written for each handbook topic (resources/assistant/expansions), indexed as a field of their own.
+    // Used only to rank the topics offered when Ask is not sure (AskService::expanded); they never answer by themselves.
+    // weight: how much a word found only there counts against one of the handbook's own words (0 = off).
+    'ask_expand' => [
+        'weight' => (float) env('ASK_EXPAND_WEIGHT', 4.0),
+    ],
+    // Two topics about things people mix up (AskLexicon::CONFUSABLE): when the next topic scores at least this share of
+    // the best and the question names neither thing, Ask asks which is meant (0 = off).
+    'ask_confusable' => [
+        'ratio' => (float) env('ASK_CONFUSABLE_RATIO', 0.8),
+    ],
+    // The text each page shows on screen (resources/assistant/screens.json, php artisan assistant:screens), a field of
+    // the page, its things to do and the steps done on it; like the everyday questions, it only ranks the topics offered.
+    // weight as above (0 = off).
+    'ask_screens' => [
+        'weight' => (float) env('ASK_SCREENS_WEIGHT', 0.3),
     ],
 
     // The local semantic service of Ask (tools/ask_ml/server.py): BGE-M3 + TF-IDF search and the choice of sayings.

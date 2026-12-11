@@ -38,8 +38,8 @@ class Index extends Component
         $rows = $this->query()->with('supplier')->when($this->status !== '', fn ($q) => $q->where('status', $this->status))->orderBy($this->sortCol('created_at'), $this->sortDir())->orderByDesc('id')->paginate($this->perPage());
 
         $me = $this->me();
-        $today = now()->toDateString();
-        $soon = now()->addDays(60)->toDateString();
+        $today = \App\Support\UserTime::today();
+        $soon = \App\Support\UserTime::now()->addDays(60)->toDateString();
         $active = Contract::visibleTo($me)->where('status', 'active');
         $strip = [
             ['l' => 'Active contracts', 'v' => (clone $active)->count(), 's' => \App\Support\Money::format((int) (clone $active)->sum('ceiling_cents'), 'USD', false).' total ceiling'],

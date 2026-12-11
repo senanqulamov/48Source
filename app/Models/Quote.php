@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Quote extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     use HasFactory;
 
     public const STATUSES = ['draft' => 'Draft', 'submitted' => 'Submitted', 'withdrawn' => 'Withdrawn', 'won' => 'Won', 'lost' => 'Not selected'];

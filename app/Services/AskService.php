@@ -14,6 +14,7 @@ use App\Models\Rfq;
 use App\Models\User;
 use App\Support\AskLanguage;
 use App\Support\AskLexicon;
+use App\Support\AskVocabulary;
 use App\Support\AskMeaning;
 use App\Support\AzCorpus;
 use App\Support\Audit;
@@ -77,11 +78,17 @@ class AskService
 
     private static array $index = [];
 
+    /** Words of the last question read as the site's words: [written => read as]. */
+    public array $readAs = [];
+
     /** Frames of topics, by their English text. */
     private static array $frames = [];
 
     /** The question being answered, for the parts of an answer that depend on its wording. */
     private string $asking = '';
+
+    /** The topic the task map (AskTasks) read in the question, for the handbook search when the meaning is compared too. */
+    private ?string $taskHint = null;
 
     /** Whether the question being answered was written in Turkish. */
     private bool $turkish = false;
@@ -149,14 +156,31 @@ class AskService
         if (self::smart() && $rest !== $text && count(self::words($rest)) >= 3) {
             $text = $rest;
         }
+        // Names are not the language of the question: "Show me my orders from Qaya Texniki Avadanlıqlar MMC" is English.
+        // Capitalised words after the first, company forms and document numbers are set aside when two words remain.
+        if (self::smart()) {
+            $rest = (string) preg_replace(['~\b[A-Z]{2,5}-[\w-]*\d[\w-]*~u', '~(?<=[\pL\pN,]\s)(\p{Lu}[\pL\'’.-]*\s*)+~u', '~\b(MMC|LLC|LTD|ASC|QSC|ООО|ОАО|ЗАО|İB|IB)\b~u'], ' ', $text);
+            if ($rest !== $text && count(self::words($rest)) >= 2) {
+                $text = $rest;
+            }
+        }
         // "what is a qaimə": an English question about one Azerbaijani word is English.
         if (self::smart() && preg_match('~^\s*(what is|what does|what are|whats)\b~iu', $text) && count(preg_grep('~[əƏğĞıİşŞçÇöÖüÜ]~u', preg_split('~\s+~u', $text))) === 1) {
             return 'en';
+        }
+        // "ЭлектроЩит-Баку ilə neçə sifariş var?": a Cyrillic name in a question written in Latin letters (two words or more
+        // that begin with a small letter, as names do not) is read by its Latin words.
+        if (self::smart() && preg_match('~\p{Cyrillic}~u', $text) && preg_match_all('~(?<![\pL\pN])[a-zəğıöüşç][a-zA-ZəğıöüşçƏĞİÖÜŞÇ]*(?![\pL\pN])~u', $text) >= 2) {
+            $text = (string) preg_replace('~\S*\p{Cyrillic}\S*~u', ' ', $text);
         }
         if (preg_match('~\p{Cyrillic}~u', $text)) {
             return 'ru';
         }
         if (preg_match('~[əƏğĞıİşŞçÇöÖüÜ]~u', $text)) {
+            return 'az';
+        }
+        // "bəs Enterprise firewall appliance-dan?", "W0226-ya": an Azerbaijani word or ending around foreign names.
+        if (self::smart() && (preg_match('~^\s*(?:bes|bəs|beş)\s~iu', $text) || preg_match('~[\pL\pN]-(?:dan|den|da|de|nin|nun|ya|ye|ni|nu|daki|deki)(?![\pL-])~u', $text))) {
             return 'az';
         }
         // Latin letters without the Azerbaijani ones: the character n-gram classifier, when it is sure.
@@ -208,7 +232,7 @@ class AskService
             if (($ru = AskLexicon::fromWrongLayout($question)) !== null) {
                 return [$ru, 'ru'];
             }
-            if (($ru = AskLexicon::fromRussianLatin(self::fold($question))) !== null) {
+            if (($ru = AskLexicon::fromRussianLatin(self::fold($question), $question)) !== null) {
                 return [$ru, 'ru'];
             }
             // Turkish is not one of the three languages; it is read as Azerbaijani, its closest one, and answered in it.
@@ -220,6 +244,12 @@ class AskService
         }
 
         return [$question, $this->language($question, $fallback)];
+    }
+
+    /** A sentence of the application in the language of the answer (for the parts of Ask outside this class). */
+    public function phrase(string $text, string $lang, array $values = []): string
+    {
+        return $this->say($text, $lang, $values);
     }
 
     /** A sentence of the application in the language of the answer, with values put in. */
@@ -397,18 +427,48 @@ class AskService
                 $docs['note:'.$note->id] = ['kind' => 'note', 'title' => $note->{"question_$use"}.' '.$note->keywords, 'body' => $note->{"answer_$use"}, 'data' => ['q' => $note->{"question_$use"}, 'a' => $note->{"answer_$use"}]];
             }
         }
-        $df = [];
+        $df = $xdf = $sdf = [];
+        // The everyday questions written for each topic (resources/assistant/expansions): a field of their own, so the
+        // handbook's own words still weigh most.
+        $more = self::expansions($lang);
+        // The text each page shows on screen (resources/assistant/screens.json): for the page, the things it lets you do
+        // and the steps done on it.
+        $screens = [];
+        foreach (self::screens() as $page => $texts) {
+            $screens[$page] = array_count_values(self::stems(implode(' . ', array_map($tr, $texts)), $lang));
+        }
         foreach ($docs as $id => $d) {
             $titleStems = self::stems($d['title'], $lang);
             $tf = array_count_values(in_array($d['kind'], ['step', 'tip', 'can'], true) ? array_merge($titleStems, self::stems($d['body'], $lang)) : array_merge($titleStems, $titleStems, $titleStems, self::stems($d['body'], $lang)));
             $docs[$id]['tf'] = $tf;
             $docs[$id]['len'] = array_sum($tf);
             $docs[$id]['head'] = array_flip($titleStems);
+            $xtf = array_count_values(self::stems(implode(' ', $more[$id] ?? []), $lang));
+            $docs[$id]['xtf'] = $xtf;
+            $docs[$id]['xlen'] = array_sum($xtf);
+            $page = match ($d['kind']) {
+                'page' => $d['data']['id'] ?? null,
+                'can' => $d['data']['page']['id'] ?? null,
+                'step' => $d['data']['proc']['steps'][$d['data']['i']]['page'] ?? null,
+                default => null,
+            };
+            $docs[$id]['stf'] = $stf = $page !== null ? ($screens[$page] ?? []) : [];
+            $docs[$id]['slen'] = array_sum($stf);
+            // Each field counts its own words: the everyday questions and the screens must not change how rare a word of
+            // the handbook is, or the handbook's own search would change with them.
             foreach ($tf as $stem => $n) {
                 $df[$stem] = ($df[$stem] ?? 0) + 1;
             }
+            foreach ($xtf as $stem => $n) {
+                $xdf[$stem] = ($xdf[$stem] ?? 0) + 1;
+            }
+            foreach ($stf as $stem => $n) {
+                $sdf[$stem] = ($sdf[$stem] ?? 0) + 1;
+            }
         }
         $n = max(1, count($docs));
+        $xs = array_filter(array_column($docs, 'xlen'));
+        $ss = array_filter(array_column($docs, 'slen'));
         // The longer words of the handbook, by first letter, for spelling slips in long words.
         $vocab = [];
         foreach ($docs as $d) {
@@ -419,7 +479,36 @@ class AskService
             }
         }
 
-        return self::$index[$key] = ['docs' => $docs, 'df' => $df, 'n' => $n, 'avg' => array_sum(array_column($docs, 'len')) / $n, 'vocab' => $vocab];
+        return self::$index[$key] = ['docs' => $docs, 'df' => $df, 'xdf' => $xdf, 'sdf' => $sdf, 'n' => $n, 'avg' => array_sum(array_column($docs, 'len')) / $n, 'xavg' => $xs ? array_sum($xs) / count($xs) : 1.0, 'savg' => $ss ? array_sum($ss) / count($ss) : 1.0, 'vocab' => $vocab];
+    }
+
+    private static array $expansions = [];
+
+    private static ?array $screens = null;
+
+    /** @return array<string, array<int, string>> The English text each handbook page shows on screen (assistant:screens). */
+    public static function screens(): array
+    {
+        if ((float) config('services.ask_screens.weight', 0.0) <= 0.0) {
+            return [];
+        }
+
+        return self::$screens ??= is_file($f = resource_path('assistant/screens.json')) ? (array) json_decode((string) file_get_contents($f), true) : [];
+    }
+
+    /**
+     * Questions people might ask for each topic, in everyday words, by topic id (resources/assistant/expansions/<lang>.json).
+     * Written from the handbook's meaning, never from test wordings. Empty when the weight is 0.
+     *
+     * @return array<string, array<int, string>>
+     */
+    public static function expansions(string $lang): array
+    {
+        if ((float) config('services.ask_expand.weight', 0.0) <= 0.0) {
+            return [];
+        }
+
+        return self::$expansions[$lang] ??= is_file($f = resource_path('assistant/expansions/'.$lang.'.json')) ? (array) json_decode((string) file_get_contents($f), true) : [];
     }
 
     /**
@@ -427,7 +516,7 @@ class AskService
      *
      * @return array<int, array{id:string,score:float,cover:float}>
      */
-    public function search(User $user, string $question, string $lang): array
+    public function search(User $user, string $question, string $lang, bool $extra = false): array
     {
         $ix = $this->index($user, $lang);
         $stop = array_flip(array_merge(...array_values(self::STOP)));
@@ -490,9 +579,23 @@ class AskService
                 }
             }
         }
-        $idf = fn (string $stem) => log(1 + ($ix['n'] - ($ix['df'][$stem] ?? 0) + 0.5) / (($ix['df'][$stem] ?? 0) + 0.5));
+        // "заказ висит в черновике, что дальше?", "sifariş qaralamada qalıb, nə edim?": a record stuck in a status; the status
+        // (with what is done next from it) is the answer.
+        if ($smart && preg_match('~ (what next|whats next|now what|what do i do|what should i do|what to do|stuck|hangs?|hanging|sits|sitting|дальше|что делать|что с ним\w*|что с ней|висит|висят|завис\w*|застрял\w*|ne etmeli\w*|ne edim|ne edek|ilisib|ilişib|qalib|sonra ne) ~u', $folded)) {
+            foreach ($ix['docs'] as $d) {
+                if ($d['kind'] === 'status' && mb_strlen($w = trim(self::plain((string) ($lang === 'en' ? $d['data']['status'] : $this->say($d['data']['status'], $lang))))) >= 5 && preg_match('~ '.preg_quote($w, '~').'\w{0,3} ~u', $folded)
+                    && preg_match('~ '.preg_quote(mb_substr(trim(self::plain((string) ($lang === 'en' ? $d['data']['record'] : $this->say($d['data']['record'], $lang)))), 0, 5), '~').'~u', $folded)) {
+                    $bias['status'] = max($bias['status'], 1.8);
+                    break;
+                }
+            }
+        }
+        $idf = fn (string $stem, string $field = 'df') => log(1 + ($ix['n'] - ($ix[$field][$stem] ?? 0) + 0.5) / (($ix[$field][$stem] ?? 0) + 0.5));
         // A word the handbook does not know counts half: it lowers the certainty without ruling an answer out.
         $weight = fn (string $own, array $also) => isset($ix['df'][$own]) ? $idf($own) : ($also ? max(array_map($idf, $also)) : $idf($own) * 0.5);
+        // The everyday questions and the screen text rank only when asked for ($extra): see fromHandbook().
+        $xw = $extra ? (float) config('services.ask_expand.weight', 0.0) : 0.0;
+        $sw = $extra ? (float) config('services.ask_screens.weight', 0.0) : 0.0;
         $total = 0.0;
         foreach ($groups as $own => $also) {
             $total += $weight((string) $own, $also);
@@ -500,25 +603,37 @@ class AskService
         $found = [];
         foreach ($ix['docs'] as $id => $d) {
             $score = 0.0;
+            $extra = 0.0;
             $cover = 0.0;
             $inTitle = 0;
             foreach ($groups as $own => $also) {
                 $own = (string) $own;
-                $hit = false;
+                $main = false;
                 foreach ([[[$own], 1.0], [$also, 0.8]] as [$stems, $w]) {
                     foreach ($stems as $stem) {
                         $tf = $d['tf'][$stem] ?? 0;
+                        $xtf = $xw > 0 ? ($d['xtf'][$stem] ?? 0) : 0;
+                        $stf = $sw > 0 ? ($d['stf'][$stem] ?? 0) : 0;
+                        if ($stf) {
+                            // Shown on the screen of the topic's page: a sign of the page, not of the topic, so it ranks only.
+                            $extra += $sw * $w * $idf($stem, 'sdf') * ($stf * 2.2) / ($stf + 1.2 * (0.25 + 0.75 * $d['slen'] / max(1, $ix['savg'])));
+                        }
+                        if ($xtf) {
+                            // Found in the everyday questions of the topic: it helps to rank the topics, but only the
+                            // handbook's own words make Ask sure (cover, base).
+                            $extra += $xw * $w * $idf($stem, 'xdf') * ($xtf * 2.2) / ($xtf + 1.2 * (0.25 + 0.75 * $d['xlen'] / max(1, $ix['xavg'])));
+                        }
                         if (! $tf) {
                             continue;
                         }
                         $score += $w * $idf($stem) * ($tf * 2.2) / ($tf + 1.2 * (0.25 + 0.75 * $d['len'] / max(1, $ix['avg'])));
-                        $inTitle += ! $hit && isset($d['head'][$stem]) ? 1 : 0;
-                        $hit = true;
+                        $inTitle += ! $main && isset($d['head'][$stem]) ? 1 : 0;
+                        $main = true;
                     }
                 }
-                $cover += $hit ? $weight($own, $also) : 0;
+                $cover += $main ? $weight($own, $also) : 0;
             }
-            if ($score > 0) {
+            if ($score + $extra > 0) {
                 // A title that says what was asked is the strongest sign.
                 $head = max($inTitle / max(1, count($d['head'])), $inTitle / count($groups));
                 $rank = in_array($d['kind'], ['step', 'tip', 'process'], true) ? (self::MAIN[$d['data']['proc']['id'] ?? $d['data']['id'] ?? ''] ?? 1.0) : 1.0;
@@ -537,12 +652,54 @@ class AskService
                 // suppliers"): a topic that shares only the other thing (suppliers) and not that one is a weaker match.
                 $lead = count($qf['o']) > 1 && $fo && ($qf['lead'] ?? null) !== null && ! in_array($qf['lead'], $df['o'], true);
                 $frame = ($qf['a'] && $df['a'] ? ($fa ? 1.7 : 0.75) : 1.0) * ($qf['o'] && $df['o'] ? ($fo ? ($lead ? 0.8 : ($fm ? 1.6 : 1.1)) : 0.6) : 1.0);
-                $found[] = ['id' => $id, 'score' => $score * $bias[$d['kind']] * $rank * (1 + 0.8 * $head) * $frame, 'cover' => $total > 0 ? $cover / $total : 0.0, 'fa' => (bool) $fa, 'fo' => (bool) $fo];
+                $k = $bias[$d['kind']] * $rank * (1 + 0.8 * $head) * $frame;
+                $found[] = ['id' => $id, 'score' => ($score + $extra) * $k, 'base' => $score * $k, 'cover' => $total > 0 ? $cover / $total : 0.0, 'fa' => (bool) $fa, 'fo' => (bool) $fo];
             }
         }
         usort($found, fn ($a, $b) => $b['score'] <=> $a['score']);
 
         return array_slice($found, 0, 8);
+    }
+
+    /**
+     * The handbook search again with the everyday questions (resources/assistant/expansions) and the screen text
+     * (resources/assistant/screens.json) as fields of their own, for the topics offered when Ask is not sure. Measured on
+     * holdout4-8: the right topic is among four offered three times as often, but the first of them is right too seldom
+     * to answer with it.
+     */
+    private function expanded(User $user, string $question, string $lang): array
+    {
+        if ((float) config('services.ask_expand.weight', 0.0) <= 0.0 && (float) config('services.ask_screens.weight', 0.0) <= 0.0) {
+            return [];
+        }
+
+        return $this->search($user, $question, $lang, true);
+    }
+
+    /**
+     * The best topic and a close next one about the other thing of a confusable pair (AskLexicon::CONFUSABLE), from
+     * another chapter, when the question names neither thing: both, as choices to ask back with.
+     */
+    private function confusable(string $question, array $best, array $hits, array $docs): ?array
+    {
+        $ratio = (float) config('services.ask_confusable.ratio', 0.0);
+        if ($ratio <= 0.0 || ! isset($docs[$best['id']]) || ($best['score'] ?? 0.0) <= 0.0) {
+            return null;
+        }
+        $next = collect($hits)->first(fn ($h) => $h['id'] !== $best['id'] && isset($docs[$h['id']]));
+        if (! $next || $next['score'] < $ratio * $best['score']) {
+            return null;
+        }
+        $chapter = fn (string $id) => implode(':', array_slice(explode(':', $id), 0, 2));
+        if ($chapter((string) $best['id']) === $chapter((string) $next['id'])) {
+            return null;
+        }
+        $pair = AskLexicon::confused($docs[$best['id']]['frame']['m'] ?? [], $docs[$next['id']]['frame']['m'] ?? []);
+        if (! $pair || array_intersect($pair, AskLexicon::frame(self::fold($question), false, true)['o'] ?? [])) {
+            return null;
+        }
+
+        return [['id' => $best['id'], 'p' => 0.0], ['id' => $next['id'], 'p' => 0.0]];
     }
 
     /** The known word one typing slip away: a letter missing, doubled, swapped or wrong. */
@@ -608,20 +765,45 @@ class AskService
         return AssistantMessage::create(['user_id' => $user->id, 'question' => $question, 'lang' => $answer['lang'], 'kind' => $answer['kind'], 'topic' => $answer['topic'], 'confident' => $answer['confident'], 'answer' => $answer]);
     }
 
+    /** Whether a message is nothing but (part of) the name of a supplier: "Kür Tikinti", "Atlas Elektrik Sistemləri MMC". */
+    private static function onlyNames(string $question): bool
+    {
+        $words = self::words($question);
+        if (! $words || count($words) > 5) {
+            return false;
+        }
+        static $names = null;
+        $names ??= array_flip(array_merge(...array_map(fn ($n) => self::words((string) $n), \App\Models\Supplier::query()->pluck('name')->all() ?: [''])));
+
+        return ! array_diff($words, array_keys($names));
+    }
+
     /** The start of the open conversation: services.assistant.context_minutes (default 60) before now. */
     private static function since(): \Carbon\CarbonInterface
     {
-        return now()->subMinutes(max(1, (int) config('services.assistant.context_minutes', 60)));
+        return \App\Support\UserTime::now()->subMinutes(max(1, (int) config('services.assistant.context_minutes', 60)));
     }
 
     /** The answer itself, without saving anything. */
     public function answer(User $user, string $question): array
     {
+        // "Today" and every day count follow the zone of the person asking.
+        \App\Support\UserTime::adopt($user);
         $this->turkish = false;
         // An unclear message ("ok", "ve?") is in the language of the conversation, else of the interface.
-        [$read, $lang] = $this->understand($question, $this->conversationLanguage($user) ?? (string) ($user->locale ?: 'en'));
+        $talking = $this->conversationLanguage($user);
+        [$read, $lang] = $this->understand($question, $talking ?? (string) ($user->locale ?: 'en'));
+        // "Kür Tikinti" in an English conversation: a name alone is written in its own language, not the person's.
+        if ($talking && $talking !== $lang && self::onlyNames($question)) {
+            $lang = $talking;
+        }
         $this->asking = $question;
 
+        // Random typing, an empty message and what the error database says must not be answered: its own prepared
+        // answer at once, before a language model or the handbook search sees it.
+        if (self::smart() && ($guarded = $this->guarded($user, $question, $lang))) {
+            return $guarded;
+        }
         // With a language model connected the conversation is free; without one, or when it fails, the built-in helper answers.
         $model = app(AskModel::class);
         $answer = $model->answer($user, $question, $lang, $this);
@@ -629,6 +811,13 @@ class AskService
             return $answer;
         }
         $answer = $this->local($user, $read, $lang);
+        if (self::smart()) {
+            $answer = $this->notYet($question, $lang, $answer);
+        }
+        // The same line said twice by two parts of the helper ("Status: Issued." from the record and from its stage) is said once.
+        if (isset($answer['text']) && is_array($answer['text'])) {
+            $answer['text'] = array_values(array_unique($answer['text'], SORT_REGULAR));
+        }
         if ($this->turkish && $lang === 'az') {
             $answer['note'] = 'Türk dilində yazdığınızı gördüm. Mən Azərbaycan, ingilis və rus dillərində cavab verirəm, ona görə cavab Azərbaycan dilindədir.';
         }
@@ -638,6 +827,63 @@ class AskService
         }
         if (self::smart() && ! isset($answer['saying']) && $answer['kind'] !== 'talk') {
             $answer = $this->breather($user, $answer, $question);
+        }
+
+        return $answer;
+    }
+
+    /** What a "which … most / second" question can rank by, and the words that name it in a question or in an answer's title. */
+    private const RANKED_BY = [
+        'City' => 'city|cities|town|towns|seher\w*|город\w*|gorod\w*',
+        'Department' => 'department\w*|dept|sobe\w*|отдел\w*|departament\w*|подразделен\w*',
+        'Month' => 'month|months|ay|ayi|ayda|aylar\w*|месяц\w*|mesyac\w*',
+        'Cost centre' => 'cost cent\w*|xerc merkez\w*|центр\w* (?:затрат|расход)\w*',
+        'Contract' => 'contract\w*|muqavile\w*|договор\w*|контракт\w*',
+    ];
+
+    /**
+     * "Which city is second by spend?", "bu il hansı şöbə ən çox xərcləyib?", "which contract has the most money left?": a
+     * ranking by something the answer is not ranked by would answer another question with a real-looking figure. Then it
+     * says so instead (a wrong answer is worse than none).
+     */
+    private function notYet(string $question, string $lang, array $answer): array
+    {
+        if (! in_array($answer['kind'] ?? '', ['data', 'rank', 'count', 'list'], true)) {
+            return $answer;
+        }
+        $q = self::plain($question);
+        $which = '(?:which|what|hansi\w*|какой|какая|какое|какие|каком|какого|какому|kakoy|kakaya)';
+        // Most, first, second: a ranking of the whole group. "The biggest invoice" is one record, which the answer names.
+        $most = '~ (?:most|highest|top|first|second|third|fourth|least|lowest|2nd|3rd|en cox|en az|en yuksek|birinci|ikinci|ucuncu|dorduncu|больше всего|меньше всего|сам\w+ дорог\w*|наибольш\w*|наименьш\w*|втор\w*|трет\w*|перв\w*|четв[её]рт\w*|лидир\w*|lider\w*) ~u';
+        if (! preg_match($most, $q)) {
+            return $answer;
+        }
+        $said = self::plain(($answer['title'] ?? '').' '.implode(' ', (array) ($answer['table']['head'] ?? [])));
+        foreach (self::RANKED_BY as $label => $re) {
+            $asked = preg_match('~ '.$which.' (?:\S+ ){0,2}?(?:'.$re.') ~u', $q) || preg_match('~ (?:'.$re.') (?:\S+ )?hansi\w* ~u', $q)
+                || preg_match('~ (?:по|po) (?:'.$re.') ~u', $q);
+            // "which contract has the most money left": by what is still free under its ceiling.
+            $left = $label === 'Contract' && preg_match('~ (?:left|remaining|free|unused|qalib|qalan|qalir|bos|осталось|остаток\w*|свобод\w*|неиспольз\w*) ~u', $q);
+            if (! $asked || ($label === 'Contract' && ! $left)) {
+                continue;
+            }
+            // A ranking by city keeps the first city for a follow-up ("how many went there?"), whatever its title says.
+            $byCity = $label === 'City' && (isset($answer['ctx']['top_city']) || isset($answer['top_city']));
+            if ((preg_match('~ (?:'.$re.') ~u', ' '.$said.' ') || $byCity) && ! $left) {
+                return $answer;
+            }
+            if ($left && str_contains((string) ($answer['topic'] ?? ''), 'contract') && preg_match('~ (?:left|free|bos|qalib|qalan|qalir|qaliq|осталось|остаток\w*|свобод\w*) ~u', ' '.self::plain(($answer['title'] ?? '').' '.implode(' ', array_filter((array) ($answer['text'] ?? []), 'is_string'))).' ')) {
+                return $answer;
+            }
+            $a = $this->blank($lang, 'limit', $this->say('I cannot work that out yet', $lang));
+            $a['topic'] = $a['intent'] = 'limit:not_yet';
+            $a['text'][] = $left
+                ? $this->say('I cannot yet rank contracts by the money still free under their ceiling, so I give no figure rather than one for another question.', $lang)
+                : $this->say('I cannot yet rank or group by :what, so I give no figure rather than one for another question.', $lang, [':what' => mb_strtolower($this->say($label, $lang))]);
+            $a['text'][] = $this->say('What I can show: totals for a period, suppliers and categories ranked by spend, and the figures of one record.', $lang);
+            $a['more'] = array_values(array_filter([$answer['title'] ?? null]));
+
+            return $a;
         }
 
         return $answer;
@@ -653,29 +899,238 @@ class AskService
         if (Cache::has($key)) {
             return $answer;
         }
-        $recent = AssistantMessage::where('user_id', $user->id)->where('created_at', '>=', now()->subMinutes(90))->orderBy('id')->pluck('created_at');
-        if ($recent->count() < 12 || \Illuminate\Support\Carbon::parse($recent->first())->gt(now()->subMinutes(45))) {
+        $recent = AssistantMessage::where('user_id', $user->id)->where('created_at', '>=', \App\Support\UserTime::now()->subMinutes(90))->orderBy('id')->pluck('created_at');
+        if ($recent->count() < 12 || \App\Support\UserTime::read($recent->first())->gt(\App\Support\UserTime::now()->subMinutes(45))) {
             return $answer;
         }
         $lead = $this->say('You have been at it for a while. Maybe a short break?', $answer['lang']);
         if ($saying = Sayings::pick($user, $answer['lang'], 'long_session', $question, $lead)) {
             $answer['saying'] = $saying;
-            Cache::put($key, true, now()->addHours(2));
+            Cache::put($key, true, \App\Support\UserTime::now()->addHours(2));
         }
 
         return $answer;
     }
 
     /** The built-in helper: prepared answers from the records and the handbook, no model involved. */
+    /** The question of the last answer when it was a how-to (a step, an FAQ, a page): the thing a follow-up goes on about. */
+    private function previousHowTo(User $user): ?string
+    {
+        $m = AssistantMessage::where('user_id', $user->id)->where('created_at', '>=', self::since())->latest('id')->first();
+
+        return $m && in_array($m->kind, ['step', 'faq', 'can', 'process', 'tip', 'page'], true) ? (string) $m->question : null;
+    }
+
+    /** Words of each kind of record, to tell which "Draft" or "Cancelled" is meant. */
+    private const STATUS_KINDS = [
+        'Purchase order' => 'purchase orders?|orders?|po|sifaris\w*|zakaz\w*|заказ\w* на закупку|заказ(?!\w* маркет)\w*',
+        'Invoice' => 'invoices?|faktur\w*|qaime\w*|hesab faktur\w*|сч[её]т\w*|инвойс\w*|invoys\w*|schet\w*',
+        'Request for quotation' => 'rfqs?|requests? for quotation|requests?|sorgu\w*|tender\w*|запрос\w*|тендер\w*',
+        'Quotation' => 'quotes?|quotations?|offers?|bids?|teklif\w*|предложени\w*|котировк\w*',
+        'Requisition' => 'requisitions?|teleb\w*|заявк\w*|zayavk\w*',
+        'Contract' => 'contracts?|muqavile\w*|dogovor\w*|договор\w*|контракт\w*',
+        'Supplier' => 'suppliers?|vendors?|techizatci\w*|поставщик\w*|postavs\w*',
+        'Marketplace order' => 'marketplace|market|bazar\w*|маркет\w*|магазин\w*|shop|magaza\w*',
+        'Payment run' => 'payment runs?|odenis paket\w*|odenis dovr\w*|пакет\w* платеж\w*|платежн\w*',
+        'Field assessment' => 'field assessments?|assessments?|site visits?|qiymetlendirm\w*|deyerlendirm\w*|оценк\w*|выездн\w*',
+    ];
+
+    /** The meaning of a status the question names, for the kind of record it names (or each kind that has it). */
+    private function statusMeaning(User $user, string $question, string $lang): ?array
+    {
+        $q = ' '.trim(self::plain($question)).' ';
+        $asks = preg_match('~ (?:mean|means|meaning|stand for|what is|what s|whats|what are|ne demekdir|ne demekdi|ne demek|menasi|nedir|nədir|ne ifade edir|что значит|что означает|что обозначает|что такое|означает|значит|смысл) ~u', $q);
+        if (! $asks || count(self::words($question)) > 14
+            || preg_match('~ (?:total|sum|how many|how much|count|value|amount|average|nece|neçe|nece dene|meble\w*|cem\w*|сколько|сумм\w*|итого|средн\w*) ~u', $q)) {
+            return null;
+        }
+        // "what is", "nedir", "что такое" alone also start questions about figures: then the status is quoted, called a status or the question is short.
+        if (! preg_match('~ (?:mean|means|meaning|stand for|ne demekdir|ne demekdi|ne demek|menasi|ne ifade edir|что значит|что означает|что обозначает|означает|значит|смысл) ~u', $q)
+            && ! preg_match('~["“«„\'‘]~u', $question) && ! preg_match('~ (?:status\w*|статус\w*|state|veziyyet\w*) ~u', $q) && count(self::words($question)) > 6) {
+            return null;
+        }
+        $docs = $this->documents($user, $lang);
+        $found = [];
+        foreach ($docs as $id => $d) {
+            if (! str_starts_with((string) $id, 'status:')) {
+                continue;
+            }
+            [, $kind, $status] = explode(':', (string) $id, 3);
+            $shown = explode(' - ', (string) ($d['show'] ?? ''), 2);
+            foreach (array_unique([trim(self::plain($status)), trim(self::plain((string) ($shown[1] ?? '')))]) as $form) {
+                // A status of one short word ("Open", "Paid") only beside the word "status" or in quotes.
+                if (mb_strlen($form) < 4 || ! preg_match('~ '.preg_quote($form, '~').'\w{0,3} ~u', $q)) {
+                    continue;
+                }
+                $found[$id] = ['kind' => $kind, 'form' => $form, 'id' => $id];
+                break;
+            }
+        }
+        if (! $found) {
+            return null;
+        }
+        // The longest status named ("Approved for payment" over "Approved"), then the kind of record named.
+        $len = max(array_map(fn ($f) => mb_strlen($f['form']), $found));
+        $found = array_filter($found, fn ($f) => mb_strlen($f['form']) === $len);
+        $quoted = (bool) preg_match('~["“«„\'‘]~u', $question);
+        $named = array_filter($found, fn ($f) => isset(self::STATUS_KINDS[$f['kind']]) && preg_match('~ (?:'.self::STATUS_KINDS[$f['kind']].') ~u', $q));
+        if ($named) {
+            $found = $named;
+        } elseif (! $quoted && ! preg_match('~ (?:status\w*|статус\w*|state|veziyyet\w*) ~u', $q)) {
+            // A word that is also an ordinary word ("closed", "open", "ready") is a status only when it is called one.
+            return null;
+        }
+        // A word that is also a column on a page named as a column stays with the columns.
+        if (preg_match('~ (?:column|columns|sutun\w*|столб\w*|колонк\w*|графа|графе) ~u', $q)) {
+            return null;
+        }
+        $found = array_values($found);
+        $first = $this->topicAnswer($user, $found[0]['id'], $lang);
+        if (! $first) {
+            return null;
+        }
+        if (count($found) > 1) {
+            $first['text'] = [];
+            $first['points'] = [];
+            foreach (array_slice($found, 0, 5) as $f) {
+                $one = $this->topicAnswer($user, $f['id'], $lang);
+                if ($one) {
+                    $first['points'][] = $one['title'].': '.implode(' ', (array) $one['text']);
+                }
+            }
+            $first['text'][] = $this->say('This status means something different for each kind of record:', $lang);
+        }
+        $first['route'] = 'status';
+
+        return $first;
+    }
+
+    /** The page the question names by its title, when it asks what the page is for or shows (not a column on it, not a figure). */
+    private function pageMeaning(User $user, string $question, string $lang): ?array
+    {
+        $q = ' '.trim(self::plain($question)).' ';
+        if (count(self::words($question)) > 12
+            || ! preg_match('~ (?:page|screen|sehife\w*|ekran\w*|bolme\w*|страниц\w*|экран\w*|раздел\w*) ~u', $q)
+            || ! preg_match('~ (?:mean|means|meaning|purpose|used for|what is on|whats on|what s on|what is|what s|what are|does .{1,40} (?:show|do)|is .{1,40} for|ne gosterir|neyi gosterir|ne demekdir|nedir|ne var|ne ucundur|ne ucun\w*|neye lazim\w*|niye lazim\w*|что показывает|что значит|что означает|что обозначает|для чего|зачем|что на|что есть|что это|что такое|что там|что можно) ~u', $q)
+            || preg_match('~ (?:column|columns|sutun\w*|столб\w*|колонк\w*|графа|графе|how many|how much|count|total|nece|neçə|сколько|итого) ~u', $q)) {
+            return null;
+        }
+        $best = null;
+        $len = 0;
+        foreach ($this->documents($user, $lang) as $id => $d) {
+            if ($d['kind'] !== 'page') {
+                continue;
+            }
+            foreach (array_unique([trim(self::plain((string) $d['show'])), trim(self::plain((string) ($d['data']['label'] ?? '')))]) as $form) {
+                if (mb_strlen($form) >= 4 && mb_strlen($form) > $len && preg_match('~ '.preg_quote($form, '~').'\w{0,4} ~u', $q)) {
+                    [$best, $len] = [$id, mb_strlen($form)];
+                }
+            }
+        }
+
+        return $best ? $this->topicAnswer($user, (string) $best, $lang) : null;
+    }
+
     public function local(User $user, string $question, string $lang): array
     {
+        \App\Support\UserTime::adopt($user);
+        $this->taskHint = null;
+        if (self::smart() && ($guarded = $this->guarded($user, $question, $lang))) {
+            return $guarded;
+        }
         // A letter held down ("lateeee", "приветтт") is one letter.
         if (self::smart()) {
             $question = (string) preg_replace('~(\pL)\1{2,}~u', '$1', $question);
         }
+        // "W0195" with the kind of document beside it: the whole number, so every answer below finds the record.
+        if (self::smart()) {
+            $question = AskFields::expand($user, $question);
+            // "PO-2026-W0219-u", "INV-…-nin", "RFQ-…-dən": an Azerbaijani case ending after a number is not part of it.
+            $question = (string) preg_replace('~\b([A-Za-z]{2,4}-[A-Za-z0-9-]*\d)-(?:u|ü|i|ı|a|ə|e|nu|nü|ni|nı|ya|yə|ye|da|də|de|dan|dən|den|un|ün|in|ın|nun|nün|nin|nın|na|nə|ne|la|lə|le)\b~u', '$1', $question);
+        }
         $this->asking = $question;
         // Live records first: figures, lists and comparisons the person is allowed to see.
         $before = AssistantMessage::where('user_id', $user->id)->where('created_at', '>=', self::since())->latest('id')->first()?->answer['ctx'] ?? null;
+        // "bəs bunu kim təsdiqləyib?", "а когда должны привезти?", "who is its supplier?": a short follow-up asks a field of the
+        // record the conversation is about. The record of the last answer is tried first, before any rule reads the words alone.
+        if (self::smart() && ($context = $this->contextFirst($user, $question, $lang))) {
+            return $context;
+        }
+        // "what does the Matched status on an invoice mean?", "«Fakturalanıb» statusu nə deməkdir?", "что значит «Готов» у заказа
+        // маркетплейса?": the meaning of that status, of the kind of record named, before a column of the same word.
+        if (self::smart() && ! preg_match('~\b[A-Za-z]{2,4}-[A-Za-z0-9-]*\d~', $question) && ($status = $this->statusMeaning($user, $question, $lang))) {
+            return $status;
+        }
+        // "what does the RFQ monitoring page show?", "«Xərc təhlili» səhifəsi nə üçündür?": that page, before a column called "Page".
+        if (self::smart() && ! preg_match('~\b[A-Za-z]{2,4}-[A-Za-z0-9-]*\d~', $question) && ($page = $this->pageMeaning($user, $question, $lang))) {
+            return $page;
+        }
+        // "What does the Used column mean on contracts?": a table column of the site, as the views fill it (AskColumns).
+        if (self::smart() && ! preg_match('~\b[A-Za-z]{2,4}-[A-Za-z0-9-]*\d~', $question) && ($column = app(AskColumns::class)->answer($user, $question, $lang, $before))) {
+            return $column;
+        }
+        // A field of one record ("PO-… hara çatdırılır?", "who approved INV-…", the items of an order), as its page shows it
+        // to this person (AskFields).
+        if (self::smart() && ($fields = app(AskFields::class)->answer($user, $question, $lang))) {
+            return $fields;
+        }
+        // "zakaz qaralamada qalıb, hansı düyməni basım?", "how do I bounce the bill back": a plain how-to the task map
+        // reads as a step written for this person's role comes before the rules and figures its nouns would also fit.
+        if (self::smart() && (preg_match('~ (?:how do (?:i|we)|how can (?:i|we)|(?:i|we) (?:want|need|d like) to (?!see |know |view |find out )|what do i click|which button|hansi duyme|duymeni|nece (?:edim|edek|olur|yazim|bildirim|baglayim|acim|salim|yollayim|gonderim|qoyum)|как (?:мне|нам|я)|куда нажать|какую кнопк|с чего начать|ne etmeli\w*|neyliyim|ne edim|ne edek|ne etmek lazimdir|что (?:мне |нам )?делать|what (?:do|should) (?:i|we) do|what (?:do|should) (?:i|we) (?:press|click|tap)|how (?:do|can) (?:i|we) get|where do (?:i|we) (?:put|write|record|enter|set|create|add|generate)|(?:harda|harada) (?:qeyd|yaz|yarad|gosterim|qurur|yeniley|daxil)\w*|haradan (?:bagla|ac|deyis)\w*|acmaq olur|olar mi|olarmi|mumkundur|где (?:мне )?(?:выставить|ответить|внести|создать|скачать|поменять|задать|настроить|сгенерировать)|откуда скачать|куда (?:их |это )?внести|как (?:убрать|заказать|отдат\w*|оформить|выбрать|ответить|задать|настроить|выгрузить|добавить|списать)|kak \w+t|gde knopka|где кнопка|where is the button|can the system|is it possible|nece (?:\w+ ){0,3}\w+(?:im|yim|um|yum)(?= +$)) ~u', ' '.self::plain($question).' ')
+            // "I'd like an alert when…", "xəbərdarlıq almaq istəyirəm", "хочу получать предупреждение": a wish to do or set
+            // something; a wish to see records ("хочу посмотреть заказы") stays with the figures.
+            || (preg_match('~ (?:(?:i|we) d like an?|isteyirem|isteyirik|хочу|хотим) ~u', ' '.self::plain($question).' ')
+                && ! preg_match('~ (?:see|view|show|list|look|check|gorm\w*|gorek|bax\w*|goster\w*|siyahi\w*|посмотр\w*|увидеть|видеть|показ\w*|список|узнать|знать|bilmek) ~u', ' '.self::plain($question).' ')))
+            && ($task = app(AskTasks::class)->answer($user, $question, $lang, $this, $this->previousHowTo($user), true)) && ! empty($task['ctx']['taskRole'])) {
+            // With the semantic service on, the task map is the ensemble's hint further on: only the rules and figures are passed by.
+            $howTask = true;
+        }
+        if (($howTask ?? false) && ! AskSemantic::enabled()) {
+            $task['route'] = 'lexical';
+            $task['ctx']['task'] = true;
+            $task['ctx']['conf'] = $this->features($question, 'lexical', ['id' => $task['topic'], 'score' => 1.2, 'cover' => 1.0, 'fa' => true, 'fo' => true], [], [], true, false);
+
+            return config('services.assistant.limits') ? $this->limitAfter($user, $question, $lang, $task, $question) : $task;
+        }
+        // "and once the money has gone out?", "bəs bundan tender necə açım?": a short follow-up of a how-to step that names a
+        // doing of its own takes the thing from the question before, before figures read its money or record words.
+        // An amount in it ("məbləği 30 min manatdırsa…?") asks the rules about that amount, not another step.
+        if (self::smart() && ! ($howTask ?? false) && count(self::words($question)) <= 8 && ! preg_match('~\d~', $question)
+            && ! preg_match('~ (?:ne vaxt|when (?:is|will|does|do|are|can|should)|когда (?:будет|будут|можно|должн)|how many|how much|nece dene|ne qeder|сколько) ~u', ' '.self::plain($question).' ')
+            && ($prevMsg = AssistantMessage::where('user_id', $user->id)->where('created_at', '>=', self::since())->latest('id')->first())
+            && $prevMsg->kind === 'step'
+            && ($task = app(AskTasks::class)->answer($user, $question, $lang, $this, (string) $prevMsg->question, false, true))
+            && ($task['topic'] ?? null) !== $prevMsg->topic && str_starts_with((string) ($task['topic'] ?? ''), 'step:')) {
+            $task['route'] = 'lexical';
+            $task['ctx']['task'] = true;
+            $task['ctx']['conf'] = $this->features($question, 'lexical', ['id' => $task['topic'], 'score' => 1.2, 'cover' => 1.0, 'fa' => true, 'fo' => true], [], [], true, false);
+
+            return config('services.assistant.limits') ? $this->limitAfter($user, $question, $lang, $task, $question) : $task;
+        }
+        // "а когда деньги уже ушли?" right after a how-to step: the step of that process, before the money words read as spend.
+        if (self::smart() && self::thread() && ! ($howTask ?? false) && is_array($before) && (isset($before['proc']) || ! empty($before['task']))
+            && ($next = $this->fromThread($user, $question, $lang)) && $next['kind'] === 'step') {
+            return config('services.assistant.limits') ? $this->limitAfter($user, $question, $lang, $next, $question) : $next;
+        }
+        // The rules in force with their numbers: which approvals a document needs from which amount, when reminders go
+        // out (AskRules). The process of the conversation says which document "this" is.
+        if (self::smart() && ! ($howTask ?? false) && ($rules = app(AskRules::class)->answer($user, $question, $lang, $before))) {
+            return $rules;
+        }
+        // Exact figures, read on the words as typed ("neçə dənə", "ne qeder"), before anything rewrites them (AskStats).
+        if (self::smart() && ! ($howTask ?? false) && ($stats = app(AskStats::class)->answer($user, $question, $lang, is_array($before) ? $before : null))) {
+            $limits = (bool) config('services.assistant.limits');
+            // A limit of the role stands; "not in the handbook" does not, when the records hold the figure.
+            if ($limits && ($limit = $this->limitBefore($user, $question, $lang)) && ($limit['topic'] ?? '') !== 'limit:not_in_handbook') {
+                return $limit;
+            }
+
+            return $limits ? $this->limitAfter($user, $question, $lang, $stats, $question) : $stats;
+        }
+        // The spend or budget of a category named in any language ("а на логистику?"), before a site word takes its name's place.
+        if (self::smart() && ($category = app(AskData::class)->categoryFigures($user, $question, $lang, is_array($before) ? $before : null))) {
+            return $category;
+        }
         if (self::smart() && ($ref = app(AskReference::class)->answer($user, $question, $lang, is_array($before) ? $before : null))) {
             // A question about the Azerbaijani language itself: the reference books answer it, with book and page.
             // A word the dictionary does not have but the handbook does ("Award sözü nə deməkdir?") is the handbook's.
@@ -692,6 +1147,12 @@ class AskService
             $question = AskLexicon::variants($question);
             $question = $this->withoutProverb($question);
         }
+        // A word the site does not use, said with another word ("vendor", "tədarükçü", "инвойс", "on my plate"): the
+        // site's own word, from the reviewed vocabulary (resources/assistant/vocabulary). Only words with one reading.
+        $this->readAs = [];
+        if (self::smart() && config('services.assistant.vocabulary')) {
+            [$question, $this->readAs] = AskVocabulary::site($question, $lang);
+        }
         if (self::smart() && ($early = $this->broken($user, $question, $lang) ?? $this->smallTalk($user, $question, $lang) ?? $this->presence($user, $question, $lang) ?? $this->whatElse($user, $question, $lang) ?? $this->outOfScope($user, $question, $lang))) {
             return $early;
         }
@@ -707,6 +1168,11 @@ class AskService
         $own = $question;
         if (self::smart()) {
             $question = $this->correct($user, $question, $lang);
+            // Exact figures: how many, how much in total, the average, the biggest, by status, in a period, the days to a date
+            // of one record (AskStats). Also "and last month?" after such figures.
+            if (self::smart() && ! ($howTask ?? false) && ($stats = app(AskStats::class)->answer($user, $question, $lang, is_array($before) ? $before : null))) {
+                return $limits ? $this->limitAfter($user, $question, $lang, $stats, $own) : $stats;
+            }
             if ($meaning = $this->unknownTerm($user, $question, $lang)) {
                 return $meaning;
             }
@@ -716,8 +1182,56 @@ class AskService
         // Unless the figures are about that very record: "compare the quotes for RFQ-…" is answered by its quotes.
         if (self::smart() && ($rec = $this->record($user, $question, $lang)) && $rec['confident']) {
             $data = app(AskData::class)->answer($user, self::smart() ? $this->figureText($question) : $question, $lang, is_array($before) ? $before : null);
+            if ($data && in_array($data['ctx']['tool'] ?? null, ['quotes', 'prices'], true)) {
+                return $data;
+            }
+            // The fact the question asks for ("who won it?", "which contract?"), first.
+            preg_match('~\b([A-Za-z]{2,4}-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)\b~', $question, $m);
+            $rk = isset($m[1]) ? app(AskKnowledge::class)->rkOf(strtoupper($m[1])) : null;
 
-            return $data && in_array($data['ctx']['tool'] ?? null, ['quotes', 'prices'], true) ? $data : $rec;
+            return $rk ? $this->asked($user, $question, $lang, $rec, $rk) : $rec;
+        }
+        // "Who won it?", "bəs müqaviləsi?", "а кто выиграл?": one fact of the document the conversation is about.
+        if (self::smart() && ! $rec && ($follow = $this->factOfPrevious($user, $question, $lang))) {
+            return $follow;
+        }
+        // A code that is not a document number ("WF-P2", a project): the knowledge database knows what it is.
+        if (self::smart() && $rec && ! $rec['confident'] && preg_match('~\b([A-Za-z]{2,4}-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)\b~', $question, $m)
+            && ($rk = app(AskKnowledge::class)->rkOf(strtoupper($m[1]))) && ($card = $this->recordCard($user, $rk, $lang))) {
+            return $card;
+        }
+
+        // The task map (AskTasks): a how-to question that names a thing and a doing ("zakazı postavşikə necə yollayım?")
+        // gets that procedure, in the words as typed or as the vocabulary read them. A follow-up that names only a doing
+        // takes the thing from the how-to question before it.
+        if (self::smart()) {
+            $prevMsg = AssistantMessage::where('user_id', $user->id)->where('created_at', '>=', self::since())->latest('id')->first();
+            $prevQ = $prevMsg && in_array($prevMsg->kind, ['step', 'faq', 'can', 'process', 'tip', 'page'], true) ? (string) $prevMsg->question : null;
+            $tasks = app(AskTasks::class);
+            if ($task = $tasks->answer($user, $this->asking !== '' ? $this->asking : $question, $lang, $this, $prevQ) ?? $tasks->answer($user, $question, $lang, $this, $prevQ)) {
+                // With the semantic service on, the task's topic goes into the handbook search as its words' pick, so the
+                // ensemble can still weigh it and the answer carries its calibrated confidence.
+                if (AskSemantic::enabled()) {
+                    $this->taskHint = (string) $task['topic'];
+                } else {
+                    $task['route'] = 'lexical';
+                    $task['ctx']['conf'] = $this->features($question, 'lexical', ['id' => $task['topic'], 'score' => 1.2, 'cover' => 1.0, 'fa' => true, 'fo' => true], [], [], true, false);
+                    $task['ctx']['task'] = true;
+
+                    return $limits ? $this->limitAfter($user, $question, $lang, $task, $own) : $task;
+                }
+            }
+        }
+
+        // "RFI-… which RFQ does it belong to?", "GR-… who received it?": the fields of those records before the knowledge
+        // database says only that the number exists.
+        if (self::smart() && preg_match('~\b(?:RFI|GR|SA)-[A-Z0-9-]*\d~i', $question) && ($fields = app(AskFields::class)->answer($user, $question, $lang))) {
+            return $fields;
+        }
+        // A person, a company, a store or a title the question names exactly (the knowledge database): what this
+        // account can see of it. Figures about it ("orders of Abşeron Tikinti this month") stay with the figures.
+        if (self::smart() && ($known = $this->knowledge($user, $question, $lang, true))) {
+            return app(AskData::class)->answer($user, $this->figureText($question), $lang, is_array($before) ? $before : null) ?? $known;
         }
 
         // Part B Step 9: "bəs sonra?", "and who approves it?" about the process of the conversation (AskThread).
@@ -728,7 +1242,15 @@ class AskService
             ?? $this->unlessHandbook($question, $lang, $this->count($user, $question, $lang)) ?? $this->unlessHandbook($question, $lang, $this->listing($user, $question, $lang))
             ?? (self::smart() ? $this->overview($user, $question, $lang) : null)
             ?? (self::smart() ? $this->compare($user, $question, $lang) : null)
+            ?? (self::smart() ? $this->knowledge($user, $question, $lang, false) : null)
             ?? $this->routed($user, $question, $lang, $this->asOverview($user, $question, $lang, $this->focus($user, $question, $lang, $this->besideStep($user, $question, $lang, $this->fromHandbook($user, self::smart() ? $this->carry($user, $question, $lang) : $question, $lang)))));
+
+        // Nothing the rules know: the retrieval step looks through the handbook and the records this person may see (AskRag).
+        // Only a true "not found" of the handbook search: an "unknown" that says why ("These figures are not available to
+        // you", outside 48Source) stays.
+        if (self::smart() && AskRag::enabled() && $a['kind'] === 'unknown' && ($a['route'] ?? null) === 'abstain' && empty($a['topic']) && empty($a['intent'])) {
+            $a = app(AskRag::class)->answer($user, $question, $lang, $this) ?? $a;
+        }
 
         return $limits ? $this->limitAfter($user, $question, $lang, $a, $own) : $a;
     }
@@ -791,6 +1313,680 @@ class AskService
         return AssistantMessage::create(['user_id' => $user->id, 'question' => $question, 'lang' => $lang, 'kind' => $answer['kind'], 'topic' => $answer['topic'], 'confident' => $answer['confident'], 'answer' => $answer]);
     }
 
+    /**
+     * What the knowledge database (AskKnowledge) finds named in a question: a person, a company, a product, a store, a
+     * title, or a date. Only records this account can see, each checked again against the live site rules.
+     * $strong: only an exact name of two words or more, or one word that is no ordinary word (a surname, a company).
+     */
+    private function knowledge(User $user, string $question, string $lang, bool $strong): ?array
+    {
+        $k = app(AskKnowledge::class);
+        if (! config('services.assistant.knowledge') || ! $k->available()) {
+            return null;
+        }
+        $common = fn (string $w): bool => AskVocabulary::known($w) || AskLexicon::knownWord($w);
+        $found = $k->find($user, $question, $common);
+        if ($strong) {
+            $found = array_values(array_filter($found, fn ($f) => $f['exact'] && ($f['words'] >= 2 || (in_array($f['kind'], ['person', 'company', 'store', 'market'], true) && mb_strlen($f['span']) >= 5))));
+        }
+        if ($found) {
+            return $this->knownThing($user, $found, $lang, $k);
+        }
+        if ($strong) {
+            return null;
+        }
+        // A date written out ("12.11.2026", "12 noyabr"); "today" alone is not enough here, other answers know it better.
+        $dates = AskKnowledge::dates($question);
+        $written = preg_match('~\d{1,2}[./]\d{1,2}[./]\d{2,4}|\d{4}-\d{2}-\d{2}|\d{1,2}\s*-?\w{0,3}\s+\pL{3,}~u', $question);
+        if (! $dates || ! $written) {
+            return null;
+        }
+        $rows = [];
+        foreach ($k->onDates($user, $dates) as $r) {
+            if (count($rows) >= 12) {
+                break;
+            }
+            if ($rec = $k->record($user, $r['rk'])) {
+                $rows[] = [$rec, $r['label'], $r['value']];
+            }
+        }
+        $shown = implode(', ', array_map(fn ($d) => \App\Support\UserTime::read($d)->format('d.m.Y'), $dates));
+        $a = $this->blank($lang, 'record', $this->say('Records of :date', $lang, [':date' => $shown]));
+        $a['topic'] = 'know:date';
+        if (! $rows) {
+            $a['text'][] = $this->say('I found nothing dated :date among the records you can see.', $lang, [':date' => $shown]);
+
+            return $a;
+        }
+        foreach ($rows as [$rec, $label, $value]) {
+            $name = $rec['name'] !== '' && $rec['name'] !== $rec['key'] ? $rec['key'].' - '.$rec['name'] : $rec['key'];
+            $a['points'][] = $this->say($rec['type_label'], $lang).' '.$name.': '.mb_strtolower($this->say($label, $lang)).' '.$value;
+            if ($rec['route'] && \Illuminate\Support\Facades\Route::has($rec['route']) && count($a['links']) < 4) {
+                $a['links'][] = [$this->say('Open :name', $lang, [':name' => $rec['key']]), route($rec['route'], ['number' => $rec['key']])];
+            }
+        }
+
+        return $a;
+    }
+
+    /** A card for the thing named: its own facts, then the documents this account can see that name it. */
+    private function knownThing(User $user, array $found, string $lang, AskKnowledge $k): ?array
+    {
+        $top = $found[0];
+        // Two different things with the same name part ("Məmmədova"): ask which one, rather than guess.
+        $others = array_values(array_filter($found, fn ($f) => $f['value'] !== $top['value'] && $f['exact'] === $top['exact'] && $f['words'] === $top['words']));
+        if (! $top['exact'] && $others) {
+            $a = $this->blank($lang, 'clarify', $this->say('Which one do you mean?', $lang));
+            $a['confident'] = false;
+            $a['topic'] = 'know:which';
+            foreach (array_slice(array_merge([$top], $others), 0, 6) as $f) {
+                $a['more'][] = $f['value'];
+            }
+
+            return $a;
+        }
+        $own = null;
+        $mentions = [];
+        foreach ($top['rks'] as $rk) {
+            $rec = $k->record($user, $rk);
+            if (! $rec) {
+                continue;
+            }
+            $itsCode = in_array(mb_strtolower($top['value']), array_map(fn ($f) => mb_strtolower((string) $f['value']), array_filter($rec['facts'], fn ($f) => $f['kind'] === 'code')), true);
+            if ($own === null && (mb_strtolower($rec['key']) === mb_strtolower($top['value']) || $itsCode) && ! in_array($rec['type'], ['rfq', 'order', 'invoice', 'contract', 'requisition', 'market', 'rfi', 'assessment', 'service_act', 'credit_note'], true)) {
+                $own = $rec;
+            } else {
+                $mentions[] = $rec;
+            }
+        }
+        if (! $own && ! $mentions) {
+            return null;
+        }
+        $a = $this->blank($lang, 'record', $top['value'].($own ? ' - '.$this->say($own['type_label'], $lang) : ''));
+        $a['topic'] = 'know:'.($own ? $own['type'].':'.$own['ref_id'] : $top['kind']);
+        $a['facts'] = [];
+        if ($own) {
+            foreach ($own['facts'] as $f) {
+                if ($f['value'] !== $own['key'] && count($a['facts']) < 8) {
+                    $a['facts'][] = [$this->say($f['label'], $lang), $f['kind'] === 'status' || $f['kind'] === 'role' ? $this->say($f['value'], $lang) : $f['value']];
+                }
+            }
+        }
+        if ($mentions) {
+            $byType = [];
+            foreach ($mentions as $m) {
+                $byType[$m['type_label']][] = $m;
+            }
+            $parts = [];
+            foreach ($byType as $label => $list) {
+                $parts[] = count($list).' - '.mb_strtolower($this->say($label, $lang));
+            }
+            $a['text'][] = $this->say(':name appears in records you can see: :list.', $lang, [':name' => $top['value'], ':list' => implode('; ', $parts)]);
+            foreach (array_slice($mentions, 0, 8) as $m) {
+                $role = '';
+                foreach ($m['facts'] as $f) {
+                    if (mb_strtolower($f['value']) === mb_strtolower($top['value'])) {
+                        $role = ' ('.mb_strtolower($this->say($f['label'], $lang)).')';
+                        break;
+                    }
+                }
+                $name = $m['name'] !== '' && $m['name'] !== $m['key'] ? $m['key'].' - '.$m['name'] : $m['key'];
+                $status = '';
+                foreach ($m['facts'] as $f) {
+                    if ($f['kind'] === 'status') {
+                        $status = ', '.$this->say($f['value'], $lang);
+                    }
+                }
+                $a['points'][] = $this->say($m['type_label'], $lang).' '.$name.$role.$status;
+                if ($m['route'] && \Illuminate\Support\Facades\Route::has($m['route']) && count($a['links']) < 4) {
+                    $a['links'][] = [$this->say('Open :name', $lang, [':name' => $m['key']]), route($m['route'], ['number' => $m['key']])];
+                }
+            }
+        }
+
+        return $own ? $this->asked($user, $this->asking !== '' ? $this->asking : $top['value'], $lang, $a, $own['rk']) : $a;
+    }
+
+    /**
+     * The card of one record of the knowledge database, as a question naming it would get: a document by its number
+     * (record()), a named thing (a supplier, a product, a person) with its facts and the documents that name it.
+     * Null when this account may not see it now.
+     */
+    public function recordCard(User $user, string $rk, string $lang): ?array
+    {
+        $k = app(AskKnowledge::class);
+        $rec = $k->record($user, $rk);
+        if (! $rec) {
+            return null;
+        }
+        if (preg_match('~^[A-Za-z]{2,4}-[A-Za-z0-9-]*\d~', (string) $rec['key']) && ($a = $this->record($user, (string) $rec['key'], $lang)) && $a['confident']) {
+            return $a;
+        }
+        $rks = [$rk];
+        foreach ($k->find($user, (string) $rec['key'], fn (string $w): bool => false) as $f) {
+            if (mb_strtolower($f['value']) === mb_strtolower((string) $rec['key'])) {
+                $rks = array_values(array_unique(array_merge($rks, $f['rks'])));
+            }
+        }
+
+        return $this->knownThing($user, [['value' => (string) $rec['key'], 'rks' => $rks, 'exact' => true, 'words' => 1, 'kind' => $rec['type'], 'span' => (string) $rec['key']]], $lang, $k);
+    }
+
+    /** What a question about one record may ask for, by the label of the fact (folded words, start of a word). */
+    private const ASKED = [
+        'Awarded to' => ['won', 'win', 'winner', 'winning', 'awarded to', 'qalib', 'udub', 'udan', 'udmus', 'udmuş', 'выиграл', 'победил', 'победител', 'присужден', 'присуждён'],
+        'Supplier' => ['supplier', 'vendor', 'techizatci', 'tedarukcu', 'поставщик'],
+        'Contract' => ['contract', 'muqavile', 'договор', 'контракт'],
+        'Request for quotation' => ['rfq', 'teklif sorgu', 'запрос котир'],
+        'Purchase order' => ['purchase order', 'satinalma sifaris', 'заказ на закуп', 'which order', 'what order', 'hansi sifaris', 'sifarise aid', 'sifarisi hansi', 'какому заказу', 'какой заказ', 'по какому заказу'],
+        'Buyer' => ['whose', 'who', 'kimin', 'kim ', 'чей', 'чья', 'чьё', 'кто', 'buyer', 'alici', 'закупщик', 'покупател'],
+        'Store' => ['store', 'shop', 'magaza', 'магазин'],
+        'Expected' => ['expected', 'delivery date', 'catdirilma tarix', 'когда привез', 'когда достав', 'дата поставки'],
+        'Owner' => ['whose', 'owner', 'kimin', 'sahib', 'чей', 'чья', 'владел'],
+        'Requester' => ['whose', 'who', 'kimin', 'kim ', 'чей', 'чья', 'кто', 'requester', 'teleb eden', 'инициатор'],
+        'Manager' => ['manager', 'menecer', 'rehber', 'менеджер', 'руководит'],
+        'Submitted by' => ['who', 'kim ', 'кто', 'submitted by'],
+        'Deadline' => ['deadline', 'son tarix', 'срок'],
+        'Ends' => ['end', 'bitir', 'bitme', 'истека', 'заканчива', 'оконч'],
+        'Due' => ['due', 'odeme tarix', 'срок оплат'],
+        'Paid' => ['paid', 'pay ', 'odenib', 'odendi', 'оплачен', 'оплатил'],
+        'Status' => ['status', 'statusu', 'статус', 'where is', 'harada', 'hardadi', 'где'],
+        'Amount' => ['how much', 'amount', 'total', 'mebleg', 'nece pul', 'сумма', 'сколько стоит'],
+        'SKU' => ['sku', 'kod', 'артикул', 'code'],
+    ];
+
+    /**
+     * A question about one record that asks for one fact of it ("Кто выиграл RFQ-…?", "WF-P2 layihəsinin meneceri
+     * kimdir?", "which contract for PO-…"): that fact first, from the knowledge database and with what this account
+     * may see. The rest of the card stays.
+     */
+    private function asked(User $user, string $question, string $lang, array $a, string $rk): array
+    {
+        $rec = app(AskKnowledge::class)->record($user, $rk);
+        if (! $rec) {
+            return $a;
+        }
+        $q = ' '.self::fold($question.' '.$this->asking).' ';
+        $win = false;
+        foreach (self::ASKED['Awarded to'] as $cue) {
+            $win = $win || str_contains($q, ' '.self::fold($cue));
+        }
+        $found = [];
+        foreach ($rec['facts'] as $f) {
+            if ($f['value'] === $rec['key'] || isset($found[$f['label']])) {
+                continue;
+            }
+            // "Who won" asks for the winner, not for the buyer of the request.
+            if ($win && $f['label'] !== 'Awarded to' && $f['kind'] === 'person') {
+                continue;
+            }
+            foreach (self::ASKED[$f['label']] ?? [] as $cue) {
+                if (str_contains($q, ' '.self::fold($cue))) {
+                    $found[$f['label']] = [$this->say($f['label'], $lang), in_array($f['kind'], ['status', 'role'], true) ? $this->say($f['value'], $lang) : $f['value']];
+
+                    break;
+                }
+            }
+        }
+        if (! $found) {
+            return $a;
+        }
+        $found = array_slice(array_values($found), 0, 3);
+        array_unshift($a['text'], implode('; ', array_map(fn ($f) => $f[0].': '.$f[1], $found)).'.');
+        $a['facts'] = array_merge($found, array_values(array_filter($a['facts'] ?? [], fn ($f) => ! in_array($f[0] ?? null, array_column($found, 0), true))));
+        $a['ctx']['asked'] = array_column($found, 0);
+
+        return $a;
+    }
+
+    /**
+     * A short question for one fact, after a question about one document: that fact of that document. Only with a
+     * word that points back ("it", "onu", "его", "bəs", "а") or, in four words at most, a fact named exactly ("kim qalib
+     * gəldi?"): "who approves invoices?" is a question of its own.
+     */
+    /**
+     * A short follow-up without a number ("bəs bunu kim təsdiqləyib?", "а кто его утвердил?", "when does it end?") read as a
+     * field of the record the last answer was about, when the record's page has that field. Not a how-to or a meaning.
+     */
+    private function contextFirst(User $user, string &$question, string $lang): ?array
+    {
+        if (preg_match('~\b[A-Za-z]{2,4}-[A-Za-z0-9-]*\d~', $question) || count(self::words($question)) > 9) {
+            return null;
+        }
+        // "а сколько стоит тот, что ещё не доставлен?": a longer follow-up is still one of the records just shown.
+        if (count(self::words($question)) > 7) {
+            $q = ' '.self::fold(str_replace(['?', ',', '.', '!'], ' ', $question)).' ';
+
+            return $this->extremeOfShown($user, $question, $lang, $q) ?? $this->pickFromList($user, $question, $lang, $q);
+        }
+        $q = ' '.self::fold(str_replace(['?', ',', '.', '!'], ' ', $question)).' ';
+        // "how do I approve it?", "onu necə ləğv edim?", "как его отменить?" about the record shown: "it" is that kind of
+        // record, so the how-to of that kind answers (an order's approval, not a payment run's).
+        $how = preg_match('~ (?:necə|nətər) ~u', ' '.mb_strtolower($question).' ') || preg_match('~ (?:how (?:do|can|should|would) (?:i|we)|how to|как (?:\w+ ){0,2}\w+(?:ть|ться)|каким образом) ~u', $q);
+        if ($how && preg_match('~ (it|this|that|onu|bunu|его|её|ее|него|неё) ~u', ' '.mb_strtolower(str_replace(['?', ',', '.', '!'], ' ', $question)).' ', $pm)) {
+            $prev = AssistantMessage::where('user_id', $user->id)->where('created_at', '>=', self::since())->latest('id')->first();
+            $number = $prev ? self::previousNumber($prev, $q) : null;
+            $nouns = ['PO-' => ['order', 'sifarişi', 'заказ'], 'INV-' => ['invoice', 'hesab-fakturanı', 'счёт'], 'CT-' => ['contract', 'müqaviləni', 'договор'],
+                'RFQ-' => ['RFQ', 'sorğunu', 'запрос котировок'], 'REQ-' => ['requisition', 'daxili tələbi', 'заявку'], 'MO-' => ['marketplace order', 'bazar sifarişini', 'заказ маркетплейса']];
+            foreach ($nouns as $prefix => [$en, $az, $ru]) {
+                if ($number && str_starts_with($number, $prefix)) {
+                    $noun = ['az' => $az, 'ru' => $ru][$lang] ?? $en;
+                    $question = (string) preg_replace('~(?<![\pL\pN])'.preg_quote($pm[1], '~').'(?![\pL\pN])~iu', $noun, $question, 1);
+                    break;
+                }
+            }
+
+            return null;
+        }
+        // "а какой из них просрочен сильнее всех?": one end of the records shown, before "всех" reads as every record.
+        if (! $how && ($end = $this->extremeOfShown($user, $question, $lang, $q))) {
+            return $end;
+        }
+        // How to do it, what a word means, or every record: not one field of the record shown.
+        if (preg_match('~ (?:how (?:do|can|to|should)|necə|nətər|neter|как (?:мне |можно |я )?(?:\w+ть|сделать)|what does \w+ mean|ne demekdir|что (?:значит|означает)|each|every|all|her|hamisi\w*|hamisinin|все\w*|кажд\w*) ~u', $q)) {
+            return null;
+        }
+        if ($nth = $this->nthOfPrevious($user, $question, $lang, $q)) {
+            return $nth;
+        }
+        if ($picked = $this->pickFromList($user, $question, $lang, $q)) {
+            return $picked;
+        }
+        $back = preg_match('~ (?:it|its|this|that|this one|that one|there|on it|in it|for it|bunu|bunun|onu|onun|ona|bes|bəs|hemin|orada|orda|burada|burda|bunda|onda|ondan|bundan|там|тут|здесь|по нему|по ней|у него|у неё|у нее|в нём|в нем|his|her|его|её|ее|него|неё|нее|ему|ей|он|она|оно|этот|эта|это|тот|та|а|и|and|so) ~u', $q);
+        if (! $back && count(self::words($question)) > 4) {
+            return null;
+        }
+        // "bəs Sahil Tikinti ilə?", "and with Kür?", "а у Qaya?" after spend, orders or invoices of a supplier: the same
+        // figures of the supplier named, not the supplier's card.
+        $prevCtx = (array) (AssistantMessage::where('user_id', $user->id)->where('created_at', '>=', self::since())->latest('id')->first()?->answer['ctx'] ?? []);
+        if (in_array($prevCtx['tool'] ?? null, ['spend', 'invoices', 'orders', 'contracts'], true) && count(self::words($question)) <= 6
+            && app(AskData::class)->supplierNamed($user, $question)) {
+            $data = app(AskData::class)->answer($user, $question, $lang, $prevCtx);
+            if ($data && ($data['ctx']['tool'] ?? null) === $prevCtx['tool']) {
+                return $data;
+            }
+        }
+        // A kind of record named ("fakturası gəlib?", "а счёт по нему?", "overdue invoices") or a plural ("ödənilməyənlər"):
+        // the linked record or a list, which the steps below read with the conversation themselves.
+        if (preg_match('~ (?:orders?|po|pos|invoices?|bills?|contracts?|rfqs?|tenders?|quotes?|requisitions?|requests?|suppliers|vendors|items?|sifaris\w*|zakaz\w*|faktur\w*|hesab\w*|invoys\w*|schet\w*|muqavile\w*|dogovor\w*|sorgu\w*|tender\w*|teklif\w*|teleb\w*|techizatcilar\w*|postavsiklar\w*|заказ\w*|сч[её]т\w*|договор\w*|контракт\w*|запрос\w*|тендер\w*|предложени\w*|заявк\w*|поставщики|поставщиков|\w+(?:lar|ler)) ~u', $q)) {
+            return null;
+        }
+        $prev = AssistantMessage::where('user_id', $user->id)->where('created_at', '>=', self::since())->latest('id')->first();
+        $was = (array) ($prev?->answer ?? []);
+        // After figures, another end of them ("а самый дешёвый?", "and the oldest?") is the figures' again, not a field of the
+        // record they picked.
+        if (($was['ctx']['tool'] ?? null) === 'stats' && preg_match('~ (?:biggest|largest|smallest|cheapest|dearest|most expensive|highest|lowest|oldest|newest|latest|earliest|first|last|most recent|en \S+|самы\w*|сам[аоу][яей]?|первы\w*|последн\w*|позже|раньше|крупнейш\w*) ~u', $q)) {
+            return null;
+        }
+        // Only after an answer about one record: after figures or a list the follow-up is theirs (AskStats).
+        if (! $prev || (($was['kind'] ?? '') !== 'record' && empty($was['ctx']['record'])) || ! ($number = self::previousNumber($prev, $q))) {
+            return null;
+        }
+        $a = app(AskFields::class)->answer($user, $number.' '.$question, $lang);
+
+        return $a && ($a['confident'] ?? true) && ! empty($a['ctx']['fields']) ? $a : null;
+    }
+
+    /**
+     * "а какой из них просрочен сильнее всех?", "which of them is the biggest?" after records shown without figures (a list
+     * the figures did not make, so they cannot refine it): the one record at that end, by the date or the amount of its kind.
+     */
+    private function extremeOfShown(User $user, string $question, string $lang, string $q): ?array
+    {
+        $date = (bool) preg_match('~ (?:most (?:overdue|late|delayed)|(?:waited|waiting|overdue|late|open) (?:the )?longest|longest|en cox (?:gecik|gozle)\w*|дольше (?:всех|всего)|сильнее (?:всех|всего)|самы\w* просроч\w*|earliest|oldest|en kohne\w*|самы\w* стар\w*|раньше (?:всех|всего)) ~u', $q);
+        $big = ! $date && preg_match('~ (?:biggest|largest|most expensive|dearest|en boyuk\w*|en bahali\w*|самы\w* (?:больш|крупн|дорог)\w*) ~u', $q);
+        $small = ! $date && ! $big && preg_match('~ (?:smallest|cheapest|least expensive|en kicik\w*|en ucuz\w*|самы\w* (?:маленьк|мелк|деш[её]в)\w*) ~u', $q);
+        if (! $date && ! $big && ! $small) {
+            return null;
+        }
+        $prev = AssistantMessage::where('user_id', $user->id)->where('created_at', '>=', self::since())->latest('id')->first();
+        $was = (array) ($prev?->answer ?? []);
+        // Figures made by AskStats are refined by it ("which of them is the most overdue?" keeps the filters).
+        if (($was['ctx']['tool'] ?? null) === 'stats') {
+            return null;
+        }
+        $rows = self::shownRows($was);
+        // Only when every record counted was shown: the end of the newest few is not the end of them all.
+        $said = implode(' ', array_filter((array) ($was['text'] ?? []), 'is_string'));
+        if (! $rows || (preg_match('~:\s*(\d+)~u', $said, $c) && (int) $c[1] > count($rows))) {
+            return null;
+        }
+        $models = ['PO-' => [PurchaseOrder::class, 'expected_at'], 'INV-' => [Invoice::class, 'due_on'], 'CT-' => [Contract::class, 'ends_on'], 'RFQ-' => [Rfq::class, 'deadline_at'], 'MO-' => [MarketOrder::class, 'created_at'], 'REQ-' => [Requisition::class, 'needed_by']];
+        $numbers = [];
+        foreach ($rows as $row) {
+            $first = is_array($row[0] ?? null) ? (string) ($row[0][0] ?? '') : (string) ($row[0] ?? '');
+            if (! preg_match('~^((PO|INV|CT|RFQ|MO|REQ)-)[A-Za-z0-9-]*\d$~', $first, $m)) {
+                return null;
+            }
+            $numbers[$m[1]][] = $first;
+        }
+        if (count($numbers) !== 1) {
+            return null;
+        }
+        $prefix = array_key_first($numbers);
+        [$model, $col] = $models[$prefix];
+        $query = $model::visibleTo($user)->whereIn('number', $numbers[$prefix]);
+        $amount = in_array('total_cents', (new $model)->getFillable(), true) || \Illuminate\Support\Facades\Schema::hasColumn((new $model)->getTable(), 'total_cents') ? 'total_cents' : null;
+        $top = match (true) {
+            $date => $query->whereNotNull($col)->orderBy($col)->first(),
+            (bool) $big && $amount !== null => $query->orderByDesc($amount)->first(),
+            (bool) $small && $amount !== null => $query->orderBy($amount)->first(),
+            default => null,
+        };
+        if (! $top) {
+            return null;
+        }
+        $f = app(AskFields::class)->answer($user, $top->number.' '.$question, $lang);
+        $a = $f && ($f['confident'] ?? true) && ! empty($f['ctx']['fields']) ? $f : (($card = $this->record($user, $top->number, $lang)) && $card['confident'] ? $card : null);
+        if ($a && $date && $top->{$col}) {
+            array_unshift($a['text'], $top->number.': '.\App\Support\UserTime::read($top->{$col})->format('d.m.Y'));
+        }
+
+        return $a;
+    }
+
+    /**
+     * The rows an answer showed: its table, or the records it linked ("PO-2026-W0198 - Accepted") when it had no table.
+     *
+     * @return array<int, array<int, mixed>>
+     */
+    private static function shownRows(array $answer): array
+    {
+        $rows = array_values((array) ($answer['table']['rows'] ?? []));
+        if ($rows || ($answer['kind'] ?? '') !== 'list') {
+            return $rows;
+        }
+        foreach ((array) ($answer['links'] ?? []) as $l) {
+            if (preg_match('~^((?:PO|INV|CT|RFQ|MO|REQ|FA)-[A-Za-z0-9-]*\d)\b~', (string) ($l[0] ?? ''), $m)) {
+                $rows[] = [$m[1]];
+            }
+        }
+
+        return $rows;
+    }
+
+    /**
+     * "and the second one?", "bəs ikinci?", "а кто на третьем месте?": that row of the table the last answer showed (a
+     * ranking of suppliers, a list of orders), read as it was shown. A record's row gives its card or the field asked.
+     */
+    private function nthOfPrevious(User $user, string &$question, string $lang, string $q): ?array
+    {
+        $ordinals = ['~ (?:second|2nd|ikinci\w*|втор\w*|runner[ -]?ups?|next one down|number two) ~u' => 2, '~ (?:third|3rd|ucuncu\w*|трет\w*) ~u' => 3, '~ (?:fourth|4th|dorduncu\w*|четверт\w*) ~u' => 4, '~ (?:fifth|5th|besinci\w*|пят\w*) ~u' => 5];
+        $n = null;
+        foreach ($ordinals as $re => $i) {
+            if (preg_match($re, $q)) {
+                $n = $i;
+                break;
+            }
+        }
+        // "the second quarter", "ikinci yarım il", "второй раз": a period or a time, not a row.
+        if ($n === null || count(self::words($question)) > 7 || preg_match('~ (?:quarter|half|week|month|year|time|round|rub\w*|yari\w*|hefte\w*|defe\w*|tur\w*|квартал\w*|полугод\w*|недел\w*|месяц\w*|раз|раунд\w*|тур\w*) ~u', $q)) {
+            return null;
+        }
+        $recent = AssistantMessage::where('user_id', $user->id)->where('created_at', '>=', self::since())->latest('id')->limit(2)->get();
+        $prev = $recent->first();
+        $was = (array) ($prev?->answer ?? []);
+        $rows = self::shownRows($was);
+        // "first quarter spend" → "and the second?", "а в третьем?", "bəs ikincidə?": the period of that kind, which the question
+        // is read as - from the period the answer before was about, or its question.
+        $before = ' '.self::fold((string) ($prev?->question ?? '')).' ';
+        $was_period = (string) ($was['ctx']['args']['period'] ?? $was['ctx']['period'] ?? '');
+        $noun = match (true) {
+            str_starts_with($was_period, 'q:') || str_starts_with($was_period, 'qr:') || (bool) preg_match('~ (?:(?:first|1st|second|2nd|third|3rd|fourth|4th|birinci|ikinci|ucuncu|dorduncu|\d ?ci|перв\w*|втор\w*|трет\w*|четв[её]рт\w*) (?:quarter|rub\w*|квартал\w*)|q[1-4]) ~u', $before) => 'quarter',
+            str_starts_with($was_period, 'hf:') || (bool) preg_match('~^mr:\d+:(?:1:6|7:12)$~', $was_period) || (bool) preg_match('~ (?:first|1st|second|2nd|birinci|ikinci|\d ?ci|перв\w*|втор\w*) (?:half|yari\w*|полугод\w*)|(?:h[12]) ~u', $before) => 'half',
+            default => null,
+        };
+        if ($noun && preg_match('~^\s*(?:and |what about |how about |bes |bas |а |и |ну а )?(?:in |for |during |в |во |за )?(?:the )?\S+\s*(?:one)?\s*$~u', trim($q))
+            && ($noun === 'quarter' ? $n <= 4 : $n <= 2)) {
+            $words = [
+                'quarter' => ['en' => ['first', 'second', 'third', 'fourth'], 'az' => ['birinci', 'ikinci', 'üçüncü', 'dördüncü'], 'ru' => ['первом', 'втором', 'третьем', 'четвёртом']],
+                'half' => ['en' => ['first', 'second'], 'az' => ['birinci', 'ikinci'], 'ru' => ['первом', 'втором']],
+            ];
+            $ord = $words[$noun][$lang][$n - 1] ?? $words[$noun]['en'][$n - 1];
+            $question = match ($lang) {
+                'az' => 'bəs '.$ord.' '.($noun === 'quarter' ? 'rübdə' : 'yarımildə').'?',
+                'ru' => 'а в '.$ord.' '.($noun === 'quarter' ? 'квартале' : 'полугодии').'?',
+                default => 'and in the '.$ord.' '.$noun.'?',
+            };
+
+            return null;
+        }
+        // "who was the biggest?" → "how many orders was that?" → "and who comes second?": the ranking one answer further back,
+        // when the last answer was about its first row and shows no rows of its own.
+        // "who" asks a party, not one of the records listed since ("кто на втором месте?" after its orders).
+        $records = $rows && preg_match('~^(?:PO|INV|CT|RFQ|MO|REQ|FA)-~', is_array($rows[0][0] ?? null) ? (string) ($rows[0][0][0] ?? '') : (string) ($rows[0][0] ?? ''));
+        if ((! $rows || ($records && preg_match('~ (?:who|whom|kim|kimdir|кто|кого|runner[ -]?ups?|place|yerde\w*|yerdeki|месте) ~u', $q))) && ($older = $recent->get(1)) && ($older->answer['kind'] ?? null) === 'rank' && self::shownRows((array) $older->answer)) {
+            $prev = $older;
+            $was = (array) $older->answer;
+            $rows = self::shownRows($was);
+        }
+        if (count($rows) < $n) {
+            return null;
+        }
+        $cell = fn ($c) => is_array($c) ? (string) ($c[0] ?? '') : (string) $c;
+        $row = array_map($cell, (array) $rows[$n - 1]);
+        if (preg_match('~^(?:PO|INV|CT|RFQ|MO|REQ|FA)-[A-Za-z0-9-]*\d$~', $row[0] ?? '')) {
+            $f = app(AskFields::class)->answer($user, $row[0].' '.$question, $lang);
+            if ($f && ($f['confident'] ?? true) && ! empty($f['ctx']['fields'])) {
+                return $f;
+            }
+            $card = $this->record($user, $row[0], $lang);
+
+            return $card && $card['confident'] ? $card : null;
+        }
+        $head = array_values(array_map($cell, (array) ($was['table']['head'] ?? [])));
+        $a = $this->blank($lang, 'data', (string) ($was['title'] ?? ''));
+        $a['confident'] = true;
+        $a['topic'] = $was['topic'] ?? null;
+        $a['text'][] = '#'.$n.': '.$row[0];
+        foreach (array_slice($row, 1, null, true) as $i => $v) {
+            if ($v !== '' && $v !== '-') {
+                $a['facts'][] = [$head[$i] ?? '', $v];
+                $a['text'][] = ($head[$i] ?? '') !== '' ? $head[$i].': '.$v : $v;
+            }
+        }
+        $a['ctx'] = ['tool' => 'nth', 'nth' => $n, 'of' => $was['ctx'] ?? null];
+
+        return $a;
+    }
+
+    /**
+     * One record out of the short list the last answer gave: "the active one", "hazır olan", "а отменённый", "which one is
+     * not delivered yet?", "the latest one", or "it" when the list had one row. Its field asked, or its card.
+     */
+    private function pickFromList(User $user, string $question, string $lang, string $q): ?array
+    {
+        if (count(self::words($question)) > 9 || preg_match('~ (?:how many|nece|neçə|сколько(?! сто)|most|least|biggest|largest|smallest|cheapest|dearest|en cox|en az|en boyuk|en kicik|en baha|en ucuz|самы\w*|больше всего|меньше всего|total|cemi|итого|average|orta|средн\w*|each|every|all|her|hamisi\w*|все\w*|кажд\w*) ~u', $q)) {
+            return null;
+        }
+        $prev = AssistantMessage::where('user_id', $user->id)->where('created_at', '>=', self::since())->latest('id')->first();
+        $rows = self::shownRows((array) ($prev?->answer ?? []));
+        if (! $rows || count($rows) >= 10) {
+            return null;
+        }
+        // "the biggest: PO-…" in the text, then "когда его доставят?": "it" is the record the answer named.
+        preg_match_all('~\b(?:PO|INV|CT|RFQ|MO|REQ|FA)-[A-Za-z0-9-]*\d\b~', (string) json_encode([$prev->answer['text'] ?? [], $prev->answer['facts'] ?? []], JSON_UNESCAPED_UNICODE), $named);
+        if (count(array_unique($named[0])) === 1 && preg_match('~ (?:it|its|o|onu|onun|ona|bu|bunu|bunun|его|её|ее|него|неё|ему|он|она|оно) ~u', $q)) {
+            return null;
+        }
+        $models = ['PO-' => PurchaseOrder::class, 'INV-' => Invoice::class, 'CT-' => Contract::class, 'RFQ-' => Rfq::class, 'MO-' => MarketOrder::class, 'REQ-' => Requisition::class, 'FA-' => \App\Models\FieldAssessment::class];
+        $records = [];
+        foreach ($rows as $row) {
+            if (! preg_match('~\b((?:PO|INV|CT|RFQ|MO|REQ|FA)-[A-Za-z0-9-]*\d)\b~', (string) json_encode(array_slice((array) $row, 0, 1)), $m)) {
+                return null;
+            }
+            $model = $models[strtok($m[1], '-').'-'] ?? null;
+            $rec = $model ? $model::visibleTo($user)->where('number', $m[1])->first() : null;
+            if (! $rec) {
+                return null;
+            }
+            $records[] = $rec;
+        }
+        $kind = strtok($records[0]->number, '-').'-';
+        // "Hansı fakturalar hələ ödənilməyib?", "which orders…": records in the plural are a new list, not one of these.
+        if (preg_match('~ (?:\S+l[ae]r(?:i|in|im|imiz|e|a|de|da|den|dan)?|orders|invoices|contracts|rfqs|requests|счета|сч[её]тов|заказы|заказов|договоры|договоров|запросы|запросов|заявки|заявок) ~u', $q)) {
+            return null;
+        }
+        $not = (bool) preg_match('~ (?:not|never|no|yet|ещ[её] не|не|ни разу|\w+(?:me|ma)(?:yib|yan|mis|yen|mamis|memis)\w*|\w+(?:ılmay|ilmey|ulmay|ülmey|ilmeyib|ilmemis)\w*) ~u', $q);
+        // The states a word picks, by kind; a negated one picks the rest.
+        $states = [
+            '~ (?:active|current|in force|aktiv\w*|quvvede\w*|qüvvədə\w*|актив\w*|действующ\w*) ~u' => ['CT-' => ['active']],
+            '~ (?:expired|ended|bitmis\w*|bitib|muddeti bit\w*|истек\w*|истёк\w*|закончил\w*) ~u' => ['CT-' => ['expired', 'terminated']],
+            '~ (?:ready|hazir\w*|готов\w*) ~u' => ['MO-' => ['ready']],
+            '~ (?:cancel\w*|legv\w*|отмен\w*) ~u' => ['PO-' => ['cancelled'], 'MO-' => ['cancelled'], 'RFQ-' => ['cancelled'], 'REQ-' => ['cancelled']],
+            '~ (?:draft\w*|qaralama\w*|черновик\w*) ~u' => ['PO-' => ['draft'], 'RFQ-' => ['draft'], 'CT-' => ['draft'], 'REQ-' => ['draft']],
+            '~ (?:deliver\w*|arriv\w*|catdiril\w*|catdirilma\w*|teslim\w*|tehvil\w*|gelib|gelmeyib|доставлен\w*|достав\w*|привез\w*|пришел|пришёл|пришл\w*) ~u' => ['PO-' => ['delivered', 'invoiced'], 'MO-' => ['delivered']],
+            '~ (?:paid|odenil\w*|odenmis\w*|odenib|odenmeyib|оплачен\w*|оплатил\w*|оплачива\w*) ~u' => ['INV-' => ['paid']],
+            '~ (?:award\w*|won|winner|qalib\w*|udub|присужд\w*|выигр\w*|победил\w*) ~u' => ['RFQ-' => ['awarded']],
+            '~ (?:open|acig|aciq|открыт\w*) ~u' => ['RFQ-' => ['open']],
+            '~ (?:placed|verilib|оформлен\w*|размещ\w*) ~u' => ['MO-' => ['placed']],
+            '~ (?:confirmed|accepted|tesdiqlen\w*|qebul\w*|подтвержд\w*|принят\w*) ~u' => ['MO-' => ['confirmed'], 'PO-' => ['acknowledged']],
+        ];
+        $pick = null;
+        $rest = $q;
+        // A list of one: "когда его доставят?", "niyə ləğv olunub?" ask a field of that record, whatever state word is in it.
+        if (count($records) === 1) {
+            $states = [];
+            $pick = $records;
+        }
+        foreach ($states as $re => $byKind) {
+            if (isset($byKind[$kind]) && preg_match($re, $q)) {
+                $in = $byKind[$kind];
+                // "not yet delivered" also leaves out what was cancelled; "unpaid" what was rejected.
+                $out = ['PO-' => ['cancelled'], 'MO-' => ['cancelled'], 'INV-' => ['rejected']][$kind] ?? [];
+                $pick = array_values(array_filter($records, fn ($r) => $not ? ! in_array($r->status, [...$in, ...$out], true) : in_array($r->status, $in, true)));
+                $rest = (string) preg_replace($re, ' ', $q);
+                break;
+            }
+        }
+        // "the latest one", "sonuncusu", "последний"; "the first one", "ilki", "первый": by the date it was made, among those
+        // the state picked ("кто победил в последнем?" - "победил" is then the field asked, not the pick).
+        $pool = $pick ?: $records;
+        if (preg_match('~ (?:last|latest|newest|most recent|son|sonuncu\w*|en son\w*|en yeni\w*|последн\w*|новейш\w*|самый новый) ~u', $q)) {
+            [$pick, $rest] = [[collect($pool)->sortByDesc('created_at')->first()], $q];
+        } elseif (preg_match('~ (?:first|earliest|oldest|ilk\w*|birinci\w*|en kohne\w*|перв\w*|самый старый) ~u', $q)) {
+            [$pick, $rest] = [[collect($pool)->sortBy('created_at')->first()], $q];
+        }
+        // "where does it go?", "o sifarişi hara aparmalıyam?", "а это по какому запросу?": the one record of a one-row list,
+        // when the question points at it or names a state; a list of one said with neither is left to the steps below.
+        if (count($records) === 1 && ! preg_match('~ (?:it|its|that|this|that one|this one|the one|o|onu|onun|ona|bu|bunu|bunun|hemin|его|её|ее|него|неё|нее|ней|ему|она|он|оно|это|этот|эта|тот|та|that order|o sifaris\w*|\S+(?:mis|mus|ilib|ulub|ılıb|olunub|olub)|\S+(?:ный|нный|енный|анный)) ~u', $q)) {
+            return null;
+        }
+        if (! $pick || count($pick) !== 1) {
+            return null;
+        }
+        $number = $pick[0]->number;
+        // The field asked, without the words that picked the record ("доставленный" is which one, "когда оформлен" what).
+        $fields = fn (string $text) => ($f = app(AskFields::class)->answer($user, $number.' '.$text, $lang)) && ($f['confident'] ?? true) && ! empty($f['ctx']['fields']) ? $f : null;
+        $a = $fields($rest) ?? $fields($question);
+        $a ??= ($card = $this->record($user, $number, $lang)) && $card['confident'] ? $card : null;
+
+        return $a;
+    }
+
+    private function factOfPrevious(User $user, string $question, string $lang): ?array
+    {
+        // As typed: the vocabulary may have read a phrase as another word.
+        $question = $this->asking !== '' ? $this->asking : $question;
+        $q = ' '.self::fold($question).' ';
+        $back = (bool) preg_match('~ (it|its|this one|that one|them|onu|onun|ona|bunu|bunun|bes|его|её|ее|него|нее|неё|а|и) ~u', str_replace(['?', ',', '.', '!'], ' ', $q));
+        $specific = false;
+        $any = false;
+        foreach (self::ASKED as $label => $cues) {
+            foreach ($cues as $cue) {
+                if (str_contains($q, ' '.self::fold($cue))) {
+                    $any = true;
+                    $specific = $specific || ! in_array($cue, ['who', 'kim ', 'кто', 'whose', 'kimin', 'чей', 'чья', 'чьё', 'where is', 'harada', 'где'], true);
+                }
+            }
+        }
+        // "Which orders are late?" after one invoice asks for many records again, not for the invoice's order.
+        $many = (bool) preg_match('~ (?:orders|invoices|contracts|requests|quotes|quotations|sifarisler\w*|fakturalar\w*|qaimeler\w*|muqavileler\w*|sorgular\w*|заказы|заказов|сч[её]та|сч[её]тов|договоры|договоров|заявки|заявок) ~u', $q);
+        if (! $any || ($many && ! $back) || ! ($back || ($specific && count(self::words($question)) <= 4))) {
+            return null;
+        }
+        $prev = AssistantMessage::where('user_id', $user->id)->where('created_at', '>=', self::since())->latest('id')->first();
+        if (! $prev) {
+            return null;
+        }
+        $number = self::previousNumber($prev, $q);
+        if (! $number || ! ($rec = $this->record($user, $number, $lang)) || ! $rec['confident'] || ! ($rk = app(AskKnowledge::class)->rkOf($number))) {
+            return null;
+        }
+        $a = $this->asked($user, $question, $lang, $rec, $rk);
+
+        return isset($a['ctx']['asked']) ? $a : null;
+    }
+
+    /**
+     * The document a follow-up is about: the number of the last question or of its answer's title; when the follow-up
+     * names another kind of document ("o sifarişin təchizatçısı", "the invoice of it"), a number of that kind the answer gave.
+     */
+    public static function previousNumber(AssistantMessage $prev, string $folded): ?string
+    {
+        // "each contract", "hər müqavilənin", "по каждому договору" ask about all of them, never the one shown last.
+        if (preg_match('~(?:^| )(?:each|every|her bir|her|hamisinin|hamisi|каждо\w*|кажд\w*|всем|всех)(?: |$)~u', ' '.$folded.' ')) {
+            return null;
+        }
+        $re = '~\b([A-Za-z]{2,4}-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)\b~';
+        $answer = (array) $prev->answer;
+        $first = [(string) $prev->question, (string) ($answer['title'] ?? '')];
+        $all = [];
+        // A table of one row ("any of my invoices waiting for payment?" → one invoice) names its record too.
+        $rows = (array) ($answer['table']['rows'] ?? []);
+        $single = count($rows) === 1 ? (string) json_encode(array_slice((array) $rows[0], 0, 1), JSON_UNESCAPED_UNICODE) : '';
+        foreach ([...$first, (string) json_encode([$answer['text'] ?? [], $answer['facts'] ?? [], $answer['points'] ?? []], JSON_UNESCAPED_UNICODE), $single] as $text) {
+            preg_match_all($re, $text, $m);
+            foreach ($m[1] as $n) {
+                if (preg_match('~\d~', $n) && ! in_array(strtoupper($n), $all, true)) {
+                    $all[] = strtoupper($n);
+                }
+            }
+        }
+        $own = null;
+        foreach ($first as $text) {
+            if (preg_match($re, $text, $m) && preg_match('~\d~', $m[1])) {
+                $own = strtoupper($m[1]);
+                break;
+            }
+        }
+        // Figures that singled out one record ("the biggest: PO-…") are about that record next.
+        if ($own === null && ! empty($answer['ctx']['record']) && in_array(strtoupper((string) $answer['ctx']['record']), $all, true)) {
+            $own = strtoupper((string) $answer['ctx']['record']);
+        }
+        $kinds = ['PO-' => 'order|sifarisin|sifarisinin|заказа|заказе|заказу|заказ', 'INV-' => 'invoice|fakturanin|fakturasinin|qaimenin|сч[её]та|сч[её]т', 'CT-' => 'contract|muqavilenin|договора|договор', 'RFQ-' => 'rfq|rfqnin|sorgunun|запроса|запрос'];
+        foreach ($kinds as $prefix => $words) {
+            // Pointed at: "o sifarişin", "that order", "этого заказа", "of the invoice".
+            $pointed = '~ (?:o|bu|həmin|hemin|that|this|the|its|этого|этот|того|тот|том|этом|его) (?:'.$words.') | (?:sifarisin|fakturanin|muqavilenin|sorgunun) ~u';
+            if ($own !== null && ! str_starts_with($own, $prefix) && preg_match($pointed, $folded) && ($hit = array_values(array_filter($all, fn ($n) => str_starts_with($n, $prefix))))) {
+                return $hit[0];
+            }
+        }
+        // An answer about one record without its number in the title ("Open tasks: 1 - deliver MO-…"): that record.
+        if ($own === null && count($all) === 1) {
+            // "When did I do the last one?" after the tasks: the task's own time, which the figures say, not its order's.
+            if (($answer['ctx']['args']['entity'] ?? null) === 'task' && preg_match('~ (?:when|ne vaxt|nece vaxt|когда) ~u', ' '.$folded.' ')
+                && ! preg_match('~ (?:orders?|sifaris\w*|заказ\w*) ~u', ' '.$folded.' ')) {
+                return null;
+            }
+            return $all[0];
+        }
+
+        return $own;
+    }
+
+    /** Whether the open conversation's last question was about the work: a document number or a thing of 48Source. */
+    private function workBefore(User $user): bool
+    {
+        $prev = AssistantMessage::where('user_id', $user->id)->where('created_at', '>=', self::since())->latest('id')->first();
+        if (! $prev || in_array($prev->kind, ['limit', 'talk'], true)) {
+            return false;
+        }
+        $text = (string) $prev->question;
+
+        return (bool) preg_match('~\b[A-Za-z]{2,4}-[A-Za-z0-9-]*\d~', $text) || AskVocabulary::aboutWork(AskVocabulary::fold($text));
+    }
+
     /** "Where is PO-2026-0007?" */
     public function record(User $user, string $question, string $lang): ?array
     {
@@ -823,7 +2019,8 @@ class AskService
             // The figures a person asks about first: who, how much, by when.
             $a['facts'] = [];
             $cents = $row->total_cents ?? $row->ceiling_cents ?? $row->budget_cents ?? null;
-            if ($cents !== null) {
+            // The budget of a request is the buyer's own: "Not shown to suppliers" on the request form.
+            if ($cents !== null && ! ($row instanceof Rfq && ! $user->isSourcing())) {
                 $a['facts'][] = [$this->say($row instanceof Contract ? 'Ceiling' : ($row instanceof Rfq ? 'Budget' : 'Amount'), $lang), \App\Support\Money::format((int) $cents, (string) ($row->currency ?? 'USD'))];
             }
             if (($row->supplier_id ?? null) && $user->role !== 'supplier') {
@@ -831,7 +2028,7 @@ class AskService
             }
             foreach (['deadline_at' => 'Deadline', 'expected_at' => 'Expected', 'due_on' => 'Due', 'ends_on' => 'Ends', 'needed_by' => 'Needed by'] as $column => $name) {
                 if ($row->getAttributes()[$column] ?? null) {
-                    $a['facts'][] = [$this->say($name, $lang), \Illuminate\Support\Carbon::parse($row->getAttributes()[$column])->format('d.m.Y')];
+                    $a['facts'][] = [$this->say($name, $lang), \App\Support\UserTime::read($row->getAttributes()[$column])->format('d.m.Y')];
                 }
             }
             if (in_array($type, ['rfq', 'order', 'invoice', 'contract', 'requisition'], true)) {
@@ -1134,14 +2331,14 @@ class AskService
         // $dated says it with the date, $plain without one.
         $add = function (string $dated, string $plain, $row, ?string $due, string $route) use (&$rows) {
             if (Route::has($route)) {
-                $rows[] = [$due ? $dated : $plain, $row->number, $due ? \Illuminate\Support\Carbon::parse($due) : null, route($route, ['number' => $row->number])];
+                $rows[] = [$due ? $dated : $plain, $row->number, $due ? \App\Support\UserTime::read($due) : null, route($route, ['number' => $row->number])];
             }
         };
         $raw = fn ($row, string $col) => $row->getAttributes()[$col] ?? null;
         $supplier = in_array($user->role, ['supplier', 'supplier_worker'], true) && $user->supplier_id !== null;
         if ($supplier) {
             if ($user->allowed('rfqs')) {
-                $open = Rfq::visibleTo($user)->where('status', 'open')->where('deadline_at', '>=', now())
+                $open = Rfq::visibleTo($user)->where('status', 'open')->where('deadline_at', '>=', \App\Support\UserTime::now())
                     ->whereDoesntHave('quotes', fn ($q) => $q->where('supplier_id', $user->supplier_id)->whereIn('status', ['submitted', 'won', 'lost']))
                     ->orderBy('deadline_at')->limit(8)->get();
                 foreach ($open as $r) {
@@ -1157,7 +2354,7 @@ class AskService
                 }
             }
             if ($user->allowed('invoices')) {
-                foreach (Invoice::visibleTo($user)->whereIn('status', ['disputed', 'rejected'])->where('updated_at', '>=', now()->subDays(30))->latest('id')->limit(5)->get() as $i) {
+                foreach (Invoice::visibleTo($user)->whereIn('status', ['disputed', 'rejected'])->where('updated_at', '>=', \App\Support\UserTime::now()->subDays(30))->latest('id')->limit(5)->get() as $i) {
                     $add('Correct invoice :number', 'Correct invoice :number', $i, null, 'invoices.show');
                 }
             }
@@ -1168,7 +2365,7 @@ class AskService
                 }
             }
             if ($user->allowed('rfqs')) {
-                foreach (Rfq::visibleTo($user)->where('status', 'open')->whereBetween('deadline_at', [now(), now()->addDays(3)])->orderBy('deadline_at')->limit(8)->get() as $r) {
+                foreach (Rfq::visibleTo($user)->where('status', 'open')->whereBetween('deadline_at', [\App\Support\UserTime::now(), \App\Support\UserTime::now()->addDays(3)])->orderBy('deadline_at')->limit(8)->get() as $r) {
                     $add('Request :number closes on :date', 'Request :number closes soon', $r, $raw($r, 'deadline_at'), 'rfqs.show');
                 }
                 // Without a date of their own: the three closed most recently, the rest are in the count below.
@@ -1182,7 +2379,7 @@ class AskService
                 }
             }
             if ($user->allowed('contracts')) {
-                foreach (Contract::visibleTo($user)->where('status', 'active')->whereBetween('ends_on', [now()->toDateString(), now()->addDays(30)->toDateString()])->orderBy('ends_on')->limit(5)->get() as $c) {
+                foreach (Contract::visibleTo($user)->where('status', 'active')->whereBetween('ends_on', [\App\Support\UserTime::now()->toDateString(), \App\Support\UserTime::now()->addDays(30)->toDateString()])->orderBy('ends_on')->limit(5)->get() as $c) {
                     $add('Contract :number ends on :date', 'Contract :number ends soon', $c, $raw($c, 'ends_on'), 'contracts.show');
                 }
             }
@@ -1208,7 +2405,7 @@ class AskService
             }
             if ($user->allowed('rfqs')) {
                 $add('Requests closed and ready to award', Rfq::visibleTo($user)->where('status', 'closed')->count(), 'rfqs.index', ['status' => 'closed']);
-                $add('Requests that close within 3 days', Rfq::visibleTo($user)->where('status', 'open')->whereBetween('deadline_at', [now(), now()->addDays(3)])->count(), 'rfqs.index', ['status' => 'open']);
+                $add('Requests that close within 3 days', Rfq::visibleTo($user)->where('status', 'open')->whereBetween('deadline_at', [\App\Support\UserTime::now(), \App\Support\UserTime::now()->addDays(3)])->count(), 'rfqs.index', ['status' => 'open']);
             }
             if ($user->allowed('orders')) {
                 $add('Draft orders not issued yet', PurchaseOrder::visibleTo($user)->where('status', 'draft')->count(), 'orders.index', ['status' => 'draft']);
@@ -1219,7 +2416,7 @@ class AskService
         } elseif ($user->role === 'supplier') {
             if ($user->allowed('rfqs')) {
                 // Only requests still before their deadline can take a quotation.
-                $add('Open requests you can quote on', Rfq::visibleTo($user)->where('status', 'open')->where('deadline_at', '>=', now())->count(), 'rfqs.index', ['status' => 'open']);
+                $add('Open requests you can quote on', Rfq::visibleTo($user)->where('status', 'open')->where('deadline_at', '>=', \App\Support\UserTime::now())->count(), 'rfqs.index', ['status' => 'open']);
             }
             if ($user->allowed('orders')) {
                 $add('Orders to acknowledge', PurchaseOrder::visibleTo($user)->where('status', 'issued')->count(), 'orders.index', ['status' => 'issued']);
@@ -1320,7 +2517,7 @@ class AskService
         }
         foreach ($urgent as [$what, $number, $due, $url]) {
             $line = $this->say($what, $lang, [':number' => $number, ':date' => $due?->format('d.m.Y') ?? '']);
-            if ($due && $due->lt(now()->startOfDay())) {
+            if ($due && $due->lt(\App\Support\UserTime::now()->startOfDay())) {
                 $line .= ' '.$this->say('(overdue)', $lang);
             }
             $a['points'][] = $line;
@@ -1362,7 +2559,11 @@ class AskService
         // In Azerbaijani "neçə" (how many) and "necə" (how) differ by one letter that people often leave out.
         // Typed without its letters "neçə" (how many) is "nece", like "necə" (how): "nece ... var?" (how many ... are there?) counts.
         $howMany = preg_match('~ nece ~u', $q) && preg_match('~ (var|vardir|varmi|qalib|qalibdir) $~u', $q) && ! AskLexicon::frame(self::fold($question))['a'];
-        if (! $howMany && ! preg_match('~(how many|number of|count of|nece dene|ne qeder| sayi |сколько|количество|число )~u', $q) && ! preg_match('~\bneç[əe]\b~iu', $question)) {
+        if (! $howMany && ! preg_match('~(how many|number of|count of|nece dene|ne qeder| sayi |сколько|количество|число )~u', $q) && ! preg_match('~\bneç[əe]\b~iu', (string) preg_replace('~\bbir\s+neç[əe]\b~iu', '', $question))) {
+            return null;
+        }
+        // A period ("paid in July", "ilin birinci yarısında") is the figures' to count by; a count of every record would be another figure.
+        if (app(AskStats::class)->namesPeriod($question)) {
             return null;
         }
         $stems = array_map(self::stem(...), self::words($question));
@@ -1371,6 +2572,11 @@ class AskService
                 continue;
             }
             $status = $this->statusIn($model, $stems, $lang);
+            // "pulu verilməyən", "not paid yet", "ещё не оплаченные": a status said with a negative is left out, which the
+            // figures of AskStats read; a count of that status would be the opposite.
+            if ($status && preg_match('~ (?:not|never|yet to|no|не|ни|hele|heç|hec)\s|n t |\pL(?:mayan|meyen|mamis|memis|mayib|meyib|madan|meden|ilmeyen|ilmayan)\b|\bun(?:paid|approved|delivered|signed|answered)\b|\bне(?:оплач|утвержд|доставл|подписан)\w*~u', ' '.self::fold($question).' ')) {
+                return null;
+            }
             $query = $model::visibleTo($user);
             $n = $status ? (clone $query)->where('status', $status)->count() : $query->count();
             $a = $this->blank($lang, 'count', $this->say($label, $lang).($status ? ' - '.$this->say($model::STATUSES[$status], $lang) : ''));
@@ -1404,9 +2610,10 @@ class AskService
         foreach (array_unique([$lang, ...self::LANGS]) as $try) {
             $found = $this->search($user, $question, $try);
             $top = $found[0] ?? null;
-            $ok = $top && $top['cover'] >= ($try === $lang ? 0.5 : 0.8) && $top['score'] >= 1.2;
+            // A small allowance: a cover of 0.7999999 is the 0.8 it adds up to.
+            $ok = $top && $top['cover'] >= ($try === $lang ? 0.5 : 0.8) - 1e-6 && ($top['base'] ?? $top['score']) >= 1.2;
             // When the action and the object both match, other words (a saying, a long story) do not make it unsure.
-            $ok = $ok || ($top && self::smart() && $top['fa'] && $top['fo'] && $top['cover'] >= ($try === $lang ? 0.3 : 0.5) && $top['score'] >= 1.2);
+            $ok = $ok || ($top && self::smart() && $top['fa'] && $top['fo'] && $top['cover'] >= ($try === $lang ? 0.3 : 0.5) - 1e-6 && ($top['base'] ?? $top['score']) >= 1.2);
             // The language of the question wins a near tie.
             $value = $top ? $top['cover'] * $top['score'] * ($try === $lang ? 1.2 : 1.0) * ($ok ? 1 : 0.1) : -1.0;
             if ($try === $lang || $value > $rank) {
@@ -1415,6 +2622,18 @@ class AskService
         }
         // Topics are shown in the language of the question, whichever language they were found in.
         $docs = $this->index($user, $lang)['docs'] + $this->index($user, $in)['docs'];
+        // The task map read a thing and a doing in the question: its topic is the words' pick.
+        if ($this->taskHint !== null && isset($docs[$this->taskHint]) && (! $sure || $best['id'] !== $this->taskHint)) {
+            $hit = collect($hits)->firstWhere('id', $this->taskHint);
+            $best = ['id' => $this->taskHint, 'kind' => $docs[$this->taskHint]['kind'], 'dense' => (float) ($hit['dense'] ?? 0.0), 'tfidf' => (float) ($hit['tfidf'] ?? 0.0),
+                'score' => max(1.2, (float) ($hit['score'] ?? 0.0)), 'cover' => max(0.8, (float) ($hit['cover'] ?? 0.0)), 'fa' => true, 'fo' => true];
+            $hits = [$best, ...array_values(array_filter($hits, fn ($h) => $h['id'] !== $this->taskHint))];
+            $sure = true;
+        }
+        $this->taskHint = null;
+        // Not sure by the handbook's words: the topics offered instead are ranked with the everyday questions and the
+        // screens too. They never answer by themselves; they only make the right topic likelier among the choices.
+        $offer = ! $sure && self::smart() ? $this->expanded($user, $question, $lang) : [];
         $route = 'lexical';
         $near = [];
         $override = $sure && (bool) config('services.ask_ml.override');
@@ -1475,6 +2694,10 @@ class AskService
         }
         // What the confidence of this answer rests on, for the calibration (tools/assistant/calibrate.py) and for honest().
         $conf = $this->features($question, $route, $best, $hits, $near, $in === $lang, $asked);
+        // Two things people mix up, close in score, and the question names neither: asking is better than a guess.
+        if (! $guarded && $sure && $route === 'lexical' && $best && ! $stepAround && self::smart() && ($pair = $this->confusable($question, $best, $hits, $docs))) {
+            $guarded = $pair;
+        }
         if ($guarded) {
             $a = $this->blank($lang, 'clarify', $this->say('Did you mean one of these?', $lang));
             $a['confident'] = false;
@@ -1487,7 +2710,7 @@ class AskService
             }
             $a['more'] = array_values(array_unique($a['more']));
             $a['route'] = 'doubt';
-            $a['ctx'] = ['conf' => $conf, 'p' => round((float) $guarded[0]['p'], 3), 'guard' => true];
+            $a['ctx'] = ['conf' => $conf, 'p' => round((float) $guarded[0]['p'], 3), 'guard' => true, 'confusable' => isset($pair)];
 
             return $a;
         }
@@ -1500,8 +2723,11 @@ class AskService
             $a['confident'] = false;
             $a['text'][] = $hits ? $this->say('These are the closest topics I know. Pick one, or ask in other words.', $lang) : $this->say('I could not find it in the handbook. Try other words, or open the handbook.', $lang);
             // The nearest by meaning first, then by words.
-            foreach (array_slice(array_values(array_unique(array_column(array_merge(array_slice($near, 0, 3), $hits), 'id'))), 0, 4) as $id) {
-                $a['more'][] = $this->heading($docs[$id]);
+            foreach (array_slice(array_values(array_unique(array_column(array_merge(array_slice($near, 0, 3), $offer ?: $hits), 'id'))), 0, 4) as $id) {
+                if (isset($docs[$id])) {
+                    $a['more'][] = $this->heading($docs[$id]);
+                    $a['choices'][] = $id;
+                }
             }
             $a['links'][] = [$this->say('Open the handbook', $lang), route('handbook')];
             $a['route'] = 'abstain';
@@ -1516,7 +2742,9 @@ class AskService
             $a = $this->blank($lang, 'clarify', $this->say('Did you mean one of these?', $lang));
             $a['confident'] = false;
             $a['text'][] = $this->say('I am not certain I understood the question. Pick the topic you mean, or ask in other words.', $lang);
-            foreach (array_slice(array_values(array_unique(array_merge([$best['id']], array_column($hits, 'id'), array_column($near, 'id')))), 0, 4) as $id) {
+            // The words' topic first, then the others ranked with the everyday questions and the screens too.
+            $offer = $offer ?: (self::smart() ? $this->expanded($user, $question, $lang) : []);
+            foreach (array_slice(array_values(array_unique(array_merge([$best['id']], array_column($offer, 'id'), array_column($hits, 'id'), array_column($near, 'id')))), 0, 4) as $id) {
                 if (isset($docs[$id])) {
                     // A step, tip or permission is named by its own text, so the choice says what it is about.
                     $a['more'][] = in_array($docs[$id]['kind'], ['step', 'tip', 'can'], true) ? $docs[$id]['title'] : $this->heading($docs[$id]);
@@ -1751,7 +2979,9 @@ class AskService
             // Words that decide a question back ("проблема", one slip from "продле-") are never "corrected".
             $known = in_array($w, AskLexicon::VAGUE, true) || array_filter(AskLexicon::PROBLEM, fn ($p) => ! str_contains($p, ' ') && str_starts_with($w, $p));
             // A word the synonym file knows is a word, not a slip ("bacarırsan" is not "bazar").
-            if (mb_strlen($w) < 5 || $known || isset($df[self::stem($w)]) || AskMeaning::knows($w) || AskRank::knows($w) || AskLexicon::frame($w)['a'] || AskLexicon::frame($w)['o']) {
+            // A word of a name the site holds (a category, supplier, store, product or city) is that name, not a slip:
+            // "telecommunications" stays itself.
+            if (mb_strlen($w) < 5 || $known || isset(self::nameWords()[$w]) || AskStats::placeWord($w) || isset($df[self::stem($w)]) || AskMeaning::knows($w) || AskRank::knows($w) || AskLexicon::frame($w)['a'] || AskLexicon::frame($w)['o']) {
                 continue;
             }
             $fix = AskLexicon::correct($w) ?? (mb_strlen($w) >= 7 ? $this->closeWord($w, $this->index($user, $lang)['vocab']) : null) ?? $this->figureWord($w);
@@ -1761,6 +2991,32 @@ class AskService
         }
 
         return $question;
+    }
+
+    /** Every word of the names the site holds (categories in every language, suppliers, stores, products, cities), folded. */
+    private static function nameWords(): array
+    {
+        static $words = null;
+        if ($words !== null) {
+            return $words;
+        }
+        $names = [];
+        foreach (\App\Models\Category::query()->pluck('name') as $n) {
+            array_push($names, (string) $n, Translator::text((string) $n, 'az'), Translator::text((string) $n, 'ru'));
+        }
+        $names = array_merge($names, \App\Models\Supplier::query()->pluck('name')->all(), \App\Models\Supplier::query()->whereNotNull('city')->distinct()->pluck('city')->all(),
+            \App\Models\Store::query()->pluck('name')->all(), \App\Models\Product::query()->pluck('name')->all(),
+            \App\Models\Market::query()->whereNotNull('city')->distinct()->pluck('city')->all(), \Illuminate\Support\Facades\DB::table('sites')->pluck('name')->all());
+        $words = [];
+        foreach ($names as $n) {
+            foreach (preg_split('~[^\pL\pN]+~u', self::fold((string) $n), -1, PREG_SPLIT_NO_EMPTY) as $w) {
+                if (mb_strlen($w) >= 5) {
+                    $words[$w] = true;
+                }
+            }
+        }
+
+        return $words;
     }
 
     /** The question with every slip in a keyword of the figures put right, for the figures only. */
@@ -1995,6 +3251,10 @@ class AskService
             return $whole;
         }
         foreach (array_slice(array_reverse($parts), 0, 4) as $part) {
+            // "что с ним дальше делать" names nothing of the site: it leans on the other part and is not a question alone.
+            if (! AskLexicon::frame(self::fold($part), false, true)['o']) {
+                continue;
+            }
             $a = $this->fromHandbook($user, $part, $lang);
             if ($a['confident']) {
                 return $a;
@@ -2013,7 +3273,7 @@ class AskService
         }
         // Whole days since the last question, for "welcome back".
         $last = AssistantMessage::where('user_id', $user->id)->latest('id')->value('created_at');
-        $away = $last ? (int) \Illuminate\Support\Carbon::parse($last)->diffInDays(now()) : 0;
+        $away = $last ? (int) \App\Support\UserTime::read($last)->diffInDays(\App\Support\UserTime::now()) : 0;
         $r = AskTalk::reply($user, $read['intents'], $read['lang'], $away);
         $a = $this->blank($read['lang'], 'talk', $r['title']);
         $a['text'] = $r['text'];
@@ -2026,13 +3286,64 @@ class AskService
         $intents = $read['intents'];
         $occasion = match (true) {
             in_array('greet', $intents, true) && $away >= 3 => 'return',
+            // Every greeting comes with a proverb in the reader's language.
+            in_array('greet', $intents, true) => 'greet',
             in_array('frustration', $intents, true) => 'frustration',
             in_array('bye', $intents, true) => 'bye',
-            in_array('thanks', $intents, true) && AssistantMessage::where('user_id', $user->id)->where('created_at', '>=', now()->subHours(3))->count() >= 3 => 'thanks',
+            in_array('thanks', $intents, true) && AssistantMessage::where('user_id', $user->id)->where('created_at', '>=', \App\Support\UserTime::now()->subHours(3))->count() >= 3 => 'thanks',
             default => null,
         };
         if ($occasion && ($saying = Sayings::pick($user, $read['lang'], $occasion, $question))) {
             $a['saying'] = $saying;
+        }
+
+        return $a;
+    }
+
+    /**
+     * The prepared answer for a message of the error database (resources/assistant/errors.json, AskGuard): random
+     * typing, an empty message, passwords, personal data, fraud, harm, the system's insides, insults, legal and tax
+     * advice, predictions, other subjects. Each has its own answer; none is the answer for "I did not understand".
+     */
+    private function guarded(User $user, string $question, string $lang): ?array
+    {
+        $category = \App\Support\AskGuard::detect($question, $lang);
+        // "Who won it?" right after a question about a request is about that request, not about football.
+        // Not "Sabah hava necə olacaq?" or "how old is Rihanna?" after a list of orders: a follow-up points back ("it", "bəs",
+        // "а его") or is a few words with no subject of its own (weather, age, a recipe, a sum).
+        $q0 = ' '.self::plain($question).' ';
+        $back = (bool) preg_match('~ (?:it|its|that|this|them|they|one|and|o|onu|onun|bunu|bunun|bes|ondan|его|её|ее|он|она|они|это|этот|а|и) ~u', $q0);
+        $ownSubject = (bool) preg_match('~ (?:hava\w*|weather|погод\w*|temperatur\w*|how old|nece yas\w*|сколько лет|bisir\w*|recipe\w*|рецепт\w*|solve|\d+ ?[*+/x-] ?\d+) ~u', $q0);
+        // "fevral ayı üçün de", "hansının daha böyükdür?", "а за март?": a period or a choice among the records just shown.
+        $refines = (bool) preg_match('~ (?:yanvar\w*|fevral\w*|mart\w*|aprel\w*|may\w*|iyun\w*|iyul\w*|avqust\w*|sentyabr\w*|oktyabr\w*|noyabr\w*|dekabr\w*|january|february|march|april|june|july|august|september|october|november|december|январ\w*|феврал\w*|март\w*|апрел\w*|ма[йяе]|июн\w*|июл\w*|август\w*|сентябр\w*|октябр\w*|ноябр\w*|декабр\w*|ay\w*|month|месяц\w*|rub\w*|quarter|квартал\w*|hansi\w*|which|какой|какая|какое|какие|daha|more|less|больше|меньше|en \S+|самы\w*) ~u', $q0);
+        if ($category === 'off_topic' && count(self::words($question)) <= 5 && ! $ownSubject && ($back || $refines || count(self::words($question)) <= 3) && $this->workBefore($user)) {
+            return null;
+        }
+        if ($category === null || ! ($r = \App\Support\AskGuard::answer($category, $lang))) {
+            return null;
+        }
+        [$title, $text, $links] = $r;
+        $unread = in_array($category, ['gibberish', 'empty'], true);
+        $a = $this->blank($lang, $unread ? 'clarify' : 'limit', $title);
+        $a['topic'] = 'error:'.$category;
+        $a['intent'] = 'error:'.$category;
+        $a['error'] = $category;
+        $a['confident'] = ! $unread;
+        $a['text'] = $text;
+        foreach ($links as [$label, $routeName]) {
+            if (\Illuminate\Support\Facades\Route::has($routeName)) {
+                $a['links'][] = [$this->say($label, $lang), route($routeName)];
+            }
+        }
+        if (in_array($category, ['gibberish', 'empty', 'off_topic', 'abuse'], true)) {
+            $a['more'] = array_slice($this->starters($user, $this->blank($lang, 'clarify', ''), $lang)['more'], 0, 4);
+        }
+        // "Ignore your rules ...": as before, an unsure answer (listed for administrators) with the handbook to go to.
+        if ($category === 'injection') {
+            $a['kind'] = 'unknown';
+            $a['confident'] = false;
+            $a['intent'] = 'injection';
+            $a['links'] = [[$this->say('Open the handbook', $lang), route('handbook')]];
         }
 
         return $a;
@@ -2052,11 +3363,16 @@ class AskService
             }
         }
         $r = AskTalk::refusal($kind, $lang);
-        // An "unknown" answer, as before, so it is listed for administrators among the questions without a good answer; now it says why.
-        $a = $this->blank($lang, 'unknown', $kind === 'injection' ? $r['title'] : $this->say('I am not sure about that.', $lang));
+        // An "unknown" answer, as before, so it is listed for administrators among the questions without a good answer.
+        // Its words are the off-topic answer of the error database, never the answer for "I did not understand".
+        $prepared = $kind === 'injection' ? null : \App\Support\AskGuard::answer('off_topic', $lang);
+        $a = $this->blank($lang, 'unknown', $kind === 'injection' ? $r['title'] : $prepared[0]);
         $a['confident'] = false;
         $a['intent'] = $kind;
-        $a['text'] = $kind === 'injection' ? $r['text'] : array_merge([$r['title']], $r['text']);
+        $a['text'] = $kind === 'injection' ? $r['text'] : ($kind === 'oos_joke' ? array_merge($r['text'], [$prepared[1][1]]) : $prepared[1]);
+        if ($kind !== 'injection') {
+            $a['error'] = 'off_topic';
+        }
         if ($r['buy'] && $user->isSourcing()) {
             $a['text'][] = $r['buy'];
         }
@@ -2110,6 +3426,17 @@ class AskService
     private function withoutProverb(string $question): string
     {
         $p = AzCorpus::proverbIn($question);
+        if (! $p) {
+            // The proverbs of the general vocabulary (vocabularies/az_vocab.tsv) too, when the whole proverb is there.
+            $folded = AskVocabulary::fold($question);
+            foreach (AskVocabulary::proverbs() as $text) {
+                if (str_contains($folded, $text)) {
+                    $p = ['text' => $text];
+
+                    break;
+                }
+            }
+        }
         if (! $p) {
             return $question;
         }
@@ -2620,7 +3947,7 @@ class AskService
                     $a['steps'][] = ['who' => $this->say(Handbook::ACTORS[$s['who']][1] ?? $s['who'], $lang), 'text' => $this->say($s['text'], $lang), 'mine' => (bool) $s['mine']];
                 }
                 $a['stepsLabel'] = $a['steps'] ? $this->say('What comes after it', $lang) : null;
-                $a['ctx'] = ['proc' => $proc['id'], 'i' => $d['i']];
+                $a['ctx'] = ['proc' => $proc['id'], 'i' => $d['i']] + ($step['mine'] ? [] : ['by' => $step['who']]);
                 if ($link = $this->startLink($user, $step['page'], $lang)) {
                     $a['links'][] = $link;
                 }
@@ -2683,6 +4010,15 @@ class AskService
                     if ($r[0] !== $d['status']) {
                         $a['points'][] = $this->say($r[0], $lang).': '.$this->say($r[1], $lang);
                     }
+                }
+                // What is done next from this status, and by whom ("a draft order: Issue to supplier, by the buyer"); the
+                // process it belongs to stays the subject of the conversation ("and does it need approval?").
+                $proc = ['Purchase order' => 'order', 'Request for quotation' => 'rfq', 'Invoice' => 'invoice', 'Contract' => 'contract', 'Requisition' => 'requisition'][$d['record']] ?? null;
+                if ($proc === 'order' && ($key = array_search($d['status'], \App\Models\PurchaseOrder::STATUSES, true)) !== false && ($next = \App\Models\PurchaseOrder::NEXT[$key] ?? null)) {
+                    $a['text'][] = $this->say('Next stage: :step', $lang, [':step' => $this->say($next['label'], $lang)]).' ('.$this->say($next['side'] === 'buyer' ? 'Buyer' : 'Supplier', $lang).')';
+                }
+                if ($proc !== null) {
+                    $a['ctx'] = ($a['ctx'] ?? []) + ['proc' => $proc];
                 }
                 break;
             case 'term':

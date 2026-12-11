@@ -21,7 +21,8 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        // Dates bound into queries are turned into UTC, the zone they are stored in (see UserTime).
+        \Illuminate\Database\Connection::resolverFor('sqlite', fn ($pdo, $database, $prefix, $config) => new \App\Database\UtcSQLiteConnection($pdo, $database, $prefix, $config));
     }
 
     public function boot(): void
@@ -38,6 +39,9 @@ class AppServiceProvider extends ServiceProvider
         ]);
 
         Password::defaults(fn () => Password::min(10)->letters()->numbers());
+
+        // The Inspector checks a document right after it is saved (web requests only).
+        \App\Inspector\Watch::register();
 
         // Other systems: 120 calls a minute per API key.
         RateLimiter::for('integrations', fn (Request $r) => Limit::perMinute(120)->by(hash('sha256', (string) $r->bearerToken()) ?: $r->ip()));

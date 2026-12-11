@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class MarketOrder extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     public const STATUSES = ['placed' => 'Placed', 'confirmed' => 'Confirmed', 'ready' => 'Ready', 'delivered' => 'Delivered', 'cancelled' => 'Cancelled'];
 
     public const FLOW = ['placed', 'confirmed', 'ready', 'delivered'];

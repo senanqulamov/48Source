@@ -155,7 +155,7 @@ class AskTest extends TestCase
         $page = Livewire::actingAs($buyer)->test(Ask::class)->call('send')
             ->set('question', 'What is a credit note?')->call('send')->assertSet('question', '')->assertSee('Credit note')
             // Too short to tell by its letters: the language of the conversation (English here) comes before the screen's.
-            ->set('question', 'weather tomorrow')->call('send')->assertSee('I am not sure about that.');
+            ->set('question', 'weather tomorrow')->call('send')->assertSee('That is outside 48Source');
         $this->assertSame(2, AssistantMessage::where('user_id', $buyer->id)->count());
         $first = AssistantMessage::where('user_id', $buyer->id)->oldest('id')->first();
         $page->call('rate', $first->id, false);

@@ -24,7 +24,7 @@ class BafoService
         if ($rfq->auction()->where('status', 'live')->exists()) {
             throw new BusinessRule('An auction is running on this request.');
         }
-        $at = \Illuminate\Support\Carbon::parse($deadline);
+        $at = \App\Support\UserTime::input($deadline) ?? now();
         if ($at->isPast()) {
             throw new BusinessRule('The deadline must be in the future.');
         }

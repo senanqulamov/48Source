@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** One piece of feedback sent from a page: the text, the page, the place that was pointed at and an optional file. */
 class Feedback extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     public const KINDS = ['problem' => 'Something is wrong', 'idea' => 'An idea', 'question' => 'A question', 'praise' => 'I like this'];
 
     public const STATUSES = ['new' => 'New', 'seen' => 'Seen', 'done' => 'Done'];

@@ -25,7 +25,7 @@ class CatalogueService
     /** Items a person can order today. */
     public function items(?string $search = null): Collection
     {
-        return ContractItem::query()->whereHas('contract', fn ($c) => $c->where('catalogue', true)->where('status', 'active')->whereDate('starts_on', '<=', now()->toDateString())->whereDate('ends_on', '>=', now()->toDateString()))
+        return ContractItem::query()->whereHas('contract', fn ($c) => $c->where('catalogue', true)->where('status', 'active')->whereDate('starts_on', '<=', \App\Support\UserTime::today())->whereDate('ends_on', '>=', \App\Support\UserTime::today()))
             ->when($search, fn ($q) => $q->where('name', 'like', '%'.addcslashes($search, '%_\\').'%'))->with('contract.supplier:id,name')->orderBy('name')->limit(200)->get();
     }
 

@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class TaxCode extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     public const KINDS = ['standard' => 'Added to the price', 'zero' => 'Zero rate', 'exempt' => 'Exempt', 'reverse' => 'Reverse charge'];
 
     protected $fillable = ['code', 'name', 'rate_bp', 'kind', 'is_active'];

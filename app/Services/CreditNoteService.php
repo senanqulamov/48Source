@@ -102,7 +102,7 @@ class CreditNoteService
             $cn = CreditNote::create(['number' => Sequence::next('CN'), 'invoice_id' => $inv->id, 'purchase_order_id' => $inv->purchase_order_id, 'supplier_id' => $inv->supplier_id, 'reason' => mb_substr($reason, 0, 500), 'currency' => $inv->currency,
                 'total_cents' => array_sum(array_column($rows, 'total_cents')), 'tax_cents' => array_sum(array_column($rows, 'tax_cents')),
                 'status' => $supplier ? 'submitted' : 'requested', 'requested_by' => $supplier ? null : $user->id, 'submitted_by' => $supplier ? $user->id : null,
-                'supplier_ref' => $supplier ? mb_substr($ref, 0, 60) : null, 'issued_on' => $supplier ? (($data['issued_on'] ?? '') ?: now()->toDateString()) : null]);
+                'supplier_ref' => $supplier ? mb_substr($ref, 0, 60) : null, 'issued_on' => $supplier ? (($data['issued_on'] ?? '') ?: \App\Support\UserTime::today()) : null]);
             $cn->lines()->createMany($rows);
             $amount = Money::format($cn->grossCents(), $cn->currency);
             if ($supplier) {
@@ -129,8 +129,8 @@ class CreditNoteService
         if ($ref === '') {
             throw new BusinessRule('Give the number of your credit note.');
         }
-        $date = $issuedOn ?: now()->toDateString();
-        if ($date > now()->toDateString()) {
+        $date = $issuedOn ?: \App\Support\UserTime::today();
+        if ($date > \App\Support\UserTime::today()) {
             throw new BusinessRule('The date of the credit note cannot be in the future.');
         }
         $cn->update(['status' => 'submitted', 'supplier_ref' => mb_substr($ref, 0, 60), 'issued_on' => $date, 'submitted_by' => $user->id]);

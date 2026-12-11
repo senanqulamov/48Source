@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 /** An answer an administrator taught the helper, in one or more of the three languages. */
 class AssistantNote extends Model
 {
+    use \App\Models\Concerns\LocalTimes;
+
     public const LANGS = ['en' => 'English', 'az' => 'Azərbaycanca', 'ru' => 'Русский'];
 
     protected $fillable = ['question_en', 'answer_en', 'question_az', 'answer_az', 'question_ru', 'answer_ru', 'keywords', 'is_active', 'created_by'];

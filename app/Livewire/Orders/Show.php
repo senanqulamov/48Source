@@ -180,7 +180,7 @@ class Show extends Component
         foreach ($po->items as $it) {
             $this->acc[$it->id] = \App\Support\Money::qtyInput(max(0, $it->quantity_milli - $got[$it->id]));
         }
-        $this->rdate = now()->toDateString();
+        $this->rdate = \App\Support\UserTime::today();
         $this->rnote = '';
         $this->open('receipt');
     }
@@ -207,7 +207,7 @@ class Show extends Component
         foreach ($po->items as $it) {
             $this->il[$it->id] = ['quantity' => \App\Support\Money::qtyInput(max(0, $got[$it->id] - ($done[$it->id] ?? 0))), 'price' => \App\Support\Money::input($it->unit_price_cents)];
         }
-        $this->inv = ['supplier_ref' => '', 'issued_on' => now()->toDateString(), 'due_on' => now()->addDays(30)->toDateString()];
+        $this->inv = ['supplier_ref' => '', 'issued_on' => \App\Support\UserTime::today(), 'due_on' => \App\Support\UserTime::now()->addDays(30)->toDateString()];
         $this->open('invoice');
     }
 
