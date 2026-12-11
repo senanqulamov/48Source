@@ -31,6 +31,7 @@ class DatabaseSeeder extends Seeder
             Fixture::note('Safety', 'Existing fixture batch preserved; checking extension.');
             $this->call(ExtendedWorkflowSeeder::class);
             $this->call(FinanceDepthSeeder::class);
+            $this->call(ModuleDepthSeeder::class);
 
             return;
         }
@@ -54,6 +55,7 @@ class DatabaseSeeder extends Seeder
         }, attempts: 1);
         $this->call(ExtendedWorkflowSeeder::class);
         $this->call(FinanceDepthSeeder::class);
+        $this->call(ModuleDepthSeeder::class);
 
         Fixture::note('Complete', 'All seed phases committed successfully.');
         Fixture::note('Accounts', 'Example admin: admin@workflow.48source.test');
