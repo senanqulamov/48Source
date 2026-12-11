@@ -1,6 +1,6 @@
 # 48Source
 
-B2B procurement for buyers, suppliers and marketplace sellers: requisitions, requests for quotation, contracts, purchase orders, receipts, invoices and payments in one application.
+B2B procurement for buyers, suppliers and marketplace sellers: requisitions, requests for quotation, contracts, purchase orders, receipts, invoices and payments, with spend analytics, category and supplier-risk management, warehouse and transport logistics, and the buying team, in one application.
 
 Built with Laravel 12 and Livewire 3. Pages change without a full reload. There is no JavaScript build step.
 
@@ -62,6 +62,8 @@ The suite covers the business rules of every module, permissions, data isolation
 
 Admin, buyer, supplier, seller, market worker, field worker. Each module has View / Create / Edit / Approve rights per role. An administrator edits them under Users. The rights are checked on routes, menu entries, buttons and in every action.
 
+The menu is grouped by area (Source, Buy, Suppliers, Contracts, Finance, Inventory and logistics, Insight, People, System), and related pages link to each other, for example Controlling and the Project system, or Inventory and Warehouse management.
+
 ## Modules
 
 ### Accounts and administration
@@ -74,6 +76,7 @@ Admin, buyer, supplier, seller, market worker, field worker. Each module has Vie
 | Companies and sites | Legal entities, delivery sites, cost centres, projects, ledger accounts | `/companies`, `/finance` |
 | Approvals | One inbox. Steps by document type and amount, stand-ins while someone is away. Nobody approves their own document | `/approvals` |
 | System | Service checks, feature flags, currencies, supplier import | `/system` |
+| Inspector | Recomputes every stored figure, document chain and permission from the records and flags what does not add up | `/system/inspector` |
 | Records | Notifications, activity log, email outbox, global search | `/notifications`, `/logs`, `/outbox`, `/search` |
 
 ### Sourcing
@@ -89,6 +92,8 @@ Admin, buyer, supplier, seller, market worker, field worker. Each module has Vie
 | Comparison and award | Side-by-side prices, scoring presets, award scenarios, split award per item. Awarding above the lowest price needs a written reason | `/compare`, `AwardService` |
 | Best and final, auction | One more round after closing, or a timed reverse auction where each supplier sees only its own rank | `BafoService`, `AuctionService` |
 | Audit pack | Everything about one request as a ZIP: need, suppliers, quotations, award, orders, receipts, invoices, files | request page, `App\Support\AuditPack` |
+| Guided buying | Routes each need to the channel and supplier set in the buying policies, and flags orders placed off policy | `/buying`, `BuyingGuide` |
+| Category management | Each spend category on the Kraljic grid by value and supply risk, with a strategy and a savings pipeline | `/category-management`, `CategoryStrategy` |
 
 ### Contracts
 
@@ -116,6 +121,9 @@ Admin, buyer, supplier, seller, market worker, field worker. Each module has Vie
 | Budgets | Per category, cost centre and project. An administrator chooses whether going over a budget is shown, warned about or refused | `/spend`, `BudgetService` |
 | Exchange rates | Base currency and dated rates. Used only to add totals up. Document amounts are never converted | `/spend?tab=rates`, `RateService` |
 | Reports | Spend by month, supplier, category and department, savings, service figures | `/spend`, `/savings`, `/kpi-reports` |
+| Spend analysis | Committed spend over time, contract coverage, concentration and the long tail, and consolidation opportunities that start a request | `/spend-analysis`, `SpendAnalysisService` |
+| Controlling | Cost centres against budget, with open commitment, actual spend, what is left and the variance | `/controlling`, `ControlService` |
+| Project system | Projects against budget and committed spend, with a work breakdown and earned-value progress | `/project-control`, `ControlService` |
 | Accounting | Journal export of approved and paid invoices, and an API for accounting systems | `/accounting`, [docs/integrations](docs/integrations/README.md) |
 
 ### Suppliers
@@ -124,7 +132,9 @@ Admin, buyer, supplier, seller, market worker, field worker. Each module has Vie
 |---|---|---|
 | Supplier record | Lifecycle with reasons, documents with expiry dates, action plan | `/suppliers`, `SupplierLifecycleService` |
 | Scorecards | Quarterly marks. The form proposes marks from deliveries, rejections, prices and invoice mismatches of the quarter | supplier page, `SupplierInsightService` |
-| Risk | A level with its reasons: expired documents, late deliveries, disputed invoices, share of spend | `/supplier-360` |
+| Supplier 360 | Every supplier with risk, documents, scorecards and open actions in one list | `/supplier-360` |
+| Supplier risk | A composite score from rating, delivery, disputes, compliance and spend concentration, with alerts and mitigation tasks | `/supplier-risk`, `RiskService` |
+| Business network | Trading partners and the orders, invoices and messages exchanged with them | `/network`, `NetworkService` |
 | Field assessments | A checklist filled in by the supplier's field worker and reviewed by the buyer | `/assessments`, `AssessmentService` |
 | Messages | Conversations between the buyer side and one supplier | `/messages` |
 
@@ -137,12 +147,27 @@ Admin, buyer, supplier, seller, market worker, field worker. Each module has Vie
 | Sourcing from the market | Matching offers for each item of a request | `/market/sourcing` |
 | Store side | Price list, Excel/CSV import, order confirmation, picking and delivery tasks | `/market/products`, `/market/tasks`, `SellerService` |
 
+### Inventory and logistics
+
+| Feature | Notes | Where |
+|---|---|---|
+| Inventory management | Stock value across warehouses, ABC class, turnover, a reorder worklist and slow-moving stock | `/inventory`, `InventoryService` |
+| Warehouse management | Storage bins and the tasks that move stock through them: put away, pick, move and count | `/warehouse`, `WarehouseOps` |
+| Transportation | Shipments built from inbound orders, assigned to a carrier and tracked to delivery, with on-time performance and freight spend | `/transport`, `TransportService` |
+
+### People
+
+| Feature | Notes | Where |
+|---|---|---|
+| Workforce | The procurement team: departments, reporting lines, approval authority and leave, synced from user accounts | `/workforce`, `WorkforceService` |
+
 ### Help
 
 | Feature | Notes | Where |
 |---|---|---|
 | Handbook | Processes, pages, statuses and a glossary, filtered by role | `/handbook` |
-| Ask 48Source | Answers questions from the records the reader may see. Read-only. Can be connected to a language model, see [docs/assistant-model.md](docs/assistant-model.md) | `/assistant` |
+| Assistant | Rule-based helpers: draft a request from a sentence, read quotations, point out unusual prices, suggest suppliers | `/assistant` |
+| Ask 48Source | Answers questions in English, Azerbaijani or Russian from the handbook and the records the reader may see; administrators can teach answers. Read-only. Can be connected to a language model, see [docs/assistant-model.md](docs/assistant-model.md) | `/ask`, `AskService` |
 | Guided tour | Walks through the menu of the signed-in role | help button |
 
 ## Code layout
