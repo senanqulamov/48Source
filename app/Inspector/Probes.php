@@ -170,7 +170,8 @@ final class Probes
                 DB::beginTransaction();
                 try {
                     AskService::forget();
-                    $a = $ask->answer($u, "What is the amount of {$rec->number} and who is it from?");
+                    // The built-in helper only (no language model, so no outside HTTP call that could hang the run).
+                    $a = $ask->answer($u, "What is the amount of {$rec->number} and who is it from?", false);
                 } finally {
                     DB::rollBack();
                     UserTime::forget();

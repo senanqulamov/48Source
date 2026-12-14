@@ -693,3 +693,10 @@ body.nav-go .page{opacity:.4;transform:translateY(4px);pointer-events:none}
 .insp-areas{flex-wrap:wrap}
 .insp-bad{color:var(--bad)}
 @media (max-width:720px){.insp-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.insp-strip .strip-i:nth-child(n+3){border-top:1px solid var(--line)}.insp-strip .strip-i:nth-child(odd){border-left:0}}
+/* Inventory ABC rows: a value column that sizes to its content so long figures never clip */
+.abc{display:flex;flex-direction:column;gap:12px}
+.abc-row{display:grid;grid-template-columns:minmax(84px,auto) minmax(0,1fr) minmax(130px,auto);gap:14px;align-items:center}
+.abc-row .prog{height:8px}
+.abc-lbl{font-size:13px;white-space:nowrap}
+.abc-val{text-align:right;white-space:nowrap;font-size:13px}
+@media (max-width:560px){.abc-row{grid-template-columns:1fr auto;gap:4px 10px}.abc-row .prog{grid-column:1/-1}}

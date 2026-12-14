@@ -3,10 +3,15 @@
         <a href="{{ route('ewm.index') }}" class="btn" wire:navigate>Warehouse management</a>
     </x-ph>
     <x-strip :items="$strip" />
-    <x-card title="ABC analysis" sub="A items hold most of the value">
-        <div class="stack" style="gap:10px">
+    <x-card title="ABC analysis" sub="A items hold most of the value - watch those first">
+        <div class="abc">
             @foreach (['A' => 'ok', 'B' => 'warn', 'C' => 'info'] as $cls => $tone)
-                <div class="hb"><span class="sm" style="width:90px"><b>{{ $cls }} items</b> · {{ $abc[$cls]['n'] }}</span><div class="prog {{ $tone }}" style="flex:1"><i style="width:{{ max(1, round($abc[$cls]['v'] * 100 / $abcTotal)) }}%"></i></div><span class="mono sm num" style="width:120px">{{ $fmt($abc[$cls]['v']) }} · {{ round($abc[$cls]['v'] * 100 / $abcTotal) }}%</span></div>
+                @php $pct = round($abc[$cls]['v'] * 100 / $abcTotal); @endphp
+                <div class="abc-row">
+                    <div class="abc-lbl"><b>{{ $cls }} items</b> <span class="faint">{{ $abc[$cls]['n'] }}</span></div>
+                    <div class="prog {{ $tone }}"><i style="width:{{ max(1, $pct) }}%"></i></div>
+                    <div class="abc-val"><b class="mono">{{ $fmt($abc[$cls]['v']) }}</b> <span class="faint mono">{{ $pct }}%</span></div>
+                </div>
             @endforeach
         </div>
     </x-card>

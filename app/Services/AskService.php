@@ -784,8 +784,11 @@ class AskService
         return \App\Support\UserTime::now()->subMinutes(max(1, (int) config('services.assistant.context_minutes', 60)));
     }
 
-    /** The answer itself, without saving anything. */
-    public function answer(User $user, string $question): array
+    /**
+     * The answer itself, without saving anything. $useModel false keeps it on the built-in helper only
+     * (no language-model call, so no outside HTTP) - used by the Inspector leak probe.
+     */
+    public function answer(User $user, string $question, bool $useModel = true): array
     {
         // "Today" and every day count follow the zone of the person asking.
         \App\Support\UserTime::adopt($user);
@@ -805,10 +808,12 @@ class AskService
             return $guarded;
         }
         // With a language model connected the conversation is free; without one, or when it fails, the built-in helper answers.
-        $model = app(AskModel::class);
-        $answer = $model->answer($user, $question, $lang, $this);
-        if ($answer) {
-            return $answer;
+        $model = $useModel ? app(AskModel::class) : null;
+        if ($model) {
+            $answer = $model->answer($user, $question, $lang, $this);
+            if ($answer) {
+                return $answer;
+            }
         }
         $answer = $this->local($user, $read, $lang);
         if (self::smart()) {
@@ -821,7 +826,7 @@ class AskService
         if ($this->turkish && $lang === 'az') {
             $answer['note'] = 'Türk dilində yazdığınızı gördüm. Mən Azərbaycan, ingilis və rus dillərində cavab verirəm, ona görə cavab Azərbaycan dilindədir.';
         }
-        if ($model->failed) {
+        if ($model && $model->failed) {
             // Say so, instead of letting a prepared answer pass for the model's.
             $answer['note'] = $this->say('The language model is busy right now, so this answer comes from the built-in helper. Ask again in a moment.', $lang);
         }
