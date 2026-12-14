@@ -6,7 +6,8 @@ namespace App\Inspector;
  * Every stored calculation and document chain the Inspector re-checks, each as
  * its own SQL. Money is in cents, quantities in thousandths, tax rates in basis
  * points, exactly as stored; rounding is half up, as Money::lineTotal and Tax::of
- * define it.
+ * define it. Engine-specific SQL (integer division, string joining, null-safe
+ * comparison, "today") goes through Dialect so each check runs on SQLite and MySQL.
  */
 final class Catalogue
 {
@@ -19,19 +20,19 @@ final class Catalogue
     /** price × quantity, rounded half up to the cent */
     private static function line(string $price, string $qty): string
     {
-        return "((($price) * ($qty) + 500) / 1000)";
+        return Dialect::intDiv("($price) * ($qty) + 500", 1000);
     }
 
     /** tax of a net amount at a rate in basis points, rounded half up; nothing on zero or less */
     private static function tax(string $net, string $bp): string
     {
-        return "(CASE WHEN ($net) <= 0 THEN 0 ELSE ((($net) * coalesce($bp, 0) + 5000) / 10000) END)";
+        return "(CASE WHEN ($net) <= 0 THEN 0 ELSE ".Dialect::intDiv("($net) * coalesce($bp, 0) + 5000", 10000).' END)';
     }
 
     /** The unit price was worked back from a total (auction, adjustment): allow the rounding of the unit price. */
     private static function within(string $expected, string $found, string $qty, string $rescaled): string
     {
-        return "(CASE WHEN ($rescaled) AND abs(($expected) - ($found)) <= ($qty) / 2000 + 1 THEN ($found) ELSE ($expected) END)";
+        return "(CASE WHEN ($rescaled) AND abs(($expected) - ($found)) <= ".Dialect::intDiv("($qty)", 2000)." + 1 THEN ($found) ELSE ($expected) END)";
     }
 
     /** @return list<SqlCheck> */
@@ -134,7 +135,7 @@ final class Catalogue
                 'SELECT it.id sid, pr.number ref, i.total_cents + coalesce(i.tax_cents, 0) expected, it.amount_cents found, i.number note
                  FROM payment_run_items it JOIN payment_runs pr ON pr.id = it.payment_run_id JOIN invoices i ON i.id = it.invoice_id WHERE 1=1 {only}', ['payment_runs' => 'pr.id']),
             new SqlCheck('payrun.credit_notes', $a, 'serious', 'Payment run pays an invoice without taking off its applied credit notes', 'payment_run_items', 'payment_runs', 'cents',
-                "SELECT it.id sid, pr.number ref, max(0, i.total_cents + coalesce(i.tax_cents, 0) - coalesce((SELECT sum(total_cents + coalesce(tax_cents, 0)) FROM credit_notes WHERE invoice_id = i.id AND status = 'applied'), 0)) expected, it.amount_cents found, i.number note
+                "SELECT it.id sid, pr.number ref, ".Dialect::greatest('0', "i.total_cents + coalesce(i.tax_cents, 0) - coalesce((SELECT sum(total_cents + coalesce(tax_cents, 0)) FROM credit_notes WHERE invoice_id = i.id AND status = 'applied'), 0)")." expected, it.amount_cents found, i.number note
                  FROM payment_run_items it JOIN payment_runs pr ON pr.id = it.payment_run_id JOIN invoices i ON i.id = it.invoice_id WHERE pr.status <> 'cancelled' {only}", ['payment_runs' => 'pr.id']),
             new SqlCheck('payrun.supplier', $a, 'critical', 'Payment run line is booked to another supplier than its invoice', 'payment_run_items', 'payment_runs', 'text',
                 'SELECT it.id sid, pr.number ref, (SELECT name FROM suppliers WHERE id = i.supplier_id) expected, (SELECT name FROM suppliers WHERE id = it.supplier_id) found, i.number note
@@ -156,23 +157,24 @@ final class Catalogue
     private static function ledger(): array
     {
         $a = 'ledger';
+        $wh = Dialect::same('m.warehouse_id', 'sl.warehouse_id');
 
         return [
             new SqlCheck('stock.on_hand', $a, 'critical', 'Stock on hand is not the sum of its movements', 'stock_levels', null, 'milli',
-                'SELECT sl.id sid, (SELECT p.name FROM offers o JOIN products p ON p.id = o.product_id WHERE o.id = sl.offer_id) ref, coalesce((SELECT sum(quantity_milli) FROM stock_moves m WHERE m.offer_id = sl.offer_id AND m.warehouse_id IS sl.warehouse_id), 0) expected, sl.on_hand_milli found,
-                 (SELECT name FROM warehouses WHERE id = sl.warehouse_id) note FROM stock_levels sl WHERE 1=1 {only}', ['stock_levels' => 'sl.id']),
+                "SELECT sl.id sid, (SELECT p.name FROM offers o JOIN products p ON p.id = o.product_id WHERE o.id = sl.offer_id) ref, coalesce((SELECT sum(quantity_milli) FROM stock_moves m WHERE m.offer_id = sl.offer_id AND $wh), 0) expected, sl.on_hand_milli found,
+                 (SELECT name FROM warehouses WHERE id = sl.warehouse_id) note FROM stock_levels sl WHERE 1=1 {only}", ['stock_levels' => 'sl.id']),
             new SqlCheck('stock.reserved', $a, 'serious', 'Reserved stock is not the sum of its reservations', 'stock_levels', null, 'milli',
-                'SELECT sl.id sid, (SELECT p.name FROM offers o JOIN products p ON p.id = o.product_id WHERE o.id = sl.offer_id) ref, coalesce((SELECT sum(reserved_milli) FROM stock_moves m WHERE m.offer_id = sl.offer_id AND m.warehouse_id IS sl.warehouse_id), 0) expected, sl.reserved_milli found,
-                 (SELECT name FROM warehouses WHERE id = sl.warehouse_id) note FROM stock_levels sl WHERE 1=1 {only}', ['stock_levels' => 'sl.id']),
+                "SELECT sl.id sid, (SELECT p.name FROM offers o JOIN products p ON p.id = o.product_id WHERE o.id = sl.offer_id) ref, coalesce((SELECT sum(reserved_milli) FROM stock_moves m WHERE m.offer_id = sl.offer_id AND $wh), 0) expected, sl.reserved_milli found,
+                 (SELECT name FROM warehouses WHERE id = sl.warehouse_id) note FROM stock_levels sl WHERE 1=1 {only}", ['stock_levels' => 'sl.id']),
             new SqlCheck('stock.balance', $a, 'warning', 'The last stock movement’s balance is not the stock on hand', 'stock_levels', null, 'milli',
-                'SELECT sl.id sid, (SELECT p.name FROM offers o JOIN products p ON p.id = o.product_id WHERE o.id = sl.offer_id) ref, sl.on_hand_milli expected,
-                 (SELECT balance_milli FROM stock_moves m WHERE m.offer_id = sl.offer_id AND m.warehouse_id IS sl.warehouse_id ORDER BY m.id DESC LIMIT 1) found
-                 FROM stock_levels sl WHERE EXISTS (SELECT 1 FROM stock_moves m WHERE m.offer_id = sl.offer_id AND m.warehouse_id IS sl.warehouse_id) {only}', ['stock_levels' => 'sl.id']),
+                "SELECT sl.id sid, (SELECT p.name FROM offers o JOIN products p ON p.id = o.product_id WHERE o.id = sl.offer_id) ref, sl.on_hand_milli expected,
+                 (SELECT balance_milli FROM stock_moves m WHERE m.offer_id = sl.offer_id AND $wh ORDER BY m.id DESC LIMIT 1) found
+                 FROM stock_levels sl WHERE EXISTS (SELECT 1 FROM stock_moves m WHERE m.offer_id = sl.offer_id AND $wh) {only}", ['stock_levels' => 'sl.id']),
             new SqlCheck('stock.negative', $a, 'critical', 'Stock below zero or more reserved than on hand', 'stock_levels', null, 'milli',
                 'SELECT sl.id sid, (SELECT p.name FROM offers o JOIN products p ON p.id = o.product_id WHERE o.id = sl.offer_id) ref, CASE WHEN sl.on_hand_milli < 0 THEN 0 ELSE sl.on_hand_milli END expected,
                  CASE WHEN sl.on_hand_milli < 0 THEN sl.on_hand_milli WHEN sl.reserved_milli > sl.on_hand_milli OR sl.reserved_milli < 0 THEN sl.reserved_milli ELSE sl.on_hand_milli END found FROM stock_levels sl WHERE 1=1 {only}', ['stock_levels' => 'sl.id']),
             new SqlCheck('stock.offer', $a, 'serious', 'The quantity buyers can order is not the free stock in the warehouses', 'offers', null, 'milli',
-                'SELECT o.id sid, (SELECT name FROM products WHERE id = o.product_id) ref, max(0, (SELECT sum(on_hand_milli - reserved_milli) FROM stock_levels WHERE offer_id = o.id)) expected, coalesce(o.stock_milli, 0) found,
+                'SELECT o.id sid, (SELECT name FROM products WHERE id = o.product_id) ref, '.Dialect::greatest('0', '(SELECT sum(on_hand_milli - reserved_milli) FROM stock_levels WHERE offer_id = o.id)').' expected, coalesce(o.stock_milli, 0) found,
                  (SELECT name FROM stores WHERE id = o.store_id) note FROM offers o WHERE EXISTS (SELECT 1 FROM stock_levels WHERE offer_id = o.id) {only}', ['offers' => 'o.id']),
         ];
     }
@@ -181,6 +183,9 @@ final class Catalogue
     private static function flow(): array
     {
         $a = 'flow';
+        $today = Dialect::today();
+        $tomorrow = Dialect::todayPlus(1);
+        $now = Dialect::now();
         $stamp = fn (string $col, string $statuses) => "SELECT po.id sid, po.number ref, 'set' expected, CASE WHEN po.$col IS NULL THEN 'missing' ELSE 'set' END found, po.status note FROM purchase_orders po WHERE po.status IN ($statuses) {only}";
         $order = fn (string $a1, string $a2) => "SELECT po.id sid, po.number ref, po.$a1 expected, CASE WHEN po.$a2 < po.$a1 THEN po.$a2 ELSE po.$a1 END found, '$a1 ≤ $a2' note FROM purchase_orders po WHERE po.$a1 IS NOT NULL AND po.$a2 IS NOT NULL {only}";
 
@@ -222,9 +227,9 @@ final class Catalogue
             new SqlCheck('order.unit_of_request', $a, 'warning', 'Order line has another unit than the requested item', 'purchase_order_items', 'purchase_orders', 'text',
                 'SELECT poi.id sid, po.number ref, it.unit expected, poi.unit found, poi.name note FROM purchase_order_items poi JOIN purchase_orders po ON po.id = poi.purchase_order_id JOIN rfq_items it ON it.id = poi.rfq_item_id WHERE 1=1 {only}', ['purchase_orders' => 'po.id']),
             new SqlCheck('credit.supplier', $a, 'critical', 'Credit note is booked to another supplier or order than its invoice', 'credit_notes', 'invoices', 'text',
-                'SELECT cn.id sid, i.number ref, i.supplier_id || \'/\' || i.purchase_order_id expected, cn.supplier_id || \'/\' || cn.purchase_order_id found, cn.number note FROM credit_notes cn JOIN invoices i ON i.id = cn.invoice_id WHERE 1=1 {only}', ['invoices' => 'i.id']),
+                'SELECT cn.id sid, i.number ref, '.Dialect::concat('i.supplier_id', "'/'", 'i.purchase_order_id').' expected, '.Dialect::concat('cn.supplier_id', "'/'", 'cn.purchase_order_id').' found, cn.number note FROM credit_notes cn JOIN invoices i ON i.id = cn.invoice_id WHERE 1=1 {only}', ['invoices' => 'i.id']),
             new SqlCheck('receipt.future', $a, 'warning', 'Goods received on a day that has not come yet', 'goods_receipts', 'purchase_orders', 'date',
-                "SELECT g.id sid, (SELECT number FROM purchase_orders WHERE id = g.purchase_order_id) ref, date('now', '+1 day') expected, CASE WHEN date(g.received_on) > date('now', '+1 day') THEN date(g.received_on) ELSE date('now', '+1 day') END found, g.number note FROM goods_receipts g WHERE 1=1 {only}", ['purchase_orders' => 'g.purchase_order_id']),
+                "SELECT g.id sid, (SELECT number FROM purchase_orders WHERE id = g.purchase_order_id) ref, $tomorrow expected, CASE WHEN date(g.received_on) > $tomorrow THEN date(g.received_on) ELSE $tomorrow END found, g.number note FROM goods_receipts g WHERE 1=1 {only}", ['purchase_orders' => 'g.purchase_order_id']),
             new SqlCheck('market.dates', $a, 'warning', 'Marketplace order status has no date', 'market_orders', 'market_orders', 'text',
                 "SELECT mo.id sid, mo.number ref, 'set' expected, CASE WHEN (mo.status = 'confirmed' AND mo.confirmed_at IS NULL) OR (mo.status = 'ready' AND mo.ready_at IS NULL) OR (mo.status = 'delivered' AND mo.delivered_at IS NULL) OR (mo.status = 'cancelled' AND mo.cancelled_at IS NULL) THEN 'missing' ELSE 'set' END found, mo.status note FROM market_orders mo WHERE 1=1 {only}", ['market_orders' => 'mo.id']),
             new SqlCheck('payrun.paid_invoices', $a, 'serious', 'Payment run is paid but an invoice in it is not marked paid', 'payment_run_items', 'payment_runs', 'text',
@@ -236,17 +241,17 @@ final class Catalogue
                 "SELECT ap.id sid, ap.reference ref, 'another person' expected, (SELECT name FROM users WHERE id = ap.approver_id) found, ap.label note FROM approvals ap WHERE ap.status IN ('approved','rejected') AND ap.approver_id = ap.requested_by {only}", []),
             // A status and the date it depends on say the same thing.
             new SqlCheck('contract.expired_early', $a, 'warning', 'Contract marked expired before its end date, with no reason given', 'contracts', 'contracts', 'date',
-                "SELECT c.id sid, c.number ref, date(c.ends_on) expected, date('now') found, c.status note FROM contracts c WHERE c.status = 'expired' AND c.end_reason IS NULL AND date(c.ends_on) >= date('now') {only}", ['contracts' => 'c.id']),
+                "SELECT c.id sid, c.number ref, date(c.ends_on) expected, $today found, c.status note FROM contracts c WHERE c.status = 'expired' AND c.end_reason IS NULL AND date(c.ends_on) >= $today {only}", ['contracts' => 'c.id']),
             new SqlCheck('contract.active_past_end', $a, 'warning', 'Contract still active after its end date', 'contracts', 'contracts', 'date',
-                "SELECT c.id sid, c.number ref, date(c.ends_on) expected, date('now') found, c.status note FROM contracts c WHERE c.status = 'active' AND date(c.ends_on) < date('now') {only}", ['contracts' => 'c.id']),
+                "SELECT c.id sid, c.number ref, date(c.ends_on) expected, $today found, c.status note FROM contracts c WHERE c.status = 'active' AND date(c.ends_on) < $today {only}", ['contracts' => 'c.id']),
             new SqlCheck('rfq.open_past_deadline', $a, 'warning', 'Request for quotation still open after its deadline', 'rfqs', 'rfqs', 'date',
-                "SELECT r.id sid, r.number ref, date(r.deadline_at) expected, date('now') found, r.status note FROM rfqs r WHERE r.status = 'open' AND r.deleted_at IS NULL AND r.deadline_at < datetime('now') {only}", ['rfqs' => 'r.id']),
+                "SELECT r.id sid, r.number ref, date(r.deadline_at) expected, $today found, r.status note FROM rfqs r WHERE r.status = 'open' AND r.deleted_at IS NULL AND r.deadline_at < $now {only}", ['rfqs' => 'r.id']),
             new SqlCheck('task.done_by', $a, 'warning', 'Worker task marked done with nobody recorded as doing it', 'worker_tasks', 'market_orders', 'text',
                 "SELECT t.id sid, (SELECT number FROM market_orders WHERE id = t.market_order_id) ref, 'set' expected, 'missing' found, t.type note FROM worker_tasks t WHERE t.status = 'done' AND t.done_by IS NULL {only}", ['market_orders' => 't.market_order_id']),
             new SqlCheck('assessment.unassigned_decided', $a, 'warning', 'Field assessment decided while nobody was assigned to it', 'field_assessments', null, 'text',
                 "SELECT f.id sid, f.number ref, 'assigned' expected, 'nobody' found, f.status note FROM field_assessments f WHERE f.status IN ('approved','rejected') AND f.assigned_to IS NULL {only}", []),
             new SqlCheck('payrun.dates', $a, 'warning', 'Payment run dates out of order: created, approved, paid', 'payment_runs', 'payment_runs', 'date',
-                "SELECT pr.id sid, pr.number ref, 'created ≤ approved ≤ paid' expected, date(pr.created_at) || ' / ' || coalesce(date(pr.approved_at), '-') || ' / ' || coalesce(date(pr.paid_at), '-') found FROM payment_runs pr
+                "SELECT pr.id sid, pr.number ref, 'created ≤ approved ≤ paid' expected, ".Dialect::concat('date(pr.created_at)', "' / '", "coalesce(date(pr.approved_at), '-')", "' / '", "coalesce(date(pr.paid_at), '-')")." found FROM payment_runs pr
                  WHERE (pr.approved_at IS NOT NULL AND pr.approved_at < pr.created_at) OR (pr.paid_at IS NOT NULL AND pr.approved_at IS NOT NULL AND pr.paid_at < pr.approved_at) {only}", ['payment_runs' => 'pr.id']),
             new SqlCheck('payrun.paid_day', $a, 'warning', 'Invoice in a paid payment run carries another payment day than the run', 'payment_run_items', 'payment_runs', 'date',
                 "SELECT it.id sid, pr.number ref, date(pr.paid_at) expected, date(i.paid_at) found, i.number note FROM payment_run_items it JOIN payment_runs pr ON pr.id = it.payment_run_id JOIN invoices i ON i.id = it.invoice_id
@@ -259,7 +264,7 @@ final class Catalogue
     {
         $a = 'measure';
         $total = fn (string $t, string $alias, string $doc, string $docTable, string $join, string $name) => new SqlCheck("measure.total.$t", $a, 'serious', 'Packages × measure per package is not the total measure', $t, $docTable, 'milli',
-            "SELECT $alias.id sid, d.number ref, (($alias.quantity_milli * $alias.per_pack_milli + 500) / 1000) expected, $alias.total_measure_milli found, $name || ' (' || $alias.per_pack_unit || ')' note
+            "SELECT $alias.id sid, d.number ref, ".Dialect::intDiv("$alias.quantity_milli * $alias.per_pack_milli + 500", 1000)." expected, $alias.total_measure_milli found, ".Dialect::concat($name, "' ('", "$alias.per_pack_unit", "')'")." note
              FROM $t $alias JOIN $doc d ON $join WHERE $alias.per_pack_milli IS NOT NULL {only}", [$docTable => 'd.id']);
 
         return [
@@ -268,13 +273,13 @@ final class Catalogue
             $total('requisition_items', 'x', 'requisitions', 'requisitions', 'd.id = x.requisition_id', 'x.name'),
             $total('market_order_items', 'x', 'market_orders', 'market_orders', 'd.id = x.market_order_id', 'x.name'),
             new SqlCheck('measure.total.invoice_items', $a, 'serious', 'Invoiced packages × the order line’s measure per package is not the total measure', 'invoice_items', 'invoices', 'milli',
-                "SELECT ii.id sid, i.number ref, ((ii.quantity_milli * poi.per_pack_milli + 500) / 1000) expected, ii.total_measure_milli found, poi.name || ' (' || poi.per_pack_unit || ')' note
+                "SELECT ii.id sid, i.number ref, ".Dialect::intDiv('ii.quantity_milli * poi.per_pack_milli + 500', 1000)." expected, ii.total_measure_milli found, ".Dialect::concat('poi.name', "' ('", 'poi.per_pack_unit', "')'")." note
                  FROM invoice_items ii JOIN invoices i ON i.id = ii.invoice_id JOIN purchase_order_items poi ON poi.id = ii.purchase_order_item_id WHERE poi.per_pack_milli IS NOT NULL {only}", ['invoices' => 'i.id']),
             new SqlCheck('measure.chain', $a, 'serious', 'Order line has another measure per package than the requested item', 'purchase_order_items', 'purchase_orders', 'text',
-                "SELECT poi.id sid, po.number ref, it.per_pack_milli || ' ' || it.per_pack_unit expected, coalesce(poi.per_pack_milli || ' ' || poi.per_pack_unit, '-') found, poi.name note
+                "SELECT poi.id sid, po.number ref, ".Dialect::concat('it.per_pack_milli', "' '", 'it.per_pack_unit')." expected, coalesce(".Dialect::concat('poi.per_pack_milli', "' '", 'poi.per_pack_unit').", '-') found, poi.name note
                  FROM purchase_order_items poi JOIN purchase_orders po ON po.id = poi.purchase_order_id JOIN rfq_items it ON it.id = poi.rfq_item_id WHERE it.per_pack_milli IS NOT NULL {only}", ['purchase_orders' => 'po.id']),
             new SqlCheck('measure.market_offer', $a, 'warning', 'Marketplace line has another measure per package than its offer', 'market_order_items', 'market_orders', 'text',
-                "SELECT mi.id sid, mo.number ref, o.per_pack_milli || ' ' || o.per_pack_unit expected, coalesce(mi.per_pack_milli || ' ' || mi.per_pack_unit, '-') found, mi.name note
+                "SELECT mi.id sid, mo.number ref, ".Dialect::concat('o.per_pack_milli', "' '", 'o.per_pack_unit')." expected, coalesce(".Dialect::concat('mi.per_pack_milli', "' '", 'mi.per_pack_unit').", '-') found, mi.name note
                  FROM market_order_items mi JOIN market_orders mo ON mo.id = mi.market_order_id JOIN offers o ON o.id = mi.offer_id WHERE o.per_pack_milli IS NOT NULL {only}", ['market_orders' => 'mo.id']),
         ];
     }

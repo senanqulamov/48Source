@@ -37,7 +37,7 @@ final class SqlCheck
             return [];
         }
         $only = $docTable !== null ? ' AND '.$this->scope[$docTable].' = ?' : '';
-        $sql = 'SELECT * FROM ('.str_replace('{only}', $only, $this->sql).') WHERE expected IS NOT found';
+        $sql = 'SELECT * FROM ('.str_replace('{only}', $only, $this->sql).') AS t WHERE '.Dialect::distinct('expected', 'found');
         $rows = DB::select($sql, $docTable !== null ? [$docId] : []);
 
         return array_map(fn ($r) => new Finding($this->key, $this->area, $this->severity, $this->table, (int) $r->sid, isset($r->ref) ? (string) $r->ref : null,
