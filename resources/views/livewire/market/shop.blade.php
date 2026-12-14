@@ -167,6 +167,7 @@
         @php
             $of = $current->offers; $c = $cur($of); $low = $of->first(); $fast = $of->sortBy('lead_days')->first();
             $sum = (int) $of->sum('stock_milli'); $sellers = $of->pluck('store_id')->unique()->count();
+            $high = (int) $of->max('price_cents'); $avg = $of->count() ? (int) round($of->avg('price_cents')) : 0;
         @endphp
         <x-drawer title="Compare offers">
             <div class="p-hero" style="grid-template-columns:150px 1fr;padding:10px;margin-bottom:14px">{!! Chart::productArt($current->sku, $current->category?->name ?? 'General', true) !!}<div class="p-hero-t"><span class="tag">{{ $current->category?->name ?? 'General' }}</span><div class="b" style="font-size:16px;line-height:1.3">{{ $current->name }}</div><div class="muted sm"><span class="mono">{{ $current->sku }}</span> · {{ $of->count() }} offer{{ $of->count() === 1 ? '' : 's' }} from {{ $sellers }} seller{{ $sellers === 1 ? '' : 's' }}</div></div></div>
@@ -174,7 +175,7 @@
             @if ($of->isEmpty())
                 <x-empty icon="box" title="Not available right now" text="No store has this product in stock at the moment." />
             @else
-                <div class="h-sum" style="margin-bottom:14px"><div><b class="mono">{{ Money::format($low->price_cents, $c) }}</b><span>lowest price · {{ $low->store->name }}</span></div><div><b class="mono">{{ $fast->lead_days }} d</b><span>fastest · {{ $fast->store->name }}</span></div><div><b class="mono">{{ Money::qty($sum) }}</b><span>{{ $current->unit }} in stock in total</span></div></div>
+                <div class="h-sum" style="margin-bottom:14px"><div><b class="mono">{{ Money::format($low->price_cents, $c) }}</b><span>lowest price · {{ $low->store->name }}</span></div><div><b class="mono">{{ Money::format($avg, $c) }}</b><span>average of {{ $of->count() }} offer{{ $of->count() === 1 ? '' : 's' }}</span></div><div><b class="mono">{{ Money::format($high, $c) }}</b><span>highest</span></div><div><b class="mono">{{ $fast->lead_days }} d</b><span>fastest · {{ $fast->store->name }}</span></div><div><b class="mono">{{ Money::qty($sum) }}</b><span>{{ $current->unit }} in stock</span></div><div><b class="mono">{{ $sellers }}</b><span>seller{{ $sellers === 1 ? '' : 's' }}</span></div></div>
                 <div class="o-list">
                     @foreach ($of as $k => $o)
                         @php $more = $low->price_cents > 0 ? (int) round(($o->price_cents - $low->price_cents) * 100 / $low->price_cents) : 0; @endphp
@@ -186,6 +187,17 @@
                             @if ($canBuy)<div class="o-buy"><input class="input mono oq" inputmode="decimal" wire:model="qty.{{ $o->id }}" placeholder="{{ Money::qtyInput($o->moq_milli) }}" aria-label="Quantity from {{ $o->store->name }}"><button type="button" class="btn btn-sm btn-p" wire:click="add({{ $o->id }})" wire:loading.attr="disabled" wire:target="add({{ $o->id }})"><x-icon name="plus" :size="14" />{{ isset($inBasket[$o->id]) ? 'Update' : 'Add' }}</button></div>@endif
                         </div>
                     @endforeach
+                </div>
+            @endif
+            @if ($history->isNotEmpty())
+                <div class="card-b" style="margin-top:16px"><div class="b sm" style="margin-bottom:8px">Recent purchases</div>
+                    <ul class="list">
+                        @foreach ($history as $h)
+                            @php $it = $h->items->first(); @endphp
+                            <li wire:key="h-{{ $h->id }}"><div class="grow"><div class="t1">{{ $h->store?->name ?? 'Store' }}</div><div class="muted sm">{{ $h->created_at->format('j M Y') }} · {{ $h->number }}</div></div><span class="mono sm faint">{{ $it ? Money::qty($it->quantity_milli) . ' ' . $current->unit : '' }}</span><span class="mono b" style="min-width:84px;text-align:right">{{ $it ? Money::format($it->unit_price_cents, $h->currency) : '' }}</span></li>
+                        @endforeach
+                    </ul>
+                    <div class="faint sm" style="margin-top:6px;text-align:right">quantity · unit price</div>
                 </div>
             @endif
             @if ($canBuy)<x-slot:foot><span class="sp"></span><a class="btn btn-p" href="{{ route('market.basket') }}" wire:navigate><x-icon name="box" />Open basket</a></x-slot:foot> @endif

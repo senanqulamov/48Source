@@ -700,3 +700,7 @@ body.nav-go .page{opacity:.4;transform:translateY(4px);pointer-events:none}
 .abc-lbl{font-size:13px;white-space:nowrap}
 .abc-val{text-align:right;white-space:nowrap;font-size:13px}
 @media (max-width:560px){.abc-row{grid-template-columns:1fr auto;gap:4px 10px}.abc-row .prog{grid-column:1/-1}}
+
+/* Buyer market detail: market card opens an in-place drawer (button, not a link). */
+button.m-top{width:100%;border:0;background:none;padding:0;cursor:pointer;font:inherit;text-align:left}
+.p-hero-t .tag{display:inline-block;margin-bottom:4px}

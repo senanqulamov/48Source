@@ -252,8 +252,17 @@ class Shop extends Component
             }
         }
 
+        // On the product detail drawer: how often this product has been bought by whoever can see it.
+        $history = collect();
+        if ($this->modal === 'offers' && $this->openId) {
+            $history = \App\Models\MarketOrder::visibleTo($u)
+                ->whereHas('items', fn ($i) => $i->where('product_id', $this->openId))
+                ->with(['store:id,name', 'items' => fn ($i) => $i->where('product_id', $this->openId)])
+                ->latest()->limit(5)->get();
+        }
+
         return view('livewire.market.shop', [
-            'rows' => $rows, 'offerRows' => $offerRows, 'strip' => $strip,
+            'rows' => $rows, 'offerRows' => $offerRows, 'strip' => $strip, 'history' => $history,
             'canBuy' => $u->canShop(), 'basket' => $u->canShop() ? CartItem::where('user_id', $u->id)->count() : 0,
             'counts' => $counts, 'catNames' => $catNames, 'total' => (int) $counts->sum(),
             'storeList' => $storeList, 'storeCounts' => $storeCounts,
