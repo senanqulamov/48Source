@@ -38,10 +38,15 @@
             </tbody></table></div>@endif
         </x-card>
     @elseif ($tab === 'warehouses')
-        <x-card :flush="true">
+        <x-card title="Stock by warehouse" :sub="$fmt($excess) . ' is held above target level across all warehouses'" :flush="true">
+            <x-slot:act><a href="{{ route('ewm.index') }}" class="btn btn-sm" wire:navigate>Warehouse management<x-icon name="right" :size="14" /></a></x-slot:act>
             @if ($warehouses->isEmpty())<div class="card-b faint">No stock recorded yet.</div>
-            @else<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Warehouse</th><th class="num">SKUs</th><th class="num">Value</th></tr></thead><tbody>
-                @foreach ($warehouses as $w)<tr><td class="tmain"><div class="t1">{{ $w['warehouse'] }}</div></td><td class="num mono">{{ $w['skus'] }}</td><td class="num mono">{{ $fmt($w['value']) }}</td></tr>@endforeach
+            @else<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Warehouse</th><th class="num">Lines</th><th class="hide-md" style="width:30%">Share of value</th><th class="num">Value</th></tr></thead><tbody>
+                @foreach ($warehouses as $w)@php $pct = $invValue > 0 ? round($w['value'] * 100 / $invValue) : 0; @endphp
+                    <tr><td class="tmain"><div class="t1">{{ $w['warehouse'] }}</div></td><td class="num mono">{{ $w['skus'] }}</td>
+                        <td class="hide-md"><div class="row"><div class="prog ok" style="flex:1"><i style="width:{{ max(1, $pct) }}%"></i></div><span class="mono sm" style="width:40px">{{ $pct }}%</span></div></td>
+                        <td class="num mono b">{{ $fmt($w['value']) }}</td></tr>
+                @endforeach
             </tbody></table></div>@endif
         </x-card>
     @else

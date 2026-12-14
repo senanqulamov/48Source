@@ -39,9 +39,23 @@ class Index extends Component
     public function openCentre(int $id): void
     {
         $this->sel = $id;
+        $this->poId = 0;
         $c = CostCenter::find($id);
         $this->budget = $c?->budget_cents ? Money::input($c->budget_cents) : '';
         $this->modal = 'centre';
+    }
+
+    /** Drill into one order's detail, in the same drawer. */
+    public int $poId = 0;
+
+    public function openPo(int $id): void
+    {
+        $this->poId = $id;
+    }
+
+    public function backToCentre(): void
+    {
+        $this->poId = 0;
     }
 
     public function saveBudget(BudgetService $budgets): void
@@ -113,6 +127,10 @@ class Index extends Component
                 'trend' => Chart::area(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], array_map(fn ($x) => intdiv((int) $x, 100), array_values($months)), '')];
         }
 
-        return view('livewire.controlling.index', compact('centres', 'strip', 'fmt', 'drawer', 'cur'));
+        $po = $this->modal === 'centre' && $this->poId
+            ? \App\Models\PurchaseOrder::visibleTo($this->me())->with(['items', 'supplier', 'buyer', 'rfq.category'])->whereKey($this->poId)->first()
+            : null;
+
+        return view('livewire.controlling.index', compact('centres', 'strip', 'fmt', 'drawer', 'cur', 'po'));
     }
 }

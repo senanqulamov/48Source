@@ -119,9 +119,29 @@ class Reports extends Component
         return \App\Support\Sheet::download("spend-{$this->year}", ['Group', 'Name', 'Orders', 'Committed'], $rows, 'xlsx');
     }
 
+    /** Savings page: open one awarded request's savings detail in a drawer, in place. */
+    public int $rfqId = 0;
+
+    public function openRfq(int $id): void
+    {
+        $this->rfqId = $id;
+        $this->modal = 'saving';
+    }
+
     public function render(ReportService $reports)
     {
         $u = $this->me();
+        $savingRfq = null;
+        if ($this->modal === 'saving' && $this->rfqId) {
+            $r = \App\Models\Rfq::visibleTo($u)->with(['items', 'category', 'quotes.supplier', 'quotes.items', 'purchaseOrders'])->whereKey($this->rfqId)->first();
+            if ($r) {
+                $awarded = (int) $r->purchaseOrders->where('status', '!=', 'cancelled')->sum('total_cents');
+                $full = $r->quotes->whereIn('status', ['won', 'lost', 'submitted'])->filter(fn ($q) => $q->coverage() === $r->items->count());
+                $avg = $full->count() ? intdiv((int) $full->sum('total_cents'), $full->count()) : null;
+                $savingRfq = ['rfq' => $r, 'awarded' => $awarded, 'budget' => $r->budget_cents, 'vsBudget' => $r->budget_cents ? $r->budget_cents - $awarded : null,
+                    'average' => $avg, 'vsAverage' => $avg !== null ? $avg - $awarded : null, 'quotes' => $full];
+            }
+        }
         $spend = $reports->spend($u, $this->year);
         $rank = fn ($rows) => Chart::rank($rows->take(6)->map(fn ($r) => [$r['name'], $r['cents'], Money::format($r['cents'], 'USD', false)])->all());
 
@@ -142,6 +162,7 @@ class Reports extends Component
             'projectOptions' => $this->modal === 'lbudget' ? \App\Models\Project::where('is_active', true)->orderBy('code')->get(['id', 'code', 'name']) : collect(),
             'allCurrencies' => $this->modal === 'rate' ? \App\Models\Currency::where('active', true)->orderBy('code')->pluck('code')->all() : [],
             'years' => range((int) now()->format('Y'), (int) now()->format('Y') - 3),
+            'savingRfq' => $savingRfq,
         ]);
     }
 }

@@ -64,7 +64,7 @@
         <x-card title="Awarded requests" :flush="true">
             @if ($savings['rows']->isEmpty())<x-empty icon="award" title="No awards in {{ $year }}" text="Savings are measured when a request is awarded." />
             @else<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Request</th><th class="num">Quotations</th><th class="num">Budget</th><th class="num">Average quote</th><th class="num">Awarded</th><th class="num">Against budget</th><th class="num">Against average</th></tr></thead><tbody>
-                @foreach ($savings['rows'] as $r)<tr class="click" data-href="{{ route('rfqs.show', $r['rfq']) }}" tabindex="0"><td class="tmain"><div class="t1">{{ $r['rfq']->title }}</div><div class="t2 mono">{{ $r['rfq']->number }}</div></td><td class="num mono">{{ $r['quotes'] }}</td><td class="num mono">{{ $r['budget'] ? Money::format($r['budget'], 'USD', false) : '-' }}</td><td class="num mono">{{ $r['average'] !== null ? Money::format($r['average'], 'USD', false) : '-' }}</td><td class="num mono b">{{ Money::format($r['awarded'], 'USD', false) }}</td>
+                @foreach ($savings['rows'] as $r)<tr class="click" wire:click="openRfq({{ $r['rfq']->id }})" tabindex="0"><td class="tmain"><div class="t1">{{ $r['rfq']->title }}</div><div class="t2 mono">{{ $r['rfq']->number }}</div></td><td class="num mono">{{ $r['quotes'] }}</td><td class="num mono">{{ $r['budget'] ? Money::format($r['budget'], 'USD', false) : '-' }}</td><td class="num mono">{{ $r['average'] !== null ? Money::format($r['average'], 'USD', false) : '-' }}</td><td class="num mono b">{{ Money::format($r['awarded'], 'USD', false) }}</td>
                     @foreach (['vsBudget', 'vsAverage'] as $k)<td class="num mono" style="color:var({{ $r[$k] === null ? '--text-3' : ($r[$k] >= 0 ? '--ok' : '--bad') }})">{{ $r[$k] === null ? '-' : ($r[$k] < 0 ? '-' : '') . Money::format(abs($r[$k]), 'USD', false) }}</td>@endforeach</tr>@endforeach
             </tbody></table></div>@endif
         </x-card>
@@ -141,5 +141,11 @@
         <x-modal title="Set a budget for {{ $year }}"><div class="stack" style="gap:14px"><x-field label="Category" for="bd-c"><select id="bd-c" class="select" wire:model="b.category_id"><option value="">Choose a category</option>@foreach ($categories as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</select></x-field>
             <div class="fin-two"><x-field label="Yearly budget" for="bd-a" help="Saving again for the same category replaces the amount."><input id="bd-a" class="input mono" inputmode="decimal" wire:model="b.amount" placeholder="0.00"></x-field><x-field label="Currency" for="bd-u" help="Only orders in this currency count."><select id="bd-u" class="select" wire:model="b.currency"><option value="">Choose</option>@foreach ($currencies as $code)<option value="{{ $code }}">{{ $code }}</option>@endforeach</select></x-field></div></div>
             <x-slot:foot><button type="button" class="btn" x-on:click="bye()">Cancel</button><button type="button" class="btn btn-p" wire:click="saveBudget">Save budget</button></x-slot:foot></x-modal>
+    @endif
+    @if ($modal === 'saving' && $savingRfq)
+        <x-drawer :title="$savingRfq['rfq']->number . ' - ' . $savingRfq['rfq']->title">
+            <x-rfq-savings :row="$savingRfq" />
+            <x-slot:foot><button class="btn" wire:click="close">Close</button></x-slot:foot>
+        </x-drawer>
     @endif
 </div>

@@ -24,7 +24,13 @@
 
     @if ($modal === 'project' && $drawer)
         @php $evm = $drawer['evm']; @endphp
-        <x-drawer :title="$drawer['project']->name">
+        <x-drawer :title="$po ? $po->number : $drawer['project']->name">
+            @if ($po)
+            <div class="stack">
+                <button type="button" class="btn btn-sm" wire:click="backToProject"><x-icon name="left" :size="14" />Back to {{ $drawer['project']->name }}</button>
+                <x-order-detail :po="$po" :context="[['Project', $drawer['project']->name, '', false]]" />
+            </div>
+            @else
             <div class="stack">
                 <x-facts :items="[
                     ['Progress', $evm['progress'] . '%', '', true],
@@ -58,9 +64,10 @@
 
                 <x-card title="Orders charged to this project" :flush="true">
                     @if ($drawer['orders']->isEmpty())<div class="card-b faint">No orders charged to this project yet.</div>
-                    @else<ul class="list">@foreach ($drawer['orders'] as $o)<li class="click" data-href="{{ route('orders.show', $o->id) }}" tabindex="0"><div class="grow"><div class="t1 mono">{{ $o->number }}</div></div><b class="mono">{{ $fmt($o->s) }}</b></li>@endforeach</ul>@endif
+                    @else<ul class="list">@foreach ($drawer['orders'] as $o)<li class="click" wire:click="openPo({{ $o->id }})" tabindex="0"><div class="grow"><div class="t1 mono">{{ $o->number }}</div></div><b class="mono">{{ $fmt($o->s) }}</b></li>@endforeach</ul>@endif
                 </x-card>
             </div>
+            @endif
             <x-slot:foot><button class="btn" wire:click="close">Close</button></x-slot:foot>
         </x-drawer>
     @endif

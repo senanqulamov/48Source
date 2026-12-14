@@ -61,18 +61,18 @@ class Index extends Component
     {
         $o = $inv->overview();
         $fmt = fn ($c) => Money::format((int) $c, 'USD', false);
+        $deadPct = $o['value'] > 0 ? (int) round($o['dead'] * 100 / $o['value']) : 0;
         $strip = [
-            ['l' => 'Inventory value', 'v' => $fmt($o['value']), 's' => 'at average cost'],
-            ['l' => 'Turnover', 'v' => $o['turnover'].'x', 's' => $o['daysCover'].' days of cover'],
-            ['l' => 'Below reorder', 'v' => $o['below'], 's' => 'need replenishment', 'c' => $o['below'] ? 'warn' : ''],
-            ['l' => 'Dead stock', 'v' => $fmt($o['dead']), 's' => 'no sale in 180 days', 'c' => $o['dead'] ? 'warn' : ''],
-            ['l' => 'Excess', 'v' => $fmt($o['excess']), 's' => 'above target level'],
+            ['l' => 'Inventory value', 'v' => $fmt($o['value']), 's' => $o['skus'].' lines on hand, at average cost'],
+            ['l' => 'Stock turnover', 'v' => $o['turnover'].'x', 's' => $o['turnover'] > 0 ? $o['daysCover'].' days of cover' : 'no sales in the window', 'c' => $o['turnover'] > 0 && $o['turnover'] < 2 ? 'warn' : ''],
+            ['l' => 'Below reorder', 'v' => $o['below'], 's' => $o['below'] ? 'lines need replenishment' : 'all above reorder point', 'c' => $o['below'] ? 'warn' : ''],
+            ['l' => 'Dead stock', 'v' => $deadPct.'%', 's' => $fmt($o['dead']).' with no sale in 180 days', 'c' => $deadPct >= 50 ? 'bad' : ($deadPct > 0 ? 'warn' : '')],
         ];
         $abc = $inv->abc();
         $abcTotal = max(1, array_sum(array_column($abc, 'v')));
 
         return view('livewire.inventory.index', [
-            'strip' => $strip, 'fmt' => $fmt, 'abc' => $abc, 'abcTotal' => $abcTotal,
+            'strip' => $strip, 'fmt' => $fmt, 'abc' => $abc, 'abcTotal' => $abcTotal, 'excess' => $o['excess'], 'invValue' => (int) $o['value'],
             'worklist' => $this->tab === 'worklist' ? $inv->reorderWorklist() : collect(),
             'warehouses' => $this->tab === 'warehouses' ? $inv->byWarehouse() : collect(),
             'slow' => $this->tab === 'slow' ? $inv->slowMoving() : collect(),

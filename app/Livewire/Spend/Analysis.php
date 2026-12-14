@@ -29,6 +29,19 @@ class Analysis extends Component
     /** The drill-through drawer: which breakdown row is open. */
     public string $drill = '';
 
+    /** Drill one level deeper, in the same drawer: a single order's detail. */
+    public int $poId = 0;
+
+    public function openPo(int $id): void
+    {
+        $this->poId = $id;
+    }
+
+    public function backToOrders(): void
+    {
+        $this->poId = 0;
+    }
+
     public function mount(): void
     {
         $this->need('spend');
@@ -46,6 +59,7 @@ class Analysis extends Component
     public function drillTo(string $value): void
     {
         $this->drill = $value;
+        $this->poId = 0;
         $this->modal = 'drill';
     }
 
@@ -120,12 +134,15 @@ class Analysis extends Component
         ], $o['coveredPct'].'%', 'under contract');
         $max = max(1, (int) $o['rows']->max('cents'));
 
-        $drawerOrders = $this->modal === 'drill' && $this->drill !== '' ? $this->ordersFor($this->drill) : collect();
+        $drawerOrders = $this->modal === 'drill' && $this->drill !== '' && ! $this->poId ? $this->ordersFor($this->drill) : collect();
+        $po = $this->modal === 'drill' && $this->poId
+            ? \App\Models\PurchaseOrder::visibleTo($this->me())->with(['items', 'supplier', 'buyer', 'rfq.category'])->whereKey($this->poId)->first()
+            : null;
 
         return view('livewire.spend.analysis', [
             'o' => $o, 'strip' => $strip, 'area' => $area, 'donut' => $donut, 'max' => $max,
             'facts' => [['Top 5 suppliers', $o['top5Pct'].'%', '', false], ['Suppliers in the tail', $o['tailCount'], '', true], ['Tail spend', $fmt($o['tailSpend']), '', false], ['Savings vs average quote', $fmt($o['savingsVsAverage']), '', false]],
-            'drawerOrders' => $drawerOrders, 'canRequest' => $this->me()->allowed('requisitions', 'C'),
+            'drawerOrders' => $drawerOrders, 'po' => $po, 'canRequest' => $this->me()->allowed('requisitions', 'C'),
             'years' => range((int) now()->format('Y'), (int) now()->format('Y') - 3), 'fmt' => $fmt,
         ]);
     }

@@ -4444,4 +4444,7 @@ return [
     'Unpaid' => 'Без оплаты',
     'Buy' => 'Закупка',
     'Inventory & logistics' => 'Запасы и логистика',
+    'Remove this storage bin?' => 'Удалить эту ячейку хранения?',
+    'Close this market?' => 'Закрыть этот рынок?',
+    'Reopen this market?' => 'Снова открыть этот рынок?',
 ];

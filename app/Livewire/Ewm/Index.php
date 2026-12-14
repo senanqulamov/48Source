@@ -18,10 +18,15 @@ class Index extends Component
 {
     use Page;
 
-    public string $tab = 'tasks';
+    public string $tab = 'overview';
 
     #[Url(except: '')]
     public string $kind = '';
+
+    #[Url(except: 'open')]
+    public string $status = 'open';
+
+    public ?int $sel = null;
 
     public array $bin = ['warehouse_id' => '', 'code' => '', 'bin_type' => 'picking', 'capacity' => ''];
 
@@ -43,6 +48,27 @@ class Index extends Component
             }
             session()->flash('toast', "{$n} put-away tasks created.");
         }, 'Put-away tasks created.');
+    }
+
+    public function openWh(int $id): void
+    {
+        $this->sel = $id;
+        $this->modal = 'wh';
+    }
+
+    public function removeBin(int $id): void
+    {
+        $this->need('marketplace', 'E');
+        $this->attempt(function () use ($id) {
+            $bin = StorageBin::find($id);
+            if (! $bin) {
+                return;
+            }
+            if ((int) $bin->used_milli > 0) {
+                throw new \App\Exceptions\BusinessRule('This bin still holds stock, so it cannot be removed.');
+            }
+            $bin->delete();
+        }, 'Bin removed.');
     }
 
     public function assign(int $id): void
@@ -112,10 +138,12 @@ class Index extends Component
 
         return view('livewire.ewm.index', [
             'strip' => $strip,
-            'tasks' => $this->tab === 'tasks' ? $ops->tasks($this->kind ?: null) : collect(),
+            'overview' => $this->tab === 'overview' ? $ops->overview() : collect(),
+            'tasks' => $this->tab === 'tasks' ? $ops->tasks($this->kind ?: null, $this->status) : collect(),
             'bins' => $this->tab === 'bins' ? $ops->bins() : collect(),
+            'wh' => $this->modal === 'wh' && $this->sel ? $ops->warehouseDetail($this->sel) : null,
             'warehouses' => $this->modal ? $ops->activeWarehouses() : collect(),
-            'binOptions' => $this->modal === 'task' ? StorageBin::with('warehouse:id,name')->orderBy('code')->get() : collect(),
+            'binOptions' => $this->modal === 'task' ? StorageBin::with('warehouse:id,name,code,store_id', 'warehouse.store:id,name')->orderBy('code')->get() : collect(),
             'quick' => ['' => ['All', $m['open']], 'putaway' => ['Put away', $m['putaway']], 'pick' => ['Pick', $m['pick']], 'move' => ['Move', WarehouseTask::where('status', 'open')->where('kind', 'move')->count()]],
         ]);
     }

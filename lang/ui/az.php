@@ -4618,4 +4618,7 @@ return [
     'Field assessment decided while nobody was assigned to it' => 'Sahə yoxlamasına heç kim təyin olunmadan qərar verilib',
     'Payment run dates out of order: created, approved, paid' => 'Ödəniş paketinin tarixləri ardıcıl deyil: yaradılıb, təsdiqlənib, ödənilib',
     'Invoice in a paid payment run carries another payment day than the run' => 'Ödənilmiş paketdəki hesab-fakturanın ödəniş günü paketinkindən fərqlidir',
+    'Remove this storage bin?' => 'Bu saxlama yerini silmək?',
+    'Close this market?' => 'Bu bazarı bağlamaq?',
+    'Reopen this market?' => 'Bu bazarı yenidən açmaq?',
 ];

@@ -47,14 +47,21 @@
     </div>
 
     @if ($modal === 'drill')
-        <x-drawer :title="$drill">
-            <div class="stack">
-                <p class="muted">Orders in {{ $o['year'] }} behind <b>{{ $drill }}</b>.</p>
-                @if ($drawerOrders->isEmpty())<x-empty icon="box" title="No orders" text="Nothing matched this selection." />
-                @else<ul class="list">@foreach ($drawerOrders as $po)
-                    <li class="click" data-href="{{ route('orders.show', $po) }}" tabindex="0"><div class="grow"><div class="t1">{{ $po->supplier->name }}</div><div class="t2 mono">{{ $po->number }} · {{ $po->created_at->format('j M Y') }}</div></div><b class="mono">{{ $fmt($po->total_cents) }}</b></li>
-                @endforeach</ul>@endif
-            </div>
+        <x-drawer :title="$po ? $po->number : $drill">
+            @if ($po)
+                <div class="stack">
+                    <button type="button" class="btn btn-sm" wire:click="backToOrders"><x-icon name="left" :size="14" />Back to {{ $drill }}</button>
+                    <x-order-detail :po="$po" :context="[['Share of ' . $drill, $o['total'] > 0 ? round(($po->total_cents / $o['total']) * 100, 1) . '%' : '-', 'of the ' . $o['year'] . ' committed spend', false]]" />
+                </div>
+            @else
+                <div class="stack">
+                    <p class="muted">Orders in {{ $o['year'] }} behind <b>{{ $drill }}</b>. Open one to see its lines and spend here.</p>
+                    @if ($drawerOrders->isEmpty())<x-empty icon="box" title="No orders" text="Nothing matched this selection." />
+                    @else<ul class="list">@foreach ($drawerOrders as $row)
+                        <li class="click" wire:click="openPo({{ $row->id }})" tabindex="0"><div class="grow"><div class="t1">{{ $row->supplier->name }}</div><div class="t2 mono">{{ $row->number }} · {{ $row->created_at->format('j M Y') }}</div></div><b class="mono">{{ $fmt($row->total_cents) }}</b></li>
+                    @endforeach</ul>@endif
+                </div>
+            @endif
             <x-slot:foot><button class="btn" wire:click="close">Close</button></x-slot:foot>
         </x-drawer>
     @endif

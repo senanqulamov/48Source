@@ -43,11 +43,25 @@ class Index extends Component
     public function openProject(int $id): void
     {
         $this->sel = $id;
+        $this->poId = 0;
         $p = Project::find($id);
         $this->budget = $p?->budget_cents ? Money::input($p->budget_cents) : '';
         $this->ms = ['title' => '', 'due_on' => now()->addDays(30)->toDateString()];
         $this->wf = ['code' => '', 'name' => '', 'budget' => '', 'progress' => 0];
         $this->modal = 'project';
+    }
+
+    /** Drill into one order's detail, in the same drawer. */
+    public int $poId = 0;
+
+    public function openPo(int $id): void
+    {
+        $this->poId = $id;
+    }
+
+    public function backToProject(): void
+    {
+        $this->poId = 0;
     }
 
     public function saveBudget(\App\Services\BudgetService $budgets): void
@@ -181,6 +195,10 @@ class Index extends Component
                 'evm' => self::evm($p, (int) ($row['committed'] ?? 0), $wbs, $milestones)];
         }
 
-        return view('livewire.projects.index', compact('projects', 'strip', 'fmt', 'drawer', 'cur'));
+        $po = $this->modal === 'project' && $this->poId
+            ? \App\Models\PurchaseOrder::visibleTo($this->me())->with(['items', 'supplier', 'buyer', 'rfq.category'])->whereKey($this->poId)->first()
+            : null;
+
+        return view('livewire.projects.index', compact('projects', 'strip', 'fmt', 'drawer', 'cur', 'po'));
     }
 }
