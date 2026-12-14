@@ -28,4 +28,23 @@ class Product extends Model
     {
         return $this->hasMany(Offer::class);
     }
+
+    public function specs(): HasMany
+    {
+        return $this->hasMany(ProductAttribute::class)->orderBy('group')->orderBy('sort');
+    }
+
+    /** Specifications grouped and ordered for a spec sheet: [groupKey => [rows...]]. */
+    public function specGroups(): array
+    {
+        $by = $this->specs->groupBy('group');
+        $out = [];
+        foreach (array_keys(ProductAttribute::GROUPS) as $g) {
+            if ($by->has($g)) {
+                $out[$g] = $by[$g]->sortBy('sort')->values();
+            }
+        }
+
+        return $out;
+    }
 }

@@ -108,7 +108,40 @@ class Admin extends Component
     public function viewProduct(int $id): void
     {
         $this->viewId = $id;
+        $this->spec = ['group' => 'technical', 'label' => '', 'value' => '', 'uom' => ''];
         $this->open('prod');
+    }
+
+    /** Draft of a specification row the administrator is adding to the product on view. */
+    public array $spec = ['group' => 'technical', 'label' => '', 'value' => '', 'uom' => ''];
+
+    public function addSpec(): void
+    {
+        $this->need('catalog', 'A');
+        $this->attempt(function () {
+            $p = \App\Models\Product::findOrFail($this->viewId);
+            $label = trim($this->spec['label']);
+            $value = trim($this->spec['value']);
+            $group = array_key_exists($this->spec['group'], \App\Models\ProductAttribute::GROUPS) ? $this->spec['group'] : 'technical';
+            if ($label === '' || $value === '') {
+                throw new BusinessRule('A specification needs both a label and a value.');
+            }
+            $sort = (int) \App\Models\ProductAttribute::where('product_id', $p->id)->where('group', $group)->max('sort') + 1;
+            \App\Models\ProductAttribute::create(['product_id' => $p->id, 'group' => $group, 'label' => $label, 'value' => $value, 'uom' => trim($this->spec['uom']) ?: null, 'sort' => $sort]);
+            Audit::log('Catalog', "Added specification {$label} to product {$p->sku}", $p, $p->sku);
+            $this->spec = ['group' => $group, 'label' => '', 'value' => '', 'uom' => ''];
+        }, 'Specification added.');
+    }
+
+    public function removeSpec(int $id): void
+    {
+        $this->need('catalog', 'A');
+        $row = \App\Models\ProductAttribute::where('product_id', $this->viewId)->whereKey($id)->first();
+        if ($row) {
+            $label = $row->label;
+            $row->delete();
+            $this->toast("Removed {$label}.");
+        }
     }
 
     /** Open or close a whole market. */
@@ -139,7 +172,7 @@ class Admin extends Component
         $storeView = $this->modal === 'store-view' && $this->viewId ? Store::with('market:id,name', 'users:id,name,role,store_id')->withCount('offers', 'orders')->find($this->viewId) : null;
         $storeOffers = $storeView ? \App\Models\Offer::with('product:id,name,sku')->where('store_id', $storeView->id)->orderByDesc('stock_milli')->limit(12)->get() : collect();
         $storeOrders = $storeView ? $storeView->orders()->latest()->limit(8)->get() : collect();
-        $prod = $this->modal === 'prod' && $this->viewId ? \App\Models\Product::with('category')->find($this->viewId) : null;
+        $prod = $this->modal === 'prod' && $this->viewId ? \App\Models\Product::with('category', 'specs')->find($this->viewId) : null;
         $prodOffers = $prod ? \App\Models\Offer::with('store:id,name,market_id,status', 'store.market:id,name')->where('product_id', $prod->id)->orderBy('price_cents')->get() : collect();
 
         return view('livewire.market.admin', ['products' => \App\Models\Product::with('category')->withCount('offers')->withMin('offers', 'price_cents')->orderBy('name')->limit(200)->get(), 'markets' => Market::withCount('stores')->orderBy('name')->get(), 'stores' => Store::with('market', 'users')->withCount('offers')->orderBy('name')->get(),

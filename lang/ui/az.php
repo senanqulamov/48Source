@@ -4621,4 +4621,5 @@ return [
     'Remove this storage bin?' => 'Bu saxlama yerini silmək?',
     'Close this market?' => 'Bu bazarı bağlamaq?',
     'Reopen this market?' => 'Bu bazarı yenidən açmaq?',
+    'Remove this specification?' => 'Bu xüsusiyyət silinsin?',
 ];

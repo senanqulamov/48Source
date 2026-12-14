@@ -93,6 +93,28 @@
                 ]" />
                 @if ($prod->description)<p class="muted">{{ $prod->description }}</p>@endif
                 @perm('catalog', 'A')<div><button class="btn btn-sm btn-g" wire:click="retire({{ $prod->id }})">{{ $prod->status === 'active' ? 'Retire from the marketplace' : 'Restore to the marketplace' }}</button></div>@endperm
+                <x-card title="Specification" sub="Product characteristics - the detail buyers see" :flush="true">
+                    @php $pg = $prod->specGroups(); @endphp
+                    @if (empty($pg))<div class="card-b faint">No specification yet. Add characteristics below.</div>@endif
+                    @foreach ($pg as $gk => $gr)
+                        <div class="card-b"><div class="b sm" style="margin-bottom:6px">{{ \App\Models\ProductAttribute::GROUPS[$gk] ?? ucfirst($gk) }}</div>
+                            <dl class="spec" style="border:1px solid var(--line);border-radius:10px;overflow:hidden">
+                                @foreach ($gr as $row)
+                                    <div class="spec-row"><dt>{{ $row->label }}</dt><dd class="row" style="gap:8px">{{ $row->value }}@if ($row->uom)<span class="faint">{{ $row->uom }}</span>@endif<span class="sp"></span>@perm('catalog', 'A')<button type="button" class="btn btn-sm btn-g" wire:click="removeSpec({{ $row->id }})" wire:confirm="{{ __('Remove this specification?') }}" aria-label="Remove {{ $row->label }}"><x-icon name="x" :size="12" /></button>@endperm</dd></div>
+                                @endforeach
+                            </dl>
+                        </div>
+                    @endforeach
+                    @perm('catalog', 'A')
+                        <div class="card-b"><div class="row" style="gap:8px;flex-wrap:wrap;align-items:flex-end">
+                            <x-field label="Group" for="sp-g"><select id="sp-g" class="select" wire:model="spec.group">@foreach (\App\Models\ProductAttribute::GROUPS as $gk => $gl)<option value="{{ $gk }}">{{ $gl }}</option>@endforeach</select></x-field>
+                            <x-field label="Label" for="sp-l"><input id="sp-l" class="input" wire:model="spec.label" placeholder="Rated voltage"></x-field>
+                            <x-field label="Value" for="sp-v"><input id="sp-v" class="input" wire:model="spec.value" placeholder="230"></x-field>
+                            <x-field label="Unit" for="sp-u" :opt="true"><input id="sp-u" class="input" wire:model="spec.uom" placeholder="V"></x-field>
+                            <button type="button" class="btn btn-p" wire:click="addSpec"><x-icon name="plus" :size="14" />Add</button>
+                        </div></div>
+                    @endperm
+                </x-card>
                 <x-card title="Sellers and prices" sub="Every store that lists this product" :flush="true">
                     @if ($prodOffers->isEmpty())<div class="card-b faint">No store lists this product yet.</div>
                     @else<div class="tbl-wrap"><table class="tbl compact"><thead><tr><th>Store</th><th class="hide-md">Market</th><th class="num">Price</th><th class="num">Stock</th><th class="num hide-sm">Lead</th><th>Status</th></tr></thead><tbody>

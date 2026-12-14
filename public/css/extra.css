@@ -704,3 +704,15 @@ body.nav-go .page{opacity:.4;transform:translateY(4px);pointer-events:none}
 /* Buyer market detail: market card opens an in-place drawer (button, not a link). */
 button.m-top{width:100%;border:0;background:none;padding:0;cursor:pointer;font:inherit;text-align:left}
 .p-hero-t .tag{display:inline-block;margin-bottom:4px}
+
+/* Product specification sheet (characteristics), shown on the product detail drawer. */
+.spec-wrap{display:flex;flex-direction:column;gap:14px;margin-bottom:18px}
+.spec-grp{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.spec-h{font-size:12px;font-weight:700;letter-spacing:.02em;padding:8px 12px;background:var(--surface-2);border-bottom:1px solid var(--line)}
+dl.spec{margin:0}
+.spec-row{display:grid;grid-template-columns:minmax(120px,170px) 1fr;gap:10px;padding:7px 12px;border-bottom:1px solid var(--line)}
+.spec-row:last-child{border-bottom:0}
+.spec-row dt{margin:0;color:var(--muted);font-size:13px}
+.spec-row dd{margin:0;font-size:13px;font-weight:600}
+.spec-sec{margin:4px 0 8px;text-transform:none}
+@media(max-width:520px){.spec-row{grid-template-columns:1fr;gap:1px}.spec-row dd{font-weight:700}}

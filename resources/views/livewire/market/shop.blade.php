@@ -172,6 +172,17 @@
         <x-drawer title="Compare offers">
             <div class="p-hero" style="grid-template-columns:150px 1fr;padding:10px;margin-bottom:14px">{!! Chart::productArt($current->sku, $current->category?->name ?? 'General', true) !!}<div class="p-hero-t"><span class="tag">{{ $current->category?->name ?? 'General' }}</span><div class="b" style="font-size:16px;line-height:1.3">{{ $current->name }}</div><div class="muted sm"><span class="mono">{{ $current->sku }}</span> · {{ $of->count() }} offer{{ $of->count() === 1 ? '' : 's' }} from {{ $sellers }} seller{{ $sellers === 1 ? '' : 's' }}</div></div></div>
             @if ($current->description)<p style="margin-bottom:14px">{{ $current->description }}</p>@endif
+            @php $groups = $current->specGroups(); @endphp
+            @if (! empty($groups))
+                <div class="spec-wrap">
+                    @foreach ($groups as $gk => $gr)
+                        <div class="spec-grp"><div class="spec-h">{{ \App\Models\ProductAttribute::GROUPS[$gk] ?? ucfirst($gk) }}</div>
+                            <dl class="spec">@foreach ($gr as $row)<div class="spec-row"><dt>{{ $row->label }}</dt><dd>{{ $row->value }}@if ($row->uom) <span class="faint">{{ $row->uom }}</span>@endif</dd></div>@endforeach</dl>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+            <div class="b sm spec-sec">Where to buy</div>
             @if ($of->isEmpty())
                 <x-empty icon="box" title="Not available right now" text="No store has this product in stock at the moment." />
             @else
@@ -187,17 +198,6 @@
                             @if ($canBuy)<div class="o-buy"><input class="input mono oq" inputmode="decimal" wire:model="qty.{{ $o->id }}" placeholder="{{ Money::qtyInput($o->moq_milli) }}" aria-label="Quantity from {{ $o->store->name }}"><button type="button" class="btn btn-sm btn-p" wire:click="add({{ $o->id }})" wire:loading.attr="disabled" wire:target="add({{ $o->id }})"><x-icon name="plus" :size="14" />{{ isset($inBasket[$o->id]) ? 'Update' : 'Add' }}</button></div>@endif
                         </div>
                     @endforeach
-                </div>
-            @endif
-            @if ($history->isNotEmpty())
-                <div class="card-b" style="margin-top:16px"><div class="b sm" style="margin-bottom:8px">Recent purchases</div>
-                    <ul class="list">
-                        @foreach ($history as $h)
-                            @php $it = $h->items->first(); @endphp
-                            <li wire:key="h-{{ $h->id }}"><div class="grow"><div class="t1">{{ $h->store?->name ?? 'Store' }}</div><div class="muted sm">{{ $h->created_at->format('j M Y') }} · {{ $h->number }}</div></div><span class="mono sm faint">{{ $it ? Money::qty($it->quantity_milli) . ' ' . $current->unit : '' }}</span><span class="mono b" style="min-width:84px;text-align:right">{{ $it ? Money::format($it->unit_price_cents, $h->currency) : '' }}</span></li>
-                        @endforeach
-                    </ul>
-                    <div class="faint sm" style="margin-top:6px;text-align:right">quantity · unit price</div>
                 </div>
             @endif
             @if ($canBuy)<x-slot:foot><span class="sp"></span><a class="btn btn-p" href="{{ route('market.basket') }}" wire:navigate><x-icon name="box" />Open basket</a></x-slot:foot> @endif

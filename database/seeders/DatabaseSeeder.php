@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call(ReferenceCatalogSeeder::class);
+        $this->call(ProductSpecSeeder::class);
         if (app()->environment(['production', 'staging'])) {
             Fixture::note('Safety', 'Reference catalog only; synthetic business records disabled in this environment.');
 
