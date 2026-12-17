@@ -77,7 +77,7 @@ php artisan assistant:try --ask="RFQ yaratdım, heç kim təklif vermədi, nə e
 ```
 
 - `assistant:library` builds the search index and prints its size. With `--ask` it prints the passages a question finds, for a role (`--as=buyer`) or an account (`--as=name@company.com`), in a language (`--lang=az`). No model is called.
-- `assistant:try` sends thirty everyday questions (ten each in English, Azerbaijani and Russian) to the connected model and prints every answer, the passages it read, the time, the tokens and the cost. Nothing is saved to the conversation history. `--in` and `--out` set the price of the model per million tokens for the cost line.
+- `assistant:try` sends thirty everyday questions (ten each in English, Azerbaijani and Russian) to the connected model and prints every answer, the passages it read, the time, the tokens and the cost. Nothing is saved to the conversation history. `--raw` also prints what the model wrote before the answer was laid out. `--in` and `--out` set the price of the model per million tokens for the cost line.
 
 ## The knowledge library
 

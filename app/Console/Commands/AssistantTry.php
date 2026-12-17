@@ -15,11 +15,12 @@ use Illuminate\Support\Facades\RateLimiter;
  *   php artisan assistant:try                          thirty questions: ten each in English, Azerbaijani and Russian
  *   php artisan assistant:try --lang=az                only the Azerbaijani ones
  *   php artisan assistant:try --ask="RFQ-yə heç kim təklif vermədi, nə edim?" --as=buyer
+ *   php artisan assistant:try --raw                    also what the model wrote, before it was laid out
  *   php artisan assistant:try --in=0.10 --out=0.50     the price of the model per million tokens, for the cost line
  */
 class AssistantTry extends Command
 {
-    protected $signature = 'assistant:try {--ask= : One question instead of the set} {--as=buyer : A role or the email of an account} {--lang= : Only the questions of one language (en, az, ru)} {--in=0.10 : Price of a million tokens read, in dollars} {--out=0.50 : Price of a million tokens written, in dollars}';
+    protected $signature = 'assistant:try {--ask= : One question instead of the set} {--as=buyer : A role or the email of an account} {--lang= : Only the questions of one language (en, az, ru)} {--raw : Also print what the model wrote before it was laid out} {--in=0.10 : Price of a million tokens read, in dollars} {--out=0.50 : Price of a million tokens written, in dollars}';
 
     protected $description = 'Ask the connected language model a set of questions and print the answers, the passages read and the cost';
 
@@ -110,7 +111,13 @@ class AssistantTry extends Command
             foreach (array_slice((array) ($a['ctx']['library'] ?? []), 0, 3) as $from) {
                 $this->line('   <fg=gray>read: '.$from.'</>');
             }
-            $this->line('   <fg=gray>'.$seconds.' s, '.(int) ($usage['calls'] ?? 0).' request(s), '.(int) ($usage['in'] ?? 0).' tokens in, '.(int) ($usage['out'] ?? 0).' out</>');
+            if ($this->option('raw') && AskModel::$raw !== '') {
+                $this->line('   <fg=gray>raw:</>');
+                foreach (preg_split('~\R~u', AskModel::$raw) ?: [] as $line) {
+                    $this->line('   <fg=gray>| '.$line.'</>');
+                }
+            }
+            $this->line('   <fg=gray>'.$seconds.' s, '.(int) ($usage['calls'] ?? 0).' request(s), '.(int) ($usage['in'] ?? 0).' tokens in, '.(int) ($usage['out'] ?? 0).' out, '.mb_strlen(AskModel::$raw).' characters written</>');
             $in += (int) ($usage['in'] ?? 0);
             $out += (int) ($usage['out'] ?? 0);
         }

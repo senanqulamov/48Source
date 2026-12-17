@@ -80,11 +80,13 @@ class AskLibraryTest extends TestCase
         config(['services.assistant' => ['url' => 'https://model.test/v1', 'key' => 'secret-key', 'model' => 'any-model', 'timeout' => 5, 'hourly' => 60]]);
         Http::fakeSequence('model.test/*')
             ->push(['choices' => [['message' => ['role' => 'assistant', 'content' => null, 'tool_calls' => [['id' => 'k1', 'type' => 'function', 'function' => ['name' => 'knowledge', 'arguments' => json_encode(['query' => 'pay several invoices payment run'])]]]]]], 'usage' => ['prompt_tokens' => 900, 'completion_tokens' => 20]])
-            ->push(['choices' => [['message' => ['role' => 'assistant', 'content' => "Remind the suppliers from the request.\nPAGES: rfqs"]]], 'usage' => ['prompt_tokens' => 1200, 'completion_tokens' => 40]]);
+            ->push(['choices' => [['message' => ['role' => 'assistant', 'content' => "STEPS: Title: Remind the suppliers from the request.\nStatus: Open.\nPAGES: rfqs"]]], 'usage' => ['prompt_tokens' => 1200, 'completion_tokens' => 40]]);
 
         $a = app(AskService::class)->answer($buyer, 'I published an RFQ and nobody has quoted. What should I do?');
         $this->assertSame('model', $a['kind']);
-        $this->assertSame(['Remind the suppliers from the request.'], $a['text']);
+        // The name of a layout the model wrote out is not shown.
+        $this->assertSame(['Remind the suppliers from the request.', 'Status: Open.'], $a['text']);
+        $this->assertStringStartsWith('STEPS: Title: Remind', \App\Services\AskModel::$raw);
         $this->assertSame([route('rfqs.index')], array_column($a['links'], 1));
         // What it read and what it cost are kept with the answer.
         $this->assertStringContainsString('situations/buyer', $a['ctx']['library'][0]);
@@ -127,6 +129,11 @@ class AskLibraryTest extends TestCase
         $this->assertSame(['type' => 'disabled'], $body['thinking']);
         $this->assertStringContainsString('KNOWLEDGE', $body['system']);
         $this->assertStringContainsString('Azerbaijani', $body['system']);
+        // Names are used as the knowledge writes them: the pages are listed in the language of the question, and
+        // no layout name is given to copy.
+        $this->assertStringContainsString('Never add a translation of a name in brackets', $body['system']);
+        $this->assertStringContainsString(\App\Support\Translator::text('Purchase orders', 'az').' (id: ', $body['system']);
+        $this->assertStringNotContainsString('STEPS:', $body['system']);
         $this->assertSame('user', $body['messages'][0]['role']);
         $this->assertNotContains('system', array_column($body['messages'], 'role'));
         $tool = collect($body['tools'])->firstWhere('name', 'waiting');
