@@ -753,14 +753,14 @@ class AskService
     }
 
     /** Answer a question for one person, and remember the exchange. */
-    public function ask(User $user, string $question): AssistantMessage
+    public function ask(User $user, string $question, ?string $path = null): AssistantMessage
     {
         $question = trim((string) preg_replace('~\s+~u', ' ', $question));
         if (mb_strlen($question) < 2) {
             throw new BusinessRule('Type a question first.');
         }
         $question = mb_substr($question, 0, 500);
-        $answer = $this->answer($user, $question);
+        $answer = $this->answer($user, $question, true, $path);
 
         return AssistantMessage::create(['user_id' => $user->id, 'question' => $question, 'lang' => $answer['lang'], 'kind' => $answer['kind'], 'topic' => $answer['topic'], 'confident' => $answer['confident'], 'answer' => $answer]);
     }
@@ -788,7 +788,47 @@ class AskService
      * The answer itself, without saving anything. $useModel false keeps it on the built-in helper only
      * (no language-model call, so no outside HTTP) - used by the Inspector leak probe.
      */
-    public function answer(User $user, string $question, bool $useModel = true): array
+    /**
+     * The page of the application behind an address, as this person knows it: its handbook id, its name in $lang and
+     * the address itself. Null when the address is no page of the application; id and name are null for a page the
+     * handbook of this role does not describe.
+     */
+    public function pageAt(User $user, ?string $path, string $lang): ?array
+    {
+        $path = '/'.ltrim((string) (parse_url(mb_substr((string) $path, 0, 300), PHP_URL_PATH) ?: ''), '/');
+        if ($path === '/') {
+            return null;
+        }
+        try {
+            $name = app('router')->getRoutes()->match(\Illuminate\Http\Request::create($path, 'GET'))->getName();
+        } catch (\Throwable) {
+            return null;
+        }
+        if (! $name) {
+            return null;
+        }
+        $mine = [];
+        foreach (\App\Support\Handbook::for($user)['pages'] as $p) {
+            $mine[$p['id']] = $p['name'];
+        }
+        $routes = [];
+        foreach (\App\Support\HandbookContent::PAGES as $p) {
+            $routes[$p['route']] ??= $p['id'];
+        }
+        // A record page is described by its list: orders.show by orders.index.
+        foreach ([$name, preg_replace('~\.[a-z_]+$~', '.index', $name), explode('.', $name)[0].'.index', explode('.', $name)[0]] as $try) {
+            if (isset($routes[$try], $mine[$routes[$try]])) {
+                $id = $routes[$try];
+
+                return ['id' => $id, 'name' => $lang === 'en' ? $mine[$id] : \App\Support\Translator::text($mine[$id], $lang), 'path' => $path];
+            }
+        }
+
+        return ['id' => null, 'name' => null, 'path' => $path];
+    }
+
+    /** $path: the address of the page the person is looking at while asking, when the chat knows it. */
+    public function answer(User $user, string $question, bool $useModel = true, ?string $path = null): array
     {
         // "Today" and every day count follow the zone of the person asking.
         \App\Support\UserTime::adopt($user);
@@ -810,7 +850,7 @@ class AskService
         // With a language model connected the conversation is free; without one, or when it fails, the built-in helper answers.
         $model = $useModel ? app(AskModel::class) : null;
         if ($model) {
-            $answer = $model->answer($user, $question, $lang, $this);
+            $answer = $model->answer($user, $question, $lang, $this, $this->pageAt($user, $path, $lang));
             if ($answer) {
                 return $answer;
             }

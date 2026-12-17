@@ -63,7 +63,7 @@ class AskPanelTest extends TestCase
         Livewire::actingAs($buyer)->test(Ask::class)->set('question', 'What is a credit note?')->call('send');
         $html = Livewire::actingAs($buyer)->test(Ask::class, ['panel' => true])->html();
         foreach (['az', 'ru'] as $locale) {
-            foreach (['Ask', 'New chat', 'Hello,', 'What do you need?', 'Your records and the handbook', 'Larger or smaller', 'Copy the answer', 'Answer again', 'Reading your question', 'Looking at your records', 'Checking the handbook', 'Chat cleared', 'Undo', 'Yes, this helped', 'No, this did not help', 'Comment on this answer'] as $text) {
+            foreach (['Ask', 'New chat', 'Hello,', 'What do you need?', 'Your records and the handbook', 'Larger or smaller', 'Copy the answer', 'Answer again', 'Thinking', 'Going deeper', 'Thinking more', 'Putting it together', 'Chat cleared', 'Undo', 'Yes, this helped', 'No, this did not help', 'Comment on this answer'] as $text) {
                 $this->assertNotSame($text, Translator::text($text, $locale), "{$text} has no {$locale} translation.");
             }
             $left = array_values(array_filter(Translator::untranslated($html, $locale), fn ($t) => ! preg_match('/^(English, Azərbaycanca, Русский|Ctrl.*)$/u', $t)));

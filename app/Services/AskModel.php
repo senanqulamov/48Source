@@ -40,6 +40,9 @@ class AskModel
     /** What the model wrote for the last answer, before it was laid out (php artisan assistant:try --raw). */
     public static string $raw = '';
 
+    /** The page the person is looking at while asking: id, name and address, or null when it is not known. */
+    private ?array $page = null;
+
     /** The passages of the knowledge library the last answer was written from. */
     public array $passages = [];
 
@@ -50,9 +53,11 @@ class AskModel
         return (string) config('services.assistant.key') !== '' && (string) config('services.assistant.url') !== '' && (string) config('services.assistant.model') !== '';
     }
 
-    public function answer(User $user, string $question, string $lang, AskService $ask): ?array
+    /** $page: the page the person is looking at (AskService::pageAt()), when the chat knows it. */
+    public function answer(User $user, string $question, string $lang, AskService $ask, ?array $page = null): ?array
     {
         $this->failed = false;
+        $this->page = $page;
         if (! $this->on()) {
             return null;
         }
@@ -259,6 +264,10 @@ class AskModel
     /** What to look up: the question, and for a short follow-up ("and then?") the question before it too. */
     private function subject(User $user, string $question): string
     {
+        // "What can I do here?" is about the page the person is on: its name joins the words looked up.
+        if (! empty($this->page['name']) && preg_match('~\b(here|this (?:page|screen|document)|burada?|bura|bu (?:səhifə|sehife|ekran|sənəd|sened)\pL*|здесь|тут|эт\pL+ (?:страниц|экран|документ)\pL*)\b~iu', $question)) {
+            return $question.' '.$this->page['name'];
+        }
         if (mb_strlen($question) >= 28) {
             return $question;
         }
@@ -297,6 +306,10 @@ class AskModel
         return implode("\n", [
             'You are the procurement assistant inside 48Source, a business-to-business procurement application (requisitions, requests for quotation, quotations, awards, purchase orders, receipts, invoices, contracts, budgets, suppliers).',
             'You are talking with '.$user->name.', whose role is '.$user->roleLabel().'. Today is '.now()->format('l, j F Y').'.',
+            ...($this->page ? [($this->page['name']
+                ? 'Right now the person is looking at the page "'.$this->page['name'].'" (id: '.$this->page['id'].'), address '.$this->page['path'].'.'
+                : 'Right now the person is looking at the address '.$this->page['path'].', a page you have no description of.')
+                .' "Here", "this page" and "this document" mean that page, and when they ask which page they are on, tell them. A document number in the address is the document they have open: look it up with the document tool before you speak about it. You know the page, not the screen: what is typed, selected or shown on it you cannot see.'] : []),
             'Answer in '.(self::LANGUAGES[$lang] ?? 'English').', or in the language of the last message if it is another one of English, Azerbaijani and Russian. '.($grounded
                 ? 'Write the names of pages, buttons, tabs, fields and statuses exactly as KNOWLEDGE and the PAGES list write them, in quotation marks. Never add a translation of a name in brackets and never translate a name yourself: a name you were given only in English stays in English. Sentences of a passage that is in another language you translate.'
                 : 'The handbook below is in English: translate what you use, and write page and button names as they would appear in that language followed by the English name in brackets the first time.'),

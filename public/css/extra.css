@@ -716,3 +716,10 @@ dl.spec{margin:0}
 .spec-row dd{margin:0;font-size:13px;font-weight:600}
 .spec-sec{margin:4px 0 8px;text-transform:none}
 @media(max-width:520px){.spec-row{grid-template-columns:1fr;gap:1px}.spec-row dd{font-weight:700}}
+
+/* Ask 48Source: the line shown while the assistant thinks. Each phrase rises into place and carries a soft sweep of light. */
+.ask-wait .ask-step{display:inline-block;animation:askstep .42s cubic-bezier(.2,.8,.2,1);background:linear-gradient(90deg,var(--text-2) 0%,var(--text-2) 38%,var(--text) 50%,var(--text-2) 62%,var(--text-2) 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.ask-wait .ask-step{animation:askstep .42s cubic-bezier(.2,.8,.2,1),asksweep 2.2s linear infinite}
+@keyframes askstep{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes asksweep{from{background-position:120% 0}to{background-position:-100% 0}}
+@media (prefers-reduced-motion:reduce){.ask-wait .ask-step{animation:none;background:none;-webkit-text-fill-color:currentColor;color:var(--text-2)}}

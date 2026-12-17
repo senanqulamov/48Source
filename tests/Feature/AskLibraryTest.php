@@ -164,6 +164,37 @@ class AskLibraryTest extends TestCase
         $this->assertStringContainsString('language model is busy', $a['note']);
     }
 
+    public function test_the_model_knows_which_page_the_person_is_on(): void
+    {
+        $buyer = $this->buyer();
+        $ask = app(AskService::class);
+        // The page behind an address, as this person's handbook names it; a record page is its list.
+        $this->assertSame(['id' => 'orders', 'name' => 'Purchase orders', 'path' => '/orders'], $ask->pageAt($buyer, '/orders?page=2', 'en'));
+        $this->assertSame('orders', $ask->pageAt($buyer, '/orders/PO-2026-0042', 'en')['id']);
+        $this->assertSame(\App\Support\Translator::text('Purchase orders', 'az'), $ask->pageAt($buyer, '/orders', 'az')['name']);
+        // An administrator page is an address without a description for a buyer; what is no page at all is nothing.
+        $this->assertSame(['id' => null, 'name' => null, 'path' => '/users'], $ask->pageAt($buyer, '/users', 'en'));
+        $this->assertNull($ask->pageAt($buyer, '/no/such/page/here', 'en'));
+        $this->assertNull($ask->pageAt($buyer, '', 'en'));
+
+        config(['services.assistant' => ['url' => 'https://model.test/v1', 'key' => 'secret-key', 'model' => 'any-model', 'timeout' => 5, 'hourly' => 60]]);
+        Http::fake(['model.test/*' => Http::response(['choices' => [['message' => ['role' => 'assistant', 'content' => 'You are on Purchase orders.']]]])]);
+
+        // The chat sends the address with the question, and the model is told the page.
+        \Livewire\Livewire::actingAs($buyer)->test(\App\Livewire\Ask::class, ['panel' => true])->call('pick', 'Which page am I on?', '/orders/PO-2026-0042');
+        $brief = Http::recorded()->last()[0]['messages'][0]['content'];
+        $this->assertStringContainsString('looking at the page "Purchase orders" (id: orders), address /orders/PO-2026-0042', $brief);
+        $this->assertSame('Which page am I on?', \App\Models\AssistantMessage::where('user_id', $buyer->id)->latest('id')->value('question'));
+
+        // "Here" is looked up with the name of the page; without an address nothing is said about a page.
+        $ask->answer($buyer, 'What can I do here?', true, '/payment-runs');
+        $brief = Http::recorded()->last()[0]['messages'][0]['content'];
+        $this->assertStringContainsString('the page "Payment runs"', $brief);
+        $this->assertStringContainsString('Payment runs >', $brief);
+        $ask->answer($buyer, 'What can I do here?');
+        $this->assertStringNotContainsString('Right now the person is looking at', Http::recorded()->last()[0]['messages'][0]['content']);
+    }
+
     public function test_the_commands_build_the_index_and_show_what_a_question_finds(): void
     {
         $this->buyer();

@@ -1,5 +1,5 @@
             <div @class(['ask-chat', 'card' => ! $panel]) x-data="{
-                    pending: '', busy: false, far: false, at: '', h: '', step: 0, gone: false, tm: null, ti: null, ok: 0,
+                    pending: '', busy: false, far: false, at: '', h: '', step: 0, gone: false, tm: null, ti: null, ok: 0, hold: null,
                     fit() {
                         const r = this.$root; if (r.closest('.ask-pn')) { return }
                         let sc = r.parentElement; while (sc && sc !== document.body && ! /(auto|scroll)/.test(getComputedStyle(sc).overflowY)) { sc = sc.parentElement }
@@ -14,7 +14,8 @@
                         if (this.gone) { await this.wipe() }
                         this.pending = text; this.busy = true; this.step = 0;
                         this.at = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
-                        this.ti = setInterval(() => { if (2 > this.step) { this.step++ } }, 1100);
+                        // Thinking, going deeper, thinking more, putting it together; a long wait goes round the last three.
+                        this.ti = setInterval(() => { this.step = this.step >= 3 ? 1 : this.step + 1 }, 1900);
                         this.$refs.q.value = ''; this.grow();
                         // The new question goes to the top, with the thinking below it; the previous answer collapses so nothing overlaps.
                         this.$nextTick(() => {
@@ -26,7 +27,7 @@
                                 b.scrollTo({ top: Math.max(0, pend.offsetTop - 12), behavior: 'smooth' });
                             } else { this.bottom(true) }
                         });
-                        Promise.resolve(run ? run() : $wire.pick(text)).finally(() => { clearInterval(this.ti); this.pending = ''; this.busy = false; const w = this.$refs.box.querySelector('.ask-wait'); if (w) { w.style.minHeight = '' } this.$refs.q.focus({ preventScroll: true }) });
+                        Promise.resolve(run ? run() : $wire.pick(text, window.location.pathname)).finally(() => { clearInterval(this.ti); this.pending = ''; this.busy = false; const w = this.$refs.box.querySelector('.ask-wait'); if (w) { w.style.minHeight = '' } this.$refs.q.focus({ preventScroll: true }) });
                     },
                     // The words of a new answer appear one after another; figures, tables and buttons follow the text.
                     words(el) {
@@ -60,14 +61,22 @@
                         const b = this.$refs.box; b.classList.add('going');
                         setTimeout(() => { b.classList.remove('going'); this.gone = true; b.scrollTop = 0; this.tm = setTimeout(() => this.wipe(), 6000) }, 300);
                     },
+                    // The place in the conversation is kept: when another page opens the panel stays where it was left, and
+                    // after a full reload it comes back to the same place.
+                    key() { return 'ask-at' + (this.$root.closest('.ask-pn') ? '-panel' : '') },
+                    keep() { if (this.hold === null && ! this.gone) { try { sessionStorage.setItem(this.key(), String(Math.round(this.$refs.box.scrollTop))) } catch (e) {} } },
+                    back() { let y = null; try { y = sessionStorage.getItem(this.key()) } catch (e) {} if (y === null) { return false } this.$nextTick(() => { this.$refs.box.scrollTop = Number(y) }); return true },
                     undo() { clearTimeout(this.tm); this.gone = false; this.bottom(false) },
                     wipe() { clearTimeout(this.tm); return $wire.clear().then(() => { this.gone = false }) },
                     copy(id, el) {
                         const t = el.closest('.ask-a').querySelector('.ask-body').innerText.trim();
                         (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { this.ok = id; setTimeout(() => { this.ok = 0 }, 1600) }).catch(() => {});
                     }
-                }" x-init="fit(); if ($refs.box.querySelector('.ask-a')) { bottom(false) } if (window.innerWidth >= 760 && ! $root.closest('.ask-pn')) { $refs.q.focus({ preventScroll: true }) }" x-bind:style="h ? { height: h } : {}" x-on:resize.window.debounce.100ms="fit()" x-on:asked.window="shown()" x-on:ask-clear.window="clear()" x-on:ask-about.window="if ($root.closest('.ask-pn')) { const t = $event.detail.text; go('“' + (t.length > 80 ? t.slice(0, 79) + '…' : t) + '”', () => $wire.about(t, window.location.pathname)) }">
-                <div class="bubbles ask-box" x-ref="box" x-bind:class="{ gone: gone }" aria-live="polite" x-on:scroll.passive="far = $el.scrollHeight - $el.scrollTop - $el.clientHeight > 260">
+                }" x-init="fit(); if ($refs.box.querySelector('.ask-a') && ! back()) { bottom(false) }
+                    document.addEventListener('livewire:navigating', () => { if ($root.isConnected) { hold = $refs.box.scrollTop } });
+                    document.addEventListener('livewire:navigated', () => { if ($root.isConnected && hold !== null) { const y = hold; requestAnimationFrame(() => { $refs.box.scrollTop = y; hold = null }) } });
+                    if (window.innerWidth >= 760 && ! $root.closest('.ask-pn')) { $refs.q.focus({ preventScroll: true }) }" x-bind:style="h ? { height: h } : {}" x-on:resize.window.debounce.100ms="fit()" x-on:asked.window="shown()" x-on:ask-clear.window="clear()" x-on:ask-about.window="if ($root.closest('.ask-pn')) { const t = $event.detail.text; go('“' + (t.length > 80 ? t.slice(0, 79) + '…' : t) + '”', () => $wire.about(t, window.location.pathname)) }">
+                <div class="bubbles ask-box" x-ref="box" x-bind:class="{ gone: gone }" aria-live="polite" x-on:scroll.passive="far = $el.scrollHeight - $el.scrollTop - $el.clientHeight > 260; keep()">
                     <div @class(['ask-hello', 'has' => $messages->isNotEmpty()]) x-show="! pending">
                         <h2><span>Hello,</span> <asis-48>{{ \Illuminate\Support\Str::before(auth()->user()->name, ' ') }}.</asis-48><br><span>What do you need?</span></h2>
                         <p class="muted">Ask in your own words. I look at your records and the handbook, and nothing changes without your confirmation.</p>
@@ -119,7 +128,7 @@
                         </div>
                     @endforeach
                     <asis-48 class="bub me ask-pend" x-show="pending" x-cloak><span x-text="pending"></span><time x-text="at"></time></asis-48>
-                    <div class="ask-a ask-wait" x-show="busy" x-cloak x-transition:enter="ask-w" x-transition:enter-start="ask-w0"><span class="ask-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ask-step" x-show="step === 0">Reading your question</span><span class="ask-step" x-show="step === 1" x-cloak>Looking at your records</span><span class="ask-step" x-show="step === 2" x-cloak>Checking the handbook</span></div>
+                    <div class="ask-a ask-wait" x-show="busy" x-cloak x-transition:enter="ask-w" x-transition:enter-start="ask-w0"><span class="ask-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ask-step" x-show="step === 0">Thinking</span><span class="ask-step" x-show="step === 1" x-cloak>Going deeper</span><span class="ask-step" x-show="step === 2" x-cloak>Thinking more</span><span class="ask-step" x-show="step === 3" x-cloak>Putting it together</span></div>
                     <div class="ask-undo" x-show="gone" x-cloak x-transition.opacity.duration.200ms><span>Chat cleared</span><button type="button" x-on:click="undo()">Undo</button></div>
                 </div>
                 <button type="button" class="ask-jump" x-show="far" x-cloak x-transition.opacity.duration.150ms x-on:click="bottom(true)" aria-label="Go to the latest answer" title="Go to the latest answer"><x-icon name="down" :size="16" /></button>

@@ -3988,9 +3988,6 @@ return [
     'Ask in your own words. I look at your records and the handbook, and nothing changes without your confirmation.' => 'Спрашивайте своими словами. Я смотрю ваши записи и руководство, и ничего не меняется без вашего подтверждения.',
     'Copy the answer' => 'Скопировать ответ',
     'Answer again' => 'Ответить еще раз',
-    'Reading your question' => 'Читаю ваш вопрос',
-    'Looking at your records' => 'Смотрю ваши записи',
-    'Checking the handbook' => 'Проверяю руководство',
     'Chat cleared' => 'Чат очищен',
     'Undo' => 'Вернуть',
     'Bring lists in from Excel or CSV, or take them out. Five short steps, and nothing is saved until you start the import.' => 'Загружайте списки из Excel или CSV или выгружайте их. Пять коротких шагов, и ничего не сохраняется, пока вы не начнете импорт.',
@@ -4448,4 +4445,8 @@ return [
     'Close this market?' => 'Закрыть этот рынок?',
     'Reopen this market?' => 'Снова открыть этот рынок?',
     'Remove this specification?' => 'Удалить эту характеристику?',
+    'Thinking' => 'Думаю',
+    'Going deeper' => 'Копаю глубже',
+    'Thinking more' => 'Думаю ещё',
+    'Putting it together' => 'Собираю ответ',
 ];

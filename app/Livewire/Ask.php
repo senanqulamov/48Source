@@ -102,19 +102,20 @@ class Ask extends Component
         $this->tab = $this->me()->isAdmin() && in_array($this->tab, ['gaps', 'reviews', 'taught'], true) ? $this->tab : 'chat';
     }
 
-    public function send(AskService $ask): void
+    /** $path: the address of the page the chat was open on, so "here" and "this page" mean something. */
+    public function send(AskService $ask, string $path = ''): void
     {
-        if ($this->attempt(fn () => $ask->ask($this->me(), $this->question))) {
+        if ($this->attempt(fn () => $ask->ask($this->me(), $this->question, $path !== '' ? $path : null))) {
             $this->question = '';
             $this->dispatch('asked');
         }
     }
 
     /** A suggested question was chosen. */
-    public function pick(AskService $ask, string $question): void
+    public function pick(AskService $ask, string $question, string $path = ''): void
     {
         $this->question = $question;
-        $this->send($ask);
+        $this->send($ask, $path);
     }
 
     public function rate(int $id, bool $helpful): void

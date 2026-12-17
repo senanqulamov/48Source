@@ -3999,9 +3999,6 @@ return [
     'Ask in your own words. I look at your records and the handbook, and nothing changes without your confirmation.' => 'Öz sözlərinizlə soruşun. Mən qeydlərinizə və təlimata baxıram və sizin təsdiqiniz olmadan heç nə dəyişmir.',
     'Copy the answer' => 'Cavabı kopyala',
     'Answer again' => 'Yenidən cavabla',
-    'Reading your question' => 'Sualınızı oxuyuram',
-    'Looking at your records' => 'Qeydlərinizə baxıram',
-    'Checking the handbook' => 'Təlimatı yoxlayıram',
     'Chat cleared' => 'Söhbət təmizləndi',
     'Undo' => 'Geri qaytar',
     'Bring lists in from Excel or CSV, or take them out. Five short steps, and nothing is saved until you start the import.' => 'Siyahıları Excel və ya CSV-dən gətirin və ya çıxarın. Beş qısa addım, və idxalı başlatmayınca heç nə saxlanmır.',
@@ -4622,4 +4619,8 @@ return [
     'Close this market?' => 'Bu bazarı bağlamaq?',
     'Reopen this market?' => 'Bu bazarı yenidən açmaq?',
     'Remove this specification?' => 'Bu xüsusiyyət silinsin?',
+    'Thinking' => 'Düşünürəm',
+    'Going deeper' => 'Dərinə gedirəm',
+    'Thinking more' => 'Bir az da düşünürəm',
+    'Putting it together' => 'Cavabı toplayıram',
 ];
