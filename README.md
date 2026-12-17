@@ -167,7 +167,7 @@ The menu is grouped by area (Source, Buy, Suppliers, Contracts, Finance, Invento
 |---|---|---|
 | Handbook | Processes, pages, statuses and a glossary, filtered by role | `/handbook` |
 | Assistant | Rule-based helpers: draft a request from a sentence, read quotations, point out unusual prices, suggest suppliers | `/assistant` |
-| Ask 48Source | Answers questions in English, Azerbaijani or Russian from the handbook and the records the reader may see; administrators can teach answers. Read-only. Can be connected to a language model, see [docs/assistant-model.md](docs/assistant-model.md) | `/ask`, `AskService` |
+| Ask 48Source | Answers questions in English, Azerbaijani or Russian from the handbook and the records the reader may see; administrators can teach answers. Read-only. Can be connected to a language model that writes its answers from the knowledge library, see [docs/assistant-model.md](docs/assistant-model.md) | `/ask`, `AskService` |
 | Guided tour | Walks through the menu of the signed-in role | help button |
 
 ## Code layout

@@ -1,0 +1,939 @@
+{
+ "modules": {
+  "sourcing-rfqs": "rfqs",
+  "sourcing-compare": "quotes",
+  "sourcing-catman": "catalog",
+  "orders-po": "orders",
+  "orders-requisitions": "requisitions",
+  "orders-approvals": "system",
+  "orders-buying": "buying",
+  "orders-transport": "orders",
+  "contracts-contracts": "contracts",
+  "contracts-documents": "contracts",
+  "finance-invoices": "invoices",
+  "finance-services": "invoices",
+  "finance-payments": "invoices",
+  "finance-accounting": "system",
+  "finance-controlling": "spend",
+  "finance-projects": "spend",
+  "spend-spend": "spend",
+  "spend-savings": "spend",
+  "spend-analysis": "spend",
+  "marketplace-market": "marketplace",
+  "marketplace-workers": null,
+  "marketplace-inventory": "marketplace",
+  "marketplace-ewm": "marketplace",
+  "suppliers-directory": "suppliers",
+  "suppliers-registration": "field",
+  "suppliers-risk": "suppliers",
+  "suppliers-network": "network",
+  "insight-monitoring": "reports",
+  "insight-assistant": "rfqs",
+  "insight-hcm": "users",
+  "core-access": null,
+  "core-workspace": null,
+  "core-quotes": "quotes",
+  "core-users": "users",
+  "core-company": "catalog",
+  "core-integrations": "system",
+  "core-system": "system"
+ },
+ "pages": {
+  "/rfqs": [
+   [
+    "rfqs",
+    "V"
+   ]
+  ],
+  "/rfqs/create": [
+   [
+    "rfqs",
+    "V"
+   ],
+   [
+    "rfqs",
+    "C"
+   ]
+  ],
+  "/rfqs/{number}": [
+   [
+    "rfqs",
+    "V"
+   ]
+  ],
+  "/rfqs/{number}/edit": [
+   [
+    "rfqs",
+    "V"
+   ],
+   [
+    "rfqs",
+    "E"
+   ]
+  ],
+  "/rfqs/{number}/compare": [
+   [
+    "quotes",
+    "V"
+   ]
+  ],
+  "/rfis": [
+   [
+    "rfqs",
+    "V"
+   ]
+  ],
+  "/rfis/create": [
+   [
+    "rfqs",
+    "C"
+   ]
+  ],
+  "/rfis/{number}": [
+   [
+    "rfqs",
+    "V"
+   ]
+  ],
+  "/rfis/{number}/edit": [
+   [
+    "rfqs",
+    "E"
+   ]
+  ],
+  "/rfqs/{number}/auction": [
+   [
+    "quotes",
+    "V"
+   ]
+  ],
+  "/rfqs/{number}/scenarios": [
+   [
+    "quotes",
+    "V"
+   ]
+  ],
+  "/compare": [
+   [
+    "quotes",
+    "V"
+   ]
+  ],
+  "/category-management": [
+   [
+    "catalog",
+    "V"
+   ]
+  ],
+  "/orders": [
+   [
+    "orders",
+    "V"
+   ]
+  ],
+  "/orders/{number}": [
+   [
+    "orders",
+    "V"
+   ]
+  ],
+  "/requisitions": [
+   [
+    "requisitions",
+    "V"
+   ]
+  ],
+  "/requisitions/create": [
+   [
+    "requisitions",
+    "V"
+   ],
+   [
+    "requisitions",
+    "C"
+   ]
+  ],
+  "/requisitions/{number}": [
+   [
+    "requisitions",
+    "V"
+   ]
+  ],
+  "/requisitions/{number}/edit": [
+   [
+    "requisitions",
+    "V"
+   ],
+   [
+    "requisitions",
+    "E"
+   ]
+  ],
+  "/buying": [
+   [
+    "orders",
+    "V"
+   ],
+   [
+    "buying",
+    "V"
+   ]
+  ],
+  "/transport": [
+   [
+    "orders",
+    "V"
+   ]
+  ],
+  "/contracts": [
+   [
+    "contracts",
+    "V"
+   ]
+  ],
+  "/contracts/create": [
+   [
+    "contracts",
+    "V"
+   ],
+   [
+    "contracts",
+    "C"
+   ]
+  ],
+  "/contracts/{number}": [
+   [
+    "contracts",
+    "V"
+   ]
+  ],
+  "/contracts/{number}/edit": [
+   [
+    "contracts",
+    "V"
+   ],
+   [
+    "contracts",
+    "E"
+   ]
+  ],
+  "/contract-documents": [
+   [
+    "contracts",
+    "V"
+   ]
+  ],
+  "/invoices": [
+   [
+    "invoices",
+    "V"
+   ]
+  ],
+  "/invoices/{number}": [
+   [
+    "invoices",
+    "V"
+   ]
+  ],
+  "/services": [
+   [
+    "invoices",
+    "V"
+   ]
+  ],
+  "/payment-runs": [
+   [
+    "invoices",
+    "V"
+   ]
+  ],
+  "/finance": [
+   [
+    "system",
+    "V"
+   ]
+  ],
+  "/accounting": [
+   [
+    "invoices",
+    "A"
+   ]
+  ],
+  "/controlling": [
+   [
+    "spend",
+    "V"
+   ]
+  ],
+  "/project-control": [
+   [
+    "spend",
+    "V"
+   ]
+  ],
+  "/spend": [
+   [
+    "spend",
+    "V"
+   ]
+  ],
+  "/savings": [
+   [
+    "spend",
+    "V"
+   ]
+  ],
+  "/spend-analysis": [
+   [
+    "spend",
+    "V"
+   ]
+  ],
+  "/categories": [
+   [
+    "catalog",
+    "V"
+   ]
+  ],
+  "/market": [
+   [
+    "marketplace",
+    "V"
+   ]
+  ],
+  "/market/catalogue": [
+   [
+    "marketplace",
+    "V"
+   ]
+  ],
+  "/market/markets": [
+   [
+    "marketplace",
+    "V"
+   ]
+  ],
+  "/market/basket": [
+   [
+    "marketplace",
+    "V"
+   ]
+  ],
+  "/market/sourcing/{number?}": [
+   [
+    "marketplace",
+    "V"
+   ]
+  ],
+  "/market/orders": [
+   [
+    "marketplace",
+    "V"
+   ]
+  ],
+  "/market/orders/{number}": [
+   [
+    "marketplace",
+    "V"
+   ]
+  ],
+  "/market/products": [
+   [
+    "marketplace",
+    "V"
+   ]
+  ],
+  "/market/tasks": [
+   [
+    "marketplace",
+    "V"
+   ]
+  ],
+  "/market/stock": [
+   [
+    "marketplace",
+    "V"
+   ]
+  ],
+  "/catalogue": [
+   [
+    "requisitions",
+    "C"
+   ]
+  ],
+  "/inventory": [
+   [
+    "marketplace",
+    "V"
+   ]
+  ],
+  "/warehouse": [
+   [
+    "marketplace",
+    "V"
+   ]
+  ],
+  "/suppliers": [
+   [
+    "suppliers",
+    "V"
+   ]
+  ],
+  "/supplier-360": [
+   [
+    "suppliers",
+    "V"
+   ]
+  ],
+  "/assessments": [
+   [
+    "field",
+    "V"
+   ]
+  ],
+  "/assessments/{number}": [
+   [
+    "field",
+    "V"
+   ]
+  ],
+  "/supplier-registration": [
+   [
+    "suppliers",
+    "V"
+   ]
+  ],
+  "/supplier-risk": [
+   [
+    "suppliers",
+    "V"
+   ]
+  ],
+  "/network": [
+   [
+    "network",
+    "V"
+   ]
+  ],
+  "/kpi-reports": [
+   [
+    "reports",
+    "V"
+   ]
+  ],
+  "/monitoring": [
+   [
+    "reports",
+    "V"
+   ]
+  ],
+  "/sla": [
+   [
+    "reports",
+    "V"
+   ]
+  ],
+  "/assistant": [
+   [
+    "rfqs",
+    "V"
+   ]
+  ],
+  "/workforce": [
+   [
+    "users",
+    "V"
+   ]
+  ],
+  "/quotes": [
+   [
+    "quotes",
+    "V"
+   ]
+  ],
+  "/quotes/{number}": [
+   [
+    "quotes",
+    "V"
+   ]
+  ],
+  "/users": [
+   [
+    "users",
+    "V"
+   ]
+  ],
+  "/markets": [
+   [
+    "catalog",
+    "A"
+   ]
+  ],
+  "/companies": [
+   [
+    "system",
+    "V"
+   ]
+  ],
+  "/integrations": [
+   [
+    "system",
+    "V"
+   ]
+  ],
+  "/outbox": [
+   [
+    "system",
+    "V"
+   ]
+  ],
+  "/import-export": [
+   [
+    "system",
+    "V"
+   ]
+  ],
+  "/demo-requests": [
+   [
+    "system",
+    "V"
+   ]
+  ],
+  "/feedback": [
+   [
+    "system",
+    "V"
+   ]
+  ],
+  "/system/inspector": [
+   [
+    "system",
+    "V"
+   ]
+  ],
+  "/system/health": [
+   [
+    "system",
+    "V"
+   ]
+  ],
+  "/system/flags": [
+   [
+    "system",
+    "V"
+   ]
+  ]
+ },
+ "roles": {
+  "admin": "admin",
+  "buyer": "buyer",
+  "supplier": "supplier",
+  "seller": "seller",
+  "market-worker": "market_worker",
+  "supplier-worker": "supplier_worker"
+ },
+ "admin_only": [
+  "reference/system-logic",
+  "reference/api-and-integrations"
+ ],
+ "situations": {
+  "buyer": "buyer",
+  "supplier": "supplier",
+  "seller": "seller"
+ },
+ "module_roles": {
+  "sourcing-rfqs": [
+   "admin",
+   "buyer",
+   "supplier"
+  ],
+  "sourcing-compare": [
+   "admin",
+   "buyer"
+  ],
+  "sourcing-catman": [
+   "admin",
+   "buyer"
+  ],
+  "orders-po": [
+   "admin",
+   "buyer",
+   "supplier"
+  ],
+  "orders-requisitions": [
+   "admin",
+   "buyer"
+  ],
+  "orders-approvals": [
+   "admin",
+   "buyer"
+  ],
+  "orders-buying": [
+   "admin",
+   "buyer"
+  ],
+  "orders-transport": [
+   "admin",
+   "buyer"
+  ],
+  "contracts-contracts": [
+   "admin",
+   "buyer",
+   "supplier"
+  ],
+  "contracts-documents": [
+   "admin",
+   "buyer"
+  ],
+  "finance-invoices": [
+   "admin",
+   "buyer",
+   "supplier"
+  ],
+  "finance-services": [
+   "admin",
+   "buyer",
+   "supplier"
+  ],
+  "finance-payments": [
+   "admin",
+   "buyer"
+  ],
+  "finance-accounting": [
+   "admin"
+  ],
+  "finance-controlling": [
+   "admin",
+   "buyer"
+  ],
+  "finance-projects": [
+   "admin",
+   "buyer"
+  ],
+  "spend-spend": [
+   "admin",
+   "buyer"
+  ],
+  "spend-savings": [
+   "admin",
+   "buyer"
+  ],
+  "spend-analysis": [
+   "admin",
+   "buyer"
+  ],
+  "marketplace-market": [
+   "admin",
+   "buyer",
+   "market_worker",
+   "seller",
+   "supplier"
+  ],
+  "marketplace-workers": [
+   "seller",
+   "supplier"
+  ],
+  "marketplace-inventory": [
+   "admin"
+  ],
+  "marketplace-ewm": [
+   "admin"
+  ],
+  "suppliers-directory": [
+   "admin",
+   "buyer"
+  ],
+  "suppliers-registration": [
+   "admin",
+   "buyer",
+   "supplier",
+   "supplier_worker"
+  ],
+  "suppliers-risk": [
+   "admin",
+   "buyer"
+  ],
+  "suppliers-network": [
+   "admin"
+  ],
+  "insight-monitoring": [
+   "admin"
+  ],
+  "insight-assistant": [
+   "admin",
+   "buyer"
+  ],
+  "insight-hcm": [
+   "admin"
+  ],
+  "core-access": null,
+  "core-workspace": null,
+  "core-quotes": [
+   "supplier"
+  ],
+  "core-users": [
+   "admin",
+   "buyer",
+   "seller",
+   "supplier",
+   "supplier_worker"
+  ],
+  "core-company": [
+   "admin"
+  ],
+  "core-integrations": [
+   "admin"
+  ],
+  "core-system": [
+   "admin"
+  ]
+ },
+ "page_roles": {
+  "/rfqs": [
+   "admin",
+   "buyer"
+  ],
+  "/rfis": [
+   "admin",
+   "buyer",
+   "supplier"
+  ],
+  "/compare": [
+   "admin",
+   "buyer"
+  ],
+  "/category-management": [
+   "admin",
+   "buyer"
+  ],
+  "/orders": [
+   "admin",
+   "buyer",
+   "supplier"
+  ],
+  "/requisitions": [
+   "admin",
+   "buyer"
+  ],
+  "/approvals": [
+   "admin",
+   "buyer"
+  ],
+  "/buying": [
+   "admin",
+   "buyer"
+  ],
+  "/transport": [
+   "admin",
+   "buyer"
+  ],
+  "/contracts": [
+   "admin",
+   "buyer",
+   "supplier"
+  ],
+  "/contract-documents": [
+   "admin",
+   "buyer"
+  ],
+  "/invoices": [
+   "admin",
+   "buyer",
+   "supplier"
+  ],
+  "/services": [
+   "admin",
+   "buyer",
+   "supplier"
+  ],
+  "/payment-runs": [
+   "admin",
+   "buyer"
+  ],
+  "/finance": [
+   "admin"
+  ],
+  "/accounting": [
+   "admin"
+  ],
+  "/controlling": [
+   "admin",
+   "buyer"
+  ],
+  "/project-control": [
+   "admin",
+   "buyer"
+  ],
+  "/spend": [
+   "admin",
+   "buyer"
+  ],
+  "/savings": [
+   "admin",
+   "buyer"
+  ],
+  "/spend-analysis": [
+   "admin",
+   "buyer"
+  ],
+  "/categories": [
+   "admin"
+  ],
+  "/market": [
+   "buyer",
+   "supplier"
+  ],
+  "/market/catalogue": [
+   "admin",
+   "buyer",
+   "supplier"
+  ],
+  "/market/markets": [
+   "admin",
+   "buyer",
+   "seller",
+   "supplier"
+  ],
+  "/market/basket": [
+   "buyer",
+   "supplier"
+  ],
+  "/market/orders": [
+   "admin",
+   "buyer",
+   "market_worker",
+   "seller",
+   "supplier"
+  ],
+  "/market/products": [
+   "seller"
+  ],
+  "/market/tasks": [
+   "market_worker",
+   "seller"
+  ],
+  "/market/stock": [
+   "admin",
+   "seller"
+  ],
+  "/catalogue": [
+   "admin",
+   "buyer"
+  ],
+  "/workers": [
+   "seller",
+   "supplier"
+  ],
+  "/inventory": [
+   "admin"
+  ],
+  "/warehouse": [
+   "admin"
+  ],
+  "/suppliers": [
+   "admin",
+   "buyer"
+  ],
+  "/supplier-360": [
+   "admin",
+   "buyer"
+  ],
+  "/assessments": [
+   "supplier_worker"
+  ],
+  "/supplier-registration": [
+   "admin",
+   "buyer"
+  ],
+  "/qualification": [
+   "supplier"
+  ],
+  "/supplier-risk": [
+   "admin",
+   "buyer"
+  ],
+  "/network": [
+   "admin"
+  ],
+  "/kpi-reports": [
+   "admin"
+  ],
+  "/monitoring": [
+   "admin"
+  ],
+  "/sla": [
+   "admin"
+  ],
+  "/ask": [
+   "admin"
+  ],
+  "/assistant": [
+   "admin",
+   "buyer"
+  ],
+  "/workforce": [
+   "admin"
+  ],
+  "/dashboard": [
+   "admin",
+   "buyer",
+   "seller",
+   "supplier",
+   "supplier_worker"
+  ],
+  "/notifications": [
+   "admin"
+  ],
+  "/messages": [
+   "admin",
+   "buyer",
+   "supplier"
+  ],
+  "/quotes": [
+   "supplier"
+  ],
+  "/users": [
+   "admin"
+  ],
+  "/logs": [
+   "admin",
+   "buyer",
+   "seller",
+   "supplier",
+   "supplier_worker"
+  ],
+  "/companies": [
+   "admin"
+  ],
+  "/integrations": [
+   "admin"
+  ],
+  "/outbox": [
+   "admin"
+  ],
+  "/import-export": [
+   "admin"
+  ],
+  "/demo-requests": [
+   "admin"
+  ],
+  "/feedback": [
+   "admin"
+  ],
+  "/system/inspector": [
+   "admin"
+  ],
+  "/system/health": [
+   "admin"
+  ],
+  "/system/flags": [
+   "admin"
+  ]
+ },
+ "file_roles": {
+  "reference/faq": [
+   "admin",
+   "buyer"
+  ]
+ }
+}

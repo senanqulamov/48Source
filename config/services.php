@@ -36,13 +36,19 @@ return [
     ],
 
     /*
-     * The language model behind Ask 48Source. Any provider with an OpenAI-compatible
-     * "chat completions" API and tool calling works. Leave ASSISTANT_KEY empty to keep
+     * The language model behind Ask 48Source. Claude through its Messages API
+     * (ASSISTANT_URL=https://api.anthropic.com/v1), or any provider with an OpenAI-compatible
+     * "chat completions" API and tool calling. Leave ASSISTANT_KEY empty to keep
      * the built-in helper, which sends nothing outside the application.
      */
     'assistant' => [
         'url' => env('ASSISTANT_URL'),
         'key' => env('ASSISTANT_KEY'),
+        // anthropic or openai. Empty: read from the address (api.anthropic.com is anthropic, anything else openai).
+        'provider' => env('ASSISTANT_PROVIDER'),
+        // The knowledge library (resources/assistant/knowledge): the question is looked up there first and the model
+        // writes its answer from the passages found. Off: the whole handbook of the role is sent with every question.
+        'library' => filter_var(env('ASSISTANT_LIBRARY', true), FILTER_VALIDATE_BOOL),
         // One model, or several separated by commas: the next one is asked when the one before is busy or over its limit.
         'model' => env('ASSISTANT_MODEL'),
         'timeout' => (int) env('ASSISTANT_TIMEOUT', 12),

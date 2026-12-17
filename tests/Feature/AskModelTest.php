@@ -153,12 +153,23 @@ class AskModelTest extends TestCase
 
         $sent = Http::recorded()->first()[0];
         $brief = $sent['messages'][0]['content'];
-        $this->assertStringContainsString('HANDBOOK', $brief);
+        // The passages found for the question are inside, not the whole handbook.
+        $this->assertStringContainsString('KNOWLEDGE', $brief);
+        $this->assertStringNotContainsString('HANDBOOK', $brief);
         $this->assertStringContainsString('(id: rfqs, menu:', $brief);
-        $this->assertStringContainsString('## Statuses of', $brief);
         // A buyer's handbook has no administrator pages, so the model never learns them.
         $this->assertStringNotContainsString('(id: users', $brief);
         $this->assertNotContains('handbook', array_column(array_column($sent['tools'], 'function'), 'name'));
+
+        // Without the knowledge library the whole handbook of the role travels with the question, as before.
+        Http::swap(new \Illuminate\Http\Client\Factory);
+        Http::fake(['model.test/*' => Http::response($this->says('ok'))]);
+        config(['services.assistant.library' => false]);
+        app(AskService::class)->answer($buyer, 'Sorğunu necə yaradım?');
+        $brief = Http::recorded()->first()[0]['messages'][0]['content'];
+        $this->assertStringContainsString('HANDBOOK', $brief);
+        $this->assertStringContainsString('## Statuses of', $brief);
+        $this->assertStringNotContainsString('(id: users', $brief);
     }
 
     public function test_a_busy_model_is_asked_again_then_the_next_model_and_a_failure_is_said_openly(): void
