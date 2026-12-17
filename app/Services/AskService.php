@@ -827,6 +827,20 @@ class AskService
         return ['id' => null, 'name' => null, 'path' => $path];
     }
 
+    /**
+     * The address the person is on: the one the chat sent, else the page its request came from when that page is of
+     * this application (a chat left open across an update still sends no address).
+     */
+    public static function pathOf(string $sent, string $referer, string $host): ?string
+    {
+        if (trim($sent) !== '') {
+            return $sent;
+        }
+        $path = $referer !== '' && parse_url($referer, PHP_URL_HOST) === $host ? (string) parse_url($referer, PHP_URL_PATH) : '';
+
+        return $path !== '' ? $path : null;
+    }
+
     /** $path: the address of the page the person is looking at while asking, when the chat knows it. */
     public function answer(User $user, string $question, bool $useModel = true, ?string $path = null): array
     {

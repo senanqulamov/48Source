@@ -186,6 +186,13 @@ class AskLibraryTest extends TestCase
         $this->assertStringContainsString('looking at the page "Purchase orders" (id: orders), address /orders/PO-2026-0042', $brief);
         $this->assertSame('Which page am I on?', \App\Models\AssistantMessage::where('user_id', $buyer->id)->latest('id')->value('question'));
 
+        $this->assertStringContainsString('never answer that you cannot know or cannot see it', $brief);
+        // A chat that sends no address is placed by the page its request came from, when that is this application.
+        $this->assertSame('/orders', AskService::pathOf('/orders', 'https://48source.test/rfqs', '48source.test'));
+        $this->assertSame('/rfqs', AskService::pathOf('', 'https://48source.test/rfqs?page=2', '48source.test'));
+        $this->assertNull(AskService::pathOf('', 'https://elsewhere.example/orders', '48source.test'));
+        $this->assertNull(AskService::pathOf('', '', '48source.test'));
+
         // "Here" is looked up with the name of the page; without an address nothing is said about a page.
         $ask->answer($buyer, 'What can I do here?', true, '/payment-runs');
         $brief = Http::recorded()->last()[0]['messages'][0]['content'];

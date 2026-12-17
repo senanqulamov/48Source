@@ -105,7 +105,8 @@ class Ask extends Component
     /** $path: the address of the page the chat was open on, so "here" and "this page" mean something. */
     public function send(AskService $ask, string $path = ''): void
     {
-        if ($this->attempt(fn () => $ask->ask($this->me(), $this->question, $path !== '' ? $path : null))) {
+        $path = AskService::pathOf($path, (string) request()->headers->get('referer'), request()->getHost());
+        if ($this->attempt(fn () => $ask->ask($this->me(), $this->question, $path))) {
             $this->question = '';
             $this->dispatch('asked');
         }

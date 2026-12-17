@@ -1,5 +1,5 @@
             <div @class(['ask-chat', 'card' => ! $panel]) x-data="{
-                    pending: '', busy: false, far: false, at: '', h: '', step: 0, gone: false, tm: null, ti: null, ok: 0, hold: null,
+                    pending: '', busy: false, far: false, at: '', h: '', step: 0, seen: 0, gone: false, tm: null, ti: null, ok: 0, hold: null,
                     fit() {
                         const r = this.$root; if (r.closest('.ask-pn')) { return }
                         let sc = r.parentElement; while (sc && sc !== document.body && ! /(auto|scroll)/.test(getComputedStyle(sc).overflowY)) { sc = sc.parentElement }
@@ -12,10 +12,10 @@
                         text = (text ?? this.$refs.q.value).trim();
                         if (! text || this.busy) { return }
                         if (this.gone) { await this.wipe() }
-                        this.pending = text; this.busy = true; this.step = 0;
+                        this.pending = text; this.busy = true; this.step = 0; this.seen = 0;
                         this.at = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
                         // Thinking, going deeper, thinking more, putting it together; a long wait goes round the last three.
-                        this.ti = setInterval(() => { this.step = this.step >= 3 ? 1 : this.step + 1 }, 1900);
+                        this.ti = setInterval(() => { this.step = this.step >= 3 ? 1 : this.step + 1; this.seen = Math.max(this.seen, this.step) }, 1900);
                         this.$refs.q.value = ''; this.grow();
                         // The new question goes to the top, with the thinking below it; the previous answer collapses so nothing overlaps.
                         this.$nextTick(() => {
@@ -128,7 +128,14 @@
                         </div>
                     @endforeach
                     <asis-48 class="bub me ask-pend" x-show="pending" x-cloak><span x-text="pending"></span><time x-text="at"></time></asis-48>
-                    <div class="ask-a ask-wait" x-show="busy" x-cloak x-transition:enter="ask-w" x-transition:enter-start="ask-w0"><span class="ask-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ask-step" x-show="step === 0">Thinking</span><span class="ask-step" x-show="step === 1" x-cloak>Going deeper</span><span class="ask-step" x-show="step === 2" x-cloak>Thinking more</span><span class="ask-step" x-show="step === 3" x-cloak>Putting it together</span></div>
+                    <div class="ask-a ask-wait" x-show="busy" x-cloak x-transition:enter="ask-w" x-transition:enter-start="ask-w0">
+                        {{-- Signal: a field of points a wave runs through, the phrase of the moment, and one bar per phrase. --}}
+                        <div class="ask-sig">
+                            <div class="ask-sig-f" aria-hidden="true">@for ($r = 0; $r < 4; $r++)@for ($c = 0; $c < 18; $c++)<i style="--d:{{ number_format($c * .07 + abs($r - 1.5) * .09, 2) }}s"></i>@endfor @endfor</div>
+                            <div class="ask-sig-t"><span class="ask-step" x-show="step === 0">Thinking</span><span class="ask-step" x-show="step === 1" x-cloak>Going deeper</span><span class="ask-step" x-show="step === 2" x-cloak>Thinking more</span><span class="ask-step" x-show="step === 3" x-cloak>Putting it together</span></div>
+                            <div class="ask-sig-s" aria-hidden="true"><span class="on"></span><span x-bind:class="{ on: seen >= 1 }"></span><span x-bind:class="{ on: seen >= 2 }"></span><span x-bind:class="{ on: seen >= 3 }"></span></div>
+                        </div>
+                    </div>
                     <div class="ask-undo" x-show="gone" x-cloak x-transition.opacity.duration.200ms><span>Chat cleared</span><button type="button" x-on:click="undo()">Undo</button></div>
                 </div>
                 <button type="button" class="ask-jump" x-show="far" x-cloak x-transition.opacity.duration.150ms x-on:click="bottom(true)" aria-label="Go to the latest answer" title="Go to the latest answer"><x-icon name="down" :size="16" /></button>

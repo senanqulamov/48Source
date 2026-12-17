@@ -717,9 +717,20 @@ dl.spec{margin:0}
 .spec-sec{margin:4px 0 8px;text-transform:none}
 @media(max-width:520px){.spec-row{grid-template-columns:1fr;gap:1px}.spec-row dd{font-weight:700}}
 
-/* Ask 48Source: the line shown while the assistant thinks. Each phrase rises into place and carries a soft sweep of light. */
-.ask-wait .ask-step{display:inline-block;animation:askstep .42s cubic-bezier(.2,.8,.2,1);background:linear-gradient(90deg,var(--text-2) 0%,var(--text-2) 38%,var(--text) 50%,var(--text-2) 62%,var(--text-2) 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
-.ask-wait .ask-step{animation:askstep .42s cubic-bezier(.2,.8,.2,1),asksweep 2.2s linear infinite}
+/* Ask 48Source while it thinks ("Signal"): a card with a field of points that a wave of lime and cobalt runs through,
+   the phrase of the moment with a sweep of light, and one bar per phrase. Light on the light theme, ink on the dark. */
+.ask-a.ask-wait{display:block;width:100%;max-width:min(430px,92%);padding:0;background:none;border:0;border-radius:0}
+.ask-sig{--sig-dot:#D5D9E3;--sig-a:#8FBF0A;--sig-b:var(--primary);--sig-glow:rgba(155,203,18,.45);--sig-rail:var(--sunken);--sig-fill:#9BCB12;background:var(--surface);border:1px solid var(--line);border-radius:6px 18px 18px 18px;padding:14px 16px 13px;overflow:hidden}
+[data-theme=dark] .ask-sig{--sig-dot:#3A4252;--sig-a:#C4F53C;--sig-b:#6F86FF;--sig-glow:rgba(196,245,60,.6);--sig-rail:#2B3140;--sig-fill:#C4F53C;background:#12151C;border-color:#272C38}
+.ask-sig-f{display:grid;grid-template-columns:repeat(18,1fr);gap:7px 0;justify-items:center;padding:6px 0 14px}
+.ask-sig-f i{width:5px;height:5px;border-radius:50%;background:var(--sig-dot);animation:asksig 2.6s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes asksig{0%,58%,100%{background:var(--sig-dot);transform:none;box-shadow:none}22%{background:var(--sig-a);transform:scale(1.9) translateY(-2px);box-shadow:0 0 10px var(--sig-glow)}38%{background:var(--sig-b);transform:scale(1.2);box-shadow:none}}
+.ask-sig-t{min-height:21px;font-size:14px;font-weight:500}
+.ask-wait .ask-step{display:inline-block;background:linear-gradient(90deg,var(--text-2) 0%,var(--text-2) 38%,var(--text) 50%,var(--text-2) 62%,var(--text-2) 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:askstep .42s cubic-bezier(.2,.8,.2,1),asksweep 2.2s linear infinite}
+.ask-sig-s{display:flex;gap:6px;margin-top:10px}
+.ask-sig-s span{flex:1;height:3px;border-radius:2px;background:var(--sig-rail);position:relative;overflow:hidden}
+.ask-sig-s span::after{content:"";position:absolute;inset:0;background:var(--sig-fill);transform:scaleX(0);transform-origin:left;transition:transform 1.5s cubic-bezier(.4,0,.2,1)}
+.ask-sig-s span.on::after{transform:scaleX(1)}
 @keyframes askstep{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 @keyframes asksweep{from{background-position:120% 0}to{background-position:-100% 0}}
-@media (prefers-reduced-motion:reduce){.ask-wait .ask-step{animation:none;background:none;-webkit-text-fill-color:currentColor;color:var(--text-2)}}
+@media (prefers-reduced-motion:reduce){.ask-wait .ask-step{animation:none;background:none;-webkit-text-fill-color:currentColor;color:var(--text-2)}.ask-sig-f i{animation:none}.ask-sig-s span::after{transition:none}}
