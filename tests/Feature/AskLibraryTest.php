@@ -187,6 +187,9 @@ class AskLibraryTest extends TestCase
         $this->assertSame('Which page am I on?', \App\Models\AssistantMessage::where('user_id', $buyer->id)->latest('id')->value('question'));
 
         $this->assertStringContainsString('never answer that you cannot know or cannot see it', $brief);
+        // Earlier answers were about the page of that moment: the model is not to call them wrong on its own.
+        $this->assertStringContainsString('Never comment on your own earlier answers', $brief);
+        $this->assertStringNotContainsString('even if an earlier answer', $brief);
         // A chat that sends no address is placed by the page its request came from, when that is this application.
         $this->assertSame('/orders', AskService::pathOf('/orders', 'https://48source.test/rfqs', '48source.test'));
         $this->assertSame('/rfqs', AskService::pathOf('', 'https://48source.test/rfqs?page=2', '48source.test'));
