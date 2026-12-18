@@ -3,15 +3,12 @@
 namespace App\Livewire\Users;
 
 use App\Livewire\Concerns\Page;
+use App\Exceptions\BusinessRule;
 use App\Livewire\Concerns\WithTable;
-use App\Models\ActivityLog;
-use App\Models\Supplier;
 use App\Models\User;
+use App\Services\UserAccounts;
 use App\Support\Audit;
 use App\Support\Perm;
-use Illuminate\Support\Facades\Password;
-use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
@@ -28,104 +25,51 @@ class Index extends Component
 
     public string $role = 'buyer';
 
-    public ?int $openId = null;
+    /** The registration opened on the Awaiting approval tab. */
+    public ?int $pick = null;
 
-    public string $pane = 'details';
-
-    public array $f = [];
+    /** The reason of a rejection, or the question asked before approving. */
+    public string $note = '';
 
     protected function sortable(): array
     {
-        return ['name', 'email', 'role', 'status', 'last_login_at'];
+        return ['name', 'email', 'role', 'status', 'department', 'last_login_at'];
     }
 
-    public function show(int $id): void
+    public function choose(int $id): void
     {
-        $this->openId = User::findOrFail($id)->id;
-        $this->pane = 'details';
-        $this->open('drawer');
+        $this->pick = $id;
+        $this->note = '';
+        $this->resetErrorBag();
     }
 
-    public function create(): void
+    public function approve(UserAccounts $accounts): void
     {
-        $this->need('users', 'C');
-        $this->f = ['id' => null, 'name' => '', 'email' => '', 'role' => 'buyer', 'supplier_id' => '', 'department' => ''];
-        $this->open('form');
-    }
-
-    public function edit(int $id): void
-    {
-        $this->need('users', 'E');
-        $u = User::findOrFail($id);
-        $this->f = ['id' => $u->id, 'name' => $u->name, 'email' => $u->email, 'role' => $u->role, 'supplier_id' => (string) $u->supplier_id, 'department' => (string) $u->department];
-        $this->open('form');
-    }
-
-    public function save(): void
-    {
-        $id = $this->f['id'];
-        $this->need('users', $id ? 'E' : 'C');
-        $this->f['email'] = mb_strtolower(trim($this->f['email']));
-        $supplierRole = in_array($this->f['role'], ['supplier', 'supplier_worker'], true);
-        $this->validate([
-            'f.name' => 'required|string|min:2|max:120',
-            'f.email' => ['required', 'email', 'max:190', Rule::unique('users', 'email')->ignore($id)],
-            'f.role' => ['required', Rule::in(array_keys(Perm::ROLES))],
-            'f.supplier_id' => [$supplierRole ? 'required' : 'nullable', 'exists:suppliers,id'],
-            'f.department' => 'nullable|string|max:80',
-        ], ['f.supplier_id.required' => 'Choose the supplier company this person belongs to.'], ['f.name' => 'name', 'f.email' => 'email', 'f.role' => 'role', 'f.supplier_id' => 'supplier']);
-        $data = ['name' => trim($this->f['name']), 'email' => $this->f['email'], 'role' => $this->f['role'], 'supplier_id' => $supplierRole ? (int) $this->f['supplier_id'] : null, 'department' => $this->f['department'] ?: null];
-
-        if ($id) {
-            $u = User::findOrFail($id);
-            if ($u->id === $this->me()->id && $data['role'] !== $u->role) {
-                $this->addError('f.role', 'You cannot change your own role.');
-
-                return;
-            }
-            if ($data['role'] !== $u->role) {
-                $this->need('users', 'A');
-            }
-            $before = $u->role;
-            $u->update($data);
-            Audit::log('Users', 'Edited user'.($before !== $u->role ? ': role changed from '.Perm::ROLES[$before].' to '.$u->roleLabel() : ''), $u);
-            $this->toast("{$u->name} saved.");
-        } else {
-            // No password is chosen for the user: they set their own through an emailed link.
-            $u = User::create($data + ['password' => Str::password(40), 'status' => 'invited']);
-            Password::sendResetLink(['email' => $u->email]);
-            Audit::log('Users', 'Invited user as '.$u->roleLabel(), $u);
-            $this->toast("Invitation sent to {$u->email}.");
+        $this->need('users', 'A');
+        $u = User::findOrFail((int) $this->pick);
+        if ($this->attempt(fn () => $accounts->approve($this->me(), $u), "{$u->name} can sign in now.")) {
+            $this->pick = null;
         }
-        $this->close();
     }
 
-    public function resend(int $id): void
+    public function reject(UserAccounts $accounts): void
     {
-        $this->need('users', 'E');
-        $u = User::findOrFail($id);
-        Password::sendResetLink(['email' => $u->email]);
-        Audit::log('Users', 'Sent a set-password link', $u);
-        $this->toast("A set-password link was sent to {$u->email}.");
+        $this->need('users', 'A');
+        $u = User::findOrFail((int) $this->pick);
+        if ($this->attempt(fn () => $accounts->reject($this->me(), $u, $this->note), 'The registration was rejected and the person was told.')) {
+            $this->pick = null;
+            $this->close();
+        }
     }
 
-    public function toggle(int $id): void
+    public function askMore(UserAccounts $accounts): void
     {
-        $this->need('users', 'E');
-        $u = User::findOrFail($id);
-        if ($u->id === $this->me()->id) {
-            $this->toast('You cannot deactivate your own account.', 'alert');
-
-            return;
+        $this->need('users', 'A');
+        $u = User::findOrFail((int) $this->pick);
+        if ($this->attempt(fn () => $accounts->askMore($this->me(), $u, $this->note), 'Your question was sent by email.')) {
+            $this->note = '';
+            $this->close();
         }
-        if ($u->role === 'admin' && $u->status === 'active' && User::where('role', 'admin')->where('status', 'active')->count() <= 1) {
-            $this->toast('This is the last active administrator. Add another one first.', 'alert');
-
-            return;
-        }
-        $u->update(['status' => $u->status === 'disabled' ? ($u->email_verified_at ? 'active' : 'invited') : 'disabled']);
-        Audit::log('Users', $u->status === 'disabled' ? 'Deactivated user' : 'Reactivated user', $u);
-        $this->toast("{$u->name} is now ".($u->status === 'disabled' ? 'deactivated' : 'active').'.');
     }
 
     public function togglePerm(string $module, string $ability): void
@@ -151,64 +95,86 @@ class Index extends Component
         Audit::log('Users', 'Changed permissions of '.Perm::ROLES[$this->role].': '.Perm::MODULES[$module].' = '.(Perm::matrix()[$this->role][$module] ?: 'none'));
     }
 
-    /** Bulk bar: deactivate the selected accounts. Your own account and the last administrator are always kept. */
-    public function disableSelected(): void
+    /**
+     * Bulk bar: deactivate the selected accounts. Kept are your own account, the last administrator and everyone
+     * who still owns open documents: those are closed one by one, where a colleague is named to take over.
+     */
+    public function disableSelected(UserAccounts $accounts): void
     {
         $this->need('users', 'E');
         $done = 0;
         $kept = 0;
-        foreach (User::whereIn('id', $this->selected)->where('status', '!=', 'disabled')->get() as $u) {
-            $lastAdmin = $u->role === 'admin' && $u->status === 'active' && User::where('role', 'admin')->where('status', 'active')->count() <= 1;
-            if ($u->id === $this->me()->id || $lastAdmin) {
+        foreach (User::whereIn('id', $this->selected)->whereIn('status', ['active', 'invited'])->get() as $u) {
+            try {
+                $accounts->deactivate($this->me(), $u);
+                $done++;
+            } catch (BusinessRule) {
                 $kept++;
-
-                continue;
             }
-            $u->update(['status' => 'disabled']);
-            Audit::log('Users', 'Deactivated user', $u);
-            $done++;
         }
         $this->selected = [];
-        $this->toast($done ? "{$done} account(s) deactivated".($kept ? ". {$kept} kept: your own account or the last administrator." : '.') : 'No account was changed.', $done ? 'check' : 'alert');
+        $this->toast($done ? "{$done} account(s) deactivated".($kept ? ". {$kept} kept: your own account, the last administrator or people with open documents." : '.') : 'No account was changed. Open a person to hand over their documents first.', $done ? 'check' : 'alert');
     }
 
     /** Bulk bar: send the set-password link again to selected people who have not signed in yet. */
-    public function resendSelected(): void
+    public function resendSelected(UserAccounts $accounts): void
     {
         $this->need('users', 'E');
         $sent = 0;
         foreach (User::whereIn('id', $this->selected)->where('status', 'invited')->get() as $u) {
-            Password::sendResetLink(['email' => $u->email]);
-            Audit::log('Users', 'Sent a set-password link', $u);
+            $accounts->sendInvitation($u);
             $sent++;
         }
         $this->selected = [];
-        $this->toast($sent ? "Set-password link sent to {$sent} invited user(s)." : 'None of the selected users is waiting for an invitation.', $sent ? 'check' : 'alert');
+        $this->toast($sent ? "Invitation sent again to {$sent} user(s)." : 'None of the selected users is waiting for an invitation.', $sent ? 'check' : 'alert');
     }
 
     protected function exportData(): array
     {
         $this->need('users');
-        $rows = $this->picked(User::with('supplier')->where('role', '!=', 'owner'), 'id')->orderBy('name')->get()->map(fn (User $u) => [$u->name, $u->email, $u->roleLabel(), $u->supplier?->name, $u->status, $u->last_login_at?->format('Y-m-d H:i')]);
+        $rows = $this->picked(User::with('supplier')->where('role', '!=', 'owner'), 'id')->orderBy('name')->get()->map(fn (User $u) => [$u->name, $u->email, $u->phone, $u->roleLabel(), $u->supplier?->name, $u->department, $u->position, $u->statusLabel(), $u->two_factor ? 'On' : 'Off', $u->last_login_at?->format('Y-m-d H:i')]);
 
-        return ['users', ['Name', 'Email', 'Role', 'Supplier', 'Status', 'Last sign-in'], $rows];
+        return ['users', ['Name', 'Email', 'Phone', 'Role', 'Supplier', 'Department', 'Position', 'Status', '2-step sign-in', 'Last sign-in'], $rows];
     }
 
-    public function render()
+    public function render(UserAccounts $accounts)
     {
         $this->need('users');
         // The vendor owner (super admin) never appears in the customer's user list.
-        $rows = User::with('supplier')->where('role', '!=', 'owner')
-            ->when($this->q !== '', fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', "%{$this->q}%")->orWhere('email', 'like', "%{$this->q}%")))
+        $base = fn () => User::where('role', '!=', 'owner');
+        $departments = $base()->whereNotNull('department')->where('department', '!=', '')->distinct()->orderBy('department')->pluck('department')->all();
+        $seen = $this->facet('seen', ['week', 'month', 'older', 'never']);
+        $rows = $base()->with('supplier')
+            ->when($this->q !== '', fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', "%{$this->q}%")->orWhere('email', 'like', "%{$this->q}%")->orWhere('phone', 'like', "%{$this->q}%")->orWhere('department', 'like', "%{$this->q}%")))
             ->when($this->status !== '', fn ($q) => $q->where('role', $this->status))
-            ->when($this->facet('st', ['active', 'invited', 'disabled']), fn ($q, $st) => $q->whereIn('status', $st))
+            ->when($this->facet('st', array_keys(User::STATUSES)), fn ($q, $st) => $q->whereIn('status', $st))
+            ->when($this->facet('tf', ['on', 'off']), fn ($q, $tf) => count($tf) === 1 ? $q->where('two_factor', $tf[0] === 'on') : $q)
+            ->when($this->facet('dep', $departments), fn ($q, $dep) => $q->whereIn('department', $dep))
+            ->when($seen, fn ($q) => $q->where(function ($w) use ($seen) {
+                foreach ($seen as $s) {
+                    match ($s) {
+                        'week' => $w->orWhere('last_login_at', '>=', now()->subDays(7)),
+                        'month' => $w->orWhereBetween('last_login_at', [now()->subDays(30), now()->subDays(7)]),
+                        'older' => $w->orWhere('last_login_at', '<', now()->subDays(30)),
+                        default => $w->orWhereNull('last_login_at'),
+                    };
+                }
+            }))
             ->orderBy($this->sortCol('name'), $this->sort === '' ? 'asc' : $this->sortDir())->paginate($this->perPage());
-        $current = $this->openId ? User::with('supplier')->find($this->openId) : null;
+
+        $by = $base()->selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status');
+        $active = (int) ($by['active'] ?? 0);
+        $expired = $base()->where('status', 'invited')->whereNotNull('invited_at')->where('invited_at', '<', now()->subMinutes((int) config('auth.passwords.users.expire', 60)))->count();
+        $queue = $this->tab === 'approval' ? $base()->with('supplier')->where('status', 'pending')->oldest('id')->get() : collect();
+        $picked = $queue->firstWhere('id', $this->pick) ?? $queue->first();
+        $this->pick = $picked?->id;
 
         return view('livewire.users.index', [
-            'rows' => $rows, 'current' => $current, 'matrix' => Perm::matrix(), 'roleCounts' => User::selectRaw('role, count(*) as n')->groupBy('role')->pluck('n', 'role'),
-            'suppliers' => $this->modal === 'form' ? Supplier::orderBy('name')->pluck('name', 'id') : collect(),
-            'logs' => $current && $this->modal === 'drawer' && $this->pane === 'history' ? ActivityLog::where('user_id', $current->id)->orWhere(fn ($q) => $q->where('subject_type', 'user')->where('subject_id', $current->id))->latest('created_at')->limit(80)->get() : collect(),
+            'rows' => $rows, 'matrix' => Perm::matrix(), 'roleCounts' => $base()->selectRaw('role, count(*) as n')->groupBy('role')->pluck('n', 'role'),
+            'figures' => ['total' => (int) $by->sum(), 'active' => $active, 'invited' => (int) ($by['invited'] ?? 0), 'expired' => $expired, 'pending' => (int) ($by['pending'] ?? 0), 'disabled' => (int) ($by['disabled'] ?? 0),
+                'twoFactor' => $active ? (int) round($base()->where('status', 'active')->where('two_factor', true)->count() / $active * 100) : 0],
+            'departments' => $departments,
+            'queue' => $queue, 'picked' => $picked, 'checks' => $picked ? $accounts->checks($picked) : [], 'approvalOn' => UserAccounts::approvalOn(),
         ]);
     }
 }

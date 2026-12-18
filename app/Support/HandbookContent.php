@@ -847,11 +847,13 @@ final class HandbookContent
             'name' => 'Users & roles',
             'what' => 'Accounts, roles and what each role is allowed to do.',
             'can' => [
-                'Invite a user, change role, disable an account',
-                'Resend an invitation',
+                'Add a person in three parts and invite them by email',
+                'Open a person: who they are, what they may do, where they are signed in and what they did',
+                'Approve or reject people who registered themselves',
+                'Deactivate an account and hand its open documents to a colleague',
                 'Set what each role may view and edit, module by module',
             ],
-            'tip' => 'Bulk actions: disable, resend invitation, export.',
+            'tip' => 'Bulk actions: send invitation again, deactivate, export.',
         ],
         [
             'id' => 'monitoring',

@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\SearchSuggestionController;
 use App\Livewire;
-use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -45,12 +44,29 @@ Route::middleware('auth')->group(function () {
     })->name('logout');
 
     Route::get('/email/verify', Livewire\Auth\VerifyEmail::class)->name('verification.notice');
-    Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $request) {
-        $request->fulfill();
-
-        return redirect()->route('dashboard')->with('toast', 'Your email is confirmed.');
-    })->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
 });
+
+// The link of the confirmation email. It is signed, so it also works for a person who cannot sign in yet
+// (a registration that waits for approval).
+Route::get('/email/verify/{id}/{hash}', function (Request $request, int $id, string $hash) {
+    $user = \App\Models\User::findOrFail($id);
+    abort_unless(hash_equals(sha1($user->getEmailForVerification()), $hash), 403);
+    if (Auth::check() && Auth::id() !== $user->id) {
+        abort(403);
+    }
+    if (! $user->hasVerifiedEmail()) {
+        $user->markEmailAsVerified();
+        event(new \Illuminate\Auth\Events\Verified($user));
+    }
+    if (Auth::check()) {
+        return redirect()->route('dashboard')->with('toast', 'Your email is confirmed.');
+    }
+
+    return $user->status === 'pending'
+        ? redirect()->to(\Illuminate\Support\Facades\URL::signedRoute('registered', ['user' => $user->id]))
+        : redirect()->route('login')->with('toast', 'Your email is confirmed. You can sign in.');
+})->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
+Route::get('/registered/{user}', Livewire\Auth\Registered::class)->whereNumber('user')->middleware(['guest', 'signed'])->name('registered');
 
 Route::middleware(['auth', 'active', 'verified', \App\Http\Middleware\EnforceModules::class])->group(function () {
     Route::get('/dashboard', Livewire\Dashboard::class)->name('dashboard');
@@ -95,6 +111,8 @@ Route::middleware(['auth', 'active', 'verified', \App\Http\Middleware\EnforceMod
     Route::get('/suppliers', Livewire\Suppliers\Index::class)->middleware('perm:suppliers,V')->name('suppliers.index');
     Route::get('/categories', Livewire\Categories\Index::class)->middleware('perm:catalog,V')->name('categories.index');
     Route::get('/users', Livewire\Users\Index::class)->middleware('perm:users,V')->name('users.index');
+    Route::get('/users/create', Livewire\Users\Create::class)->middleware('perm:users,C')->name('users.create');
+    Route::get('/users/{user}', Livewire\Users\Show::class)->whereNumber('user')->middleware('perm:users,V')->name('users.show');
     Route::get('/logs', Livewire\Logs::class)->name('logs.index');
 
     // ---- Part 2 ----

@@ -8,6 +8,9 @@ use App\Models\Supplier;
 use App\Models\User;
 use App\Support\Audit;
 use App\Support\Notifier;
+use App\Models\ActivityLog;
+use App\Services\UserAccounts;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -54,9 +57,16 @@ class Register extends Component
         $user = DB::transaction(function () use ($data) {
             $supplier = Supplier::create(['name' => trim($data['company']), 'category_id' => $data['category_id'] ?? null, 'city' => $data['city'] ?: null, 'contact_name' => trim($data['name']), 'email' => $data['email'], 'status' => 'pending']);
 
-            return User::create(['name' => trim($data['name']), 'email' => $data['email'], 'password' => $data['password'], 'role' => 'supplier', 'supplier_id' => $supplier->id, 'status' => 'active']);
+            // With approval on, the account waits for an administrator before it can sign in.
+            return User::create(['name' => trim($data['name']), 'email' => $data['email'], 'password' => $data['password'], 'role' => 'supplier', 'supplier_id' => $supplier->id, 'status' => UserAccounts::approvalOn() ? 'pending' : 'active', 'self_registered' => true]);
         });
         event(new Registered($user));
+        if ($user->status === 'pending') {
+            ActivityLog::create(['user_id' => $user->id, 'actor_name' => $user->name, 'area' => 'Supplier', 'action' => 'Registered as a supplier', 'subject_type' => 'user', 'subject_id' => $user->id, 'subject_label' => $user->name, 'supplier_id' => $user->supplier_id]);
+            Notifier::admins("{$user->name} of {$user->supplier->name} registered and waits for approval.", route('users.index', ['tab' => 'approval'], false), 'Users');
+
+            return redirect()->to(URL::signedRoute('registered', ['user' => $user->id]));
+        }
         Auth::login($user);
         session()->regenerate();
         Audit::log('Supplier', 'Registered as a supplier', $user->supplier, supplierId: $user->supplier_id);

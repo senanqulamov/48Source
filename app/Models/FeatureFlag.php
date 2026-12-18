@@ -11,6 +11,7 @@ class FeatureFlag extends Model
     public const DEFAULTS = [
         'split_awards' => ['Split awards: award one request item by item to several suppliers', true],
         'supplier_registration' => ['Suppliers can register themselves', true],
+        'registration_approval' => ['An administrator approves every self-registered account before it can sign in', true],
         'email_notifications' => ['Send every notification by email as well (see the email outbox)', true],
         'feedback' => ['A double click on any page opens the feedback window', true],
     ];

@@ -32,6 +32,12 @@ class Login extends Component
         if ($user && $user->status === 'disabled') {
             throw ValidationException::withMessages(['email' => 'This account has been deactivated. Contact your administrator.']);
         }
+        if ($user && $user->status === 'pending') {
+            throw ValidationException::withMessages(['email' => 'This account is waiting for approval by an administrator. You will get an email when it is decided.']);
+        }
+        if ($user && $user->status === 'rejected') {
+            throw ValidationException::withMessages(['email' => 'This registration was not approved. Contact the administrator of the organisation.']);
+        }
         if ($user && $user->status === 'invited') {
             throw ValidationException::withMessages(['email' => 'Set your password first, using the link in your invitation email.']);
         }

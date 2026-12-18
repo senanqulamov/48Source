@@ -788,4 +788,9 @@ return [
     'What is the difference between Controlling and the Project system?' => 'Kontrollinq ilə Layihə sistemi arasındakı fərq nədir?',
     'Where the money goes: committed spend by month, how much is under contract, concentration and the long tail of small suppliers, and where savings leak.' => 'Pulun hara getdiyi: ay üzrə öhdəlik götürülmüş xərc, nə qədərinin müqavilə altında olduğu, cəmlənmə və kiçik təchizatçıların uzun quyruğu, həmçinin qənaətin harada itdiyi.',
     'Your trading partners and the documents exchanged with them: orders, invoices and messages in one place.' => 'Ticarət tərəfdaşlarınız və onlarla mübadilə edilən sənədlər: sifarişlər, hesab-fakturalar və mesajlar bir yerdə.',
+    'Add a person in three parts and invite them by email' => 'Şəxsi üç hissədə əlavə edin və e-poçtla dəvət edin',
+    'Open a person: who they are, what they may do, where they are signed in and what they did' => 'Şəxsi açın: kimdir, nə edə bilər, harada daxil olub və nə edib',
+    'Approve or reject people who registered themselves' => 'Özü qeydiyyatdan keçənləri təsdiqləyin və ya rədd edin',
+    'Deactivate an account and hand its open documents to a colleague' => 'Hesabı deaktiv edin və açıq sənədlərini həmkara təhvil verin',
+    'Bulk actions: send invitation again, deactivate, export.' => 'Toplu əməliyyatlar: dəvəti yenidən göndər, deaktiv et, ixrac et.',
 ];

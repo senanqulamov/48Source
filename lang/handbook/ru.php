@@ -788,4 +788,9 @@ return [
     'What is the difference between Controlling and the Project system?' => 'В чём разница между Контроллингом и Системой проектов?',
     'Where the money goes: committed spend by month, how much is under contract, concentration and the long tail of small suppliers, and where savings leak.' => 'Куда уходят деньги: принятые обязательства по месяцам, сколько по договору, концентрация и длинный хвост мелких поставщиков, и где утекает экономия.',
     'Your trading partners and the documents exchanged with them: orders, invoices and messages in one place.' => 'Ваши торговые партнёры и документы, которыми вы с ними обмениваетесь: заказы, счета и сообщения в одном месте.',
+    'Add a person in three parts and invite them by email' => 'Добавить человека в три шага и пригласить по почте',
+    'Open a person: who they are, what they may do, where they are signed in and what they did' => 'Открыть человека: кто он, что ему разрешено, где выполнен вход и что он делал',
+    'Approve or reject people who registered themselves' => 'Утвердить или отклонить самостоятельно зарегистрировавшихся',
+    'Deactivate an account and hand its open documents to a colleague' => 'Деактивировать учётную запись и передать её открытые документы коллеге',
+    'Bulk actions: send invitation again, deactivate, export.' => 'Массовые действия: отправить приглашение снова, деактивировать, экспорт.',
 ];

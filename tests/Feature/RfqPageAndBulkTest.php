@@ -143,9 +143,13 @@ class RfqPageAndBulkTest extends TestCase
 
         // Users: the administrator's own account and the last administrator stay active.
         $invited = User::create(['name' => 'New Person', 'email' => 'new.person@example.test', 'password' => 'secret-Pass-123', 'role' => 'buyer', 'status' => 'invited'])->fresh();
-        Livewire::actingAs($admin)->test(UserIndex::class)->set('selected', [(string) $admin->id, (string) $buyer->id])->call('disableSelected');
+        // A person who still owns open documents is kept too: they are closed one by one, with a handover.
+        $idle = User::create(['name' => 'Idle Person', 'email' => 'idle.person@example.test', 'password' => 'secret-Pass-123', 'role' => 'buyer', 'status' => 'active'])->fresh();
+        $owns = app(\App\Services\UserAccounts::class)->work($buyer)['documents'] > 0;
+        Livewire::actingAs($admin)->test(UserIndex::class)->set('selected', [(string) $admin->id, (string) $buyer->id, (string) $idle->id])->call('disableSelected');
         $this->assertSame('active', $admin->fresh()->status);
-        $this->assertSame('disabled', $buyer->fresh()->status);
+        $this->assertSame('disabled', $idle->fresh()->status);
+        $this->assertSame($owns ? 'active' : 'disabled', $buyer->fresh()->status);
         Livewire::actingAs($admin)->test(UserIndex::class)->set('selected', [(string) $invited->id])->call('resendSelected')->assertSet('selected', []);
         Livewire::actingAs($a)->test(OrderIndex::class)->call('exportSelected')->assertNoFileDownloaded();
         $this->actingAs($a)->get(route('users.index'))->assertForbidden();

@@ -21,7 +21,7 @@ class PeopleTest extends TestCase
     {
         Notification::fake();
         $admin = $this->admin();
-        Livewire::actingAs($admin)->test(Users::class)->call('create')->set('f.name', 'Nora New')->set('f.email', 'Nora@Example.test')->set('f.role', 'buyer')->call('save')->assertHasNoErrors();
+        Livewire::actingAs($admin)->test(\App\Livewire\Users\Create::class)->set('f.name', 'Nora New')->set('f.email', 'Nora@Example.test')->set('f.role', 'buyer')->call('save')->assertHasNoErrors();
         $u = User::where('email', 'nora@example.test')->firstOrFail();
         $this->assertSame('invited', $u->status);
         $this->assertFalse(Hash::check('password', $u->password));
@@ -32,19 +32,19 @@ class PeopleTest extends TestCase
     public function test_a_supplier_user_must_belong_to_a_supplier_and_emails_are_unique(): void
     {
         $admin = $this->admin();
-        Livewire::actingAs($admin)->test(Users::class)->call('create')->set('f.name', 'Sam Sup')->set('f.email', 'sam@example.test')->set('f.role', 'supplier')->call('save')->assertHasErrors('f.supplier_id');
-        Livewire::actingAs($admin)->test(Users::class)->call('create')->set('f.name', 'Dup')->set('f.email', $admin->email)->set('f.role', 'buyer')->call('save')->assertHasErrors('f.email');
+        Livewire::actingAs($admin)->test(\App\Livewire\Users\Create::class)->set('f.name', 'Sam Sup')->set('f.email', 'sam@example.test')->set('f.role', 'supplier')->call('save')->assertHasErrors('f.supplier_id');
+        Livewire::actingAs($admin)->test(\App\Livewire\Users\Create::class)->set('f.name', 'Dup')->set('f.email', $admin->email)->set('f.role', 'buyer')->call('save')->assertHasErrors('f.email');
     }
 
     public function test_an_admin_cannot_deactivate_themselves_or_the_last_admin(): void
     {
         $admin = $this->admin();
-        Livewire::actingAs($admin)->test(Users::class)->call('toggle', $admin->id);
+        Livewire::actingAs($admin)->test(\App\Livewire\Users\Show::class, ['user' => $admin->id])->call('deactivate');
         $this->assertSame('active', $admin->refresh()->status);
         $buyer = $this->buyer();
-        Livewire::actingAs($admin)->test(Users::class)->call('toggle', $buyer->id);
+        Livewire::actingAs($admin)->test(\App\Livewire\Users\Show::class, ['user' => $buyer->id])->call('deactivate');
         $this->assertSame('disabled', $buyer->refresh()->status);
-        Livewire::actingAs($admin)->test(Users::class)->call('edit', $admin->id)->set('f.role', 'buyer')->call('save')->assertHasErrors('f.role');
+        Livewire::actingAs($admin)->test(\App\Livewire\Users\Show::class, ['user' => $admin->id])->call('edit')->set('f.role', 'buyer')->call('save')->assertHasErrors('f.role');
         $this->assertSame('admin', $admin->refresh()->role);
     }
 

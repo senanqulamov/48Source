@@ -67,10 +67,13 @@ class AuthTest extends TestCase
     {
         Notification::fake();
         $admin = $this->admin();
+        // Without approval of registrations the person is signed in at once and only has to confirm the email.
+        \App\Models\FeatureFlag::updateOrCreate(['key' => 'registration_approval'], ['label' => 'x', 'enabled' => false]);
         Livewire::test(Register::class)->set('company', 'Testco Metals')->set('name', 'Tess Tester')->set('email', 'Tess@Testco.example')
             ->set('password', 'long-password-77')->set('password_confirmation', 'long-password-77')->call('register')->assertRedirect(route('verification.notice'));
         $user = User::where('email', 'tess@testco.example')->firstOrFail();
         $this->assertSame('supplier', $user->role);
+        $this->assertSame('active', $user->status);
         $this->assertNull($user->email_verified_at);
         $this->assertSame('pending', Supplier::findOrFail($user->supplier_id)->status);
         Notification::assertSentTo($user, VerifyEmail::class);

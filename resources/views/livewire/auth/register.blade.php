@@ -1,6 +1,6 @@
 <div>
     <h1 class="auth-h">Register as a supplier</h1>
-    <p class="auth-d">Create your company account. A buyer administrator reviews new suppliers before they can receive invitations.</p>
+    <p class="auth-d">Create your company account. An administrator reviews new accounts before they can be used.</p>
     <form class="auth-form" wire:submit="register" novalidate>
         <x-field label="Company name" for="company" name="company"><input id="company" class="input" wire:model="company" autofocus required></x-field>
         <div class="fgrid">

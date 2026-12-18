@@ -18,13 +18,13 @@ class User extends Authenticatable implements MustVerifyEmail
     /** Database defaults, mirrored so a fresh model has them before it is reloaded. */
     protected $attributes = ['role' => 'buyer', 'status' => 'active', 'theme' => 'light', 'locale' => 'en', 'timezone' => null, 'timezone_auto' => true, 'store_id' => null, 'two_factor' => false, 'email_notices' => true];
 
-    protected $fillable = ['name', 'email', 'password', 'role', 'supplier_id', 'store_id', 'locale', 'timezone', 'timezone_auto', 'two_factor', 'email_notices', 'status', 'department', 'phone', 'theme', 'email_verified_at', 'last_login_at'];
+    protected $fillable = ['name', 'email', 'password', 'role', 'supplier_id', 'store_id', 'locale', 'timezone', 'timezone_auto', 'two_factor', 'email_notices', 'status', 'department', 'position', 'invited_by', 'invited_at', 'invite_note', 'decided_by', 'decided_at', 'decision_note', 'self_registered', 'phone', 'theme', 'email_verified_at', 'last_login_at'];
 
     protected $hidden = ['password', 'remember_token'];
 
     protected function casts(): array
     {
-        return ['timezone_auto' => 'boolean', 'two_factor' => 'boolean', 'email_notices' => 'boolean', 'email_verified_at' => 'datetime', 'last_login_at' => 'datetime', 'password' => 'hashed'];
+        return ['timezone_auto' => 'boolean', 'two_factor' => 'boolean', 'email_notices' => 'boolean', 'email_verified_at' => 'datetime', 'last_login_at' => 'datetime', 'invited_at' => 'datetime', 'decided_at' => 'datetime', 'self_registered' => 'boolean', 'password' => 'hashed'];
     }
 
     public function supplier(): BelongsTo
@@ -35,6 +35,29 @@ class User extends Authenticatable implements MustVerifyEmail
     public function allowed(string $module, string $ability = 'V'): bool
     {
         return Perm::allows($this, $module, $ability);
+    }
+
+    /** The statuses of an account, with the words shown for them. */
+    public const STATUSES = ['active' => 'Active', 'invited' => 'Invited', 'pending' => 'Awaiting approval', 'rejected' => 'Rejected', 'disabled' => 'Deactivated'];
+
+    public function statusLabel(): string
+    {
+        return self::STATUSES[$this->status] ?? ucfirst((string) $this->status);
+    }
+
+    public function employee(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(Employee::class);
+    }
+
+    public function inviter(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'invited_by');
+    }
+
+    public function decider(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'decided_by');
     }
 
     public function isAdmin(): bool
