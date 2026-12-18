@@ -792,3 +792,9 @@ dl.spec{margin:0}
 .sp-roles{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px}.sp-roles label{display:flex;gap:7px;align-items:center;cursor:pointer;font-size:13px;color:var(--text)}.sp-roles span{font-size:13px!important;color:var(--text)!important}
 @media (max-width:1100px){.sp-grid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:560px){.pw-rules{grid-template-columns:minmax(0,1fr)}.u-pol{flex-wrap:wrap}.sp-s{max-width:none;width:100%}}
+
+/* Users & access: comparison of two roles, and selects inside policy rows */
+.r-words{display:flex;flex-wrap:wrap;gap:5px}.r-words span{padding:2px 8px;border-radius:999px;font-size:12.5px;color:var(--text-3);background:var(--sunken)}
+.r-words span.only,.r-key .only{background:var(--brand);color:#12151C;font-weight:600}.r-words span.none{background:none;padding-left:0}
+.r-key{margin:12px 0 8px}.r-key .only{padding:2px 8px;border-radius:999px;font-size:12.5px}
+.u-pol{position:relative}

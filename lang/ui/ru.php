@@ -4879,4 +4879,7 @@ return [
     'Somebody typed a wrong password for your account several times, so it is locked. An administrator of your organisation can unlock it.' => 'Кто-то несколько раз ввёл неверный пароль для вашей учётной записи, поэтому она заблокирована. Разблокировать её может администратор вашей организации.',
     'New sign-in to your 48Source account' => 'Новый вход в вашу учётную запись 48Source',
     'Your account was just used on a device we have not seen before. If it was you, nothing needs to be done. If not, choose a new password now.' => 'В вашу учётную запись только что вошли с устройства, которого мы раньше не видели. Если это вы, ничего делать не нужно. Если нет, сразу выберите новый пароль.',
+    'Highlighted' => 'Выделено',
+    'only this role may do it.' => 'это может делать только эта роль.',
+    'Nothing' => 'Ничего',
 ];

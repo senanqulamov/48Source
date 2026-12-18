@@ -4,6 +4,7 @@
         <button type="button" class="btn" wire:click="open('compare')">Compare roles</button>
         @if ($may)<button type="button" class="btn btn-p" wire:click="startNew"><x-icon name="plus" />New role</button>@endif
     </x-ph>
+    <x-users-nav on="roles" />
     <div class="r-two">
         <nav class="r-list" aria-label="Roles">
             <div class="r-cap">Built in</div>
@@ -22,7 +23,7 @@
             <div class="card-h" style="flex-wrap:wrap;gap:8px">
                 <div style="min-width:0"><h2 class="card-t">{{ $current['name'] }}</h2><div class="muted sm">{{ $current['people'] }} <span>people</span> · {{ $pages }} <span>pages in the menu</span>@if ($current['custom']) · <span>Works as</span> {{ Perm::ROLES[$current['base']] ?? $current['base'] }}@endif</div>@if ($current['note'])<div class="muted sm">{{ $current['note'] }}</div>@endif</div>
                 <span class="sp"></span>
-                <a class="btn btn-sm" href="{{ route('users.index', ['status' => $current['key']]) }}" wire:navigate><x-icon name="users" :size="14" />People</a>
+                <a class="btn btn-sm" href="{{ route('users.index', ['f' => ['role' => [$current['key']]]]) }}" wire:navigate><x-icon name="users" :size="14" />People</a>
                 <button type="button" class="btn btn-sm" wire:click="open('history')">History</button>
                 @if ($may)<button type="button" class="btn btn-sm" wire:click="startNew"><x-icon name="copy" :size="14" />Copy as new role</button>
                     @if ($current['custom'])<button type="button" class="btn btn-sm btn-d" wire:click="remove" wire:confirm="Delete this role? This cannot be undone.">Delete</button>@endif @endif
@@ -66,7 +67,7 @@
             <x-field label="Compare with" for="r-other"><select id="r-other" class="select" wire:model.live="other"><option value="">Choose a role</option>@foreach ($all as $r)@if ($r['key'] !== $role)<option value="{{ $r['key'] }}">{{ $r['name'] }}</option>@endif @endforeach</select></x-field>
             @if ($diff !== null)
                 @if (! $diff)<x-empty icon="check" title="No difference" text="Both roles may do exactly the same." />
-                @else<div class="tbl-wrap" style="margin-top:12px"><table class="tbl compact"><thead><tr><th>Area</th><th>{{ $current['name'] }}</th><th>{{ $all[$other]['name'] }}</th></tr></thead><tbody>@foreach ($diff as $d)<tr><td class="t1">{{ $d['area'] }}</td>@foreach (['a', 'b'] as $side)<td style="white-space:normal">@forelse ($d[$side] as $w)<span>{{ $w }}</span>@if (! $loop->last), @endif @empty - @endforelse</td>@endforeach</tr>@endforeach</tbody></table></div>@endif
+                @else<p class="muted sm r-key"><span class="only">Highlighted</span> <span>only this role may do it.</span></p><div class="tbl-wrap"><table class="tbl compact"><thead><tr><th>Area</th><th>{{ $current['name'] }}</th><th>{{ $all[$other]['name'] }}</th></tr></thead><tbody>@foreach ($diff as $d)<tr><td class="t1">{{ $d['area'] }}</td>@foreach (['a' => 'b', 'b' => 'a'] as $side => $against)<td style="white-space:normal"><div class="r-words">@forelse ($d[$side] as $w)<span @class(['only' => ! in_array($w, $d[$against], true)])>{{ $w }}</span>@empty<span class="none">Nothing</span>@endforelse</div></td>@endforeach</tr>@endforeach</tbody></table></div>@endif
             @endif
         </x-modal>
     @endif

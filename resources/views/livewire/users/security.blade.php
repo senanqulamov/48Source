@@ -7,6 +7,7 @@
         @if ($may && $dirty)<button type="button" class="btn" wire:click="discard">Discard</button>@endif
         @if ($may)<button type="button" class="btn btn-p" wire:click="save" wire:loading.attr="disabled" @disabled(! $dirty)>Save policy</button>@endif
     </x-ph>
+    <x-users-nav on="security" />
     @if ($errors->any())<div style="margin-bottom:14px" role="alert"><x-note kind="warn">{{ $errors->first() }}</x-note></div>@endif
     <div class="sp-grid">
         <x-card title="Passwords">

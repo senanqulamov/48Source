@@ -154,6 +154,22 @@ class RolesTest extends TestCase
         $this->assertSame([], app(RoleService::class)->compare('buyer', 'buyer'));
         $this->assertNotSame([], app(RoleService::class)->compare('buyer', 'supplier'));
 
+        // What only one of the two roles may do is marked, so the difference is seen at a glance.
+        Livewire::actingAs($admin)->test(Roles::class)->call('pick', 'admin')->call('open', 'compare')->set('other', 'buyer')->assertSeeHtml('<span class="only">Approve</span>')->assertSee('only this role may do it.');
+
+        // The five pages share one bar of links, and the role is a filter of the list like status and department.
+        $buyer = $this->buyer();
+        foreach ([route('users.index'), route('users.index', ['tab' => 'approval']), route('users.roles'), route('users.security'), route('users.signins')] as $url) {
+            $page = $this->actingAs($admin)->get($url)->assertOk();
+            foreach (['users.roles', 'users.security', 'users.signins'] as $name) {
+                $page->assertSee('href="'.route($name).'"', false);
+            }
+            $bar = \Illuminate\Support\Str::betweenFirst($page->getContent(), '<nav class="tabs"', '</nav>');
+            $this->assertSame([5, 1], [substr_count($bar, 'class="tab'), substr_count($bar, 'aria-current="page"')], $url);
+        }
+        Livewire::actingAs($admin)->test(\App\Livewire\Users\Index::class)->set('f', ['role' => ['buyer']])->assertSee($buyer->email)->assertDontSee($admin->email);
+        Livewire::actingAs($admin)->withQueryParams(['status' => 'admin'])->test(\App\Livewire\Users\Index::class)->assertSet('f', ['role' => ['admin']])->assertSee($admin->email)->assertDontSee($buyer->email);
+
         // Rights that existed before the update stay as they were, with Export and Delete following View and Edit.
         $this->assertSame('VCEXD', Perm::matrix()['buyer']['rfqs']);
         $this->assertSame('VX', Perm::matrix()['buyer']['reports']);

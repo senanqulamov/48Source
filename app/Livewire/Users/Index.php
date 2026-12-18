@@ -40,6 +40,11 @@ class Index extends Component
         if ($this->tab === 'roles') {
             $this->redirectRoute('users.roles', navigate: true);
         }
+        // Older links chose the role with "status"; the role is a filter like the others now.
+        if ($this->status !== '') {
+            $this->f['role'] = [$this->status];
+            $this->status = '';
+        }
     }
 
     public function choose(int $id): void
@@ -129,7 +134,10 @@ class Index extends Component
         $seen = $this->facet('seen', ['week', 'month', 'older', 'never']);
         $rows = $base()->with(['supplier', 'customRole'])
             ->when($this->q !== '', fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', "%{$this->q}%")->orWhere('email', 'like', "%{$this->q}%")->orWhere('phone', 'like', "%{$this->q}%")->orWhere('department', 'like', "%{$this->q}%")))
-            ->when($this->status !== '', fn ($q) => str_starts_with($this->status, Perm::CUSTOM) ? $q->where('role_id', (int) substr($this->status, strlen(Perm::CUSTOM))) : $q->where('role', $this->status)->whereNull('role_id'))
+            ->when($this->facet('role', array_keys(Perm::matrix())), fn ($q, $keys) => $q->where(function ($w) use ($keys) {
+                $own = array_map(fn ($k) => (int) substr($k, strlen(Perm::CUSTOM)), array_filter($keys, fn ($k) => str_starts_with($k, Perm::CUSTOM)));
+                $w->where(fn ($b) => $b->whereIn('role', array_filter($keys, fn ($k) => ! str_starts_with($k, Perm::CUSTOM)))->whereNull('role_id'))->when($own, fn ($x) => $x->orWhereIn('role_id', $own));
+            }))
             ->when($this->facet('st', array_merge(array_keys(User::STATUSES), ['locked'])), fn ($q, $st) => $q->where(fn ($w) => $w->whereIn('status', array_diff($st, ['locked']))
                 ->when(in_array('locked', $st, true), fn ($x) => $x->orWhere(fn ($l) => $l->where('status', 'active')->where('locked_until', '>', now())))))
             ->when($this->facet('tf', ['on', 'off']), fn ($q, $tf) => count($tf) === 1 ? $q->where('two_factor', $tf[0] === 'on') : $q)

@@ -1,6 +1,7 @@
 @php use App\Models\SignIn; @endphp
 <div>
     <x-ph title="Sign-in history" desc="Every sign-in and every failed try, kept for 12 months." :crumbs="[['Users & access', route('users.index')], ['Sign-in history']]" />
+    <x-users-nav on="signins" />
     <x-strip :items="[
         ['l' => 'Signed in today', 'v' => $figures['people'], 's' => 'people'],
         ['l' => 'Failed tries today', 'v' => $figures['failed'], 's' => $figures['worst'] > 2 ? $figures['worst'] . ' on one account' : 'wrong passwords and closed accounts', 'c' => $figures['worst'] > 2 ? 'warn' : null],

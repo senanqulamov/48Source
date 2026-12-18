@@ -5050,4 +5050,7 @@ return [
     'Somebody typed a wrong password for your account several times, so it is locked. An administrator of your organisation can unlock it.' => 'Kimsə hesabınız üçün bir neçə dəfə səhv parol yazıb, ona görə hesab kilidlidir. Təşkilatınızın administratoru kilidi aça bilər.',
     'New sign-in to your 48Source account' => '48Source hesabınıza yeni giriş',
     'Your account was just used on a device we have not seen before. If it was you, nothing needs to be done. If not, choose a new password now.' => 'Hesabınız indicə əvvəl görmədiyimiz cihazda istifadə olundu. Bu sizsinizsə, heç nə etmək lazım deyil. Deyilsə, indi yeni parol seçin.',
+    'Highlighted' => 'İşarələnmiş',
+    'only this role may do it.' => 'bunu yalnız bu rol edə bilər.',
+    'Nothing' => 'Heç nə',
 ];
