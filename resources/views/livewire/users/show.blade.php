@@ -2,6 +2,7 @@
 <div>
     <x-ph :title="$u->name"   :crumbs="[['Users & access', route('users.index')], [$u->name]]" :recent="$u->name" recent-sub="User">
         <x-slot:pre></x-slot:pre>
+        @if (! $own && $u->status === 'active' && \App\Services\MessageService::isStaff($u) && \App\Services\MessageService::isStaff(auth()->user()))<a class="btn" href="{{ route('messages.with', $u->id) }}" wire:navigate><x-icon name="mail" />Message</a>@endif
     </x-ph>
     <section class="card u-head">
         <span class="avatar av{{ $u->id % 5 }}" aria-hidden="true">{{ $u->initials() }}</span>

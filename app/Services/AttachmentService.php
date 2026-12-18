@@ -54,6 +54,9 @@ class AttachmentService
     public function canSee(Attachment $a, User $user): bool
     {
         $on = $a->attachable;
+        if ($on instanceof \App\Models\Message) {
+            return app(MessageService::class)->canSeeFile($a, $user);
+        }
         if ($on instanceof Rfq) {
             return Rfq::visibleTo($user)->whereKey($on->id)->exists();
         }

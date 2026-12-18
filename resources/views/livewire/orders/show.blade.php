@@ -4,6 +4,7 @@
         <x-slot:pre><div class="row wrap" style="margin-bottom:4px"><span class="mono muted">{{ $po->number }}</span><x-badge :status="$po->status" :label="$po->statusLabel()" /><span class="tag">{{ $po->currency }}</span></div></x-slot:pre>
         <a class="btn" href="{{ route('orders.pdf', $po) }}" target="_blank" rel="noopener"><x-icon name="download" />PDF</a>
         @if (auth()->user()->isSourcing() || auth()->user()->role === 'supplier')<button type="button" class="btn" wire:click="open('message')"><x-icon name="mail" />Message</button>@endif
+        @if ($sourcing)<a class="btn" href="{{ route('messages.about', $po->number) }}" wire:navigate title="A thread about this order for your own side. The supplier does not read it."><x-icon name="users" />Discuss</a>@endif
         @if ($sourcing && ! $po->contract_id && in_array($po->status, ['delivered', 'invoiced']))@perm('contracts', 'C')<button type="button" class="btn" wire:click="toContract" wire:confirm="Start a draft framework contract with {{ $po->supplier->name }} from this order's items and prices?"><x-icon name="clip" />Make contract</button>@endperm @endif
         @if ($canCancel)<button type="button" class="btn btn-d" wire:click="open('cancel')">Cancel order</button>@endif
         @if ($next)<button type="button" class="btn btn-p" wire:click="advance" wire:loading.attr="disabled"><x-icon name="check" />{{ $next['label'] }}</button>@endif

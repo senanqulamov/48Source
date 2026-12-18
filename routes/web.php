@@ -146,6 +146,22 @@ Route::middleware(['auth', 'active', 'verified', \App\Http\Middleware\EnforceMod
     Route::get('/rfis/{number}/edit', Livewire\Rfis\Form::class)->middleware('perm:rfqs,E')->name('rfis.edit');
     Route::get('/rfqs/{number}/auction', Livewire\Rfqs\Auction::class)->middleware('perm:quotes,V')->name('rfqs.auction');
     Route::get('/messages', Livewire\Messages\Index::class)->name('messages.index');
+    Route::get('/messages/settings', Livewire\Messages\Setup::class)->name('messages.setup');
+    // The direct chat with one colleague, and the thread about one document: both are made the first time they are opened.
+    Route::get('/messages/with/{user}', function (Request $request, \App\Models\User $user) {
+        try {
+            return redirect()->route('messages.index', ['c' => app(\App\Services\MessageService::class)->direct($request->user(), $user)->id]);
+        } catch (\App\Exceptions\BusinessRule $e) {
+            return redirect()->route('messages.index')->with('toast', $e->getMessage());
+        }
+    })->whereNumber('user')->name('messages.with');
+    Route::get('/messages/about/{number}', function (Request $request, string $number) {
+        $service = app(\App\Services\MessageService::class);
+        $doc = $service->document($number, $request->user());
+        abort_unless($doc && $request->user()->isSourcing(), 404);
+
+        return redirect()->route('messages.index', ['c' => $service->about($request->user(), $doc)->id]);
+    })->name('messages.about');
     Route::get('/suppliers/{supplier}', Livewire\Suppliers\Show::class)->whereNumber('supplier')->name('suppliers.show');
     Route::get('/suppliers/{supplier}/documents/{document}', function (Request $request, int $supplier, int $document) {
         $u = $request->user();

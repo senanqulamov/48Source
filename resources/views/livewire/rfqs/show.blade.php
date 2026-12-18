@@ -3,6 +3,7 @@
     <x-ph :title="$rfq->title" :crumbs="[[$u->isAdmin() ? 'RFQs' : 'My RFQs', route('rfqs.index')], [$rfq->number]]" :pager="$pager" :recent="$rfq->number" :recent-sub="$rfq->title">
         <x-slot:pre><div class="row wrap" style="margin-bottom:4px"><span class="mono muted">{{ $rfq->number }}</span><x-badge :status="$rfq->status" :label="$rfq->statusLabel()" /><span class="tag">{{ \App\Models\Rfq::TYPES[$rfq->type] }}</span>@if ($rfq->category)<span class="tag">{{ $rfq->category->name }}</span>@endif @if ($rfq->sealed)<span class="tag">Sealed bids</span>@endif</div></x-slot:pre>
         <a class="btn" href="{{ route('rfqs.pdf', $rfq) }}" target="_blank" rel="noopener"><x-icon name="download" />PDF</a>
+        @if ($u->isSourcing())<a class="btn" href="{{ route('messages.about', $rfq->number) }}" wire:navigate title="A thread about this request for your own side. Suppliers do not read it."><x-icon name="users" />Discuss</a>@endif
         @if ($rfq->status === 'draft')
             @perm('rfqs', 'E')<a class="btn" href="{{ route('rfqs.edit', $rfq) }}" wire:navigate><x-icon name="edit" />Edit</a>@endperm
         @elseif ($rfq->status === 'open')

@@ -34,7 +34,7 @@ final class Nav
         'assessments.index' => 'Site checks asked by the buyer and carried out by the supplier.',
         'categories.index' => 'Categories decide which suppliers are suggested for a request.',
         'markets.index' => 'Markets, stores and which accounts belong to each store.',
-        'messages.index' => 'Conversations between the buyer and a supplier.',
+        'messages.index' => 'Direct chats, groups, conversations with suppliers and threads about a document.',
         'users.index' => 'Accounts, roles and what each role is allowed to do.',
         'logs.index' => 'Who did what and when.',
         'outbox.index' => 'Every email the system wrote, and whether it went out.',

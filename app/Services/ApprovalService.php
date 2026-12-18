@@ -172,6 +172,7 @@ class ApprovalService
             }
             $this->tellApprovers($doc);
             Audit::log('Approval', 'Sent for approval', $head, $head->number, supplierId: $head->supplier_id);
+            app(MessageService::class)->mark($head, $user, 'approval_sent');
 
             return $this->steps($doc);
         });
@@ -272,6 +273,7 @@ class ApprovalService
                 }
             }
             Audit::log('Approval', ($approve ? 'Approved' : 'Rejected')." step {$step->step}: {$step->label}", $doc instanceof ContractAmendment ? $doc->contract : $doc, $step->reference, supplierId: $step->supplier_id);
+            app(MessageService::class)->mark($doc instanceof ContractAmendment ? $doc->contract : $doc, $user, $approve ? 'approved' : 'rejected');
 
             return $step->fresh();
         });

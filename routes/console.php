@@ -28,3 +28,7 @@ Schedule::call(fn () => \App\Services\AccountSecurity::prune())->dailyAt('03:10'
 
 // Workforce: the invitation on the first day, and after the last day the person leaves and the account is closed.
 Schedule::call(fn () => app(\App\Services\ChecklistService::class)->runDue())->dailyAt('00:20')->timezone((string) config('app.user_timezone', 'Asia/Baku'))->name('workforce:daily')->withoutOverlapping();
+
+// Messages: one email with what a person has not read, and direct chats older than the organisation keeps them.
+Schedule::call(fn () => app(\App\Services\MessageService::class)->digest())->everyTenMinutes()->name('messages:digest')->withoutOverlapping();
+Schedule::call(fn () => app(\App\Services\MessageService::class)->prune())->dailyAt('03:20')->name('messages:prune')->withoutOverlapping();

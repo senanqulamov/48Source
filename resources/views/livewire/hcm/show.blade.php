@@ -1,6 +1,8 @@
 @php use App\Models\Employee; use App\Models\EmployeeDocument; use App\Models\ChecklistItem; [$tone, $label, $when] = $shown; $src = $e->limitSource(); $lim = $e->limitCents(); @endphp
 <div>
-    <x-ph :title="$e->name" :crumbs="[['Workforce', route('hcm.index')], ['People', route('hcm.people')], [$e->name]]" :recent="$e->name" :recent-sub="$e->position ?: ''" />
+    <x-ph :title="$e->name" :crumbs="[['Workforce', route('hcm.index')], ['People', route('hcm.people')], [$e->name]]" :recent="$e->name" :recent-sub="$e->position ?: ''">
+        @if ($e->user_id && $e->user_id !== auth()->id() && $e->status !== 'left' && $e->user?->status === 'active' && \App\Services\MessageService::isStaff($e->user))<a class="btn" href="{{ route('messages.with', $e->user_id) }}" wire:navigate><x-icon name="mail" />Message</a>@endif
+    </x-ph>
     <section class="card u-head">
         <span class="avatar av{{ $e->id % 5 }}" aria-hidden="true">{{ $e->initials() }}</span>
         <div class="u-head-b">

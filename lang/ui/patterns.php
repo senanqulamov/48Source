@@ -396,4 +396,13 @@ return [
     '~^The (first day|end of probation) is not a valid date\\.$~u' => ['az' => 'Tarix düzgün deyil.', 'ru' => 'Дата указана неверно.'],
     '~^oldest (\\d+) days$~u' => ['az' => 'ən köhnəsi {1} gün', 'ru' => 'самому старому {1} дн.'],
     '~^of (\\d+)$~u' => ['az' => '/ {1}', 'ru' => 'из {1}'],
+    // Messages: notices of the messenger. The note comes before the general mention.
+    '~^(.+) mentioned you in a note: (.+)$~u' => ['az' => '{1} qeyddə adınızı çəkdi: {2}', 'ru' => '{1} упомянул(а) вас в заметке: {2}'],
+    '~^(.+) mentioned you: (.+)$~u' => ['az' => '{1} adınızı çəkdi: {2}', 'ru' => '{1} упомянул(а) вас: {2}'],
+    '~^(.+) mentioned you in (.+)$~u' => ['az' => '{1} "{2}" söhbətində adınızı çəkdi', 'ru' => '{1} упомянул(а) вас в "{2}"'],
+    '~^(.+) wrote to you$~u' => ['az' => '{1} sizə yazdı', 'ru' => '{1} написал(а) вам'],
+    '~^New message in (.+)$~u' => ['az' => '"{1}" söhbətində yeni mesaj', 'ru' => 'Новое сообщение в "{1}"'],
+    '~^(.+) added you to the group (.+)$~u' => ['az' => '{1} sizi "{2}" qrupuna əlavə etdi', 'ru' => '{1} добавил(а) вас в группу "{2}"'],
+    '~^Message rules changed: (.+)$~u' => ['az' => 'Mesaj qaydaları dəyişdi: {1}', 'ru' => 'Правила сообщений изменены: {1}'],
+    '~^Removed (\\d+) messages older than (\\d+) days$~u' => ['az' => '{2} gündən köhnə {1} mesaj silindi', 'ru' => 'Удалено сообщений старше {2} дн.: {1}'],
 ];

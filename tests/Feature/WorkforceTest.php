@@ -492,7 +492,7 @@ class WorkforceTest extends TestCase
             $main = substr($page, (int) strpos($page, '<main'));
             $main = substr($main, 0, (int) strpos($main, '</main>'));
             foreach (['az', 'ru'] as $locale) {
-                $left = array_values(array_filter(Translator::untranslated($main, $locale), fn ($t) => ! in_array(trim($t, ' ",.'), $names, true) && ! str_contains($t, '@') && ! preg_match('~ago$|^\+?\d|from now$|^E-\d|^[a-z]+ \d+ (month|year|day|week)|^\d+ (month|year|day|week)s?$~', $t)));
+                $left = array_values(array_filter(Translator::untranslated($main, $locale), fn ($t) => ! in_array(trim($t, ' ",.'), $names, true) && ! in_array(trim($t), $names, true) && ! str_contains($t, '@') && ! preg_match('~ago$|^\+?\d|from now$|^E-\d|^[a-z]+ \d+ (month|year|day|week)|^\d+ (month|year|day|week)s?$~', $t)));
                 $this->assertSame([], $left, $locale.' '.$where);
             }
         }
