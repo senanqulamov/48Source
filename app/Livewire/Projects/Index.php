@@ -100,7 +100,7 @@ class Index extends Component
 
     public function deleteWbs(int $id): void
     {
-        $this->need('spend', 'E');
+        $this->need('spend', 'D');
         WbsElement::where('id', $id)->delete();
         $this->toast('WBS element removed.');
     }

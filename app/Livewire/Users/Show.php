@@ -7,6 +7,7 @@ use App\Models\ActivityLog;
 use App\Models\Employee;
 use App\Models\Supplier;
 use App\Models\User;
+use App\Services\RoleService;
 use App\Services\UserAccounts;
 use App\Support\Audit;
 use App\Support\Perm;
@@ -34,6 +35,9 @@ class Show extends Component
 
     public string $note = '';
 
+    /** A permission this person gets on top of the role, or loses. */
+    public array $x = ['module' => '', 'ability' => 'V', 'granted' => '1', 'reason' => '', 'until' => ''];
+
     public function mount(int $user): void
     {
         $this->need('users');
@@ -51,7 +55,7 @@ class Show extends Component
         $this->need('users', 'E');
         $u = $this->user();
         $this->f = ['name' => $u->name, 'email' => $u->email, 'phone' => (string) $u->phone, 'locale' => $u->locale ?: 'en', 'department' => (string) $u->department, 'position' => (string) $u->position,
-            'role' => $u->role, 'supplier_id' => (string) $u->supplier_id, 'limit' => $u->employee?->approval_limit_cents !== null ? number_format($u->employee->approval_limit_cents / 100, 2, '.', '') : ''];
+            'role' => Perm::keyOf($u), 'supplier_id' => (string) $u->supplier_id, 'limit' => $u->employee?->approval_limit_cents !== null ? number_format($u->employee->approval_limit_cents / 100, 2, '.', '') : ''];
         $this->open('form');
     }
 
@@ -60,7 +64,9 @@ class Show extends Component
         $this->need('users', 'E');
         $u = $this->user();
         $this->f['email'] = mb_strtolower(trim((string) $this->f['email']));
-        $supplierRole = in_array($this->f['role'], ['supplier', 'supplier_worker'], true);
+        $roles = app(RoleService::class)->all();
+        $base = $roles[$this->f['role']]['base'] ?? '';
+        $supplierRole = in_array($base, ['supplier', 'supplier_worker'], true);
         $this->validate([
             'f.name' => 'required|string|min:2|max:120',
             'f.email' => ['required', 'email', 'max:190', Rule::unique('users', 'email')->ignore($u->id)],
@@ -68,12 +74,13 @@ class Show extends Component
             'f.locale' => 'required|in:en,az,ru',
             'f.department' => 'nullable|string|max:80',
             'f.position' => 'nullable|string|max:120',
-            'f.role' => ['required', Rule::in(array_keys(Perm::ROLES))],
+            'f.role' => ['required', Rule::in(array_keys($roles))],
             'f.supplier_id' => [$supplierRole ? 'required' : 'nullable', 'exists:suppliers,id'],
             'f.limit' => ['nullable', 'regex:/^[\d\s,.]+$/'],
         ], ['f.supplier_id.required' => 'Choose the supplier company this person belongs to.', 'f.email.unique' => 'Another account already uses this email.', 'f.limit.regex' => 'Write the limit as a number.'],
             ['f.name' => 'name', 'f.email' => 'email', 'f.phone' => 'phone', 'f.role' => 'role', 'f.supplier_id' => 'supplier', 'f.limit' => 'approval limit']);
-        $before = $u->role;
+        $before = Perm::keyOf($u);
+        $wasAdmin = $u->role === 'admin';
         if ($this->f['role'] !== $before) {
             if ($u->id === $this->me()->id) {
                 $this->addError('f.role', 'You cannot change your own role.');
@@ -81,20 +88,44 @@ class Show extends Component
                 return;
             }
             $this->need('users', 'A');
-            if ($before === 'admin' && $u->status === 'active' && User::where('role', 'admin')->where('status', 'active')->count() <= 1) {
+            if ($wasAdmin && $base !== 'admin' && $u->status === 'active' && User::where('role', 'admin')->where('status', 'active')->count() <= 1) {
                 $this->addError('f.role', 'This is the last active administrator. Add another one first.');
 
                 return;
             }
         }
         $u->update(['name' => trim($this->f['name']), 'email' => $this->f['email'], 'phone' => trim((string) $this->f['phone']) ?: null, 'locale' => $this->f['locale'], 'department' => trim((string) $this->f['department']) ?: null,
-            'position' => trim((string) $this->f['position']) ?: null, 'role' => $this->f['role'], 'supplier_id' => $supplierRole ? (int) $this->f['supplier_id'] : null]);
+            'position' => trim((string) $this->f['position']) ?: null, 'role' => $base, 'role_id' => $roles[$this->f['role']]['id'], 'supplier_id' => $supplierRole ? (int) $this->f['supplier_id'] : null]);
+        Perm::flush();
         if ($u->employee) {
             $u->employee->update(['name' => $u->name, 'email' => $u->email, 'department' => $u->department ?: $u->employee->department, 'position' => $u->position ?: $u->employee->position, 'approval_limit_cents' => UserAccounts::cents($this->f['limit'])]);
         }
-        Audit::log('Users', 'Edited user'.($before !== $u->role ? ': role changed from '.(Perm::ROLES[$before] ?? $before).' to '.$u->roleLabel() : ''), $u);
+        Audit::log('Users', 'Edited user'.($before !== $this->f['role'] ? ': role changed from '.($roles[$before]['name'] ?? $before).' to '.$roles[$this->f['role']]['name'] : ''), $u);
         $this->toast("{$u->name} saved.");
         $this->close();
+    }
+
+    public function startException(): void
+    {
+        $this->need('users', 'A');
+        $this->x = ['module' => '', 'ability' => 'V', 'granted' => '1', 'reason' => '', 'until' => ''];
+        $this->open('except');
+    }
+
+    public function saveException(RoleService $roles): void
+    {
+        $this->need('users', 'A');
+        $u = $this->user();
+        if ($this->attempt(fn () => $roles->except($this->me(), $u, (string) $this->x['module'], (string) $this->x['ability'], $this->x['granted'] === '1', (string) $this->x['reason'], $this->x['until'] ?: null), 'The exception was saved. It applies from now.')) {
+            $this->close();
+        }
+    }
+
+    public function dropException(int $id, RoleService $roles): void
+    {
+        $this->need('users', 'A');
+        $roles->dropException($this->user(), $id);
+        $this->toast('The exception was removed. The role decides again.');
     }
 
     public function sendLink(UserAccounts $accounts): void
@@ -191,7 +222,10 @@ class Show extends Component
             'account' => $this->tab === 'overview' ? ActivityLog::where($about)->orWhere(fn ($q) => $q->where('user_id', $u->id)->where('area', 'Auth'))->latest('created_at')->limit(8)->get() : collect(),
             'sessions' => $this->tab === 'security' ? $accounts->sessions($u) : [], 'sessionsKnown' => config('session.driver') === 'database',
             'logs' => $this->tab === 'activity' ? ActivityLog::where('user_id', $u->id)->orWhere($about)->latest('created_at')->limit(100)->get() : collect(),
-            'pages' => $this->tab === 'access' ? \App\Support\Handbook::for($u)['pages'] : [], 'matrix' => $this->tab === 'access' ? (Perm::matrix()[$u->role] ?? []) : [],
+            'pages' => $this->tab === 'access' ? \App\Support\Handbook::for($u)['pages'] : [], 'matrix' => $this->tab === 'access' ? Perm::effective($u) : [],
+            'roleMatrix' => $this->tab === 'access' ? (Perm::matrix()[Perm::keyOf($u)] ?? []) : [],
+            'exceptions' => $this->tab === 'access' ? $u->permissionExceptions()->with('author')->orderBy('module')->get() : collect(),
+            'roles' => $this->modal === 'form' ? app(RoleService::class)->all() : [],
             'suppliers' => $this->modal === 'form' ? Supplier::orderBy('name')->pluck('name', 'id') : collect(),
             'heirs' => $this->modal === 'off' ? User::whereIn('role', ['admin', 'buyer'])->where('status', 'active')->where('id', '!=', $u->id)->orderBy('name')->pluck('name', 'id') : collect(),
         ])->title($u->name);

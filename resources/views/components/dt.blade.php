@@ -73,7 +73,7 @@
                     </div>
                 </span>
             @endif
-            @if ($export)
+            @if ($export && $lw->mayExport())
                 <span x-data="pop({ w: 200 })" style="display:contents">
                     <button type="button" class="icon-btn" x-on:click="toggle($el)" aria-label="Export" title="Export" aria-haspopup="true"><x-icon name="download" :size="17" /></button>
                     <div class="pop" x-ref="p" x-show="open" x-cloak wire:ignore.self :style="pos" role="menu">

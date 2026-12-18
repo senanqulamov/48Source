@@ -341,4 +341,12 @@ return [
     '~^(.+) of (.+) registered and waits for approval\\.$~u' => ['az' => '{1} ({2}) qeydiyyatdan keçib və təsdiq gözləyir.', 'ru' => '{1} ({2}) зарегистрировался и ждёт утверждения.'],
     '~^You took over (\\d+) open document\\(s\\) of (.+)\\.$~u' => ['az' => '{2} adlı şəxsin {1} açıq sənədi sizə keçdi.', 'ru' => 'Вам переданы открытые документы пользователя {2}: {1}.'],
     '~^(\\d+) with an expired link$~u' => ['az' => '{1} dəvətin vaxtı bitib', 'ru' => 'с истёкшей ссылкой: {1}'],
+    // Roles and permissions.
+    '~^(.+): one person could create a document and approve it\\.$~u' => ['az' => '{t1}: bir nəfər sənədi həm yarada, həm də təsdiqləyə bilər.', 'ru' => '{t1}: один человек сможет и создать документ, и утвердить его.'],
+    '~^Created the role (.+) as a copy of (.+)$~u' => ['az' => '{1} rolu yaradıldı, surəti: {t2}', 'ru' => 'Создана роль {1} как копия роли {t2}'],
+    '~^Deleted the role (.+)$~u' => ['az' => '{1} rolu silindi', 'ru' => 'Удалена роль {1}'],
+    '~^Changed permissions of (.+): (.+) = (.+)$~u' => ['az' => '{t1} rolunun icazələri dəyişdi: {t2} = {t3}', 'ru' => 'Изменены разрешения роли {t1}: {t2} = {t3}'],
+    '~^Gave a permission: (.+) \\((.+)\\)$~u' => ['az' => 'İcazə verildi: {1} ({2})', 'ru' => 'Выдано разрешение: {1} ({2})'],
+    '~^Took away a permission: (.+) \\((.+)\\)$~u' => ['az' => 'İcazə geri alındı: {1} ({2})', 'ru' => 'Отозвано разрешение: {1} ({2})'],
+    '~^Removed an exception: (.+)$~u' => ['az' => 'İstisna silindi: {1}', 'ru' => 'Исключение удалено: {1}'],
 ];

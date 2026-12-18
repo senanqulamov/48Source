@@ -190,7 +190,7 @@ class UserAccountsTest extends TestCase
         // Every text of the new pages is in the Azerbaijani and Russian dictionaries.
         $pending = User::create(['name' => 'Wait Ing', 'email' => 'wait@example.test', 'password' => 'secret-Pass-123', 'role' => 'supplier', 'supplier_id' => Supplier::factory()->create()->id, 'status' => 'pending', 'self_registered' => true]);
         $pages = [route('users.index'), route('users.index', ['tab' => 'approval']), route('users.create'), route('users.show', $buyer->id), route('users.show', ['user' => $buyer->id, 'tab' => 'access']),
-            route('users.show', ['user' => $buyer->id, 'tab' => 'security']), route('users.show', $pending->id), route('users.show', $old->id)];
+            route('users.show', ['user' => $buyer->id, 'tab' => 'security']), route('users.show', $pending->id), route('users.show', $old->id), route('users.roles'), route('users.roles', ['role' => 'admin'])];
         foreach ($pages as $url) {
             $html = $this->actingAs($admin)->get($url)->assertOk()->getContent();
             $main = substr($html, (int) strpos($html, '<main'));

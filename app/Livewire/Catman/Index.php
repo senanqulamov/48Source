@@ -102,7 +102,7 @@ class Index extends Component
 
     public function deleteInitiative(int $id): void
     {
-        $this->need('catalog', 'E');
+        $this->need('catalog', 'D');
         SavingsInitiative::where('id', $id)->delete();
         $this->toast('Initiative removed.');
     }

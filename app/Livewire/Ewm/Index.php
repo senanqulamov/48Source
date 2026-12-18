@@ -58,7 +58,7 @@ class Index extends Component
 
     public function removeBin(int $id): void
     {
-        $this->need('marketplace', 'E');
+        $this->need('marketplace', 'D');
         $this->attempt(function () use ($id) {
             $bin = StorageBin::find($id);
             if (! $bin) {

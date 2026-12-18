@@ -32,7 +32,7 @@
             <x-field label="Stall" for="st-s" :opt="true"><input id="st-s" class="input" wire:model="s.stall"></x-field><x-field label="Phone" for="st-p" :opt="true"><input id="st-p" class="input" wire:model="s.phone"></x-field>
             <x-field label="Status" for="st-st" help="A paused store is hidden from the marketplace."><select id="st-st" class="select" wire:model="s.status"><option value="active">Active</option><option value="paused">Paused</option></select></x-field></div>
             <h3 class="lbl" style="margin:16px 0 8px">Seller and worker accounts of this store</h3>
-            @if ($people->isEmpty())<p class="faint">No seller or market worker accounts exist yet. Invite them under Users & roles first.</p>
+            @if ($people->isEmpty())<p class="faint">No seller or market worker accounts exist yet. Invite them under Users & access first.</p>
             @else<ul class="list" style="border:1px solid var(--line);border-radius:12px;max-height:220px;overflow:auto">@foreach ($people as $usr)<li><label class="row grow" style="gap:12px;cursor:pointer"><input type="checkbox" class="chk" value="{{ $usr->id }}" wire:model="s.members"><div class="grow"><div class="t1">{{ $usr->name }}</div><div class="muted sm">{{ $usr->roleLabel() }}{{ $usr->store && $usr->store_id !== $editId ? ' · now at ' . $usr->store->name : '' }}</div></div></label></li>@endforeach</ul>@endif
             <x-slot:foot><button type="button" class="btn" x-on:click="bye()">Cancel</button><button type="button" class="btn btn-p" wire:click="saveStore">Save store</button></x-slot:foot></x-modal>
     @endif

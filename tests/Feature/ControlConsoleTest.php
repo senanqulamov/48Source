@@ -35,7 +35,7 @@ class ControlConsoleTest extends TestCase
         // The owner group shows in the owner's own menu, and never in an administrator's.
         $this->assertTrue($this->navHas($owner, 'control.index'));
         $this->assertFalse($this->navHas($admin, 'control.index'));
-        // The Users & roles list never shows the owner.
+        // The Users & access list never shows the owner.
         $html = Livewire::actingAs($admin)->test(\App\Livewire\Users\Index::class)->html();
         $this->assertStringNotContainsString($owner->email, $html);
         // A user export never contains the owner.

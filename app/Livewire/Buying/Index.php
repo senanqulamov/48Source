@@ -138,7 +138,7 @@ class Index extends Component
 
     public function delete(int $id): void
     {
-        $this->need('buying', 'E');
+        $this->need('buying', 'D');
         BuyingPolicy::where('id', $id)->delete();
         $this->toast('Buying policy removed.');
     }

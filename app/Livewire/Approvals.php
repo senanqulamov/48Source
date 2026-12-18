@@ -143,7 +143,7 @@ class Approvals extends Component
 
     public function removeRule(int $id): void
     {
-        $this->need('system', 'E');
+        $this->need('system', 'D');
         ApprovalRule::findOrFail($id)->delete();
         $this->toast('Rule deleted. Approvals already sent keep their steps.');
     }

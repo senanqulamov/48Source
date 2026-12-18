@@ -18,7 +18,7 @@ class User extends Authenticatable implements MustVerifyEmail
     /** Database defaults, mirrored so a fresh model has them before it is reloaded. */
     protected $attributes = ['role' => 'buyer', 'status' => 'active', 'theme' => 'light', 'locale' => 'en', 'timezone' => null, 'timezone_auto' => true, 'store_id' => null, 'two_factor' => false, 'email_notices' => true];
 
-    protected $fillable = ['name', 'email', 'password', 'role', 'supplier_id', 'store_id', 'locale', 'timezone', 'timezone_auto', 'two_factor', 'email_notices', 'status', 'department', 'position', 'invited_by', 'invited_at', 'invite_note', 'decided_by', 'decided_at', 'decision_note', 'self_registered', 'phone', 'theme', 'email_verified_at', 'last_login_at'];
+    protected $fillable = ['name', 'email', 'password', 'role', 'role_id', 'supplier_id', 'store_id', 'locale', 'timezone', 'timezone_auto', 'two_factor', 'email_notices', 'status', 'department', 'position', 'invited_by', 'invited_at', 'invite_note', 'decided_by', 'decided_at', 'decision_note', 'self_registered', 'phone', 'theme', 'email_verified_at', 'last_login_at'];
 
     protected $hidden = ['password', 'remember_token'];
 
@@ -79,7 +79,17 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function roleLabel(): string
     {
-        return Perm::ROLES[$this->role] ?? $this->role;
+        return Perm::label(Perm::keyOf($this));
+    }
+
+    public function customRole(): BelongsTo
+    {
+        return $this->belongsTo(Role::class, 'role_id');
+    }
+
+    public function permissionExceptions(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(UserPermission::class);
     }
 
     public function initials(): string

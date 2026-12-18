@@ -9,7 +9,7 @@ use App\Livewire\Rfqs\Compare;
 use App\Livewire\Rfqs\Form;
 use App\Livewire\Rfqs\Show;
 use App\Livewire\Suppliers\Index as Suppliers;
-use App\Livewire\Users\Index as Users;
+use App\Livewire\Users\Roles;
 use App\Models\PurchaseOrder;
 use App\Models\Rfq;
 use App\Models\Supplier;
@@ -114,20 +114,23 @@ class PermissionTest extends TestCase
     public function test_only_someone_with_approve_on_users_can_change_the_permission_table(): void
     {
         $admin = $this->admin();
-        Livewire::actingAs($admin)->test(Users::class)->set('role', 'buyer')->call('togglePerm', 'rfqs', 'C');
-        Perm::flush();
-        $this->assertSame('VE', Perm::matrix()['buyer']['rfqs']);
-        // removing View clears the rest; adding any ability brings View back
-        Livewire::actingAs($admin)->test(Users::class)->set('role', 'buyer')->call('togglePerm', 'rfqs', 'V');
+        // Boxes are ticked on a copy: nothing changes for anyone until the role is saved.
+        $page = Livewire::actingAs($admin)->test(Roles::class)->call('pick', 'buyer')->call('toggle', 'rfqs', 'C');
+        $this->assertStringContainsString('C', Perm::matrix()['buyer']['rfqs']);
+        $page->call('save');
+        $this->assertSame('VEXD', Perm::matrix()['buyer']['rfqs']);
+        // removing View clears the rest; adding any permission brings View back
+        Livewire::actingAs($admin)->test(Roles::class)->call('pick', 'buyer')->call('toggle', 'rfqs', 'V')->call('save');
         $this->assertSame('', Perm::matrix()['buyer']['rfqs']);
-        Livewire::actingAs($admin)->test(Users::class)->set('role', 'buyer')->call('togglePerm', 'rfqs', 'E');
+        Livewire::actingAs($admin)->test(Roles::class)->call('pick', 'buyer')->call('toggle', 'rfqs', 'E')->call('save');
         $this->assertSame('VE', Perm::matrix()['buyer']['rfqs']);
         // administrators cannot lock themselves out
-        Livewire::actingAs($admin)->test(Users::class)->set('role', 'admin')->call('togglePerm', 'users', 'V');
-        $this->assertSame('VCEA', Perm::matrix()['admin']['users']);
+        Livewire::actingAs($admin)->test(Roles::class)->call('pick', 'admin')->call('toggle', 'users', 'V')->call('save');
+        $this->assertSame('VCEAXD', Perm::matrix()['admin']['users']);
 
         Perm::set('admin', 'users', 'VCE');
-        Livewire::actingAs($admin)->test(Users::class)->set('role', 'buyer')->call('togglePerm', 'orders', 'V')->assertForbidden();
+        Livewire::actingAs($admin)->test(Roles::class)->call('pick', 'buyer')->call('toggle', 'orders', 'V')->assertForbidden();
         $this->actingAs($this->buyer())->get(route('users.index'))->assertForbidden();
+        $this->actingAs($this->buyer())->get(route('users.roles'))->assertForbidden();
     }
 }

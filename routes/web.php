@@ -111,6 +111,7 @@ Route::middleware(['auth', 'active', 'verified', \App\Http\Middleware\EnforceMod
     Route::get('/suppliers', Livewire\Suppliers\Index::class)->middleware('perm:suppliers,V')->name('suppliers.index');
     Route::get('/categories', Livewire\Categories\Index::class)->middleware('perm:catalog,V')->name('categories.index');
     Route::get('/users', Livewire\Users\Index::class)->middleware('perm:users,V')->name('users.index');
+    Route::get('/users/roles', Livewire\Users\Roles::class)->middleware('perm:users,V')->name('users.roles');
     Route::get('/users/create', Livewire\Users\Create::class)->middleware('perm:users,C')->name('users.create');
     Route::get('/users/{user}', Livewire\Users\Show::class)->whereNumber('user')->middleware('perm:users,V')->name('users.show');
     Route::get('/logs', Livewire\Logs::class)->name('logs.index');

@@ -15,15 +15,13 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 
 #[Layout('components.layouts.app')]
-#[Title('Users & roles')]
+#[Title('Users & access')]
 class Index extends Component
 {
     use Page, WithTable;
 
     #[Url(except: 'users')]
     public string $tab = 'users';
-
-    public string $role = 'buyer';
 
     /** The registration opened on the Awaiting approval tab. */
     public ?int $pick = null;
@@ -34,6 +32,14 @@ class Index extends Component
     protected function sortable(): array
     {
         return ['name', 'email', 'role', 'status', 'department', 'last_login_at'];
+    }
+
+    public function mount(): void
+    {
+        // The roles moved to a page of their own.
+        if ($this->tab === 'roles') {
+            $this->redirectRoute('users.roles', navigate: true);
+        }
     }
 
     public function choose(int $id): void
@@ -70,29 +76,6 @@ class Index extends Component
             $this->note = '';
             $this->close();
         }
-    }
-
-    public function togglePerm(string $module, string $ability): void
-    {
-        $this->need('users', 'A');
-        if (! isset(Perm::ROLES[$this->role], Perm::MODULES[$module], Perm::ABILITIES[$ability])) {
-            return;
-        }
-        if ($this->role === 'admin' && $module === 'users') {
-            $this->toast('Administrators always keep full control of Users & roles, so nobody can be locked out.', 'alert');
-
-            return;
-        }
-        $now = Perm::matrix()[$this->role][$module];
-        $next = str_contains($now, $ability) ? str_replace($ability, '', $now) : $now.$ability;
-        // Without View the other abilities mean nothing, and any ability implies View.
-        if ($ability === 'V' && ! str_contains($next, 'V')) {
-            $next = '';
-        } elseif ($next !== '' && ! str_contains($next, 'V')) {
-            $next .= 'V';
-        }
-        Perm::set($this->role, $module, $next);
-        Audit::log('Users', 'Changed permissions of '.Perm::ROLES[$this->role].': '.Perm::MODULES[$module].' = '.(Perm::matrix()[$this->role][$module] ?: 'none'));
     }
 
     /**
@@ -132,7 +115,7 @@ class Index extends Component
     protected function exportData(): array
     {
         $this->need('users');
-        $rows = $this->picked(User::with('supplier')->where('role', '!=', 'owner'), 'id')->orderBy('name')->get()->map(fn (User $u) => [$u->name, $u->email, $u->phone, $u->roleLabel(), $u->supplier?->name, $u->department, $u->position, $u->statusLabel(), $u->two_factor ? 'On' : 'Off', $u->last_login_at?->format('Y-m-d H:i')]);
+        $rows = $this->picked(User::with(['supplier', 'customRole'])->where('role', '!=', 'owner'), 'id')->orderBy('name')->get()->map(fn (User $u) => [$u->name, $u->email, $u->phone, $u->roleLabel(), $u->supplier?->name, $u->department, $u->position, $u->statusLabel(), $u->two_factor ? 'On' : 'Off', $u->last_login_at?->format('Y-m-d H:i')]);
 
         return ['users', ['Name', 'Email', 'Phone', 'Role', 'Supplier', 'Department', 'Position', 'Status', '2-step sign-in', 'Last sign-in'], $rows];
     }
@@ -144,9 +127,9 @@ class Index extends Component
         $base = fn () => User::where('role', '!=', 'owner');
         $departments = $base()->whereNotNull('department')->where('department', '!=', '')->distinct()->orderBy('department')->pluck('department')->all();
         $seen = $this->facet('seen', ['week', 'month', 'older', 'never']);
-        $rows = $base()->with('supplier')
+        $rows = $base()->with(['supplier', 'customRole'])
             ->when($this->q !== '', fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', "%{$this->q}%")->orWhere('email', 'like', "%{$this->q}%")->orWhere('phone', 'like', "%{$this->q}%")->orWhere('department', 'like', "%{$this->q}%")))
-            ->when($this->status !== '', fn ($q) => $q->where('role', $this->status))
+            ->when($this->status !== '', fn ($q) => str_starts_with($this->status, Perm::CUSTOM) ? $q->where('role_id', (int) substr($this->status, strlen(Perm::CUSTOM))) : $q->where('role', $this->status)->whereNull('role_id'))
             ->when($this->facet('st', array_keys(User::STATUSES)), fn ($q, $st) => $q->whereIn('status', $st))
             ->when($this->facet('tf', ['on', 'off']), fn ($q, $tf) => count($tf) === 1 ? $q->where('two_factor', $tf[0] === 'on') : $q)
             ->when($this->facet('dep', $departments), fn ($q, $dep) => $q->whereIn('department', $dep))
@@ -170,7 +153,7 @@ class Index extends Component
         $this->pick = $picked?->id;
 
         return view('livewire.users.index', [
-            'rows' => $rows, 'matrix' => Perm::matrix(), 'roleCounts' => $base()->selectRaw('role, count(*) as n')->groupBy('role')->pluck('n', 'role'),
+            'rows' => $rows, 'roles' => app(\App\Services\RoleService::class)->all(),
             'figures' => ['total' => (int) $by->sum(), 'active' => $active, 'invited' => (int) ($by['invited'] ?? 0), 'expired' => $expired, 'pending' => (int) ($by['pending'] ?? 0), 'disabled' => (int) ($by['disabled'] ?? 0),
                 'twoFactor' => $active ? (int) round($base()->where('status', 'active')->where('two_factor', true)->count() / $active * 100) : 0],
             'departments' => $departments,

@@ -844,7 +844,7 @@ final class HandbookContent
             'id' => 'users',
             'route' => 'users.index',
             'sub' => null,
-            'name' => 'Users & roles',
+            'name' => 'Users & access',
             'what' => 'Accounts, roles and what each role is allowed to do.',
             'can' => [
                 'Add a person in three parts and invite them by email',
@@ -1314,7 +1314,7 @@ final class HandbookContent
         [
             'q' => 'How do I add a new user or change what a role may do?',
             'roles' => ['admin'],
-            'a' => 'Open Users & roles. Add the person with a role, or open the Roles & permissions tab and tick what each role may view, create, edit and approve.',
+            'a' => 'Open Users & access. Add the person with a role, or open the Roles & permissions tab and tick what each role may view, create, edit and approve.',
             'process' => null,
         ],
         [
@@ -1356,7 +1356,7 @@ final class HandbookContent
         [
             'q' => 'I cannot see a page that a colleague has.',
             'roles' => ['admin', 'buyer', 'supplier', 'seller', 'market_worker', 'supplier_worker'],
-            'a' => 'The menu depends on your role and on what the administrator allows that role to view. Ask your administrator to check Users & roles.',
+            'a' => 'The menu depends on your role and on what the administrator allows that role to view. Ask your administrator to check Users & access.',
             'process' => null,
         ],
         [
@@ -1410,7 +1410,7 @@ final class HandbookContent
         [
             'q' => 'I did not get the invitation email.',
             'roles' => ['admin', 'buyer', 'supplier', 'seller', 'market_worker', 'supplier_worker'],
-            'a' => 'Check your spam folder. The administrator can see whether the email went out in Email outbox and can resend the invitation from Users & roles.',
+            'a' => 'Check your spam folder. The administrator can see whether the email went out in Email outbox and can resend the invitation from Users & access.',
             'process' => null,
         ],
         [
@@ -1547,7 +1547,7 @@ final class HandbookContent
     /** A first-day checklist per role: [text, target view]. */
     public const FIRST = [
         'admin' => [
-            ['Open Users & roles and invite your colleagues with the right role', 'page-users'],
+            ['Open Users & access and invite your colleagues with the right role', 'page-users'],
             ['Check what each role may view and edit', 'page-users'],
             ['Add or import your suppliers', 'process-supplier'],
             ['Set up categories so suppliers are suggested for requests', 'page-categories'],

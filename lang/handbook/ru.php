@@ -793,4 +793,9 @@ return [
     'Approve or reject people who registered themselves' => 'Утвердить или отклонить самостоятельно зарегистрировавшихся',
     'Deactivate an account and hand its open documents to a colleague' => 'Деактивировать учётную запись и передать её открытые документы коллеге',
     'Bulk actions: send invitation again, deactivate, export.' => 'Массовые действия: отправить приглашение снова, деактивировать, экспорт.',
+    'Check your spam folder. The administrator can see whether the email went out in Email outbox and can resend the invitation from Users & access.' => 'Проверьте папку со спамом. Администратор может увидеть в «Исходящей почте», ушло ли письмо, и повторно отправить приглашение со страницы «Пользователи и доступ».',
+    'Open Users & access and invite your colleagues with the right role' => 'Откройте «Пользователи и доступ» и пригласите коллег с нужной ролью',
+    'The menu depends on your role and on what the administrator allows that role to view. Ask your administrator to check Users & access.' => 'Меню зависит от вашей роли и от того, что администратор разрешает этой роли видеть. Попросите администратора проверить «Пользователи и доступ».',
+    'Which role has which page in its menu now. You can narrow this for each role under Users & access.' => 'У какой роли какая страница сейчас в меню. Это можно сузить для каждой роли в разделе «Пользователи и доступ».',
+    'Open Users & access. Add the person with a role, or open the Roles & permissions tab and tick what each role may view, create, edit and approve.' => 'Откройте «Пользователи и доступ». Добавьте человека с ролью или откройте вкладку «Роли и права» и отметьте, что каждая роль может просматривать, создавать, изменять и утверждать.',
 ];

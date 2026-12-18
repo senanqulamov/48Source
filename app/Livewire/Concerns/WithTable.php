@@ -252,9 +252,46 @@ trait WithTable
 
     public function export(string $format = 'xlsx')
     {
+        if (! $this->mayExport()) {
+            $this->dispatch('toast', text: \App\Support\Translator::text('Your role may not export from this page.'), kind: 'alert');
+
+            return null;
+        }
         [$name, $head, $rows] = $this->exportData();
 
         return \App\Support\Sheet::download($name, $head, $rows, $format === 'csv' ? 'csv' : 'xlsx');
+    }
+
+    /**
+     * The permission area of this page, read from the route that opens it (perm:{area},V). Null when the page is
+     * open to everyone who is signed in.
+     */
+    protected function exportArea(): ?string
+    {
+        static $areas = [];
+        if (! array_key_exists(static::class, $areas)) {
+            $areas[static::class] = null;
+            foreach (app('router')->getRoutes() as $route) {
+                if (($route->getAction('controller') ?? null) === static::class) {
+                    foreach ((array) $route->getAction('middleware') as $m) {
+                        if (is_string($m) && preg_match('~^perm:(\w+)~', $m, $hit)) {
+                            $areas[static::class] = $hit[1];
+                        }
+                    }
+                    break;
+                }
+            }
+        }
+
+        return $areas[static::class];
+    }
+
+    /** Whether this person may take the rows of this page out as a file. */
+    public function mayExport(): bool
+    {
+        $area = $this->exportArea();
+
+        return $area === null || (bool) auth()->user()?->allowed($area, 'X');
     }
 
     /** @return array{0:string,1:array<int,string>,2:iterable<int,array<int,mixed>>} file name, headings, rows */

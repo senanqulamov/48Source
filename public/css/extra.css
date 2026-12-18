@@ -760,3 +760,18 @@ dl.spec{margin:0}
 @media (max-width:1100px){.u-two,.u-wz{grid-template-columns:minmax(0,1fr)}.u-sum{position:static}}
 @media (max-width:760px){.u-rc{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){.u-sw,.u-sw::after,.u-rc label{transition:none}}
+
+/* Roles and permissions: the list of roles and the table of boxes. */
+.r-two{display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px;align-items:start}
+.r-list{display:flex;flex-direction:column;gap:6px}.r-cap{font-size:12px;font-weight:600;color:var(--text-3);margin:0 12px 2px}
+.r-list button{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid transparent;background:none;border-radius:12px;padding:10px 12px;cursor:pointer;color:inherit;font:inherit;transition:background .15s,border-color .15s}
+.r-list button:hover{background:var(--surface-2)}.r-list button.on{background:var(--surface);border-color:var(--line)}.r-list button:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.r-list b{display:block}.r-list .c{margin-left:auto;font-size:12px;color:var(--text-3)}.r-list span > .sm{display:block}
+.r-pm{width:100%;border-collapse:collapse}.r-pm th{font-size:11.5px;font-weight:600;color:var(--text-3);text-align:center;padding:10px 6px;border-bottom:1px solid var(--line)}
+.r-pm th:first-child,.r-pm td:first-child{text-align:left;padding-left:18px}.r-pm td{padding:9px 6px;border-top:1px solid var(--line);text-align:center}.r-pm td:first-child{font-weight:500}
+.r-px{width:22px;height:22px;border-radius:7px;border:1.5px solid var(--line-2);background:none;display:inline-grid;place-items:center;cursor:pointer;color:transparent;padding:0;transition:background .15s,border-color .15s}
+.r-px.on{background:var(--ink);border-color:var(--ink);color:var(--brand)}.r-px.dif{box-shadow:0 0 0 3px var(--brand-soft),0 0 0 4px var(--brand-edge)}.r-px:disabled{cursor:default;opacity:.55}
+.r-px:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+@media (max-width:1000px){.r-two{grid-template-columns:minmax(0,1fr)}.r-list{flex-direction:row;flex-wrap:wrap}.r-cap{flex-basis:100%}}
+@media (prefers-reduced-motion:reduce){.r-px,.r-list button{transition:none}}
+.u-yes.x{background:var(--brand);color:#12151C;box-shadow:0 0 0 3px var(--brand-soft)}.u-no{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;border:1.5px dashed var(--danger,#D92D20);color:var(--danger,#D92D20)}

@@ -76,7 +76,7 @@ class AskTest extends TestCase
         // A supplier is not told about pages only an administrator has.
         $s = $ask->answer($this->supplierUser(), 'How do I add a new user or change what a role may do?');
         $this->assertNotSame('faq', $s['kind'].($s['confident'] ? '' : '?'));
-        $this->assertStringNotContainsString('Users & roles', json_encode($ask->answer($this->supplierUser(), 'Where are users and roles?')['links']));
+        $this->assertStringNotContainsString('Users & access', json_encode($ask->answer($this->supplierUser(), 'Where are users and roles?')['links']));
     }
 
     public function test_it_answers_from_the_records_a_person_can_see(): void

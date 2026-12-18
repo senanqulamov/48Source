@@ -1,6 +1,6 @@
 @php use App\Support\Perm; use App\Models\User; $me = auth()->user(); @endphp
 <div>
-    <x-ph title="Users & roles" desc="Everyone who can sign in, what they may do, and how their accounts are protected." :crumbs="[['Users & roles']]">
+    <x-ph title="Users & access" desc="Everyone who can sign in, what they may do, and how their accounts are protected." :crumbs="[['Users & access']]">
         @perm('users', 'C')<a class="btn btn-p" href="{{ route('users.create') }}" wire:navigate><x-icon name="plus" />Add user</a>@endperm
     </x-ph>
     <x-strip :items="[
@@ -9,11 +9,15 @@
         ['l' => 'Awaiting approval', 'v' => $figures['pending'], 's' => $approvalOn ? 'registered themselves' : 'approval is switched off', 'c' => $figures['pending'] ? 'warn' : '', 'href' => route('users.index', ['tab' => 'approval'])],
         ['l' => '2-step sign-in', 'v' => $figures['twoFactor'] . '%', 's' => 'of active users'],
     ]" />
-    <x-tabs :tabs="['users' => ['Users', $figures['total']], 'approval' => ['Awaiting approval', $figures['pending']], 'roles' => ['Roles & permissions', count(Perm::ROLES)]]" :on="$tab" />
+    <div class="tabs" role="tablist">
+        <button type="button" role="tab" aria-selected="{{ $tab === 'users' ? 'true' : 'false' }}" @class(['tab', 'on' => $tab === 'users']) wire:click="$set('tab', 'users')">Users<span class="n">{{ $figures['total'] }}</span></button>
+        <button type="button" role="tab" aria-selected="{{ $tab === 'approval' ? 'true' : 'false' }}" @class(['tab', 'on' => $tab === 'approval']) wire:click="$set('tab', 'approval')">Awaiting approval<span class="n">{{ $figures['pending'] }}</span></button>
+        <a class="tab" href="{{ route('users.roles') }}" wire:navigate>Roles & permissions<span class="n">{{ count($roles) }}</span></a>
+    </div>
 
     @if ($tab === 'users')
-        @php $quick = ['' => ['All', $roleCounts->sum()]]; foreach (Perm::ROLES as $k => $l) { if ($roleCounts[$k] ?? 0) { $quick[$k] = [$l, $roleCounts[$k]]; } } @endphp
-        <x-dt :lw="$this" :rows="$rows" id="usr" :keys="$rows->pluck('id')" search="Search name, email, phone or department" label="Search users" noun="users" :all="$roleCounts->sum()" :quick="$quick" quick-label="Role"
+        @php $quick = ['' => ['All', $figures['total']]]; foreach ($roles as $k => $r) { if ($r['people']) { $quick[$k] = [$r['name'], $r['people']]; } } @endphp
+        <x-dt :lw="$this" :rows="$rows" id="usr" :keys="$rows->pluck('id')" search="Search name, email, phone or department" label="Search users" noun="users" :all="$figures['total']" :quick="$quick" quick-label="Role"
               :facets="array_filter(['st' => ['Status', User::STATUSES], 'dep' => $departments ? ['Department', array_combine($departments, $departments)] : null, 'tf' => ['2-step', ['on' => 'On', 'off' => 'Off']], 'seen' => ['Last active', ['week' => 'In the last 7 days', 'month' => '8 to 30 days ago', 'older' => 'More than 30 days ago', 'never' => 'Never']]])"
               :cols="['org' => 'Department', 'tf' => '2-step', 'last_login_at' => 'Last active']" :export="true">
             <x-slot:head>
@@ -35,7 +39,7 @@
                 <button type="button" class="bb-btn" wire:click="exportSelected"><x-icon name="download" :size="15" />Export</button>
             </x-slot:bulk>
         </x-dt>
-    @elseif ($tab === 'approval')
+    @else
         @if (! $approvalOn)<div style="margin-bottom:14px"><x-note kind="info"><b>Approval of registrations is switched off.</b> People who register can sign in at once. Switch it on under Feature flags.</x-note></div>@endif
         @if ($queue->isEmpty())
             <x-card><x-empty icon="check" title="Nobody is waiting" text="People who register themselves appear here until an administrator approves or rejects them." /></x-card>
@@ -72,24 +76,6 @@
                 @endif
             </div>
         @endif
-    @else
-        <div class="grid" style="grid-template-columns:minmax(220px,280px) minmax(0,1fr);gap:16px">
-            <x-card :flush="true"><ul class="list">@foreach (Perm::ROLES as $k => $label)
-                <li @class(['on' => $role === $k]) style="{{ $role === $k ? 'background:var(--surface-2)' : '' }}"><button type="button" wire:click="$set('role', '{{ $k }}')" style="all:unset;cursor:pointer;display:flex;flex:1;align-items:center;gap:10px"><div class="grow"><div class="t1">{{ $label }}</div><div class="muted sm">{{ $roleCounts[$k] ?? 0 }} user(s)</div></div><x-icon name="right" :size="14" /></button></li>
-            @endforeach</ul></x-card>
-            <x-card :title="Perm::ROLES[$role]" sub="What this role may do in each area" :flush="true">
-                <div class="tbl-wrap"><table class="tbl compact"><thead><tr><th>Area</th>@foreach (Perm::ABILITIES as $l)<th style="text-align:center;width:90px">{{ $l }}</th>@endforeach</tr></thead><tbody>
-                    @foreach (Perm::MODULES as $m => $label)
-                        <tr wire:key="{{ $role }}-{{ $m }}"><td class="t1">{{ $label }}</td>
-                            @foreach (Perm::ABILITIES as $a => $al)
-                                <td style="text-align:center"><input type="checkbox" class="chk perm-x" @checked(str_contains($matrix[$role][$m], $a)) wire:click="togglePerm('{{ $m }}', '{{ $a }}')" @disabled(! $me->allowed('users', 'A') || ($role === 'admin' && $m === 'users')) aria-label="{{ $al }} {{ $label }}"></td>
-                            @endforeach
-                        </tr>
-                    @endforeach
-                </tbody></table></div>
-            </x-card>
-        </div>
-        <div style="margin-top:16px"><x-note kind="info"><b>These permissions are enforced everywhere.</b> View opens the pages and shows the menu item. Create, Edit and Approve decide which buttons a role sees and which actions the system accepts. A change takes effect at once for every user with that role.</x-note></div>
     @endif
 
     @if ($modal === 'reject' && $picked)

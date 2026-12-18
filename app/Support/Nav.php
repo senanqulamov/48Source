@@ -161,7 +161,7 @@ final class Nav
                 ]],
                 ['People', [
                     ['hcm.index', 'Workforce', 'users', 'users'],
-                    ['users.index', 'Users & roles', 'users', 'users'],
+                    ['users.index', 'Users & access', 'users', 'users'],
                     ['messages.index', 'Messages', 'mail', null],
                 ]],
                 ['System', [

@@ -1,5 +1,5 @@
 <div>
-    <x-ph title="Add user" desc="Three short parts on one page. Nothing is sent until you press the button on the right." :crumbs="[['Users & roles', route('users.index')], ['Add user']]" />
+    <x-ph title="Add user" desc="Three short parts on one page. Nothing is sent until you press the button on the right." :crumbs="[['Users & access', route('users.index')], ['Add user']]" />
     <div class="steps" aria-hidden="true">
         <div @class(['step', 'done' => $steps[0], 'on' => ! $steps[0]])><span class="sn">1</span><span>Person</span></div>
         <div @class(['step', 'done' => $steps[0] && $steps[1], 'on' => $steps[0] && ! $steps[1]])><span class="sn">2</span><span>Role and access</span></div>

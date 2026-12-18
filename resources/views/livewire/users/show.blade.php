@@ -1,6 +1,6 @@
 @php use App\Support\Perm; $own = $u->id === $me->id; $external = in_array($u->role, ['supplier', 'supplier_worker', 'seller', 'market_worker'], true); @endphp
 <div>
-    <x-ph :title="$u->name" :crumbs="[['Users & roles', route('users.index')], [$u->name]]" :recent="$u->name" recent-sub="User">
+    <x-ph :title="$u->name"   :crumbs="[['Users & access', route('users.index')], [$u->name]]" :recent="$u->name" recent-sub="User">
         <x-slot:pre></x-slot:pre>
     </x-ph>
     <section class="card u-head">
@@ -81,14 +81,27 @@
                 <x-slot:act><span class="tag">{{ $u->roleLabel() }}</span>@perm('users', 'A')@unless ($own)<button type="button" class="btn btn-sm" wire:click="edit">Change role</button>@endunless @endperm</x-slot:act>
                 <div class="tbl-wrap"><table class="tbl compact"><thead><tr><th>Area</th>@foreach (Perm::ABILITIES as $l)<th style="text-align:center;width:84px">{{ $l }}</th>@endforeach</tr></thead><tbody>
                     @foreach (Perm::MODULES as $m => $label)
-                        @if (($matrix[$m] ?? '') !== '')<tr><td class="t1">{{ $label }}</td>@foreach (Perm::ABILITIES as $a => $al)<td style="text-align:center">@if (str_contains($matrix[$m], $a))<span class="u-yes" title="{{ $al }}"><x-icon name="check" :size="13" /></span>@else<span class="faint">-</span>@endif</td>@endforeach</tr>@endif
+                        @if (($matrix[$m] ?? '') !== '' || ($roleMatrix[$m] ?? '') !== '')<tr><td class="t1">{{ $label }}</td>@foreach (Perm::ABILITIES as $a => $al)
+                            @php $has = str_contains($matrix[$m] ?? '', $a); $role = str_contains($roleMatrix[$m] ?? '', $a); @endphp
+                            <td style="text-align:center">@if ($has)<span @class(['u-yes', 'x' => ! $role]) title="{{ $al }}"><x-icon name="check" :size="13" /></span>@elseif ($role)<span class="u-no" title="{{ $al }}"><x-icon name="x" :size="13" /></span>@else<span class="faint">-</span>@endif</td>@endforeach</tr>@endif
                     @endforeach
                 </tbody></table></div>
             </x-card>
             <div style="display:grid;gap:16px;min-width:0">
                 <x-card title="What this means">
                     <div class="u-mini"><div><b>{{ count($pages) }}</b><span>pages in the menu</span></div><div><b>{{ collect($matrix)->filter(fn ($v) => str_contains($v, 'A'))->count() }}</b><span>areas where they approve</span></div></div>
-                    <p class="muted sm" style="margin:12px 0 0">Permissions come from the role. To change what a role may do, open the Roles & permissions tab of Users & roles.</p>
+                    <p class="muted sm" style="margin:12px 0 0">Permissions come from the role. An exception gives this person one more, or takes one away.</p>
+                    <a class="btn btn-sm" style="margin-top:10px" href="{{ route('users.roles', ['role' => Perm::keyOf($u)]) }}" wire:navigate>Open the role</a>
+                </x-card>
+                <x-card title="Exceptions for this person">
+                    <x-slot:act>@perm('users', 'A')@unless ($own)<button type="button" class="btn btn-sm" wire:click="startException"><x-icon name="plus" :size="14" />Add exception</button>@endunless @endperm</x-slot:act>
+                    @forelse ($exceptions as $e)
+                        <div class="u-li" wire:key="x-{{ $e->id }}"><span @class(['u-ic', 'ok' => $e->granted && $e->inForce(), 'no' => ! $e->granted && $e->inForce()])><x-icon :name="$e->granted ? 'plus' : 'x'" /></span>
+                            <div class="g"><b>{{ Perm::MODULES[$e->module] ?? $e->module }} · {{ Perm::ABILITIES[$e->ability] ?? $e->ability }}</b><span><span>{{ $e->granted ? 'Given' : 'Taken away' }}</span>@if ($e->until) · <span>{{ $e->inForce() ? 'Until' : 'Ended' }}</span> {{ $e->until->format('j M Y') }}@endif · {{ $e->reason }}@if ($e->author) · {{ $e->author->name }}@endif</span></div>
+                            @perm('users', 'A')<button type="button" class="icon-btn" wire:click="dropException({{ $e->id }})" wire:confirm="Remove this exception? The role decides again." aria-label="Remove"><x-icon name="x" /></button>@endperm</div>
+                    @empty
+                        <p class="muted" style="margin:0">None. This person may do exactly what the role allows.</p>
+                    @endforelse
                 </x-card>
                 @unless ($external)<x-card title="Approval limit"><div class="u-pol" style="border:0;padding:0"><div class="g"><b>{{ $u->employee?->approval_limit_cents !== null ? number_format($u->employee->approval_limit_cents / 100, 2) : 'No limit set' }}</b><span>{{ $u->employee ? 'Kept on the employee record. Documents above it go to the next approver.' : 'This person has no employee record, so no limit can be kept.' }}</span></div>@perm('users', 'E')@if ($u->employee)<button type="button" class="btn btn-sm" wire:click="edit">Change</button>@endif @endperm</div></x-card>@endunless
             </div>
@@ -125,14 +138,26 @@
                 <x-field label="Language" for="e-locale" name="f.locale"><select id="e-locale" class="select" wire:model="f.locale"><option value="en">English</option><option value="az">Azərbaycanca</option><option value="ru">Русский</option></select></x-field>
                 <x-field label="Department" for="e-dep" name="f.department" :opt="true"><input id="e-dep" class="input" wire:model="f.department"></x-field>
                 <x-field label="Position" for="e-pos" name="f.position" :opt="true"><input id="e-pos" class="input" wire:model="f.position"></x-field>
-                <x-field label="Role" for="e-role" name="f.role" :help="$own ? 'You cannot change your own role.' : null"><select id="e-role" class="select" wire:model.live="f.role" @disabled($own || ! $me->allowed('users', 'A'))>@foreach (Perm::ROLES as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select></x-field>
-                @if (in_array($f['role'] ?? '', ['supplier', 'supplier_worker'], true))
+                <x-field label="Role" for="e-role" name="f.role" :help="$own ? 'You cannot change your own role.' : null"><select id="e-role" class="select" wire:model.live="f.role" @disabled($own || ! $me->allowed('users', 'A'))>@foreach ($roles as $k => $r)<option value="{{ $k }}">{{ $r['name'] }}</option>@endforeach</select></x-field>
+                @if (in_array($roles[$f['role'] ?? '']['base'] ?? '', ['supplier', 'supplier_worker'], true))
                     <x-field label="Supplier company" for="e-sup" name="f.supplier_id"><select id="e-sup" class="select" wire:model="f.supplier_id"><option value="">Choose the company</option>@foreach ($suppliers as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</select></x-field>
                 @elseif ($u->employee)
                     <x-field label="Approval limit" for="e-lim" name="f.limit" :opt="true"><input id="e-lim" class="input" wire:model="f.limit" inputmode="decimal"></x-field>
                 @endif
             </form>
             <x-slot:foot><button type="button" class="btn" wire:click="close">Cancel</button><span class="sp"></span><button type="submit" form="u-edit" class="btn btn-p" wire:loading.attr="disabled">Save</button></x-slot:foot>
+        </x-modal>
+    @endif
+    @if ($modal === 'except')
+        <x-modal title="Add exception">
+            <form wire:submit="saveException" id="u-x" class="grid-2" novalidate>
+                <x-field label="Area" for="x-mod"><select id="x-mod" class="select" wire:model="x.module"><option value="">Choose the area</option>@foreach (Perm::MODULES as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select></x-field>
+                <x-field label="Permission" for="x-ab"><select id="x-ab" class="select" wire:model="x.ability">@foreach (Perm::ABILITIES as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select></x-field>
+                <x-field label="What happens" for="x-gr"><select id="x-gr" class="select" wire:model="x.granted"><option value="1">Give it on top of the role</option><option value="0">Take it away from the role</option></select></x-field>
+                <x-field label="Until" for="x-un" :opt="true" help="Empty: until someone removes it."><input id="x-un" class="input" type="date" wire:model="x.until"></x-field>
+                <x-field label="Reason" for="x-re" :full="true" help="Kept with the exception and in the activity log."><input id="x-re" class="input" wire:model="x.reason" maxlength="200"></x-field>
+            </form>
+            <x-slot:foot><button type="button" class="btn" wire:click="close">Cancel</button><span class="sp"></span><button type="submit" form="u-x" class="btn btn-p" wire:loading.attr="disabled">Save exception</button></x-slot:foot>
         </x-modal>
     @endif
     @if ($modal === 'off')

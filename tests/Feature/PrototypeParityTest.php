@@ -27,7 +27,7 @@ class PrototypeParityTest extends TestCase
             'Finance' => ['Invoices & receipts', 'Service acceptance', 'Payment runs', 'Spend & budgets', 'Savings', 'Spend analysis', 'Controlling', 'Project system', 'Tax & accounts'],
             'Insight' => ['Supplier 360', 'Supplier risk', 'Assistant', 'Ask 48Source'],
             'Marketplace' => ['Products', 'Stock control', 'Inventory', 'Warehouse management', 'Categories', 'Markets', 'Marketplace orders'],
-            'People' => ['Suppliers', 'Supplier registration', 'Business network', 'Workforce', 'Users & roles', 'Messages'],
+            'People' => ['Suppliers', 'Supplier registration', 'Business network', 'Workforce', 'Users & access', 'Messages'],
             'Monitoring' => ['RFQ monitoring', 'SLA tracker', 'KPI reports'],
             'System' => ['Notifications', 'Logs', 'System health', 'Inspector', 'Companies & sites', 'Integrations', 'Feature flags', 'Import / export', 'Email outbox', 'Demo requests', 'Feedback', 'Accounting export'],
         ], $this->menu($this->admin()));

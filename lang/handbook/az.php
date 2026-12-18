@@ -793,4 +793,9 @@ return [
     'Approve or reject people who registered themselves' => 'Özü qeydiyyatdan keçənləri təsdiqləyin və ya rədd edin',
     'Deactivate an account and hand its open documents to a colleague' => 'Hesabı deaktiv edin və açıq sənədlərini həmkara təhvil verin',
     'Bulk actions: send invitation again, deactivate, export.' => 'Toplu əməliyyatlar: dəvəti yenidən göndər, deaktiv et, ixrac et.',
+    'Check your spam folder. The administrator can see whether the email went out in Email outbox and can resend the invitation from Users & access.' => 'Spam qovluğunu yoxlayın. İnzibatçı e-poçtun göndərilib-göndərilmədiyini "Göndərilən e-poçtlar" səhifəsində görə və dəvəti "İstifadəçilər və giriş" səhifəsindən yenidən göndərə bilər.',
+    'Open Users & access and invite your colleagues with the right role' => '"İstifadəçilər və giriş"ı açın və həmkarlarınızı düzgün rolla dəvət edin',
+    'The menu depends on your role and on what the administrator allows that role to view. Ask your administrator to check Users & access.' => 'Menyu rolunuzdan və inzibatçının həmin rola nəyə baxmağa icazə verdiyindən asılıdır. İnzibatçınızdan "İstifadəçilər və giriş" səhifəsini yoxlamağı xahiş edin.',
+    'Which role has which page in its menu now. You can narrow this for each role under Users & access.' => 'Hazırda hansı rolun menyusunda hansı səhifənin olduğu. Bunu hər rol üçün "İstifadəçilər və giriş" səhifəsində daralda bilərsiniz.',
+    'Open Users & access. Add the person with a role, or open the Roles & permissions tab and tick what each role may view, create, edit and approve.' => 'İstifadəçilər və giriş səhifəsini açın. Şəxsi rolu ilə əlavə edin və ya Rollar və icazələr tabını açıb hər rolun nəyə baxa, nə yarada, redaktə edə və təsdiqləyə biləcəyini işarələyin.',
 ];

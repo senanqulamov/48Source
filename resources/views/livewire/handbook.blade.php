@@ -195,7 +195,7 @@
             {{-- ============ who sees what ============ --}}
             @if ($b['matrix'])
                 <div data-v="access" x-show="on('access')" x-cloak>
-                    <h2 class="hb-h">Who sees what</h2><p class="hb-lead">Which role has which page in its menu now. You can narrow this for each role under Users & roles.</p>
+                    <h2 class="hb-h">Who sees what</h2><p class="hb-lead">Which role has which page in its menu now. You can narrow this for each role under Users & access.</p>
                     <section class="card dt"><div class="tbl-wrap"><table class="tbl hb-mx"><thead><tr><th>Page</th>@foreach ($roles as $l)<th>{{ $l }}</th>@endforeach</tr></thead><tbody>
                         @foreach ($b['matrix'] as $id => $row)@php $pg = collect(\App\Support\HandbookContent::PAGES)->firstWhere('id', $id); @endphp<tr data-e><td>{{ $pg['name'] }}</td>@foreach (array_keys($roles) as $rk)<td>@if ($row[$rk] ?? false)<span class="hb-yes"><x-icon name="check" /></span>@else<span class="hb-no">-</span>@endif</td>@endforeach</tr>@endforeach
                     </tbody></table></div></section>

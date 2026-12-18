@@ -40,7 +40,7 @@
                 @if ($current->status_reason)<div style="margin-bottom:12px"><x-note :kind="$current->status === 'blocked' ? 'bad' : 'info'">{{ $current->status_reason }}</x-note></div>@endif
                 <dl class="kv" style="grid-template-columns:130px 1fr"><dt>Contact</dt><dd>{{ $current->contact_name ?? '-' }}</dd><dt>Email</dt><dd style="overflow-wrap:anywhere">{{ $current->email ?? '-' }}</dd><dt>Phone</dt><dd>{{ $current->phone ?? '-' }}</dd><dt>City</dt><dd>{{ $current->city ?? '-' }}</dd><dt>Invitations</dt><dd class="mono">{{ $current->invitations_count }}</dd><dt>Orders won</dt><dd class="mono">{{ $current->purchase_orders_count }}</dd><dt>Approved</dt><dd>{{ $current->approved_at?->format('j M Y') ?? '-' }}</dd><dt>Added</dt><dd>{{ $current->created_at->format('j M Y') }}</dd></dl>
                 <h3 class="lbl" style="margin:16px 0 8px">User accounts</h3>
-                @if ($current->users->isEmpty())<p class="faint">No one from this company can sign in yet. Invite a user under Users & roles.</p>
+                @if ($current->users->isEmpty())<p class="faint">No one from this company can sign in yet. Invite a user under Users & access.</p>
                 @else<ul class="list">@foreach ($current->users as $usr)<li><div class="grow"><div class="t1">{{ $usr->name }}</div><div class="muted sm">{{ $usr->email }} · {{ $usr->roleLabel() }}</div></div><x-badge :status="$usr->status" /></li>@endforeach</ul>@endif
             @else
                 <x-history :logs="$logs" />

@@ -37,7 +37,7 @@ class PagesTest extends TestCase
             "/orders/{$po->number}", '/suppliers', '/suppliers?status=pending',
             '/categories', '/notifications', '/settings', '/search?q=steel',
         ];
-        foreach (array_merge($sourcing, ['/users', '/users?tab=roles', '/logs']) as $page) {
+        foreach (array_merge($sourcing, ['/users', '/users/roles', '/logs']) as $page) {
             $this->actingAs($admin)->get($page)->assertOk();
         }
 

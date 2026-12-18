@@ -61,14 +61,14 @@ final class UserAccounts
         return DB::transaction(function () use ($by, $d, $supplierRole) {
             $send = $d['send'] ?? true;
             $u = User::create([
-                'name' => trim($d['name']), 'email' => mb_strtolower(trim($d['email'])), 'role' => $d['role'], 'password' => Str::password(40), 'status' => 'invited',
+                'name' => trim($d['name']), 'email' => mb_strtolower(trim($d['email'])), 'role' => $d['role'], 'role_id' => $d['role_id'] ?? null, 'password' => Str::password(40), 'status' => 'invited',
                 'phone' => trim((string) ($d['phone'] ?? '')) ?: null, 'locale' => $d['locale'] ?? null ?: 'en', 'department' => trim((string) ($d['department'] ?? '')) ?: null,
                 'position' => trim((string) ($d['position'] ?? '')) ?: null, 'supplier_id' => $supplierRole ? (int) $d['supplier_id'] : null,
                 'invited_by' => $by->id, 'invited_at' => $send ? now() : null, 'invite_note' => trim((string) ($d['note'] ?? '')) ?: null,
             ]);
             if (! $supplierRole && ! empty($d['employee'])) {
                 $manager = ! empty($d['manager_id']) ? Employee::where('user_id', (int) $d['manager_id'])->value('id') : null;
-                Employee::create(['user_id' => $u->id, 'name' => $u->name, 'email' => $u->email, 'department' => $u->department ?: 'General', 'position' => $u->position ?: Perm::ROLES[$u->role], 'manager_id' => $manager, 'approval_limit_cents' => self::cents($d['limit'] ?? null), 'join_date' => now()->toDateString(), 'status' => 'active']);
+                Employee::create(['user_id' => $u->id, 'name' => $u->name, 'email' => $u->email, 'department' => $u->department ?: 'General', 'position' => $u->position ?: $u->roleLabel(), 'manager_id' => $manager, 'approval_limit_cents' => self::cents($d['limit'] ?? null), 'join_date' => now()->toDateString(), 'status' => 'active']);
             }
             Audit::log('Users', 'Invited user as '.$u->roleLabel(), $u);
             if ($send) {
