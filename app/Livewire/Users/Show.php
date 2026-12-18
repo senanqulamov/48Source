@@ -200,11 +200,19 @@ class Show extends Component
         $this->toast($session ? 'That device was signed out.' : "{$u->name} was signed out everywhere.".($n ? '' : ' No session was open.'));
     }
 
+    public function unlock(): void
+    {
+        $this->need('users', 'E');
+        \App\Services\AccountSecurity::unlock($this->user());
+        $this->toast('The account is unlocked. The person can sign in now.');
+    }
+
     public function resetTwoFactor(): void
     {
         $this->need('users', 'A');
         $u = $this->user();
         $u->update(['two_factor' => false]);
+        \App\Services\AccountSecurity::forgetDevices($u);
         Audit::log('Users', 'Turned 2-step sign-in off', $u);
         $this->toast("2-step sign-in is off for {$u->name}. They can turn it on again in Settings.");
     }
@@ -217,7 +225,8 @@ class Show extends Component
         $about = fn ($q) => $q->where('subject_type', 'user')->where('subject_id', $u->id);
 
         return view('livewire.users.show', [
-            'u' => $u, 'me' => $this->me(), 'work' => $work, 'standIn' => $accounts->standIn($u), 'expired' => UserAccounts::inviteExpired($u), 'days' => UserAccounts::inviteDays(),
+            'u' => $u, 'me' => $this->me(), 'lockedFor' => $u->isLocked() ? \App\Services\AccountSecurity::lockedFor($u) : null, 'codeRequired' => \App\Services\AccountSecurity::codeRequired($u),
+            'signIns' => $this->tab === 'security' ? \App\Models\SignIn::where('user_id', $u->id)->latest('created_at')->orderByDesc('id')->limit(8)->get() : collect(), 'work' => $work, 'standIn' => $accounts->standIn($u), 'expired' => UserAccounts::inviteExpired($u), 'days' => UserAccounts::inviteDays(),
             'checks' => $u->status === 'pending' ? $accounts->checks($u) : [],
             'account' => $this->tab === 'overview' ? ActivityLog::where($about)->orWhere(fn ($q) => $q->where('user_id', $u->id)->where('area', 'Auth'))->latest('created_at')->limit(8)->get() : collect(),
             'sessions' => $this->tab === 'security' ? $accounts->sessions($u) : [], 'sessionsKnown' => config('session.driver') === 'database',

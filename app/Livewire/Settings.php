@@ -5,7 +5,7 @@ namespace App\Livewire;
 use App\Livewire\Concerns\Page;
 use App\Support\Audit;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rules\Password;
+use App\Services\AccountSecurity;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -41,7 +41,7 @@ class Settings extends Component
         $this->phone = (string) $this->me()->phone;
         $this->locale = $this->me()->locale;
         $this->timezone = $this->me()->timezone_auto ? 'auto' : (string) $this->me()->timezone;
-        $this->two_factor = $this->me()->two_factor;
+        $this->two_factor = $this->me()->two_factor || AccountSecurity::codeRequired($this->me());
         $this->email_notices = $this->me()->email_notices;
     }
 
@@ -61,6 +61,8 @@ class Settings extends Component
 
     public function saveSecurity(): void
     {
+        // A role that must use the code cannot switch it off for itself.
+        $this->two_factor = $this->two_factor || AccountSecurity::codeRequired($this->me());
         $this->me()->update(['two_factor' => $this->two_factor, 'email_notices' => $this->email_notices]);
         \App\Support\Audit::log('Auth', $this->two_factor ? 'Sign-in code by email is on' : 'Sign-in code by email is off');
         $this->toast('Preferences saved.');
@@ -68,13 +70,14 @@ class Settings extends Component
 
     public function savePassword(): void
     {
-        $this->validate(['current' => 'required', 'password' => ['required', 'confirmed', 'different:current', Password::defaults()]], [], ['current' => 'current password', 'password' => 'new password']);
+        $this->validate(['current' => 'required', 'password' => array_merge(['confirmed', 'different:current'], AccountSecurity::passwordRules($this->me()))], [], ['current' => 'current password', 'password' => 'new password']);
         if (! Hash::check($this->current, $this->me()->password)) {
             $this->addError('current', 'The current password is not correct.');
 
             return;
         }
-        $this->me()->update(['password' => $this->password]);
+        AccountSecurity::setPassword($this->me(), $this->password);
+        AccountSecurity::forgetDevices($this->me());
         $this->reset('current', 'password', 'password_confirmation');
         Audit::log('Auth', 'Changed password');
         $this->toast('Password changed.');
@@ -82,6 +85,6 @@ class Settings extends Component
 
     public function render()
     {
-        return view('livewire.settings');
+        return view('livewire.settings', ['codeRequired' => AccountSecurity::codeRequired($this->me())]);
     }
 }

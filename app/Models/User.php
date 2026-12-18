@@ -24,7 +24,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     protected function casts(): array
     {
-        return ['timezone_auto' => 'boolean', 'two_factor' => 'boolean', 'email_notices' => 'boolean', 'email_verified_at' => 'datetime', 'last_login_at' => 'datetime', 'invited_at' => 'datetime', 'decided_at' => 'datetime', 'self_registered' => 'boolean', 'password' => 'hashed'];
+        return ['timezone_auto' => 'boolean', 'two_factor' => 'boolean', 'email_notices' => 'boolean', 'email_verified_at' => 'datetime', 'last_login_at' => 'datetime', 'password_changed_at' => 'datetime', 'locked_until' => 'datetime', 'invited_at' => 'datetime', 'decided_at' => 'datetime', 'self_registered' => 'boolean', 'password' => 'hashed'];
     }
 
     public function supplier(): BelongsTo
@@ -42,7 +42,19 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function statusLabel(): string
     {
-        return self::STATUSES[$this->status] ?? ucfirst((string) $this->status);
+        return $this->isLocked() ? 'Locked' : (self::STATUSES[$this->status] ?? ucfirst((string) $this->status));
+    }
+
+    /** An active account that is closed for now after wrong passwords. */
+    public function isLocked(): bool
+    {
+        return $this->status === 'active' && $this->locked_until !== null && $this->locked_until->isFuture();
+    }
+
+    /** The status as the lists show it: a locked account is still "active" in the database. */
+    public function shownStatus(): string
+    {
+        return $this->isLocked() ? 'locked' : (string) $this->status;
     }
 
     public function employee(): \Illuminate\Database\Eloquent\Relations\HasOne

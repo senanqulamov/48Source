@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\URL;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rules\Password;
+use App\Services\AccountSecurity;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -37,6 +37,29 @@ class Register extends Component
 
     public string $password_confirmation = '';
 
+    /** 1 you, 2 your company, 3 your password. */
+    public int $step = 1;
+
+    private const STEPS = [
+        1 => ['name' => 'required|string|min:2|max:120', 'email' => 'required|email|max:190|unique:users,email'],
+        2 => ['company' => 'required|string|min:2|max:120', 'city' => 'nullable|string|max:120', 'category_id' => 'nullable|exists:categories,id'],
+    ];
+
+    private const NAMES = ['company' => 'company name', 'name' => 'your name', 'category_id' => 'category'];
+
+    public function next(): void
+    {
+        $this->email = mb_strtolower(trim($this->email));
+        $this->validate(self::STEPS[$this->step] ?? [], ['email.unique' => 'An account with this email already exists. Sign in, or ask for a new password.'], self::NAMES);
+        $this->step = min(3, $this->step + 1);
+    }
+
+    public function back(): void
+    {
+        $this->resetErrorBag();
+        $this->step = max(1, $this->step - 1);
+    }
+
     public function mount(): void
     {
         abort_unless(FeatureFlag::isOn('supplier_registration'), 404);
@@ -45,20 +68,24 @@ class Register extends Component
     public function register()
     {
         $this->email = mb_strtolower(trim($this->email));
-        $data = $this->validate([
-            'company' => 'required|string|min:2|max:120',
-            'name' => 'required|string|min:2|max:120',
-            'email' => 'required|email|max:190|unique:users,email',
-            'city' => 'nullable|string|max:120',
-            'category_id' => 'nullable|exists:categories,id',
-            'password' => ['required', 'confirmed', Password::defaults()],
-        ], [], ['company' => 'company name', 'name' => 'your name', 'category_id' => 'category']);
+        try {
+            $data = $this->validate(self::STEPS[1] + self::STEPS[2] + ['password' => array_merge(['confirmed'], AccountSecurity::passwordRules(null, [$this->name, $this->email, $this->company]))],
+                ['email.unique' => 'An account with this email already exists. Sign in, or ask for a new password.'], self::NAMES);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            // Show the part of the form that holds the first mistake.
+            $keys = array_keys($e->errors());
+            $this->step = array_intersect($keys, array_keys(self::STEPS[1])) ? 1 : (array_intersect($keys, array_keys(self::STEPS[2])) ? 2 : 3);
+            throw $e;
+        }
 
         $user = DB::transaction(function () use ($data) {
             $supplier = Supplier::create(['name' => trim($data['company']), 'category_id' => $data['category_id'] ?? null, 'city' => $data['city'] ?: null, 'contact_name' => trim($data['name']), 'email' => $data['email'], 'status' => 'pending']);
 
             // With approval on, the account waits for an administrator before it can sign in.
-            return User::create(['name' => trim($data['name']), 'email' => $data['email'], 'password' => $data['password'], 'role' => 'supplier', 'supplier_id' => $supplier->id, 'status' => UserAccounts::approvalOn() ? 'pending' : 'active', 'self_registered' => true]);
+            $user = User::create(['name' => trim($data['name']), 'email' => $data['email'], 'password' => $data['password'], 'role' => 'supplier', 'supplier_id' => $supplier->id, 'status' => UserAccounts::approvalOn() ? 'pending' : 'active', 'self_registered' => true]);
+            AccountSecurity::setPassword($user, $data['password']);
+
+            return $user;
         });
         event(new Registered($user));
         if ($user->status === 'pending') {
@@ -67,8 +94,7 @@ class Register extends Component
 
             return redirect()->to(URL::signedRoute('registered', ['user' => $user->id]));
         }
-        Auth::login($user);
-        session()->regenerate();
+        AccountSecurity::complete($user, false);
         Audit::log('Supplier', 'Registered as a supplier', $user->supplier, supplierId: $user->supplier_id);
         if (\App\Models\QualificationQuestion::where('is_active', true)->exists()) {
             Notifier::send($user, 'Fill in the qualification form so that your company can be approved.', route('qualification.form'), 'Supplier');
@@ -80,6 +106,6 @@ class Register extends Component
 
     public function render()
     {
-        return view('livewire.auth.register', ['categories' => Category::options()]);
+        return view('livewire.auth.register', ['categories' => Category::options(), 'approval' => UserAccounts::approvalOn()]);
     }
 }

@@ -4,8 +4,6 @@ namespace App\Livewire\Auth;
 
 use App\Livewire\Concerns\Page;
 use App\Models\User;
-use App\Support\Audit;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
@@ -19,6 +17,9 @@ use Livewire\Component;
 class TwoFactor extends Component
 {
     public string $code = '';
+
+    /** "Do not ask on this device": offered only when the security policy allows it. */
+    public bool $trust = false;
 
     public function mount()
     {
@@ -64,23 +65,26 @@ class TwoFactor extends Component
         $hash = Cache::get("2fa:{$user->id}");
         if (! $hash || ! Hash::check(preg_replace('/\D/', '', $this->code), $hash)) {
             RateLimiter::hit($key, 300);
+            \App\Services\AccountSecurity::record($user, $user->email, 'failed', $hash ? 'Wrong sign-in code' : 'Sign-in code expired');
+            $this->code = '';
             $this->addError('code', $hash ? 'That code is not correct.' : 'The code has expired. Request a new one.');
 
             return null;
         }
         Cache::forget("2fa:{$user->id}");
         RateLimiter::clear($key);
-        Auth::login($user, (bool) session('2fa.remember'));
+        $remember = (bool) session('2fa.remember');
         session()->forget(['2fa.user', '2fa.remember']);
-        session()->regenerate();
-        $user->forceFill(['last_login_at' => now()])->save();
-        Audit::log('Auth', 'Signed in with an email code');
+        \App\Services\AccountSecurity::complete($user, $remember, true);
+        if ($this->trust) {
+            \App\Services\AccountSecurity::trust($user);
+        }
 
         return redirect()->intended(route('dashboard'));
     }
 
     public function render()
     {
-        return view('livewire.auth.two-factor', ['email' => User::find(session('2fa.user'))?->email]);
+        return view('livewire.auth.two-factor', ['email' => User::find(session('2fa.user'))?->email, 'days' => \App\Support\SecurityPolicy::int('remember_days')]);
     }
 }

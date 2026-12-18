@@ -13,12 +13,14 @@
         <button type="button" role="tab" aria-selected="{{ $tab === 'users' ? 'true' : 'false' }}" @class(['tab', 'on' => $tab === 'users']) wire:click="$set('tab', 'users')">Users<span class="n">{{ $figures['total'] }}</span></button>
         <button type="button" role="tab" aria-selected="{{ $tab === 'approval' ? 'true' : 'false' }}" @class(['tab', 'on' => $tab === 'approval']) wire:click="$set('tab', 'approval')">Awaiting approval<span class="n">{{ $figures['pending'] }}</span></button>
         <a class="tab" href="{{ route('users.roles') }}" wire:navigate>Roles & permissions<span class="n">{{ count($roles) }}</span></a>
+        <a class="tab" href="{{ route('users.security') }}" wire:navigate>Security policy</a>
+        <a class="tab" href="{{ route('users.signins') }}" wire:navigate>Sign-in history</a>
     </div>
 
     @if ($tab === 'users')
         @php $quick = ['' => ['All', $figures['total']]]; foreach ($roles as $k => $r) { if ($r['people']) { $quick[$k] = [$r['name'], $r['people']]; } } @endphp
         <x-dt :lw="$this" :rows="$rows" id="usr" :keys="$rows->pluck('id')" search="Search name, email, phone or department" label="Search users" noun="users" :all="$figures['total']" :quick="$quick" quick-label="Role"
-              :facets="array_filter(['st' => ['Status', User::STATUSES], 'dep' => $departments ? ['Department', array_combine($departments, $departments)] : null, 'tf' => ['2-step', ['on' => 'On', 'off' => 'Off']], 'seen' => ['Last active', ['week' => 'In the last 7 days', 'month' => '8 to 30 days ago', 'older' => 'More than 30 days ago', 'never' => 'Never']]])"
+              :facets="array_filter(['st' => ['Status', User::STATUSES + ['locked' => 'Locked']], 'dep' => $departments ? ['Department', array_combine($departments, $departments)] : null, 'tf' => ['2-step', ['on' => 'On', 'off' => 'Off']], 'seen' => ['Last active', ['week' => 'In the last 7 days', 'month' => '8 to 30 days ago', 'older' => 'More than 30 days ago', 'never' => 'Never']]])"
               :cols="['org' => 'Department', 'tf' => '2-step', 'last_login_at' => 'Last active']" :export="true">
             <x-slot:head>
                 <x-th col="name" :sort="$sort ?: 'name'" :dir="$sort === '' ? 'asc' : $dir">User</x-th><x-th col="role">Role</x-th><th class="hide-md" data-c="org">Department</th><x-th col="status">Status</x-th><th class="hide-md" data-c="tf">2-step</th><x-th col="last_login_at" cls="hide-sm">Last active</x-th>
@@ -28,7 +30,7 @@
                     <td class="hide-sm" x-on:click.stop><input type="checkbox" class="chk" value="{{ $usr->id }}" wire:model.live="selected" aria-label="Select row"></td>
                     <td class="tmain"><div class="row"><span class="avatar av{{ $usr->id % 5 }}" aria-hidden="true">{{ $usr->initials() }}</span><div style="min-width:0"><div class="t1"><a href="{{ route('users.show', $usr->id) }}" wire:navigate x-on:click.stop style="color:inherit;text-decoration:none">{{ $usr->name }}</a>@if ($usr->id === $me->id) <span class="tag">You</span>@endif</div><div class="t2">{{ $usr->email }}</div></div></div></td>
                     <td><span class="tag">{{ $usr->roleLabel() }}</span></td><td class="hide-md" data-c="org">{{ $usr->supplier?->name ?? ($usr->department ?: '-') }}</td>
-                    <td><x-badge :status="$usr->status" :label="$usr->statusLabel()" /></td>
+                    <td><x-badge :status="$usr->shownStatus()" :label="$usr->statusLabel()" /></td>
                     <td class="hide-md" data-c="tf">@if ($usr->two_factor)<span class="u-dot"></span>On @else<span class="u-dot off"></span><span class="muted">Off</span>@endif</td>
                     <td class="hide-sm muted" data-c="last_login_at">{{ $usr->last_login_at?->diffForHumans() ?? 'Never' }}</td>
                 </tr>

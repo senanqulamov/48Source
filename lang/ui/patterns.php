@@ -349,4 +349,11 @@ return [
     '~^Gave a permission: (.+) \\((.+)\\)$~u' => ['az' => 'İcazə verildi: {1} ({2})', 'ru' => 'Выдано разрешение: {1} ({2})'],
     '~^Took away a permission: (.+) \\((.+)\\)$~u' => ['az' => 'İcazə geri alındı: {1} ({2})', 'ru' => 'Отозвано разрешение: {1} ({2})'],
     '~^Removed an exception: (.+)$~u' => ['az' => 'İstisna silindi: {1}', 'ru' => 'Исключение удалено: {1}'],
+    // Sign-in, account lock and the security policy.
+    '~^The email or password is not correct\\. (\\d+) tries left, then the account is locked\\.$~u' => ['az' => 'E-poçt və ya parol düzgün deyil. {1} cəhd qalıb, sonra hesab kilidlənəcək.', 'ru' => 'Почта или пароль неверны. Осталось попыток: {1}, затем учётная запись будет заблокирована.'],
+    '~^This account is locked after too many wrong passwords\\. Try again in (\\d+) minutes, or ask an administrator to unlock it\\.$~u' => ['az' => 'Çoxlu səhv paroldan sonra bu hesab kilidlənib. {1} dəqiqədən sonra yenidən cəhd edin və ya administratordan kilidi açmağı xahiş edin.', 'ru' => 'Учётная запись заблокирована после нескольких неверных паролей. Повторите через {1} мин. или попросите администратора разблокировать её.'],
+    '~^You were signed out after (\\d+) minutes without activity\\.$~u' => ['az' => '{1} dəqiqə fəaliyyət olmadığı üçün çıxış edildi.', 'ru' => 'Вы вышли после {1} мин. бездействия.'],
+    '~^(.+) was locked after (\\d+) wrong passwords\\.$~u' => ['az' => '{1}: hesab {2} səhv paroldan sonra kilidləndi.', 'ru' => '{1}: учётная запись заблокирована после {2} неверных паролей.'],
+    '~^(.+) signed in on a new device: (.+)\\.$~u' => ['az' => '{1} yeni cihazda daxil oldu: {2}.', 'ru' => '{1}: вход с нового устройства: {2}.'],
+    '~^Changed the security policy: (.+)$~u' => ['az' => 'Təhlükəsizlik siyasəti dəyişdirildi: {1}', 'ru' => 'Изменена политика безопасности: {1}'],
 ];

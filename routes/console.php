@@ -22,3 +22,6 @@ Schedule::call(fn () => app(\App\Services\SupplierInsightService::class)->alertR
 
 // Inspector: re-checks every stored calculation, document chain and permission at night (reads only).
 Schedule::command('inspector:run')->dailyAt('02:30')->timezone((string) config('app.user_timezone', 'Asia/Baku'))->name('inspector:run')->withoutOverlapping();
+
+// The sign-in history is kept for twelve months.
+Schedule::call(fn () => \App\Services\AccountSecurity::prune())->dailyAt('03:10')->name('sign-ins:prune')->withoutOverlapping();

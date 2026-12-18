@@ -38,7 +38,9 @@ class AppServiceProvider extends ServiceProvider
             'payment_run' => \App\Models\PaymentRun::class, 'offer' => \App\Models\Offer::class, 'warehouse' => \App\Models\Warehouse::class, 'stock_count' => \App\Models\StockCount::class, 'contract_amendment' => \App\Models\ContractAmendment::class, 'supplier_qualification' => \App\Models\SupplierQualification::class,
         ]);
 
-        Password::defaults(fn () => Password::min(10)->letters()->numbers());
+        // The password rule follows the security policy (Users & access, Security policy).
+        Password::defaults(fn () => \App\Services\AccountSecurity::base());
+        \App\Support\SecurityPolicy::applyLinkLifetime();
 
         // The Inspector checks a document right after it is saved (web requests only).
         \App\Inspector\Watch::register();

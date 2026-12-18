@@ -32,7 +32,7 @@ final class UserAccounts
     /** Days an invitation link works (config auth.passwords.users.expire, in minutes). */
     public static function inviteDays(): int
     {
-        return max(1, (int) ceil(((int) config('auth.passwords.users.expire', 60)) / 1440));
+        return \App\Support\SecurityPolicy::int('invite_days');
     }
 
     public static function approvalOn(): bool
@@ -43,7 +43,7 @@ final class UserAccounts
     /** An invitation whose link no longer works. */
     public static function inviteExpired(User $u): bool
     {
-        return $u->status === 'invited' && $u->invited_at && $u->invited_at->lt(now()->subMinutes((int) config('auth.passwords.users.expire', 60)));
+        return $u->status === 'invited' && $u->invited_at && $u->invited_at->lt(now()->subDays(self::inviteDays()));
     }
 
     /**

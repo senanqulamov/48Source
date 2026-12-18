@@ -6,7 +6,7 @@
     <section class="card u-head">
         <span class="avatar av{{ $u->id % 5 }}" aria-hidden="true">{{ $u->initials() }}</span>
         <div class="u-head-b">
-            <div class="row" style="flex-wrap:wrap;gap:6px 8px"><x-badge :status="$u->status" :label="$u->statusLabel()" /><span class="tag">{{ $u->roleLabel() }}</span>
+            <div class="row" style="flex-wrap:wrap;gap:6px 8px"><x-badge :status="$u->shownStatus()" :label="$u->statusLabel()" /><span class="tag">{{ $u->roleLabel() }}</span>
                 @if ($u->position || $u->department)<span class="tag">{{ implode(' · ', array_filter([$u->position, $u->department])) }}</span>@endif
                 @if ($u->two_factor)<span class="badge b-info">2-step on</span>@endif @if ($own)<span class="tag">You</span>@endif</div>
             <div class="muted" style="margin-top:6px;overflow-wrap:anywhere"><span>{{ $u->email }}</span>@if ($u->phone) · <span>{{ $u->phone }}</span>@endif · @if ($u->last_login_at)<span>Last sign-in</span> <span title="{{ $u->last_login_at }}">{{ $u->last_login_at->diffForHumans() }}</span>@else<span>Has never signed in</span>@endif</div>
@@ -120,10 +120,16 @@
                 @endif
             </x-card>
             <x-card title="Protection">
-                <div class="u-pol"><div class="g"><b>2-step sign-in</b><span>{{ $u->two_factor ? 'On: a code is sent by email at every sign-in.' : 'Off. The person turns it on in Settings.' }}</span></div>@perm('users', 'A')@if ($u->two_factor && ! $own)<button type="button" class="btn btn-sm" wire:click="resetTwoFactor" wire:confirm="Turn 2-step sign-in off for this person?">Turn off</button>@endif @endperm</div>
-                <div class="u-pol"><div class="g"><b>Password</b><span>Nobody can see it. A link lets the person choose a new one.</span></div>@perm('users', 'E')@if (in_array($u->status, ['active', 'invited'], true))<button type="button" class="btn btn-sm" wire:click="sendLink" wire:loading.attr="disabled">Send link</button>@endif @endperm</div>
+                @if ($u->isLocked())<div class="u-pol"><div class="g"><b>Locked after wrong passwords</b><span>@if ($lockedFor)<span>Opens by itself in</span> <b>{{ $lockedFor }}</b> <span>minutes</span>.@else Stays locked until an administrator unlocks it.@endif</span></div>@perm('users', 'E')<button type="button" class="btn btn-sm btn-p" wire:click="unlock">Unlock</button>@endperm</div>@endif
+                <div class="u-pol"><div class="g"><b>2-step sign-in</b><span>{{ $codeRequired ? 'On: the security policy requires a code for this role.' : ($u->two_factor ? 'On: a code is sent by email at every sign-in.' : 'Off. The person turns it on in Settings.') }}</span></div>@perm('users', 'A')@if ($u->two_factor && ! $own)<button type="button" class="btn btn-sm" wire:click="resetTwoFactor" wire:confirm="Turn 2-step sign-in off for this person?">Turn off</button>@endif @endperm</div>
+                <div class="u-pol"><div class="g"><b>Password</b><span><span>Nobody can see it. A link lets the person choose a new one.</span>@if ($u->password_changed_at) <span>Last changed</span> {{ $u->password_changed_at->format('j M Y') }}.@endif</span></div>@perm('users', 'E')@if (in_array($u->status, ['active', 'invited'], true))<button type="button" class="btn btn-sm" wire:click="sendLink" wire:loading.attr="disabled">Send link</button>@endif @endperm</div>
                 <div class="u-pol"><div class="g"><b>Email</b><span>@if ($u->email_verified_at)<span>Confirmed</span> · {{ $u->email_verified_at->format('j M Y') }}@else Not confirmed yet. @endif</span></div></div>
             </x-card>
+            <div style="grid-column:1/-1;min-width:0"><x-card title="Latest sign-ins" :flush="true">
+                <x-slot:act><a class="btn btn-sm" href="{{ route('users.signins', ['q' => $u->email]) }}" wire:navigate>All</a></x-slot:act>
+                @if ($signIns->isEmpty())<div class="card-b"><p class="muted" style="margin:0">Nothing recorded yet. Sign-ins and failed tries appear here.</p></div>
+                @else<div class="tbl-wrap"><table class="tbl compact"><tbody>@foreach ($signIns as $s)<tr wire:key="si-{{ $s->id }}"><td class="muted" style="white-space:nowrap">{{ $s->created_at->format('j M Y, H:i') }}</td><td><x-badge :status="$s->result" :label="\App\Models\SignIn::RESULTS[$s->result] ?? $s->result" /></td><td>{{ $s->device }}</td><td class="mono hide-sm">{{ $s->ip }}</td><td><span>{{ $s->reason }}</span>@if ($s->new_device) <span class="tag">New device</span>@endif</td></tr>@endforeach</tbody></table></div>@endif
+            </x-card></div>
         </div>
     @else
         <x-card title="Everything this person did, and everything done to the account"><x-history :logs="$logs" /></x-card>

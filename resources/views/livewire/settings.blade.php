@@ -13,15 +13,15 @@
         </x-card>
         <x-card title="Sign-in security and notifications">
             <div class="stack" style="gap:14px">
-                <label class="row" style="cursor:pointer;align-items:flex-start"><input type="checkbox" class="chk" wire:model="two_factor" style="margin-top:3px"><span><b style="display:block">Ask for a code by email when I sign in</b><span class="muted sm">After your password, a six-digit code is sent to {{ auth()->user()->email }}. It is valid for 10 minutes.</span></span></label>
+                <label class="row" style="cursor:pointer;align-items:flex-start"><input type="checkbox" class="chk" wire:model="two_factor" style="margin-top:3px" @disabled($codeRequired)><span><b style="display:block">Ask for a code by email when I sign in</b><span class="muted sm">After your password, a six-digit code is sent to {{ auth()->user()->email }}. It is valid for 10 minutes.</span>@if ($codeRequired)<span class="muted sm" style="display:block">Your organisation requires this for your role.</span>@endif</span></label>
                 <label class="row" style="cursor:pointer;align-items:flex-start"><input type="checkbox" class="chk" wire:model="email_notices" style="margin-top:3px"><span><b style="display:block">Send me notifications by email too</b><span class="muted sm">You always get them inside 48Source. This adds an email copy.</span></span></label>
                 <div class="row"><a class="link sm" href="{{ route('privacy') }}" wire:navigate>How your data is used</a><span class="sp"></span><button type="button" class="btn btn-p" wire:click="saveSecurity">Save preferences</button></div>
             </div>
         </x-card>
-        <x-card title="Password" sub="At least 10 characters, with letters and numbers">
+        <x-card title="Password">
             <form class="stack" wire:submit="savePassword" novalidate>
                 <x-field label="Current password" for="pcur" name="current"><input id="pcur" class="input" type="password" wire:model="current" autocomplete="current-password"></x-field>
-                <x-field label="New password" for="pnew" name="password"><input id="pnew" class="input" type="password" wire:model="password" autocomplete="new-password"></x-field>
+                <x-new-password id="pnew" />
                 <x-field label="Repeat new password" for="pnew2"><input id="pnew2" class="input" type="password" wire:model="password_confirmation" autocomplete="new-password"></x-field>
                 <div><button class="btn btn-p" type="submit" wire:loading.attr="disabled">Change password</button></div>
             </form>
