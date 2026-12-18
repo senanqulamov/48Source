@@ -463,6 +463,16 @@ class MessageService
         return $out;
     }
 
+    /** The newest message this person has not opened, for the notice next to the Messages island. Muted conversations stay quiet. */
+    public function latestUnread(User $user): ?Message
+    {
+        $muted = ConversationMember::where('user_id', $user->id)->where('muted', true)->pluck('conversation_id');
+        $id = $this->fresh($user)->whereIn('messages.conversation_id', $this->followed($user)->select('conversations.id'))
+            ->when($muted->isNotEmpty(), fn ($q) => $q->whereNotIn('messages.conversation_id', $muted))->max('messages.id');
+
+        return $id ? Message::with(['user:id,name', 'files:id,attachable_id,attachable_type,name'])->find($id) : null;
+    }
+
     // ---------------------------------------------------------------- one message
 
     private function own(Message $m, User $user): Conversation

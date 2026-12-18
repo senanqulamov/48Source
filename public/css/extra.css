@@ -933,3 +933,44 @@ dl.spec{margin:0}
 [data-theme=dark] .m-av.grp .avatar,[data-theme=dark] .m-pa,[data-theme=dark] .m-u.at{background:#2A3142}[data-theme=dark] .m-av.sup .avatar{background:#3A2E12;color:#F6D58A}
 /* The floating Ask button would sit on the Send button of the messenger; Ctrl+J and the menu still open it. */
 body:has(.m) .ask-fab{display:none}
+
+/* Messages island: a second island next to Ask, and the panel it opens (list, conversation, larger mode) */
+.mi-dock{--mi-r:22px}
+.mi-fab{position:fixed;right:calc(var(--mi-r) + var(--ask-w,0px));bottom:22px;z-index:58;height:52px;min-width:52px;padding:0 16px 0 13px;border:0;border-radius:999px;background:var(--ink);color:#fff;display:inline-flex;align-items:center;gap:10px;font:600 14px/1 var(--font);box-shadow:var(--sh-pop);cursor:pointer;transition:transform .28s var(--ease),opacity .2s}
+.mi-fab:hover{transform:translateY(-2px)}.mi-fab:active{transform:scale(.96)}.mi-fab:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+.mi-fab .ask-orb{width:26px;height:26px;background:#fff;color:#12151C}
+.mi-fab kbd{font:500 11px/1 var(--font);opacity:.55;border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:3px 5px;background:none;color:inherit}
+.mi-n{min-width:20px;height:20px;border-radius:10px;background:var(--brand);color:#12151C;font:700 11px/1 var(--mono);display:inline-grid;place-items:center;padding:0 6px;animation:mi-bump .5s var(--ease)}
+@keyframes mi-bump{0%{transform:scale(.6)}45%{transform:scale(1.35)}100%{transform:scale(1)}}
+[data-theme=dark] .mi-fab{background:#EEF1F6;color:#12151C}[data-theme=dark] .mi-fab .ask-orb{background:#12151C;color:#fff}[data-theme=dark] .mi-fab kbd{border-color:rgba(18,21,28,.25)}
+.mi-dock.on .mi-fab,body.ask-on .mi-fab,body.mi-on .ask-fab{transform:scale(.4) translateY(10px);opacity:0;pointer-events:none}
+body:has(.m) .mi-fab,body:has(.m) .mi-peek{display:none}
+.mi-peek{position:fixed;right:calc(var(--mi-r) + var(--ask-w,0px));bottom:86px;z-index:58;width:300px;max-width:calc(100vw - 28px);background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh-pop);padding:10px 12px;display:flex;gap:10px;align-items:center;text-align:left;font:inherit;cursor:pointer;opacity:0;transform:translateY(12px) scale(.96);pointer-events:none;visibility:hidden;transition:opacity .25s,transform .35s var(--ease),visibility 0s .35s}
+.mi-peek.on{opacity:1;transform:none;pointer-events:auto;visibility:visible;transition:opacity .25s,transform .35s var(--ease)}.mi-peek .avatar{width:34px;height:34px;font-size:12px;flex:none}.mi-peek .g{min-width:0;display:block}.mi-peek b{display:block;font-size:13px}.mi-peek .g span{display:block;font-size:12.5px;color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mi-veil{position:fixed;inset:0;z-index:59;background:rgba(18,21,28,.32);opacity:0;pointer-events:none;transition:opacity .3s}.mi-dock.wide .mi-veil{opacity:1;pointer-events:auto}
+.mi-side{position:fixed;right:22px;bottom:22px;width:430px;max-width:calc(100vw - 32px);height:min(700px,calc(100vh - 44px));height:min(700px,calc(100dvh - 44px));z-index:60;background:var(--surface);border:1px solid var(--line);border-radius:24px;box-shadow:var(--sh-pop);overflow:hidden;display:flex;flex-direction:column;
+  transform-origin:calc(100% - var(--ask-w,0px) - 70px) calc(100% - 26px);transform:scale(.5);opacity:0;pointer-events:none;visibility:hidden;transition:transform .3s var(--ease),opacity .18s,visibility 0s .3s}
+.mi-dock.on .mi-side{transform:none;opacity:1;pointer-events:auto;visibility:visible;transition:transform .38s var(--ease),opacity .22s,right .42s var(--ease),bottom .42s var(--ease),width .42s var(--ease),height .42s var(--ease)}
+.mi-dock.wide .mi-side{right:calc(50vw - min(480px,48vw));bottom:6vh;width:min(960px,96vw);height:88vh}
+.mi-side asis-48,.mi-fab asis-48{display:inline}
+.mi-hd{display:flex;align-items:center;gap:8px;padding:12px 10px 12px 16px;border-bottom:1px solid var(--line);flex:none}.mi-hd-t{min-width:0;margin-left:2px}
+.mi-hd h2{font:700 16px/1.15 var(--display);margin:0;letter-spacing:-.01em}.mi-hd p{margin:2px 0 0;font-size:12px;color:var(--text-3);white-space:nowrap}.mi-hd .sp{flex:1}
+.mi-hd .ask-orb{background:var(--ink);color:#fff}[data-theme=dark] .mi-hd .ask-orb{background:#EEF1F6;color:#12151C}.mi-hd .icon-btn{width:32px;height:32px;flex:none}
+.mi-body{flex:1;min-height:0;overflow:clip;position:relative}
+.mi-wait{padding:16px;display:grid;gap:18px}.mi-wait div{display:flex;gap:12px;align-items:center}.mi-wait .sk.c{width:38px;height:38px;border-radius:50%;flex:none}
+.mi-v{display:flex;width:200%;height:100%;transition:transform .38s var(--ease)}.mi-side.chat .mi-v{transform:translateX(-50%)}
+.mi-list,.mi-chat{width:50%;min-width:0;display:flex;flex-direction:column;min-height:0}
+.mi-list{background:var(--bg)}.mi-list .m-find{margin:12px 12px 8px}.mi-list .m-seg{padding:0 12px 8px}.mi-list .m-list{padding:0 6px 10px}
+.mi-ch{padding:10px 10px 10px 8px;gap:10px}.mi-ch .m-av .avatar{width:34px;height:34px;font-size:12px}.mi-ch .g > b{font-size:14.5px}.mi-back{display:inline-grid}
+.mi-chat .m-b{padding:12px 14px}.mi-chat .m-r{max-width:88%}.mi-chat .m-w{padding:10px 12px 12px}.mi-chat .m-box{padding:8px 10px}.mi-chat .m-box textarea{min-height:38px}
+.mi-chat .m-out{padding:7px 14px}.mi-chat .m-doc{margin:10px 12px 0}.mi-chat .m-hint{display:none}.mi-chat .m-pop{left:12px}.mi-chat .m-bu.editing,.mi-chat .m-r.me .m-bu.editing{width:min(320px,70vw)}
+.mi-dock.wide .mi-v{width:100%;transform:none}.mi-dock.wide .mi-list{width:320px;flex:none;border-right:1px solid var(--line)}.mi-dock.wide .mi-chat{flex:1;width:auto}.mi-dock.wide .mi-back{display:none}
+.mi-dock.wide .mi-chat .m-r{max-width:74%}.mi-dock.wide .mi-chat .m-b{padding:16px 22px}.mi-dock.wide .mi-chat .m-w{padding:12px 22px 16px}.mi-dock.wide .mi-chat .m-hint{display:inline}.mi-dock.wide .mi-ch{padding:12px 18px}
+@media (max-width:760px){
+  .mi-dock{--mi-r:14px}.mi-fab{bottom:14px;padding:0 13px}.mi-fab kbd,.mi-fab-t,.mi-wide-b{display:none}.mi-peek{bottom:76px;right:14px}
+  .mi-side,.mi-dock.wide .mi-side{right:0;left:0;top:auto;bottom:0;width:100vw;max-width:none;height:100vh;height:100dvh;border-radius:0;border:0}
+  .mi-dock.wide .mi-veil{opacity:0;pointer-events:none}
+  .mi-dock.wide .mi-v{width:200%}.mi-dock.wide .mi-side.chat .mi-v{transform:translateX(-50%)}.mi-dock.wide .mi-list{width:50%;border-right:0}.mi-dock.wide .mi-chat{width:50%;flex:none}.mi-dock.wide .mi-back{display:inline-grid}.mi-dock.wide .mi-chat .m-hint{display:none}
+}
+@media (prefers-reduced-motion:reduce){.mi-side,.mi-fab,.mi-v,.mi-peek,.mi-n{transition-duration:.01s!important;animation:none!important}}
+@media print{.mi-dock{display:none}}

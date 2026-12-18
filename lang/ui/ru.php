@@ -5478,4 +5478,10 @@ return [
     'Nobody in this department has an account yet.' => 'В этом отделе пока ни у кого нет учётной записи.',
     'No document with this number was found.' => 'Документ с таким номером не найден.',
     'Choose a colleague.' => 'Выберите коллегу.',
+    // Messages: the island and its panel.
+    'Open the new message' => 'Открыть новое сообщение',
+    'Everything is read' => 'Всё прочитано',
+    'Open the Messages page' => 'Открыть страницу сообщений',
+    'Minimize' => 'Свернуть',
+    'unread' => 'непрочитанных',
 ];

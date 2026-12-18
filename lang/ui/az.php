@@ -5648,4 +5648,10 @@ return [
     'Nobody in this department has an account yet.' => 'Bu şöbədə hələ heç kimin hesabı yoxdur.',
     'No document with this number was found.' => 'Bu nömrə ilə sənəd tapılmadı.',
     'Choose a colleague.' => 'Həmkar seçin.',
+    // Messages: the island and its panel.
+    'Open the new message' => 'Yeni mesajı aç',
+    'Everything is read' => 'Hamısı oxunub',
+    'Open the Messages page' => 'Mesajlar səhifəsini aç',
+    'Minimize' => 'Kiçilt',
+    'unread' => 'oxunmamış',
 ];

@@ -111,9 +111,14 @@
         </div>
     @endpersist
 @endunless
+@if (auth()->check() && \App\Services\MessageService::mayOpen(auth()->user()))
+    @persist('messages-panel')
+        <livewire:messages.panel />
+    @endpersist
+@endif
 <div id="tour-t" hidden data-next="{{ __('Next') }}" data-back="{{ __('Back') }}" data-finish="{{ __('Finish') }}" data-skip="{{ __('Skip the tour') }}" data-step="{{ __('Step :n of :total') }}" data-behind="{{ __('The page behind this card is the one being described.') }}"></div>
 <template id="keys-t"><div class="modal" role="dialog" aria-modal="true" aria-label="{{ __('Keyboard shortcuts') }}"><div class="ov-h"><h2>{{ __('Keyboard shortcuts') }}</h2><span class="sp"></span><button type="button" class="icon-btn" data-x aria-label="Close"><x-icon name="x" /></button></div><div class="ov-b"><div class="keys">
-    <kbd>Ctrl K</kbd><span>{{ __('Search everything') }}</span><kbd>/</kbd><span>{{ __('Search the table on this page') }}</span><kbd>Enter</kbd><span>{{ __('Open the selected row') }}</span><kbd>Esc</kbd><span>{{ __('Close a window, a menu or the tour') }}</span><kbd>Ctrl J</kbd><span>{{ __('Ask 48Source') }}</span><kbd>{{ __('Double click') }}</kbd><span>{{ __('Send feedback about what you see') }}</span>
+    <kbd>Ctrl K</kbd><span>{{ __('Search everything') }}</span><kbd>/</kbd><span>{{ __('Search the table on this page') }}</span><kbd>Enter</kbd><span>{{ __('Open the selected row') }}</span><kbd>Esc</kbd><span>{{ __('Close a window, a menu or the tour') }}</span><kbd>Ctrl J</kbd><span>{{ __('Ask 48Source') }}</span><kbd>Ctrl M</kbd><span>{{ __('Messages') }}</span><kbd>{{ __('Double click') }}</kbd><span>{{ __('Send feedback about what you see') }}</span>
     <kbd>&larr; &rarr;</kbd><span>{{ __('Previous or next day in a calendar, previous or next step in the tour') }}</span><kbd>&uarr; &darr;</kbd><span>{{ __('Move in a list of options, change the time') }}</span><kbd>Ctrl Enter</kbd><span>{{ __('Send a message') }}</span><kbd>?</kbd><span>{{ __('Show this list') }}</span>
 </div></div></div></template>
 <div id="toasts" aria-live="polite" @if (session('toast')) data-flash="{{ session('toast') }}" @endif></div>

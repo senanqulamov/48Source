@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Exceptions\BusinessRule;
 use App\Livewire\Messages\Index as Messenger;
+use App\Livewire\Messages\Panel;
 use App\Livewire\Messages\Setup;
 use App\Models\Attachment;
 use App\Models\Conversation;
@@ -382,6 +383,47 @@ class MessengerTest extends TestCase
         $this->assertSame(1, $s->figures()['direct']);
     }
 
+    public function test_the_island_counts_on_every_page_and_its_panel_opens_reads_and_tells(): void
+    {
+        $s = $this->service();
+        $anna = $this->named('Anna Aliyeva');
+        $ben = $this->named('Ben Babayev');
+        $sup = $this->supplierUser();
+        $chat = $s->direct($anna, $ben);
+        $s->post($chat, $anna, 'Lunch at one?');
+
+        // The island is on every page of people who have Messages, with the count. The address of the page opens a conversation.
+        $this->actingAs($ben)->get(route('orders.index'))->assertOk()->assertSee('mi-fab', false)->assertSee('Ctrl M')->assertDontSee('Lunch at one?');
+        $this->actingAs($sup)->get(route('orders.index'))->assertOk()->assertSee('mi-fab', false);
+        $this->actingAs(User::factory()->create(['role' => 'supplier_worker', 'supplier_id' => $sup->supplier_id])->fresh())->get(route('workers.index'))->assertDontSee('mi-fab', false);
+        $this->actingAs($ben)->get(route('messages.index', ['c' => $chat->id]))->assertOk()->assertSee('Lunch at one?');
+        $s->post($chat, $anna, 'Bring the drawings.');
+
+        // Closed: only the count, nothing is read. Open: the list. A conversation: it is read.
+        $panel = Livewire::actingAs($ben)->test(Panel::class)->assertSet('shown', false)->assertSee('mi-n', false)->assertDontSee('Bring the drawings.');
+        $this->assertSame(1, $s->unread($ben));
+        $panel->call('show', true)->assertSee('Anna Aliyeva')->assertSee('Bring the drawings.');
+        $this->assertSame(1, $s->unread($ben));
+        $panel->call('pick', $chat->id)->assertSee('id="p-msg-b"', false)->set('body', 'Yes.')->call('send')->assertSee('Yes.')->assertDontSee('mi-n', false);
+        $this->assertSame(0, $s->unread($ben));
+        $this->assertSame(1, $s->unread($anna));
+        $panel->call('back')->assertSet('c', null)->call('compose')->assertSet('modal', 'new')->assertSee('Kind of conversation');
+
+        // Minimized: a new message is told once, with who wrote and what; a muted conversation stays quiet.
+        $panel->call('show', false)->assertSet('modal', null)->call('pulse')->assertNotDispatched('mi-peek');
+        $s->post($chat, $anna, 'Table is booked.');
+        $panel->call('pulse')->assertDispatched('mi-peek', c: $chat->id, name: 'Anna Aliyeva', text: 'Table is booked.')->assertSee('mi-n', false);
+        $panel->call('pulse')->assertNotDispatched('mi-peek');
+        $s->mute($chat, $ben, true);
+        $s->post($chat, $anna, 'Are you coming?');
+        $panel->call('pulse')->assertNotDispatched('mi-peek');
+        $panel->call('openChat', $chat->id)->assertSet('shown', true)->assertSet('c', $chat->id)->assertSee('Are you coming?');
+        // The notice opens only what the person may read.
+        $other = $s->direct($anna, $this->named('Cem Dadashov'));
+        $s->post($other, $anna, 'Between us.');
+        Livewire::actingAs($ben)->test(Panel::class)->call('openChat', $other->id)->assertSet('c', null)->assertDontSee('Between us.');
+    }
+
     public function test_every_page_opens_in_three_languages_and_asking_for_news_is_not_activity(): void
     {
         Storage::fake('files');
@@ -416,11 +458,12 @@ class MessengerTest extends TestCase
         $html['search'] = Livewire::test(Messenger::class)->call('openSearch')->set('s', 'hello')->html().Livewire::test(Messenger::class)->call('openSearch')->html().Livewire::test(Messenger::class)->call('openSearch')->set('s', 'zzzz')->html();
         $html['new'] = Livewire::test(Messenger::class)->call('compose')->html().Livewire::test(Messenger::class)->call('compose')->call('kind', 'group')->set('who', 'Ben')->html().Livewire::test(Messenger::class)->call('compose')->call('kind', 'supplier')->html();
         $html['group tools'] = Livewire::test(Messenger::class)->call('pick', $group->id)->call('openAdd')->set('who', 'zz')->html().Livewire::test(Messenger::class)->call('pick', $group->id)->call('openRename')->html().Livewire::test(Messenger::class)->call('setTab', 'mentions')->set('find', 'zzzz')->html();
+        $html['island'] = Livewire::test(Panel::class)->html().Livewire::test(Panel::class)->call('show', true)->html().Livewire::test(Panel::class)->call('openChat', $group->id)->html().Livewire::test(Panel::class)->call('openChat', $withSupplier->id)->call('compose')->html();
         $this->actingAs($sup);
         $html['supplier side'] = $this->get(route('messages.index', ['c' => $withSupplier->id]))->assertOk()->assertDontSee('Keep this inside.')->getContent().$this->get(route('messages.setup'))->assertOk()->getContent().Livewire::test(Messenger::class)->call('compose')->html();
         $this->actingAs(User::factory()->create(['role' => 'supplier_worker', 'supplier_id' => $sup->supplier_id])->fresh())->get(route('messages.setup'))->assertForbidden();
 
-        $names = array_merge(User::pluck('name')->all(), \App\Models\Supplier::pluck('name')->all(), ['Plant', 'For the plant.', 'Delivery window', 'plan.pdf', 'Friday?', 'Looking.', 'Keep this inside.', 'hello.', 'please.', 'See', 'Buyer', 'Administrator']);
+        $names = array_merge(User::pluck('name')->all(), \App\Models\Supplier::pluck('name')->all(), ['Plant', 'For the plant.', 'Delivery window', 'plan.pdf', 'Friday?', 'Looking.', 'Keep this inside.', 'hello.', 'please.', 'See', 'Buyer', 'Administrator', 'Ctrl M']);
         foreach ($html as $where => $page) {
             $main = str_contains($page, '<main') ? substr($page, (int) strpos($page, '<main')) : $page;
             $main = str_contains($main, '</main>') ? substr($main, 0, (int) strpos($main, '</main>')) : $main;
