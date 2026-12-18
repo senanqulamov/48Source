@@ -248,6 +248,22 @@ Route::middleware(['auth', 'active', 'verified', \App\Http\Middleware\EnforceMod
     Route::get('/supplier-risk', Livewire\Risk\Index::class)->middleware('perm:suppliers,V')->name('risk.index');
     Route::get('/network', Livewire\Network\Index::class)->middleware('perm:network,V')->name('network.index');
     Route::get('/workforce', Livewire\Hcm\Index::class)->middleware('perm:users,V')->name('hcm.index');
+    Route::get('/workforce/people', Livewire\Hcm\People::class)->middleware('perm:users,V')->name('hcm.people');
+    Route::get('/workforce/people/create', Livewire\Hcm\Create::class)->middleware('perm:users,C')->name('hcm.create');
+    Route::get('/workforce/people/{employee}', Livewire\Hcm\Show::class)->whereNumber('employee')->middleware('perm:users,V')->name('hcm.show');
+    Route::get('/workforce/org', Livewire\Hcm\Org::class)->middleware('perm:users,V')->name('hcm.org');
+    Route::get('/workforce/time-off', Livewire\Hcm\TimeOff::class)->middleware('perm:users,V')->name('hcm.timeoff');
+    Route::get('/workforce/positions', Livewire\Hcm\Positions::class)->middleware('perm:users,V')->name('hcm.positions');
+    Route::get('/workforce/joining', Livewire\Hcm\Joining::class)->middleware('perm:users,V')->name('hcm.joining');
+    Route::get('/workforce/settings', Livewire\Hcm\Setup::class)->middleware('perm:users,V')->name('hcm.setup');
+    // A document of an employee. Identity and medical papers need Approve on Users & access.
+    Route::get('/workforce/documents/{document}', function (Request $request, \App\Models\EmployeeDocument $document) {
+        abort_if($document->restricted && ! $request->user()->allowed('users', 'A'), 403);
+        abort_unless(\Illuminate\Support\Facades\Storage::disk('files')->exists($document->path), 404);
+        \App\Support\Audit::log('Workforce', 'Document opened: '.$document->name, $document->employee, $document->employee?->name);
+
+        return \Illuminate\Support\Facades\Storage::disk('files')->download($document->path, $document->original_name ?: 'document');
+    })->whereNumber('document')->middleware('perm:users,V')->name('hcm.document');
     Route::get('/system/inspector', Livewire\Inspector::class)->middleware('perm:system,V')->name('inspector.index');
     Route::get('/system/health', Livewire\System::class)->middleware('perm:system,V')->defaults('page', 'health')->name('health.index');
     Route::get('/system/flags', Livewire\System::class)->middleware('perm:system,V')->defaults('page', 'flags')->name('flags.index');

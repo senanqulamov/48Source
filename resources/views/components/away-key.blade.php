@@ -1,0 +1,2 @@
+{{-- What the colours of the time-off calendars mean. --}}
+<div class="w-key"><span><i class="k-annual"></i><span>Annual</span></span><span><i class="k-sick"></i><span>Sick</span></span><span><i class="k-unpaid"></i><span>Unpaid</span></span><span><i class="k-trip"></i><span>Business trip</span></span><span><i class="k-other"></i><span>Other</span></span><span><i class="k-annual wait"></i><span>Not decided yet</span></span><span><i class="off"></i><span>Day off</span></span></div>

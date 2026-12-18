@@ -25,3 +25,6 @@ Schedule::command('inspector:run')->dailyAt('02:30')->timezone((string) config('
 
 // The sign-in history is kept for twelve months.
 Schedule::call(fn () => \App\Services\AccountSecurity::prune())->dailyAt('03:10')->name('sign-ins:prune')->withoutOverlapping();
+
+// Workforce: the invitation on the first day, and after the last day the person leaves and the account is closed.
+Schedule::call(fn () => app(\App\Services\ChecklistService::class)->runDue())->dailyAt('00:20')->timezone((string) config('app.user_timezone', 'Asia/Baku'))->name('workforce:daily')->withoutOverlapping();

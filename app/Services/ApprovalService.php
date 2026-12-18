@@ -205,11 +205,26 @@ class ApprovalService
             return false;
         }
         if ($this->holds($user, $step)) {
-            return true;
+            return $this->withinLimit($user, $step);
         }
         $away = $this->standsInFor($user);
 
-        return $away && User::whereIn('id', $away)->where('id', '!=', $step->requested_by)->get()->contains(fn (User $u) => $this->holds($u, $step));
+        return $away && $this->withinLimit($user, $step) && User::whereIn('id', $away)->where('id', '!=', $step->requested_by)->get()->contains(fn (User $u) => $this->holds($u, $step));
+    }
+
+    /**
+     * The approval limit of the person, from the Workforce: their own, or the one of their position.
+     * A document above it waits for somebody with a higher limit. Administrators, people without an
+     * employee record and people without a limit are not held back, so a document never has nobody.
+     */
+    public function withinLimit(User $user, Approval $step): bool
+    {
+        if ($user->isAdmin()) {
+            return true;
+        }
+        $limit = $user->employee?->limitCents();
+
+        return $limit === null || (int) $step->amount_cents <= $limit;
     }
 
     public function decide(Approval $step, User $user, bool $approve, ?string $comment = null): Approval

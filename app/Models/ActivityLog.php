@@ -29,6 +29,7 @@ class ActivityLog extends Model
         return match ($this->subject_type) {
             'rfq' => $this->subject_label ? route('rfqs.show', $this->subject_label) : null,
             'purchase_order' => $this->subject_label ? route('orders.show', $this->subject_label) : null,
+            'employee' => $this->subject_id ? route('hcm.show', $this->subject_id) : null,
             default => null,
         };
     }

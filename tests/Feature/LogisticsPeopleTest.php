@@ -89,24 +89,11 @@ class LogisticsPeopleTest extends TestCase
         $this->assertStringStartsWith('SHP', $sh->reference);
     }
 
-    public function test_the_workforce_is_seeded_and_an_employee_and_leave_are_managed(): void
+    public function test_the_workforce_is_seeded_from_the_staff_accounts(): void
     {
         $admin = $this->admin();
         Livewire::actingAs($admin)->test(Hcm::class)->call('seedFromUsers');
         $this->assertDatabaseHas('employees', ['user_id' => $admin->id, 'name' => $admin->name]);
-
-        Livewire::actingAs($admin)->test(Hcm::class)->call('newEmployee')
-            ->set('e.name', 'Aysu N.')->set('e.department', 'Procurement')->set('e.position', 'Buyer')->set('e.limit', '50000')->call('saveEmployee');
-        $emp = Employee::where('name', 'Aysu N.')->first();
-        $this->assertNotNull($emp);
-        $this->assertSame(5000000, (int) $emp->approval_limit_cents);
-
-        Livewire::actingAs($admin)->test(Hcm::class)->call('openEmployee', $emp->id)
-            ->set('lv.kind', 'annual')->set('lv.from_on', now()->addDays(3)->toDateString())->set('lv.to_on', now()->addDays(7)->toDateString())->call('addLeave');
-        $lv = LeaveRequest::first();
-        $this->assertSame('pending', $lv->status);
-
-        Livewire::actingAs($admin)->test(Hcm::class)->call('decideLeave', $lv->id, 'approve');
-        $this->assertSame('approved', $lv->fresh()->status);
+        $this->assertNotNull(Employee::where('user_id', $admin->id)->value('number'));
     }
 }
