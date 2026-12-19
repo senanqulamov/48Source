@@ -15,6 +15,9 @@ class Panel extends Chat
     /** The newest unread message a notice was already shown for. */
     public int $told = 0;
 
+    /** The count the other panel was last told, so that its Messages tab shows the same number. */
+    public int $counted = -1;
+
     public function mount(): void
     {
         $this->told = (int) app(MessageService::class)->latestUnread($this->me())?->id;
@@ -61,11 +64,13 @@ class Panel extends Chat
     public function render(MessageService $service)
     {
         $u = $this->me();
-        if (! $this->shown || ! MessageService::mayOpen($u)) {
-            return view('livewire.messages.panel', ['n' => $service->unread($u), 'open' => null]);
+        $data = $this->shown && MessageService::mayOpen($u) ? $this->data($service) : ['open' => null];
+        $n = isset($data['unread']) ? count(array_filter($data['unread'], fn ($row) => ! $row['muted'] || $row['at'])) : $service->unread($u);
+        if ($n !== $this->counted) {
+            $this->counted = $n;
+            $this->dispatch('mi-count', n: $n);
         }
-        $data = $this->data($service);
 
-        return view('livewire.messages.panel', $data + ['n' => count(array_filter($data['unread'], fn ($row) => ! $row['muted'] || $row['at']))]);
+        return view('livewire.messages.panel', $data + ['n' => $n]);
     }
 }

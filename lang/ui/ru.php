@@ -5484,4 +5484,9 @@ return [
     'Open the Messages page' => 'Открыть страницу сообщений',
     'Minimize' => 'Свернуть',
     'unread' => 'непрочитанных',
+    // The menu: groups, pinned pages and the window with every page.
+    'All pages' => 'Все страницы',
+    'Find a page' => 'Найти страницу',
+    'Pin to the menu' => 'Закрепить в меню',
+    'No page with this name.' => 'Страницы с таким названием нет.',
 ];

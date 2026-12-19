@@ -9,23 +9,23 @@
 <div class="mi-dock" wire:poll.8s="pulse"
      x-data="{ open: false, wide: false, peek: null, pt: null,
         set(v, c) { this.place(); if (this.open === v && ! c) { return } this.open = v; if (! v) { this.wide = false } document.body.classList.toggle('mi-on', v); this.peek = null; if (v) { window.dispatchEvent(new CustomEvent('ask-close')) } c ? this.$wire.openChat(c) : this.$wire.show(v) },
-        place() { const a = document.querySelector('.ask' + '-fab'); document.documentElement.style.setProperty('--ask-w', (a && getComputedStyle(a).display !== 'none' ? a.offsetWidth + 10 : 0) + 'px') },
+        place() { const a = document.querySelector('.ask' + '-fab'); document.documentElement.style.setProperty('--ask-h', (a && getComputedStyle(a).display !== 'none' ? a.offsetHeight + 8 : 0) + 'px') },
         tell(d) { if (this.open || document.querySelector('.m')) { return } this.peek = d; clearTimeout(this.pt); this.pt = setTimeout(() => { this.peek = null }, 6000) } }"
      x-init="document.body.classList.toggle('mi-on', open); place(); setTimeout(() => place(), 400); addEventListener('resize', () => place()); document.addEventListener('livewire:navigated', () => { place(); setTimeout(() => place(), 300); if (open && document.querySelector('.m')) { set(false) } document.body.classList.toggle('mi-on', open) });
         new MutationObserver(() => { if (open && document.body.classList.contains('ask-on')) { set(false) } }).observe(document.body, { attributes: true, attributeFilter: ['class'] })"
      x-bind:class="{ on: open, wide: open && wide }" x-on:mi-open.window="if (! document.querySelector('.m')) { set(true) }" x-on:mi-peek.window="tell($event.detail)"
      x-on:keydown.window="if (($event.ctrlKey || $event.metaKey) && $event.key.toLowerCase() === 'm' && ! document.querySelector('.m')) { $event.preventDefault(); set(! open) } else if ($event.key === 'Escape' && open && ! document.querySelector('.scrim')) { set(false) }">
-    <button type="button" class="mi-fab" x-on:click="set(true)" aria-label="Messages" aria-haspopup="dialog"><span class="ask-orb" aria-hidden="true"><x-icon name="mail" :size="15" /></span><span class="mi-fab-t">Messages</span>@if ($n > 0)<span class="mi-n" wire:key="mi-n-{{ $n }}"><asis-48>{{ $n > 99 ? '99+' : $n }}</asis-48></span>@endif<kbd>Ctrl M</kbd></button>
+    <button type="button" class="mi-fab" x-on:click="set(true)" aria-label="Messages" title="Messages" aria-haspopup="dialog" aria-keyshortcuts="Control+M"><span class="ask-orb" aria-hidden="true"><x-icon name="mail" :size="15" /></span>@if ($n > 0)<span class="mi-n" wire:key="mi-n-{{ $n }}"><asis-48>{{ $n > 99 ? '99+' : $n }}</asis-48></span>@endif</button>
     <button type="button" class="mi-peek" x-bind:class="{ on: peek }" x-on:click="set(true, peek.c)" aria-label="Open the new message" x-bind:tabindex="peek ? 0 : -1"><span class="avatar" x-bind:class="peek ? 'av' + peek.av : ''" x-text="peek ? peek.ini : ''" aria-hidden="true"></span><span class="g"><b x-text="peek ? peek.name : ''"></b><span x-text="peek ? peek.text : ''"></span></span></button>
     <div class="mi-veil" x-on:click="set(false)"></div>
 
     <aside @class(['mi-side', 'chat' => $shown && $open]) role="dialog" aria-label="Messages" x-bind:aria-hidden="(! open).toString()" x-bind:inert="! open">
-        <div class="mi-hd"><span class="ask-orb" aria-hidden="true"><x-icon name="mail" :size="16" /></span>
-            <div class="mi-hd-t"><h2>Messages</h2><p>@if ($n > 0)<b>{{ $n }}</b> <span>unread</span>@else<span>Everything is read</span>@endif</p></div><span class="sp"></span>
+        <div class="mi-hd">
+            <h2 class="sr">Messages</h2>
+            <div class="pt-tabs" role="tablist"><button type="button" role="tab" class="on" aria-selected="true"><x-icon name="mail" :size="15" /><span>Messages</span>@if ($n > 0)<span class="mi-n" wire:key="mi-t-{{ $n }}"><asis-48>{{ $n > 99 ? '99+' : $n }}</asis-48></span>@endif</button><button type="button" role="tab" aria-selected="false" x-on:click="set(false); $dispatch('ask-toggle')"><x-icon name="spark" :size="15" /><span>Ask</span></button></div><span class="sp"></span>
             <button type="button" class="icon-btn" wire:click="compose" aria-label="New conversation" title="New conversation"><x-icon name="compose" :size="16" /></button>
             <a class="icon-btn hide-sm" href="{{ route('messages.index', $shown && $open ? ['c' => $open->id] : []) }}" wire:navigate x-on:click="set(false)" aria-label="Open the Messages page" title="Open the Messages page"><x-icon name="panel" :size="15" /></a>
             <button type="button" class="icon-btn mi-wide-b" x-on:click="wide = ! wide" aria-label="Larger or smaller" title="Larger or smaller"><span x-show="! wide"><x-icon name="expand" :size="16" /></span><span x-show="wide" x-cloak><x-icon name="shrink" :size="16" /></span></button>
-            <button type="button" class="icon-btn mi-ask-b" x-on:click="set(false); $dispatch('ask-toggle')" aria-label="Ask 48Source" title="Ask 48Source"><x-icon name="spark" :size="16" /></button>
             <button type="button" class="icon-btn" x-on:click="set(false)" aria-label="Minimize" title="Minimize"><x-icon name="down" /></button>
         </div>
         <div class="mi-body">

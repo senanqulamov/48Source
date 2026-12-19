@@ -261,7 +261,17 @@ final class Nav
         return $user->isSourcing() ? 'buy' : ($user->role === 'supplier' ? 'sell' : 'other');
     }
 
-    /** @return array<int, array{0:string,1:array<int,array{route:string,label:string,icon:string,count:int}>}> */
+    /** The icon of a group, shown when the menu lists groups instead of every page. */
+    public const GROUP_ICONS = [
+        'Overview' => 'dash', 'Source' => 'file', 'Sourcing' => 'file', 'Buy' => 'box', 'Suppliers' => 'building', 'Contracts' => 'clip', 'Finance' => 'chart',
+        'Inventory & logistics' => 'truck', 'Insight' => 'pulse', 'People' => 'users', 'System' => 'server', 'Records' => 'inbox', 'Workspace' => 'cols',
+        'Company' => 'building', 'Marketplace' => 'store', 'My work' => 'check', 'Network' => 'globe', 'Team' => 'users',
+    ];
+
+    /** From this many pages on, the menu shows its groups and opens the pages of a group beside it. */
+    public const GROUPED_FROM = 15;
+
+    /** @return array<int, array{0:string,1:array<int,array{route:string,label:string,icon:string,count:int}>,2:string}> group, its pages, the icon of the group */
     public static function for(User $user): array
     {
         $side = self::side($user);
@@ -281,7 +291,7 @@ final class Nav
                 $keep[] = ['route' => $route, 'label' => __($text), 'tip' => self::TIPS[$route] ?? '', 'icon' => $icon, 'count' => self::count($route, $user), 'url' => $route === 'suppliers.profile' ? route('suppliers.show', $user->supplier_id) : route($route)];
             }
             if ($keep) {
-                $out[] = [__($label), $keep];
+                $out[] = [__($label), $keep, self::GROUP_ICONS[$label] ?? 'cols'];
             }
         }
 

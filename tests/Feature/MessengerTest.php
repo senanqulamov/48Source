@@ -394,15 +394,17 @@ class MessengerTest extends TestCase
 
         // The island is on every page of people who have Messages, with the count. The address of the page opens a conversation.
         $this->actingAs($ben)->get(route('orders.index'))->assertOk()->assertSee('mi-fab', false)->assertSee('Ctrl M')->assertDontSee('Lunch at one?');
+        // The assistant panel carries the same two tabs, with the count on Messages.
+        Livewire::actingAs($ben)->test(\App\Livewire\Ask::class, ['panel' => true])->assertSee('pt-tabs', false)->assertSee('mi-open', false);
         $this->actingAs($sup)->get(route('orders.index'))->assertOk()->assertSee('mi-fab', false);
-        $this->actingAs(User::factory()->create(['role' => 'supplier_worker', 'supplier_id' => $sup->supplier_id])->fresh())->get(route('workers.index'))->assertDontSee('mi-fab', false);
+        $this->actingAs(User::factory()->create(['role' => 'supplier_worker', 'supplier_id' => $sup->supplier_id])->fresh())->get(route('dashboard'))->assertOk()->assertDontSee('mi-fab', false);
         $this->actingAs($ben)->get(route('messages.index', ['c' => $chat->id]))->assertOk()->assertSee('Lunch at one?');
         $s->post($chat, $anna, 'Bring the drawings.');
 
         // Closed: only the count, nothing is read. Open: the list. A conversation: it is read.
-        $panel = Livewire::actingAs($ben)->test(Panel::class)->assertSet('shown', false)->assertSee('mi-n', false)->assertDontSee('Bring the drawings.');
+        $panel = Livewire::actingAs($ben)->test(Panel::class)->assertDispatched('mi-count', n: 1)->assertSet('shown', false)->assertSee('mi-n', false)->assertDontSee('Bring the drawings.');
         $this->assertSame(1, $s->unread($ben));
-        $panel->call('show', true)->assertSee('Anna Aliyeva')->assertSee('Bring the drawings.');
+        $panel->call('show', true)->assertSee('Anna Aliyeva')->assertSee('Bring the drawings.')->assertSee('pt-tabs', false)->assertSee('ask-toggle', false);
         $this->assertSame(1, $s->unread($ben));
         $panel->call('pick', $chat->id)->assertSee('id="p-msg-b"', false)->set('body', 'Yes.')->call('send')->assertSee('Yes.')->assertDontSee('mi-n', false);
         $this->assertSame(0, $s->unread($ben));

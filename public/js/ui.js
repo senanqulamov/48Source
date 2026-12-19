@@ -246,7 +246,7 @@
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.tabs a,.tabs button,.seg a,.seg button')) TABFX = true; }, true);
   function tabfx() { const pg = $('.page'); if (pg && TABFX) { pg.classList.remove('enter', 'tabfx'); void pg.offsetWidth; pg.classList.add('tabfx'); } TABFX = false; }
   function revealActiveSidebarItem() {
-    const nav = $('.sb-nav'), active = $('.sb-nav .sb-item[aria-current="page"], .sb-nav .sb-item.on');
+    const nav = $('.sb-nav'), active = $('.sb-nav .nv-gh.has') || $('.sb-nav .sb-item[aria-current="page"], .sb-nav .sb-item.on');
     if (!nav || !active) return;
     const navBox = nav.getBoundingClientRect(), itemBox = active.getBoundingClientRect();
     nav.scrollTop += itemBox.top - navBox.top - (nav.clientHeight - active.offsetHeight) / 2;
@@ -376,7 +376,8 @@
       TOUR.box.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; b.dataset.t === 'x' ? tourEnd() : tourGo(+b.dataset.t); }); }
     TOUR.box.classList.remove('moving');
     const app = $('.app'); if (app && innerWidth <= 900) app.classList.add('navopen');
-    const el = $$('.sb-item').find(e => e.getAttribute('href') === st.href); if (!el) return tourEnd();
+    const item = $$('.sb-item').find(e => e.getAttribute('href') === st.href); if (!item) return tourEnd();
+    const el = item.closest('.nv-d') ? item.closest('.nv-d').querySelector('.nv-gh') : item;
     el.scrollIntoView({block: 'nearest'});
     const r = el.getBoundingClientRect(), hole = TOUR.box.querySelector('.tour-hole'), card = TOUR.box.querySelector('.tour-card'), last = TOUR.i === TOUR.steps.length - 1;
     Object.assign(hole.style, {left: r.left - 4 + 'px', top: r.top - 4 + 'px', width: r.width + 8 + 'px', height: r.height + 8 + 'px'});

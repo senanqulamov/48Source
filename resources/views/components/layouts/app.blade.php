@@ -22,22 +22,76 @@
     <script src="{{ asset('js/ui.js') }}?v={{ filemtime(public_path('js/ui.js')) }}" defer data-navigate-once></script>
 </head>
 <body>
-<div class="app" x-data="{ nav: false, collapsed: localStorage.getItem('sb') === '1' }" :class="{ navopen: nav, collapsed: collapsed }">
+<div class="app" :class="{ navopen: nav, collapsed: collapsed }"
+     x-data="{ nav: false, collapsed: localStorage.getItem('sb') === '1', allp: false, q: '', items: [], pins: [],
+        load() { try { const p = JSON.parse(localStorage.getItem('nav-pins') || '[]'); this.pins = Array.isArray(p) ? p : [] } catch (e) { this.pins = [] } },
+        pages() { if (! this.items.length) { this.items = [...this.$root.querySelectorAll('.sb-nav a.sb-item')].map(function (a) { const c = a.querySelector('.sb-count'); return { g: a.dataset.g || '', h: a.getAttribute('href'), l: a.querySelector('span').textContent.trim(), i: a.querySelector('svg').outerHTML, c: c ? c.textContent.trim() : '', on: a.classList.contains('on') } }) } return this.items },
+        pinned() { const all = this.pages(), pins = this.pins; return pins.map(function (h) { return all.find(function (it) { return it.h === h }) }).filter(Boolean) },
+        pin(h) { this.pins = this.pins.includes(h) ? this.pins.filter(function (x) { return x !== h }) : [...this.pins, h]; try { localStorage.setItem('nav-pins', JSON.stringify(this.pins)) } catch (e) {} },
+        found() { const q = this.q.trim().toLowerCase(), out = []; this.pages().forEach(function (it) { if (q && ! it.l.toLowerCase().includes(q) && ! it.g.toLowerCase().includes(q)) { return } let grp = out.find(function (x) { return x.g === it.g }); if (! grp) { grp = { g: it.g, items: [] }; out.push(grp) } grp.items.push(it) }); return out } }"
+     x-init="load()">
     <nav class="sb" aria-label="Primary">
         <div class="sb-top"><div class="sb-brand"><a class="brand" href="{{ route('dashboard') }}" wire:navigate aria-label="48Source home"><span class="mark" aria-hidden="true">48</span><span class="brand-name">48Source</span></a><x-attribution /></div></div>
-        <div class="sb-nav">
-            @foreach ($nav as [$group, $items])
-                <div class="sb-group"><div class="sb-label">{{ $group }}</div>
-                    @foreach ($items as $it)
-                        @php $area = fn ($r) => str_starts_with($r, 'market.') ? implode('.', array_slice(explode('.', $r), 0, 2)) : \Illuminate\Support\Str::before($r, '.'); $cur = $area($current) === 'market.basket' ? 'market.shop' : $area($current); $on = $cur === $area($it['route']) && ($it['route'] !== 'quotes.invitations' || str_starts_with($current, 'quotes')); @endphp
-                        <a @class(['sb-item', 'on' => $on]) href="{{ $it['url'] }}" wire:navigate @if ($on) aria-current="page" @endif title="{{ $it['label'] }}" data-tour="{{ $it['tip'] }}"><x-icon :name="$it['icon']" :size="17" /><span>{{ $it['label'] }}</span>@if ($it['count'])<span class="sb-count">{{ $it['count'] }}</span>@endif</a>
-                    @endforeach
-                </div>
-            @endforeach
-        </div>
+        @php
+            $navGrouped = collect($nav)->sum(fn ($g) => count($g[1])) >= \App\Support\Nav::GROUPED_FROM;
+            $navArea = fn ($r) => str_starts_with($r, 'market.') ? implode('.', array_slice(explode('.', $r), 0, 2)) : \Illuminate\Support\Str::before($r, '.');
+            $navCur = $navArea($current) === 'market.basket' ? 'market.shop' : $navArea($current);
+            $navOn = fn ($it) => $navCur === $navArea($it['route']) && ($it['route'] !== 'quotes.invitations' || str_starts_with($current, 'quotes'));
+        @endphp
+        @if ($navGrouped)
+            {{-- A long menu shows its groups; the pages of a group open beside it. "All pages" lists everything with a search. --}}
+            <div class="sb-nav nv" x-data="{ g: null, tog(k, btn) { this.g = this.g === k ? null : k; if (this.g === null) { return } this.$nextTick(function () { const f = btn.parentElement.querySelector('.nv-fly'), r = btn.getBoundingClientRect(); if (innerWidth > 900) { f.style.left = (r.right + 12) + 'px'; f.style.top = Math.max(12, Math.min(r.top - 8, innerHeight - f.offsetHeight - 12)) + 'px' } else { f.style.left = ''; f.style.top = '' } }) } }"
+                 x-on:click.outside="g = null" x-on:keydown.escape.window="g = null" x-on:resize.window="g = null" x-on:scroll.passive="if (innerWidth > 900) { g = null }">
+                <button type="button" class="nv-all" x-on:click="g = null; q = ''; allp = true" aria-label="{{ __('All pages') }}" aria-haspopup="dialog"><x-icon name="cols" :size="17" /><span>{{ __('All pages') }}</span><kbd>Ctrl /</kbd></button>
+                <template x-if="pinned().length"><div class="nv-pins"><div class="sb-label">{{ __('Pinned') }}</div><template x-for="it in pinned()" :key="it.h"><a class="nv-pin" :class="{ on: it.on }" :href="it.h" :title="it.l" x-on:click.prevent="Livewire.navigate(it.h)"><span class="ic" x-html="it.i"></span><span class="l" x-text="it.l"></span><span class="sb-count" x-show="it.c" x-text="it.c"></span></a></template></div></template>
+                @foreach ($nav as $gk => [$group, $items, $gicon])
+                    @if (count($items) === 1)
+                        @php $it = $items[0]; $on = $navOn($it); @endphp
+                        <a @class(['sb-item', 'on' => $on]) href="{{ $it['url'] }}" wire:navigate @if ($on) aria-current="page" @endif title="{{ $it['label'] }}" data-tour="{{ $it['tip'] }}" data-g="{{ $group }}"><x-icon :name="$it['icon']" :size="17" /><span>{{ $it['label'] }}</span>@if ($it['count'])<span class="sb-count">{{ $it['count'] }}</span>@endif</a>
+                    @else
+                        @php $here = collect($items)->first($navOn); $sum = collect($items)->sum('count'); @endphp
+                        <div class="nv-d" :class="{ open: g === {{ $gk }} }">
+                            <button type="button" @class(['nv-gh', 'has' => $here]) x-on:click="tog({{ $gk }}, $el)" :aria-expanded="g === {{ $gk }}" aria-haspopup="menu" aria-label="{{ $group }}"><x-icon :name="$gicon" :size="17" /><span class="l">{{ $group }}</span>@if ($sum)<span class="sb-count">{{ $sum > 999 ? '999+' : $sum }}</span>@endif<span class="ch" aria-hidden="true"><x-icon name="right" :size="15" /></span></button>
+                            @if ($here)<div class="nv-now">{{ $here['label'] }}</div>@endif
+                            <div class="nv-fly" role="menu" aria-label="{{ $group }}"><div class="nv-fh">{{ $group }}</div>
+                                @foreach ($items as $it)
+                                    @php $on = $navOn($it); @endphp
+                                    <a @class(['sb-item', 'on' => $on]) role="menuitem" href="{{ $it['url'] }}" wire:navigate @if ($on) aria-current="page" @endif title="{{ $it['label'] }}" data-tour="{{ $it['tip'] }}" data-g="{{ $group }}"><x-icon :name="$it['icon']" :size="17" /><span>{{ $it['label'] }}</span>@if ($it['count'])<span class="sb-count">{{ $it['count'] }}</span>@endif</a>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+                @endforeach
+            </div>
+        @else
+            <div class="sb-nav">
+                @foreach ($nav as [$group, $items])
+                    <div class="sb-group"><div class="sb-label">{{ $group }}</div>
+                        @foreach ($items as $it)
+                            @php $on = $navOn($it); @endphp
+                            <a @class(['sb-item', 'on' => $on]) href="{{ $it['url'] }}" wire:navigate @if ($on) aria-current="page" @endif title="{{ $it['label'] }}" data-tour="{{ $it['tip'] }}"><x-icon :name="$it['icon']" :size="17" /><span>{{ $it['label'] }}</span>@if ($it['count'])<span class="sb-count">{{ $it['count'] }}</span>@endif</a>
+                        @endforeach
+                    </div>
+                @endforeach
+            </div>
+        @endif
         <div class="sb-foot"><a @class(['sb-item', 'on' => $current === 'settings']) href="{{ route('settings') }}" wire:navigate title="Settings"><x-icon name="sliders" :size="17" /><span>{{ __('Settings') }}</span></a></div>
     </nav>
     <div class="sb-scrim" x-show="nav" x-on:click="nav = false" x-cloak></div>
+    @if ($navGrouped)
+        <div class="nv-over" x-show="allp" x-cloak x-transition.opacity.duration.200ms x-on:click.self="allp = false" x-on:keydown.escape.window="allp = false"
+             x-on:keydown.window="if (($event.ctrlKey || $event.metaKey) && $event.key === '/') { $event.preventDefault(); q = ''; allp = ! allp }" x-effect="if (allp) { $nextTick(function () { $refs.nq.focus() }) }">
+            <div class="nv-mega" role="dialog" aria-modal="true" aria-label="{{ __('All pages') }}">
+                <div class="nv-mh"><x-icon name="search" :size="18" /><input type="search" x-ref="nq" x-model="q" placeholder="{{ __('Find a page') }}" aria-label="{{ __('Find a page') }}" autocomplete="off" x-on:keydown.enter.prevent="const f = found(); if (f.length) { allp = false; Livewire.navigate(f[0].items[0].h) }"><button type="button" class="icon-btn" x-on:click="allp = false" aria-label="{{ __('Close') }}"><x-icon name="x" /></button></div>
+                <div class="nv-mb">
+                    <template x-for="grp in found()" :key="grp.g"><div class="nv-mc"><h3 x-text="grp.g"></h3>
+                        <template x-for="it in grp.items" :key="it.h"><div class="nv-ml" :class="{ on: it.on }"><a :href="it.h" x-on:click.prevent="allp = false; nav = false; Livewire.navigate(it.h)"><span class="ic" x-html="it.i"></span><span class="l" x-text="it.l"></span><span class="c" x-show="it.c" x-text="it.c"></span></a><button type="button" class="st" :class="{ pin: pins.includes(it.h) }" x-on:click="pin(it.h)" :aria-pressed="pins.includes(it.h).toString()" aria-label="{{ __('Pin to the menu') }}" title="{{ __('Pin to the menu') }}"><x-icon name="star" :size="15" /></button></div></template>
+                    </div></template>
+                    <div class="nv-none" x-show="found().length === 0">{{ __('No page with this name.') }}</div>
+                </div>
+            </div>
+        </div>
+    @endif
     <div class="main">
         <header class="topbar">
             <button type="button" class="icon-btn menu-btn" x-on:click="nav = true" aria-label="Open navigation"><x-icon name="menu" :size="18" /></button>
@@ -118,7 +172,7 @@
 @endif
 <div id="tour-t" hidden data-next="{{ __('Next') }}" data-back="{{ __('Back') }}" data-finish="{{ __('Finish') }}" data-skip="{{ __('Skip the tour') }}" data-step="{{ __('Step :n of :total') }}" data-behind="{{ __('The page behind this card is the one being described.') }}"></div>
 <template id="keys-t"><div class="modal" role="dialog" aria-modal="true" aria-label="{{ __('Keyboard shortcuts') }}"><div class="ov-h"><h2>{{ __('Keyboard shortcuts') }}</h2><span class="sp"></span><button type="button" class="icon-btn" data-x aria-label="Close"><x-icon name="x" /></button></div><div class="ov-b"><div class="keys">
-    <kbd>Ctrl K</kbd><span>{{ __('Search everything') }}</span><kbd>/</kbd><span>{{ __('Search the table on this page') }}</span><kbd>Enter</kbd><span>{{ __('Open the selected row') }}</span><kbd>Esc</kbd><span>{{ __('Close a window, a menu or the tour') }}</span><kbd>Ctrl J</kbd><span>{{ __('Ask 48Source') }}</span><kbd>Ctrl M</kbd><span>{{ __('Messages') }}</span><kbd>{{ __('Double click') }}</kbd><span>{{ __('Send feedback about what you see') }}</span>
+    <kbd>Ctrl K</kbd><span>{{ __('Search everything') }}</span><kbd>/</kbd><span>{{ __('Search the table on this page') }}</span><kbd>Enter</kbd><span>{{ __('Open the selected row') }}</span><kbd>Esc</kbd><span>{{ __('Close a window, a menu or the tour') }}</span><kbd>Ctrl J</kbd><span>{{ __('Ask 48Source') }}</span><kbd>Ctrl M</kbd><span>{{ __('Messages') }}</span>@if ($navGrouped)<kbd>Ctrl /</kbd><span>{{ __('All pages') }}</span>@endif<kbd>{{ __('Double click') }}</kbd><span>{{ __('Send feedback about what you see') }}</span>
     <kbd>&larr; &rarr;</kbd><span>{{ __('Previous or next day in a calendar, previous or next step in the tour') }}</span><kbd>&uarr; &darr;</kbd><span>{{ __('Move in a list of options, change the time') }}</span><kbd>Ctrl Enter</kbd><span>{{ __('Send a message') }}</span><kbd>?</kbd><span>{{ __('Show this list') }}</span>
 </div></div></div></template>
 <div id="toasts" aria-live="polite" @if (session('toast')) data-flash="{{ session('toast') }}" @endif></div>

@@ -5654,4 +5654,9 @@ return [
     'Open the Messages page' => 'Mesajlar səhifəsini aç',
     'Minimize' => 'Kiçilt',
     'unread' => 'oxunmamış',
+    // The menu: groups, pinned pages and the window with every page.
+    'All pages' => 'Bütün səhifələr',
+    'Find a page' => 'Səhifə axtar',
+    'Pin to the menu' => 'Menyuya bərkit',
+    'No page with this name.' => 'Bu adda səhifə yoxdur.',
 ];
