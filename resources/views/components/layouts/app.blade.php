@@ -25,7 +25,7 @@
 <div class="app" :class="{ navopen: nav, collapsed: collapsed }"
      x-data="{ nav: false, collapsed: localStorage.getItem('sb') === '1', allp: false, q: '', items: [], pins: [],
         load() { try { const p = JSON.parse(localStorage.getItem('nav-pins') || '[]'); this.pins = Array.isArray(p) ? p : [] } catch (e) { this.pins = [] } },
-        pages() { if (! this.items.length) { this.items = [...this.$root.querySelectorAll('.sb-nav a.sb-item')].map(function (a) { const c = a.querySelector('.sb-count'); return { g: a.dataset.g || '', h: a.getAttribute('href'), l: a.querySelector('span').textContent.trim(), i: a.querySelector('svg').outerHTML, c: c ? c.textContent.trim() : '', on: a.classList.contains('on') } }) } return this.items },
+        pages() { if (! this.items.length) { this.items = [...this.$root.querySelectorAll('.sb-nav a.sb-item:not(.nv-here)')].map(function (a) { const c = a.querySelector('.sb-count'); return { g: a.dataset.g || '', h: a.getAttribute('href'), l: a.querySelector('span').textContent.trim(), i: a.querySelector('svg').outerHTML, c: c ? c.textContent.trim() : '', on: a.classList.contains('on') } }) } return this.items },
         pinned() { const all = this.pages(), pins = this.pins; return pins.map(function (h) { return all.find(function (it) { return it.h === h }) }).filter(Boolean) },
         pin(h) { this.pins = this.pins.includes(h) ? this.pins.filter(function (x) { return x !== h }) : [...this.pins, h]; try { localStorage.setItem('nav-pins', JSON.stringify(this.pins)) } catch (e) {} },
         found() { const q = this.q.trim().toLowerCase(), out = []; this.pages().forEach(function (it) { if (q && ! it.l.toLowerCase().includes(q) && ! it.g.toLowerCase().includes(q)) { return } let grp = out.find(function (x) { return x.g === it.g }); if (! grp) { grp = { g: it.g, items: [] }; out.push(grp) } grp.items.push(it) }); return out } }"
@@ -52,11 +52,12 @@
                         @php $here = collect($items)->first($navOn); $sum = collect($items)->sum('count'); @endphp
                         <div class="nv-d" :class="{ open: g === {{ $gk }} }">
                             <button type="button" @class(['nv-gh', 'has' => $here]) x-on:click="tog({{ $gk }}, $el)" :aria-expanded="g === {{ $gk }}" aria-haspopup="menu" aria-label="{{ $group }}"><x-icon :name="$gicon" :size="17" /><span class="l">{{ $group }}</span>@if ($sum)<span class="sb-count">{{ $sum > 999 ? '999+' : $sum }}</span>@endif<span class="ch" aria-hidden="true"><x-icon name="right" :size="15" /></span></button>
-                            @if ($here)<div class="nv-now">{{ $here['label'] }}</div>@endif
+                            {{-- The page you are on stays in the menu as its own row under its group. --}}
+                            @if ($here)<a class="sb-item on nv-here" href="{{ $here['url'] }}" wire:navigate aria-current="page" title="{{ $here['label'] }}"><x-icon :name="$here['icon']" :size="17" /><span>{{ $here['label'] }}</span>@if ($here['count'])<span class="sb-count">{{ $here['count'] }}</span>@endif</a>@endif
                             <div class="nv-fly" role="menu" aria-label="{{ $group }}"><div class="nv-fh">{{ $group }}</div>
                                 @foreach ($items as $it)
                                     @php $on = $navOn($it); @endphp
-                                    <a @class(['sb-item', 'on' => $on]) role="menuitem" href="{{ $it['url'] }}" wire:navigate @if ($on) aria-current="page" @endif title="{{ $it['label'] }}" data-tour="{{ $it['tip'] }}" data-g="{{ $group }}"><x-icon :name="$it['icon']" :size="17" /><span>{{ $it['label'] }}</span>@if ($it['count'])<span class="sb-count">{{ $it['count'] }}</span>@endif</a>
+                                    <a @class(['sb-item', 'on' => $on]) role="menuitem" href="{{ $it['url'] }}" wire:navigate title="{{ $it['label'] }}" data-tour="{{ $it['tip'] }}" data-g="{{ $group }}"><x-icon :name="$it['icon']" :size="17" /><span>{{ $it['label'] }}</span>@if ($it['count'])<span class="sb-count">{{ $it['count'] }}</span>@endif</a>
                                 @endforeach
                             </div>
                         </div>

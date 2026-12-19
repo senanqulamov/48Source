@@ -74,6 +74,47 @@ class AskLibraryTest extends TestCase
         $this->assertNotContains('reference/system-logic', $this->files($lib->search($buyer, 'award service rules quotation', 'en', 10, 20000)));
     }
 
+    public function test_the_people_pages_messages_and_the_menu_are_in_the_library(): void
+    {
+        $admin = $this->admin();
+        $buyer = $this->buyer();
+        $supplier = $this->supplierUser();
+        $lib = app(AskLibrary::class);
+        $text = fn (array $found) => implode("\n", array_column($found, 'text'));
+
+        // Messages: what the kinds of conversation are and who reads them, in three languages.
+        $found = $lib->search($admin, 'Who can read my direct chats and groups?', 'en', 6, 20000);
+        $this->assertContains('modules/core-messages', $this->files($found));
+        $this->assertStringContainsString('Only the people in the chat or the group', $text($found));
+        $this->assertContains('modules/core-messages', $this->files($lib->search($buyer, 'internal note supplier conversation', 'en', 6, 20000)));
+        $this->assertStringContainsString('Daxili qeyd', $text($lib->search($admin, 'daxili qeyd nədir', 'az', 6, 20000)));
+        $this->assertStringContainsString('Политика безопасности', $text($lib->search($admin, 'как задать правила паролей', 'ru', 6, 20000)));
+        // What is written for the buyer side about notes and private chats is not read out to a supplier.
+        foreach (['what is an internal note in messages', 'who can read direct chats and groups', 'message settings rules for the organisation'] as $q) {
+            $this->assertNotContains('modules/core-messages', $this->files($lib->search($supplier, $q, 'en', 10, 20000)));
+        }
+
+        // Users & access and Workforce: only for people who may open them.
+        $found = $lib->search($admin, 'What does the approval limit of a position do?', 'en', 6, 20000);
+        $this->assertContains('modules/insight-hcm', $this->files($found));
+        $this->assertStringContainsString('replaces the limit of the position', $text($found));
+        $this->assertContains('modules/core-users', $this->files($lib->search($admin, 'security policy password rules sign-in code lock', 'en', 6, 20000)));
+        foreach (['time off balance calendar request approve', 'security policy password rules sign-in history', 'joining and leaving checklist'] as $q) {
+            $files = $this->files($lib->search($buyer, $q, 'en', 10, 20000));
+            $this->assertNotContains('modules/insight-hcm', $files);
+            $this->assertNotContains('modules/core-users', $files);
+        }
+
+        // The menu: groups, All pages and pins.
+        $this->assertStringContainsString('Ctrl+/', $text($lib->search($buyer, 'How do I find a page in the long menu?', 'en', 6, 20000)));
+        // Every module file exists in the three languages.
+        foreach (['core-messages', 'core-users', 'insight-hcm', 'core-workspace'] as $file) {
+            foreach (['en', 'az', 'ru'] as $lang) {
+                $this->assertFileExists(resource_path("assistant/knowledge/{$lang}/modules/{$file}.md"));
+            }
+        }
+    }
+
     public function test_the_model_writes_from_the_passages_found_and_may_search_again(): void
     {
         $buyer = $this->buyer();

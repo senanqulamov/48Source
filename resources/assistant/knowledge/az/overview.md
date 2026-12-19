@@ -57,20 +57,27 @@
 
 - **Monitorinq, SLA və KPI**: Xidmət göstəriciləri: cavab faizi, vaxtında çatdırılma, ilk dəfədən uyğun gələn hesab-fakturalar, təchizatçıların müqayisəsi.
 - **Köməkçi və Ask 48Source**: Yazmağa və oxumağa vaxt qənaət edən, qaydalara əsaslanan köməkçilər. Onlar sabit qaydalarla işləyir; təxmin etmir.
-- **İşçi qüvvəsi**: Satınalma komandası: şöbələr, tabeçilik xətləri, təsdiq səlahiyyəti və məzuniyyət.
+- **İşçi qüvvəsi**: Təşkilatın adamları: harada işləyirlər, kimə tabedirlər, nəyi təsdiqləyə bilərlər və nə vaxt işdə olmurlar.
 
 ### Core
 
 - **Sign-in and account**: Öz hesabınız.
-- **Dashboard, search, notifications and messages**: Başlanğıc səhifəniz. O, ilk növbədə diqqətinizi tələb edənləri göstərir: görüləcək işlər, son tarixlər, son fəaliyyət və rolunuz üçün əsas göstəricilər.
+- **Dashboard, search and notifications**: Başlanğıc səhifəniz. O, ilk növbədə diqqətinizi tələb edənləri göstərir: görüləcək işlər, son tarixlər, son fəaliyyət və rolunuz üçün əsas göstəricilər.
+
+### İnsanlar
+
+- **Mesajlar**: Fərdi söhbətlər, qruplar, təchizatçılarla yazışmalar və sənəd üzrə müzakirələr bir yerdə.
 
 ### Tədarük
 
 - **Invitations and quotations (supplier side)**: Dəvət aldığınız hər sorğu və təklifinizin vəziyyəti.
 
+### İnsanlar
+
+- **Users & access and activity log**: Hesablar, rollar və hər rola nə icazə verilir.
+
 ### İnzibatçılıq
 
-- **Users, roles and activity log**: Hesablar, rollar və hər rola nə icazə verilir.
 - **Companies, sites and markets**: Alış edən hüquqi şəxslər və onların çatdırılma ünvanları.
 - **Integrations, import and export**: Mühasibat sistemi və digər proqramlarla əlaqə.
 - **System health, feature flags, inspector and control console**: Verilənlər bazası, keş, poçt, planlayıcı və fayl anbarının işləyib-işləmədiyi.

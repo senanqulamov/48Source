@@ -15,7 +15,7 @@ Dəvətlər və təkliflər, satınalma sifarişləri, hesab-fakturalar, şirkə
 | Məhsullar və bazarlar | bəli | bəli | bəli | xeyr |
 | Sahə qiymətləndirmələri | bəli | bəli | bəli | xeyr |
 | Hesabatlar | xeyr | xeyr | xeyr | xeyr |
-| İstifadəçilər və rollar | xeyr | xeyr | xeyr | xeyr |
+| İstifadəçilər və giriş | xeyr | xeyr | xeyr | xeyr |
 | Sistem ayarları | xeyr | xeyr | xeyr | xeyr |
 | Daxili tələblər | xeyr | xeyr | xeyr | xeyr |
 | Müqavilələr | bəli | xeyr | bəli | xeyr |
@@ -47,7 +47,7 @@ Dəvətlər və təkliflər, satınalma sifarişləri, hesab-fakturalar, şirkə
 ### Komanda
 
 - **Sahə işçiləri** (`/workers`): Mağazanızın və ya şirkətinizin işçiləri.
-- **Mesajlar** (`/messages`): Alıcı ilə təchizatçı arasında yazışmalar.
+- **Mesajlar** (`/messages`): Fərdi söhbətlər, qruplar, təchizatçılarla yazışmalar və sənəd üzrə müzakirələr.
 
 ### Qeydlər
 
@@ -141,13 +141,13 @@ A: Xeyr.
 Q: Təchizatçı "Hesabatlar" sahəsində təsdiq edə bilərmi?
 A: Xeyr.
 
-Q: Təchizatçı "İstifadəçilər və rollar" sahəsində yaratma edə bilərmi?
+Q: Təchizatçı "İstifadəçilər və giriş" sahəsində yaratma edə bilərmi?
 A: Xeyr.
 
-Q: Təchizatçı "İstifadəçilər və rollar" sahəsində redaktə edə bilərmi?
+Q: Təchizatçı "İstifadəçilər və giriş" sahəsində redaktə edə bilərmi?
 A: Xeyr.
 
-Q: Təchizatçı "İstifadəçilər və rollar" sahəsində təsdiq edə bilərmi?
+Q: Təchizatçı "İstifadəçilər və giriş" sahəsində təsdiq edə bilərmi?
 A: Xeyr.
 
 Q: Təchizatçı "Sistem ayarları" sahəsində yaratma edə bilərmi?

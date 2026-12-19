@@ -22,14 +22,13 @@ Your own account.
 - **Address:** `/two-factor`
 - **Where to find it:** Not in the menu: opened from another page
 - **Buttons:** "Sign in", "Send a new code"
-- **Fields:** "Code"
 
 ### Sign in
 
 - **Address:** `/login`
 - **Where to find it:** Not in the menu: opened from another page
 - **Buttons:** "Sign inSigning in…"
-- **Fields:** "Work email", "Password"
+- **Fields:** "Work email"
 
 **What each field must hold**
 
@@ -40,18 +39,21 @@ Your own account.
 
 - **Address:** `/register`
 - **Where to find it:** Not in the menu: opened from another page
-- **Buttons:** "Create account"
-- **Fields:** "Company name", "Your name", "Work email", "City", "Main category", "Password", "Repeat password"
+- **Buttons:** "Back", "Continue / Create account"
+- **Fields:** "Your name", "Work email", "Company name", "City", "Main category", "Repeat it"
 - **Choices offered in lists:** "Choose…"
+
+**Notes on the page**
+
+- An administrator checks new accounts before they can sign in. We email you the result.
 
 **What each field must hold**
 
-- `company: required|string|min:2|max:120`
 - `name: required|string|min:2|max:120`
 - `email: required|email|max:190|unique:users,email`
+- `company: required|string|min:2|max:120`
 - `city: nullable|string|max:120`
 - `category_id: nullable|exists:categories,id`
-- `password: required`
 
 ### Reset your password
 
@@ -73,12 +75,11 @@ Your own account.
 - **Address:** `/reset-password/{token}`
 - **Where to find it:** Not in the menu: opened from another page
 - **Buttons:** "Save password"
-- **Fields:** "Work email", "New password", "Repeat new password"
+- **Fields:** "Work email", "Repeat it"
 
 **What each field must hold**
 
 - `email: required|email`
-- `password: required`
 
 ### Confirm your email
 
@@ -89,6 +90,23 @@ Your own account.
 **Notes on the page**
 
 - A new link has been sent.
+
+### Time for a new password
+
+- **Address:** `/password/expired`
+- **Where to find it:** Not in the menu: opened from another page
+- **Buttons:** "Save and continue"
+- **Fields:** "Current password", "Repeat it"
+
+**What each field must hold**
+
+- `current: required`
+
+### Almost there
+
+- **Address:** `/registered/{user}`
+- **Where to find it:** Not in the menu: opened from another page
+- **Buttons:** "Sign in / Back to sign in"
 
 ### Settings
 
@@ -105,8 +123,8 @@ Your own account.
 - **Address:** `/settings`
 - **Where to find it:** Not in the menu: opened from another page
 - **Buttons:** "Save profile", "Save preferences", "Change password"
-- **Sections on the page:** "Profile", "Sign-in security and notifications", "Password - At least 10 characters, with letters and numbers"
-- **Fields:** "Full name", "Work email", "Phone", "Language", "Time zone", "Current password", "New password", "Repeat new password"
+- **Sections on the page:** "Profile", "Sign-in security and notifications", "Password"
+- **Fields:** "Full name", "Work email", "Phone", "Language", "Time zone", "Current password", "Repeat new password"
 - **Choices offered in lists:** "Automatic (…)"
 
 **What each field must hold**
@@ -116,7 +134,6 @@ Your own account.
 - `locale: required|in:`
 - `timezone: required`
 - `current: required`
-- `password: required`
 
 ## Messages you may see
 
@@ -139,7 +156,7 @@ Q: What can I do on the Sign in page?
 A: You can use these buttons: "Sign inSigning in…".
 
 Q: What can I do on the Register as a supplier page?
-A: You can use these buttons: "Create account".
+A: You can use these buttons: "Back", "Continue / Create account".
 
 Q: What can I do on the Reset your password page?
 A: You can use these buttons: "Send reset link".
@@ -149,6 +166,12 @@ A: You can use these buttons: "Save password".
 
 Q: What can I do on the Confirm your email page?
 A: You can use these buttons: "Send the link again", "Sign out".
+
+Q: What can I do on the Time for a new password page?
+A: You can use these buttons: "Save and continue".
+
+Q: What can I do on the Almost there page?
+A: You can use these buttons: "Sign in / Back to sign in".
 
 Q: What can I do on the Settings page?
 A: You can use these buttons: "Save profile", "Save preferences", "Change password".

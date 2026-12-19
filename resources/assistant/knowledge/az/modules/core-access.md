@@ -22,14 +22,13 @@
 - **Ünvan:** `/two-factor`
 - **Harada yerləşir:** Menyuda yoxdur: başqa səhifədən açılır
 - **Düymələr:** "Daxil ol", "Yeni kod göndər"
-- **Sahələr:** "Kod"
 
 ### Daxil ol
 
 - **Ünvan:** `/login`
 - **Harada yerləşir:** Menyuda yoxdur: başqa səhifədən açılır
 - **Düymələr:** "Sign inSigning in…"
-- **Sahələr:** "İş e-poçtu", "Parol"
+- **Sahələr:** "İş e-poçtu"
 
 **Hər sahədə nə olmalıdır**
 
@@ -40,18 +39,21 @@
 
 - **Ünvan:** `/register`
 - **Harada yerləşir:** Menyuda yoxdur: başqa səhifədən açılır
-- **Düymələr:** "Hesab yarat"
-- **Sahələr:** "Şirkətin adı", "Adınız", "İş e-poçtu", "Şəhər", "Əsas kateqoriya", "Parol", "Parolu təkrarlayın"
+- **Düymələr:** "Geri", "Continue / Create account"
+- **Sahələr:** "Adınız", "İş e-poçtu", "Şirkətin adı", "Şəhər", "Əsas kateqoriya", "Təkrar yazın"
 - **Siyahılarda təklif olunan seçimlər:** "Seçin…"
+
+**Səhifədəki qeydlər**
+
+- Yeni hesablar daxil olmazdan əvvəl administrator tərəfindən yoxlanılır. Nəticəni sizə e-poçtla bildiririk.
 
 **Hər sahədə nə olmalıdır**
 
-- `company: required|string|min:2|max:120`
 - `name: required|string|min:2|max:120`
 - `email: required|email|max:190|unique:users,email`
+- `company: required|string|min:2|max:120`
 - `city: nullable|string|max:120`
 - `category_id: nullable|exists:categories,id`
-- `password: required`
 
 ### Parolu sıfırlayın
 
@@ -73,12 +75,11 @@
 - **Ünvan:** `/reset-password/{token}`
 - **Harada yerləşir:** Menyuda yoxdur: başqa səhifədən açılır
 - **Düymələr:** "Parolu yadda saxla"
-- **Sahələr:** "İş e-poçtu", "Yeni parol", "Yeni parolu təkrarlayın"
+- **Sahələr:** "İş e-poçtu", "Təkrar yazın"
 
 **Hər sahədə nə olmalıdır**
 
 - `email: required|email`
-- `password: required`
 
 ### E-poçtunuzu təsdiqləyin
 
@@ -90,7 +91,24 @@
 
 - Yeni keçid göndərildi.
 
-### Parametrlər
+### Yeni parol vaxtıdır
+
+- **Ünvan:** `/password/expired`
+- **Harada yerləşir:** Menyuda yoxdur: başqa səhifədən açılır
+- **Düymələr:** "Yadda saxla və davam et"
+- **Sahələr:** "Cari parol", "Təkrar yazın"
+
+**Hər sahədə nə olmalıdır**
+
+- `current: required`
+
+### Az qaldı
+
+- **Ünvan:** `/registered/{user}`
+- **Harada yerləşir:** Menyuda yoxdur: başqa səhifədən açılır
+- **Düymələr:** "Sign in / Back to sign in"
+
+### Ayarlar
 
 Profiliniz və giriş məlumatlarınız.
 
@@ -105,8 +123,8 @@ Profiliniz və giriş məlumatlarınız.
 - **Ünvan:** `/settings`
 - **Harada yerləşir:** Menyuda yoxdur: başqa səhifədən açılır
 - **Düymələr:** "Profili yadda saxla", "Seçimləri yadda saxla", "Parolu dəyiş"
-- **Səhifədəki bölmələr:** "Profil", "Giriş təhlükəsizliyi və bildirişlər", "Password - At least 10 characters, with letters and numbers"
-- **Sahələr:** "Tam ad", "İş e-poçtu", "Telefon", "Dil", "Saat qurşağı", "Cari parol", "Yeni parol", "Yeni parolu təkrarlayın"
+- **Səhifədəki bölmələr:** "Profil", "Giriş təhlükəsizliyi və bildirişlər", "Parol"
+- **Sahələr:** "Tam ad", "İş e-poçtu", "Telefon", "Dil", "Saat qurşağı", "Cari parol", "Yeni parolu təkrarlayın"
 - **Siyahılarda təklif olunan seçimlər:** "Automatic (…)"
 
 **Hər sahədə nə olmalıdır**
@@ -116,7 +134,6 @@ Profiliniz və giriş məlumatlarınız.
 - `locale: required|in:`
 - `timezone: required`
 - `current: required`
-- `password: required`
 
 ## Görə biləcəyiniz mesajlar
 
@@ -139,7 +156,7 @@ Q: Daxil ol səhifəsində nə edə bilərəm?
 A: Bu düymələrdən istifadə edə bilərsiniz: "Sign inSigning in…".
 
 Q: Təchizatçı kimi qeydiyyatdan keç səhifəsində nə edə bilərəm?
-A: Bu düymələrdən istifadə edə bilərsiniz: "Hesab yarat".
+A: Bu düymələrdən istifadə edə bilərsiniz: "Geri", "Continue / Create account".
 
 Q: Parolu sıfırlayın səhifəsində nə edə bilərəm?
 A: Bu düymələrdən istifadə edə bilərsiniz: "Sıfırlama keçidini göndər".
@@ -150,5 +167,11 @@ A: Bu düymələrdən istifadə edə bilərsiniz: "Parolu yadda saxla".
 Q: E-poçtunuzu təsdiqləyin səhifəsində nə edə bilərəm?
 A: Bu düymələrdən istifadə edə bilərsiniz: "Keçidi yenidən göndər", "Çıxış".
 
-Q: Parametrlər səhifəsində nə edə bilərəm?
+Q: Yeni parol vaxtıdır səhifəsində nə edə bilərəm?
+A: Bu düymələrdən istifadə edə bilərsiniz: "Yadda saxla və davam et".
+
+Q: Az qaldı səhifəsində nə edə bilərəm?
+A: Bu düymələrdən istifadə edə bilərsiniz: "Sign in / Back to sign in".
+
+Q: Ayarlar səhifəsində nə edə bilərəm?
 A: Bu düymələrdən istifadə edə bilərsiniz: "Profili yadda saxla", "Seçimləri yadda saxla", "Parolu dəyiş".

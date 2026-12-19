@@ -24,12 +24,14 @@ class MenuTest extends TestCase
 
         $html = $this->actingAs($admin)->get(route('invoices.index'))->assertOk()->assertSee('nv-all', false)->assertSee('All pages')->assertSee('Find a page')->assertSee('Ctrl /')->getContent();
         // Every page is still one link in the menu, inside its group; the group of the open page is marked and names the page.
-        $this->assertSame($pages, substr_count($html, 'class="sb-item') - 1);
+        $this->assertSame($pages, substr_count($html, 'class="sb-item') - 2);
         $this->assertSame(collect($menu)->filter(fn ($g) => count($g[1]) > 1)->count(), substr_count($html, 'class="nv-fly"'));
         $this->assertSame(1, substr_count($html, 'class="nv-gh has"'));
-        $this->assertSame(1, substr_count($html, 'class="nv-now"'));
-        $this->assertMatchesRegularExpression('~class="nv-now">\s*Invoices &amp; receipts~', $html);
+        // The open page has its own row under its group, so the menu says where you are without opening anything.
+        $this->assertSame(1, substr_count($html, 'class="sb-item on nv-here"'));
+        $this->assertMatchesRegularExpression('~class="sb-item on nv-here" href="[^"]*/invoices"[^>]*aria-current="page"[^>]*>.*?<span>Invoices &amp; receipts</span>~s', $html);
         $this->assertSame(1, substr_count($html, 'class="sb-item on"'));
+        $this->assertSame(0, substr_count($html, 'nv-now'));
         // A group shows the sum of the counts of its pages.
         $this->assertStringContainsString('data-g="Finance"', $html);
 

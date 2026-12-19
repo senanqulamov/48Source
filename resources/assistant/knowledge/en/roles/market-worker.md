@@ -15,7 +15,7 @@ Today's tasks: pick and deliver the goods of confirmed orders.
 | Products & markets | yes | no | no | no |
 | Field assessments | no | no | no | no |
 | Reports | no | no | no | no |
-| Users & roles | no | no | no | no |
+| Users & access | no | no | no | no |
 | System settings | no | no | no | no |
 | Requisitions | no | no | no | no |
 | Contracts | no | no | no | no |
@@ -108,13 +108,13 @@ A: No.
 Q: Can a Market worker approve Reports?
 A: No.
 
-Q: Can a Market worker create Users & roles?
+Q: Can a Market worker create Users & access?
 A: No.
 
-Q: Can a Market worker edit Users & roles?
+Q: Can a Market worker edit Users & access?
 A: No.
 
-Q: Can a Market worker approve Users & roles?
+Q: Can a Market worker approve Users & access?
 A: No.
 
 Q: Can a Market worker create System settings?

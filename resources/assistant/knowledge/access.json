@@ -522,6 +522,84 @@
     "system",
     "V"
    ]
+  ],
+  "/users/roles": [
+   [
+    "users",
+    "V"
+   ]
+  ],
+  "/users/security": [
+   [
+    "users",
+    "V"
+   ]
+  ],
+  "/users/sign-ins": [
+   [
+    "users",
+    "V"
+   ]
+  ],
+  "/users/create": [
+   [
+    "users",
+    "C"
+   ]
+  ],
+  "/users/{user}": [
+   [
+    "users",
+    "V"
+   ]
+  ],
+  "/workforce/people": [
+   [
+    "users",
+    "V"
+   ]
+  ],
+  "/workforce/people/create": [
+   [
+    "users",
+    "C"
+   ]
+  ],
+  "/workforce/people/{employee}": [
+   [
+    "users",
+    "V"
+   ]
+  ],
+  "/workforce/org": [
+   [
+    "users",
+    "V"
+   ]
+  ],
+  "/workforce/time-off": [
+   [
+    "users",
+    "V"
+   ]
+  ],
+  "/workforce/positions": [
+   [
+    "users",
+    "V"
+   ]
+  ],
+  "/workforce/joining": [
+   [
+    "users",
+    "V"
+   ]
+  ],
+  "/workforce/settings": [
+   [
+    "users",
+    "V"
+   ]
   ]
  },
  "roles": {
@@ -672,11 +750,7 @@
    "supplier"
   ],
   "core-users": [
-   "admin",
-   "buyer",
-   "seller",
-   "supplier",
-   "supplier_worker"
+   "admin"
   ],
   "core-company": [
    "admin"
@@ -686,6 +760,11 @@
   ],
   "core-system": [
    "admin"
+  ],
+  "core-messages": [
+   "admin",
+   "buyer",
+   "market_worker"
   ]
  },
  "page_roles": {
@@ -887,7 +966,7 @@
   "/messages": [
    "admin",
    "buyer",
-   "supplier"
+   "market_worker"
   ],
   "/quotes": [
    "supplier"
@@ -927,6 +1006,50 @@
    "admin"
   ],
   "/system/flags": [
+   "admin"
+  ],
+  "/users/roles": [
+   "admin"
+  ],
+  "/users/security": [
+   "admin"
+  ],
+  "/users/sign-ins": [
+   "admin"
+  ],
+  "/users/create": [
+   "admin"
+  ],
+  "/users/{user}": [
+   "admin"
+  ],
+  "/messages/settings": [
+   "admin",
+   "buyer",
+   "market_worker"
+  ],
+  "/workforce/people": [
+   "admin"
+  ],
+  "/workforce/people/create": [
+   "admin"
+  ],
+  "/workforce/people/{employee}": [
+   "admin"
+  ],
+  "/workforce/org": [
+   "admin"
+  ],
+  "/workforce/time-off": [
+   "admin"
+  ],
+  "/workforce/positions": [
+   "admin"
+  ],
+  "/workforce/joining": [
+   "admin"
+  ],
+  "/workforce/settings": [
    "admin"
   ]
  },

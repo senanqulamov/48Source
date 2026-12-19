@@ -15,7 +15,7 @@ Daxili tələblər, qiymət sorğuları, müqayisə və qalibin seçilməsi, sat
 | Məhsullar və bazarlar | bəli | xeyr | xeyr | xeyr |
 | Sahə qiymətləndirmələri | bəli | xeyr | xeyr | bəli |
 | Hesabatlar | bəli | xeyr | xeyr | xeyr |
-| İstifadəçilər və rollar | xeyr | xeyr | xeyr | xeyr |
+| İstifadəçilər və giriş | xeyr | xeyr | xeyr | xeyr |
 | Sistem ayarları | xeyr | xeyr | xeyr | xeyr |
 | Daxili tələblər | bəli | bəli | bəli | bəli |
 | Müqavilələr | bəli | bəli | bəli | xeyr |
@@ -69,7 +69,7 @@ Daxili tələblər, qiymət sorğuları, müqayisə və qalibin seçilməsi, sat
 - **Təchizatçı qeydiyyatı** (`/supplier-registration`): Kvalifikasiya formasını göndərmiş təchizatçılar və formanın özü.
 - **Məhsullar** (`/market/catalogue`): Mağazaların təqdim etdiyi hər məhsul, satıcıları, ən aşağı qiyməti və ehtiyatı ilə.
 - **Bazarlar** (`/market/markets`): Bazarlar, hər birində nə satıldığı, neçə mağaza və işçisi olduğu.
-- **Mesajlar** (`/messages`): Alıcı ilə təchizatçı arasında yazışmalar.
+- **Mesajlar** (`/messages`): Fərdi söhbətlər, qruplar, təchizatçılarla yazışmalar və sənəd üzrə müzakirələr.
 
 ### Bazar
 
@@ -161,13 +161,13 @@ A: Xeyr.
 Q: Alıcı "Hesabatlar" sahəsində təsdiq edə bilərmi?
 A: Xeyr.
 
-Q: Alıcı "İstifadəçilər və rollar" sahəsində yaratma edə bilərmi?
+Q: Alıcı "İstifadəçilər və giriş" sahəsində yaratma edə bilərmi?
 A: Xeyr.
 
-Q: Alıcı "İstifadəçilər və rollar" sahəsində redaktə edə bilərmi?
+Q: Alıcı "İstifadəçilər və giriş" sahəsində redaktə edə bilərmi?
 A: Xeyr.
 
-Q: Alıcı "İstifadəçilər və rollar" sahəsində təsdiq edə bilərmi?
+Q: Alıcı "İstifadəçilər və giriş" sahəsində təsdiq edə bilərmi?
 A: Xeyr.
 
 Q: Alıcı "Sistem ayarları" sahəsində yaratma edə bilərmi?

@@ -1,4 +1,4 @@
-# Dashboard, search, notifications and messages
+# Dashboard, search and notifications
 
 Başlanğıc səhifəniz. O, ilk növbədə diqqətinizi tələb edənləri göstərir: görüləcək işlər, son tarixlər, son fəaliyyət və rolunuz üçün əsas göstəricilər.
 
@@ -14,6 +14,12 @@ Başlanğıc səhifəniz. O, ilk növbədə diqqətinizi tələb edənləri gös
 | Satıcı | bəli | xeyr | xeyr | xeyr |
 | Bazar işçisi | xeyr | xeyr | xeyr | xeyr |
 | Təchizatçının sahə işçisi | bəli | xeyr | xeyr | xeyr |
+
+## Necə işləyir
+
+- Rolun 15 və ya daha çox səhifəsi olanda soldakı menyu qrupları göstərir. Qrupa klik onun səhifələrini yanında açır, olduğunuz səhifə isə öz qrupunun altında sətir kimi qalır.
+- Menyunun yuxarısındakı "Bütün səhifələr" və ya Ctrl+/ bütün səhifələr və axtarış sahəsi olan pəncərə açır. Səhifənin yanındakı ulduz onu menyunun yuxarısına bərkidir; bərkidilənlər istifadə etdiyiniz brauzerdə saxlanılır.
+- Hər səhifənin aşağı sağında iki düymə var: "Soruş" (Ctrl+J) köməkçini açır, onun üstündəki dairəvi düymə (Ctrl+M) isə mesajları açır.
 
 ## Səhifələr
 
@@ -95,35 +101,6 @@ Sistemin sizə bildirdiyi hər şey.
 
 - No unread notifications … No notifications yet: You are told here when a request, quotation or order needs you.
 
-### Mesajlar
-
-Conversations with suppliers. Everything said here stays on record. … Conversations with the buyer.
-
-Alıcı ilə təchizatçı arasındakı yazışmalar; e-poçt əvəzinə bir yerdə saxlanılır.
-
-**Burada nə edə bilərsiniz**
-
-- Təchizatçı və ya alıcı ilə yazışma başladın
-- Cavab yazın və menyuda oxunmamışların sayını görün
-
-Alıcı ilə təchizatçı arasında yazışmalar.
-
-- **Ünvan:** `/messages`
-- **Harada yerləşir:** İnzibatçı: İnsanlar > Mesajlar; Alıcı: Şəbəkə > Mesajlar; Təchizatçı: Komanda > Mesajlar
-- **Düymələr:** "Yeni mesaj", "Göndər", "Ləğv et"
-- **Səhifədəki bölmələr:** "- With the buyer"
-- **Sahələr:** "Təchizatçı", "Mövzu", "Mesaj"
-- **Siyahılarda təklif olunan seçimlər:** "Təchizatçı seçin"
-
-**Pəncərələr və yan panellər**
-
-- Pəncərə "Yeni mesaj" - Açılır: "Yeni mesaj" - Sahələr: "Təchizatçı", "Mövzu", "Mesaj" - Düymələr: "Ləğv et", "Göndər"
-
-**Göstəriləcək heç nə olmadıqda**
-
-- No conversations: Start one with the button above.
-- Choose a conversation: Pick one on the left to read it and reply.
-
 ### Bələdçi
 
 Rolunuz üçün izah edilmiş hər proses, hər səhifə və hər status. Axtarın və ya mövzu seçin.
@@ -146,33 +123,16 @@ Rolunuz üçün izah edilmiş hər proses, hər səhifə və hər status. Axtar�
 - Dəyişdirilə bilən rəqəmləri inzibatçı "SLA izləyicisi" səhifəsində dəyişir.
 - Xatırlatmalar gəlmirsə, inzibatçı "SLA izləyicisi" səhifəsini açır. Saatlıq yoxlama heç vaxt işləməyibsə, həmin səhifə serverə nə lazım olduğunu göstərir.
 
-## Necə etməli
-
-### Yeni mesaj
-
-1. Mesajlar səhifəsini açın (İnsanlar > Mesajlar).
-2. "Yeni mesaj" düyməsini seçin.
-3. Bu sahələri doldurun: Təchizatçı, Mövzu, Mesaj.
-4. Bitirmək üçün "Göndər" düyməsini seçin.
-
-## Sistemin tətbiq etdiyi qaydalar
-
-- Yalnız öz şirkətiniz adından yaza bilərsiniz.
-- Rolunuz mesaj göndərə bilməz.
-- Mesaja mövzu və mətn lazımdır.
-- Siz bu söhbətin iştirakçısı deyilsiniz.
-- Əvvəlcə mesaj yazın.
-
 ## Görə biləcəyiniz mesajlar
 
 - Bütün bildirişlər oxunmuş kimi qeyd edildi.
 
 ## Tez-tez verilən suallar
 
-Q: Dashboard, search, notifications and messages harada yerləşir?
-A: İnzibatçı: menyu İcmal > İdarə paneli. Alıcı: menyu İş sahəsi > Mənim panelim. Təchizatçı: menyu İş sahəsi > İdarə paneli. Satıcı: menyu İş sahəsi > İdarə paneli. Təchizatçının sahə işçisi: menyu İşim > İdarə paneli. İnzibatçı: menyu Sistem > Bildirişlər. İnzibatçı: menyu İnsanlar > Mesajlar. Alıcı: menyu Şəbəkə > Mesajlar. Təchizatçı: menyu Komanda > Mesajlar.
+Q: Dashboard, search and notifications harada yerləşir?
+A: İnzibatçı: menyu İcmal > İdarə paneli. Alıcı: menyu İş sahəsi > Mənim panelim. Təchizatçı: menyu İş sahəsi > İdarə paneli. Satıcı: menyu İş sahəsi > İdarə paneli. Təchizatçının sahə işçisi: menyu İşim > İdarə paneli. İnzibatçı: menyu Sistem > Bildirişlər.
 
-Q: Dashboard, search, notifications and messages bölməsində "baxış" icazəsi kimdədir?
+Q: Dashboard, search and notifications bölməsində "baxış" icazəsi kimdədir?
 A: İnzibatçı, Alıcı, Təchizatçı, Satıcı, Təchizatçının sahə işçisi.
 
 Q: Good morning … Good afternoon … Good evening səhifəsində nə edə bilərəm?
@@ -184,17 +144,11 @@ A: Sütunları: "Sorğu", "Status", "Son tarix", "Təkliflər".
 Q: Bildirişlər səhifəsində nə edə bilərəm?
 A: Bu düymələrdən istifadə edə bilərsiniz: "Hamısını oxunmuş kimi qeyd et", "! $n->read_at])>…General …".
 
-Q: Mesajlar səhifəsində nə edə bilərəm?
-A: Bu düymələrdən istifadə edə bilərsiniz: "Yeni mesaj", "Göndər", "Ləğv et".
-
-Q: "Yeni mesaj" pəncərəsindən necə istifadə edim?
-A: 1) Mesajlar səhifəsini açın (İnsanlar > Mesajlar). 2) "Yeni mesaj" düyməsini seçin. 3) Bu sahələri doldurun: Təchizatçı, Mövzu, Mesaj. 4) Bitirmək üçün "Göndər" düyməsini seçin.
-
 Q: Bələdçi səhifəsində nə edə bilərəm?
 A: Bu düymələrdən istifadə edə bilərsiniz: "Çap et", "Axtarışı təmizlə", "Mənə göstər", "Göstər", "Açıq", "Bütün proseslər", "Bağla", "Bu səhifəni aç".
 
 Q: Bələdçi siyahısı nəyi göstərir?
 A: Sütunları: "Rol", "Kimdir", "Kimlə işləyir", "Addım", "Təxmini cəm bundan başlayaraq:", "Səhifə", "Nə üçündür", "Request 4", "Son tarix", "Təkliflər", "Status", "Mənası", "Xatırlatma", "Kimə bildirilir", "Vaxt", "Gün".
 
-Q: Dashboard, search, notifications and messages bölməsində sistem əməliyyatı niyə rədd edir?
-A: Qayda pozulduqda rədd edir. Mesajlar: Yalnız öz şirkətiniz adından yaza bilərsiniz. | Rolunuz mesaj göndərə bilməz. | Mesaja mövzu və mətn lazımdır. | Siz bu söhbətin iştirakçısı deyilsiniz. | Əvvəlcə mesaj yazın.
+Q: Uzun menyuda səhifəni necə tapım?
+A: Menyu qrupları göstərir. Qrupa klikləyin, səhifələri yanında açılır; olduğunuz səhifə öz qrupunun altında sətir kimi qalır. Menyunun yuxarısındakı "Bütün səhifələr" və ya Ctrl+/ bütün səhifələri axtarış sahəsi ilə açır. Oradakı ulduz səhifəni menyunuzun yuxarısına bərkidir.

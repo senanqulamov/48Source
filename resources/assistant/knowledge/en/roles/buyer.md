@@ -15,7 +15,7 @@ Requisitions, requests for quotation, comparison and award, purchase orders, rec
 | Products & markets | yes | no | no | no |
 | Field assessments | yes | no | no | yes |
 | Reports | yes | no | no | no |
-| Users & roles | no | no | no | no |
+| Users & access | no | no | no | no |
 | System settings | no | no | no | no |
 | Requisitions | yes | yes | yes | yes |
 | Contracts | yes | yes | yes | no |
@@ -69,7 +69,7 @@ Requisitions, requests for quotation, comparison and award, purchase orders, rec
 - **Supplier registration** (`/supplier-registration`): Suppliers that sent the qualification form, and the form itself.
 - **Products** (`/market/catalogue`): Every product the stores list, with its sellers, lowest price and stock.
 - **Markets** (`/market/markets`): The markets, what is sold in each, and how many stores and workers they have.
-- **Messages** (`/messages`): Conversations between the buyer and a supplier.
+- **Messages** (`/messages`): Direct chats, groups, conversations with suppliers and threads about a document.
 
 ### Marketplace
 
@@ -161,13 +161,13 @@ A: No.
 Q: Can a Buyer approve Reports?
 A: No.
 
-Q: Can a Buyer create Users & roles?
+Q: Can a Buyer create Users & access?
 A: No.
 
-Q: Can a Buyer edit Users & roles?
+Q: Can a Buyer edit Users & access?
 A: No.
 
-Q: Can a Buyer approve Users & roles?
+Q: Can a Buyer approve Users & access?
 A: No.
 
 Q: Can a Buyer create System settings?

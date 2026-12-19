@@ -15,7 +15,7 @@ Bugünkü tapşırıqlar: təsdiqlənmiş sifarişlərin mallarını yığın v�
 | Məhsullar və bazarlar | bəli | xeyr | xeyr | xeyr |
 | Sahə qiymətləndirmələri | xeyr | xeyr | xeyr | xeyr |
 | Hesabatlar | xeyr | xeyr | xeyr | xeyr |
-| İstifadəçilər və rollar | xeyr | xeyr | xeyr | xeyr |
+| İstifadəçilər və giriş | xeyr | xeyr | xeyr | xeyr |
 | Sistem ayarları | xeyr | xeyr | xeyr | xeyr |
 | Daxili tələblər | xeyr | xeyr | xeyr | xeyr |
 | Müqavilələr | xeyr | xeyr | xeyr | xeyr |
@@ -108,13 +108,13 @@ A: Xeyr.
 Q: Bazar işçisi "Hesabatlar" sahəsində təsdiq edə bilərmi?
 A: Xeyr.
 
-Q: Bazar işçisi "İstifadəçilər və rollar" sahəsində yaratma edə bilərmi?
+Q: Bazar işçisi "İstifadəçilər və giriş" sahəsində yaratma edə bilərmi?
 A: Xeyr.
 
-Q: Bazar işçisi "İstifadəçilər və rollar" sahəsində redaktə edə bilərmi?
+Q: Bazar işçisi "İstifadəçilər və giriş" sahəsində redaktə edə bilərmi?
 A: Xeyr.
 
-Q: Bazar işçisi "İstifadəçilər və rollar" sahəsində təsdiq edə bilərmi?
+Q: Bazar işçisi "İstifadəçilər və giriş" sahəsində təsdiq edə bilərmi?
 A: Xeyr.
 
 Q: Bazar işçisi "Sistem ayarları" sahəsində yaratma edə bilərmi?

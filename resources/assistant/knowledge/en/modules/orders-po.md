@@ -62,7 +62,7 @@ Purchase orders from awards. Follow each one from issue to delivery, record rece
 - **Where to find it:** Not in the menu: opened from another page
 - **Permission area:** Purchase orders (view)
 - **Table columns:** "Item", "Quantity", "Received and invoiced", "Unit price", "Tax", "Net / Line total", "Due", "Arrived", "State", "Ordered", "Received", "Still to come", "Progress", "Accepted", "Rejected", "Tax code", "Cost centre", "Project", "Ledger account"
-- **Buttons:** "PDF", "Message", "Make contract", "Cancel order", "Open …", "Tax and accounts", "Change delivery site", "Change / Split into deliveries", "Remove this delivery", "Add a delivery", "Remove the schedule", "Cancel", "Save schedule", "Record acceptance / Report work done", "Record receipt", "Send invoice", "Send", "Keep the order", "Copy to every line", "Save"
+- **Buttons:** "PDF", "Message", "Discuss", "Make contract", "Cancel order", "Open …", "Tax and accounts", "Change delivery site", "Change / Split into deliveries", "Remove this delivery", "Add a delivery", "Remove the schedule", "Cancel", "Save schedule", "Record acceptance / Report work done", "Record receipt", "Send invoice", "Send", "Keep the order", "Copy to every line", "Save"
 - **Sections on the page:** "Items", "Terms", "History", "Delivery schedule - One delivery on the delivery date", "Receipts and invoices - Goods received and the invoices checked against them"
 - **Fields:** "Received on", "Note", "Your invoice number", "Invoice date", "Due date", "To  … To the buyer", "Reason"
 - **Choices offered in lists:** "Keep", "… - …", "None"
@@ -198,7 +198,7 @@ Q: What does the Purchase orders list show?
 A: Its columns are: "Order", "Buyer / Supplier", "Related RFQ", "Contact / Buyer", "Amount", "Issued", "Delivery due", "Status".
 
 Q: What can I do on the Orders Show page?
-A: You can use these buttons: "PDF", "Message", "Make contract", "Cancel order", "Open …", "Tax and accounts", "Change delivery site", "Change / Split into deliveries", "Remove this delivery", "Add a delivery", "Remove the schedule", "Cancel", "Save schedule", "Record acceptance / Report work done", "Record receipt", "Send invoice", "Send", "Keep the order", "Copy to every line", "Save".
+A: You can use these buttons: "PDF", "Message", "Discuss", "Make contract", "Cancel order", "Open …", "Tax and accounts", "Change delivery site", "Change / Split into deliveries", "Remove this delivery", "Add a delivery", "Remove the schedule", "Cancel", "Save schedule", "Record acceptance / Report work done", "Record receipt", "Send invoice", "Send", "Keep the order", "Copy to every line", "Save".
 
 Q: What does the Orders Show list show?
 A: Its columns are: "Item", "Quantity", "Received and invoiced", "Unit price", "Tax", "Net / Line total", "Due", "Arrived", "State", "Ordered", "Received", "Still to come", "Progress", "Accepted", "Rejected", "Tax code", "Cost centre", "Project", "Ledger account".

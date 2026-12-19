@@ -15,7 +15,7 @@ Invitations and quotations, purchase orders, invoices, company profile and docum
 | Products & markets | yes | yes | yes | no |
 | Field assessments | yes | yes | yes | no |
 | Reports | no | no | no | no |
-| Users & roles | no | no | no | no |
+| Users & access | no | no | no | no |
 | System settings | no | no | no | no |
 | Requisitions | no | no | no | no |
 | Contracts | yes | no | yes | no |
@@ -47,7 +47,7 @@ Invitations and quotations, purchase orders, invoices, company profile and docum
 ### Team
 
 - **Field workers** (`/workers`): The workers of your store or company.
-- **Messages** (`/messages`): Conversations between the buyer and a supplier.
+- **Messages** (`/messages`): Direct chats, groups, conversations with suppliers and threads about a document.
 
 ### Records
 
@@ -141,13 +141,13 @@ A: No.
 Q: Can a Supplier approve Reports?
 A: No.
 
-Q: Can a Supplier create Users & roles?
+Q: Can a Supplier create Users & access?
 A: No.
 
-Q: Can a Supplier edit Users & roles?
+Q: Can a Supplier edit Users & access?
 A: No.
 
-Q: Can a Supplier approve Users & roles?
+Q: Can a Supplier approve Users & access?
 A: No.
 
 Q: Can a Supplier create System settings?

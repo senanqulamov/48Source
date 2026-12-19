@@ -57,20 +57,27 @@
 
 - **Monitoring, SLA & KPI**: Service figures: response rate, on-time delivery, invoices matching first time, supplier comparison.
 - **Assistant & Ask 48Source**: Rule-based helpers that save typing and reading. They follow fixed rules; they do not guess.
-- **Workforce**: The procurement team: departments, reporting lines, approval authority and leave.
+- **Workforce**: The people of the organisation: where they sit, who they report to, what they may approve and when they are away.
 
 ### Core
 
 - **Sign-in and account**: Your own account.
-- **Dashboard, search, notifications and messages**: Your starting page. It shows what needs your attention first: things to do, deadlines, recent activity and key figures for your role.
+- **Dashboard, search and notifications**: Your starting page. It shows what needs your attention first: things to do, deadlines, recent activity and key figures for your role.
+
+### People
+
+- **Messages**: Direct chats, groups, conversations with suppliers and threads about a document, all in one place.
 
 ### Sourcing
 
 - **Invitations and quotations (supplier side)**: Every request you were invited to and the state of your quotation.
 
+### People
+
+- **Users & access and activity log**: Accounts, roles and what each role is allowed to do.
+
 ### Administration
 
-- **Users, roles and activity log**: Accounts, roles and what each role is allowed to do.
 - **Companies, sites and markets**: The legal entities that buy, and their delivery addresses.
 - **Integrations, import and export**: The connection to the accounting system and other software.
 - **System health, feature flags, inspector and control console**: Whether the database, cache, mail, scheduler and file storage are working.

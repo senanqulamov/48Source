@@ -2,6 +2,22 @@
 
 Each part below is one area of logic in 48Source: what it does, its operations and every refusal message it can give.
 
+## Account Security
+
+Applies the security policy: passwords, the account lock, sign-in codes, known devices and the sign-in history.
+
+- **base**: The part of the password rule that does not depend on the person: length, letters, digits and, when asked for, a symbol.
+- **password rules**: Everything a new password has to pass. Give the person when there is one, so that their own name and
+- **well known**: A password from the well-known list, or one built on the person's own name, email or the product name.
+- **set password**: Saves a password the person chose, remembers that it was used, and opens a locked account.
+- **locked for**: Minutes until a locked account opens by itself; 0 when only an administrator can open it; null when it is not locked.
+- **wrong password**: Counts a wrong password and locks the account when the policy says so.
+- **code required**: Whether the policy makes this person type a sign-in code whatever they chose themselves.
+- **trusted**: Whether this browser was marked "do not ask here" by the person and the mark is still good.
+- **forget devices**: Every device asks for the code again.
+- **complete**: Signs the person in after the password, and the code when one was asked for, were right.
+- **prune**: The history is kept for twelve months.
+
 ## Approval Service
 
 Approval steps on purchase orders, contracts and invoices.
@@ -19,6 +35,7 @@ the order is issued, the contract activated and the invoice approved as before.
   - Refused with: This invoice does not match. Explain why it should be paid anyway, in at least 15 characters.
   - Refused with: Choose a cost centre before sending the order for approval. Missing on:
 - **can decide**: May this user decide the step: right role, not the requester, or standing in for someone who may.
+- **within limit**: The approval limit of the person, from the Workforce: their own, or the one of their position.
 - **decide**: 
   - Refused with: This step was already decided.
   - Refused with: You cannot approve what you sent for approval yourself. Another approver has to decide.
@@ -62,7 +79,9 @@ It is a search and rule engine that runs inside the application: no AI model, no
 - **acting**: Whether the person wants to do something: "how do I", "I want to", "create an RFQ".
 - **ask**: Answer a question for one person, and remember the exchange.
   - Refused with: Type a question first.
-- **answer**: The answer itself, without saving anything. $useModel false keeps it on the built-in helper only
+- **page at**: The page of the application behind an address, as this person knows it: its handbook id, its name in $lang and
+- **path of**: The address the person is on: the one the chat sent, else the page its request came from when that page is of
+- **answer**: $path: the address of the page the person is looking at while asking, when the chat knows it.
 - **about page**: "What can I do on this page?", asked from the panel on any page.
 - **record card**: The card of one record of the knowledge database, as a question naming it would get: a document by its number
 - **previous number**: The document a follow-up is about: the number of the last question or of its answer's title; when the follow-up
@@ -240,6 +259,19 @@ Category management: each spend category placed on the Kraljic grid from how muc
 
 - **risk score**: Supply risk 0..1 for a category: fewer suppliers means higher risk.
 - **matrix svg**: The Kraljic portfolio matrix as an SVG: spend impact up the side, supply risk across.
+
+## Checklist Service
+
+The steps for a person who joins or leaves. Some steps are ticked by people, others by the system when
+the thing they stand for has really happened (the account exists, the open documents are handed over).
+
+- **save steps**: 
+  - Refused with: Choose joining or leaving.
+- **sync**: Ticks the system steps that are done by now, and closes the checklist when nothing is left.
+- **toggle**: 
+  - Refused with: The system ticks this step itself when it is done.
+- **open**: Open checklists of one kind, the nearest first day or last day on top.
+- **run due**: What the calendar does by itself, once a day: sends the invitation on the first day, and after the last
 
 ## Company Service
 
@@ -558,16 +590,72 @@ and the store-side steps (confirm, pick, deliver). Kept apart from purchase orde
 
 ## Message Service
 
-Conversations between the buyer organisation and one supplier, optionally about a record.
+The messenger. Four kinds of conversation: a direct chat with one colleague, a group, a conversation with a
+supplier (the supplier reads it, internal notes excepted) and a thread about a document.
+Direct chats and groups are read only by the people in them.
 
 - **start**: 
   - Refused with: You can only write on behalf of your own company.
   - Refused with: Your role cannot send messages.
+  - Refused with: Only the buyer opens a conversation. You can answer in the ones you have.
   - Refused with: A message needs a subject and a text.
+- **direct**: The direct chat of two colleagues. There is one per pair; it is made the first time it is opened.
+  - Refused with: Direct chats are between people of your own organisation.
+  - Refused with: Choose somebody else to write to.
+  - Refused with: This account is not active.
+- **group**: 
+  - Refused with: Only administrators make groups here.
+  - Refused with: Give the group a name.
+  - Refused with: Add at least one person to the group.
+- **about**: The thread about one document. Whoever on the buyer side may open the document can join it.
+  - Refused with: Threads about a document are for the buyer side.
+  - Refused with: This document has no thread.
+  - Refused with: You cannot open this document.
+- **mark**: A line of the program in the thread of a document, when that thread exists. Never stops the business action.
+- **colleagues**: Colleagues this person can write to.
 - **post**: 
   - Refused with: You are not part of this conversation.
+  - Refused with: Internal notes belong to conversations with a supplier.
   - Refused with: Write a message first.
-- **unread**: Conversations holding a message from someone else that this user has not opened yet.
+  - Refused with: A message can be 5,000 characters long. Shorten it or attach a file.
+  - Refused with: Files in messages are switched off.
+  - Refused with: A message carries up to
+  - Refused with: This kind of file cannot be sent. Use PDF, an image, Excel, Word, CSV or text.
+  - Refused with: A file can be up to 10 MB.
+- **nameable**: People who can be named with @ in this conversation, as this person sees them.
+- **followed**: Conversations in this person's list: every one they may read.
+- **unread**: Conversations holding a message from someone else that this person has not opened yet. Muted ones are left out.
+- **latest unread**: The newest message this person has not opened, for the notice next to the Messages island. Muted conversations stay quiet.
+  - Refused with: You are not part of this conversation.
+- **edit**: 
+  - Refused with: This message can no longer be changed.
+  - Refused with: Write a message first.
+  - Refused with: A message can be 5,000 characters long. Shorten it or attach a file.
+- **delete**: 
+  - Refused with: This message can no longer be deleted.
+- **pin**: 
+  - Refused with: Pinning is for the buyer side.
+  - Refused with: This message was deleted.
+  - Refused with: A conversation holds up to
+- **react**: 
+  - Refused with: This reaction is not on the list.
+  - Refused with: You are not part of this group.
+  - Refused with: Only the owner of the group can do this.
+- **remove**: 
+  - Refused with: To go yourself, leave the group.
+- **rename**: 
+  - Refused with: Give the group a name.
+- **hand over**: 
+  - Refused with: Choose somebody of the group.
+- **mute**: Muted: no bell and no count in the menu for this conversation, unless you are mentioned.
+  - Refused with: You are not part of this conversation.
+- **unfollow**: Stop following the thread of a document.
+- **refs**: Document numbers found in these texts that this person may open: number => [url, icon].
+- **document**: The document behind a number, when this person may open it.
+- **card**: What the card of a document shows: [name, number, url, icon].
+- **digest**: One email with everything a person has not read in direct chats, groups and threads, after the wait they chose.
+- **prune**: Direct chats and groups older than the time the organisation keeps them. Supplier and document conversations stay.
+- **figures**: How much is written, for administrators. Numbers only: nobody outside a chat reads it.
 
 ## Network Service
 
@@ -865,6 +953,30 @@ Each dimension is 0 (safe) to 100 (risky); the total is a weighted blend, banded
 
 - **recompute**: Score every supplier, store the snapshot and refresh the alerts. Returns the fresh scores.
 
+## Role Service
+
+Roles of your own, the permissions of every role, and the exceptions of one person. Every change is logged.
+
+- **all**: Every role with its people: the six built-in ones, then your own.
+- **create**: A new role that starts as a copy of another one.
+  - Refused with: Choose the role to copy from.
+  - Refused with: Give the role a name of 2 to 60 letters.
+  - Refused with: Another role already has this name.
+- **remove**: 
+  - Refused with: People still have this role. Give them another role first.
+- **toggled**: One permission switched in a set that is not saved yet; View comes and goes with the others.
+- **warnings**: What a set of permissions would open that calls for a second look, compared with what is saved.
+- **save**: Saves a whole set of permissions for a role and logs what changed, area by area.
+  - Refused with: This role does not exist any more.
+- **words**: "View, Create, Edit" for "VCE".
+- **list**: The names of the permissions in a set, one by one, so a page can show each in the reader's language.
+- **compare**: Where two roles differ.
+- **except**: Gives one person a permission on top of the role, or takes one away, with a reason and an end date.
+  - Refused with: Choose the area and the permission.
+  - Refused with: You cannot change your own permissions.
+  - Refused with: Say in a few words why this person is an exception.
+  - Refused with: The end date cannot be in the past.
+
 ## Schedule Service
 
 Several delivery dates for one order line. What has been received is counted against the dates in order,
@@ -1029,12 +1141,70 @@ Health checks for the system page, and the supplier import.
 - **import suppliers**: Import suppliers. First row: name, email, city, contact, phone, category. New suppliers wait for approval.
   - Refused with: The file needs at least the column
 
+## Time Off Service
+
+Time off: asking, deciding, what is left of the year, who is away, and what an absence means for approvals.
+
+- **balance**: What a person has of one kind of time off in a year, in working days.
+- **request**: 
+  - Refused with: Choose the kind of time off.
+  - Refused with: This person has left the organisation.
+  - Refused with: Give the first and the last day. The last day cannot be before the first.
+  - Refused with: Time off cannot be longer than a year.
+  - Refused with: There is no working day between these dates.
+  - Refused with: This person already has time off on these dates.
+  - Refused with: Not enough days left:
+- **decide**: 
+  - Refused with: This request was already decided.
+  - Refused with: Say why the request is declined.
+  - Refused with: Not enough days left: {…[
+  - Refused with: This person approves documents. Choose who stands in while they are away.
+- **cancel**: 
+  - Refused with: Only time off that is waiting or still to come can be cancelled.
+- **approves**: Whether this account decides approval steps of documents.
+- **covered**: A stand-in that covers at least part of the days.
+- **insight**: What somebody should know before deciding a request.
+- **away on**: Approved time off that covers a day.
+- **unattended**: Approvers who are away today and have nobody standing in.
+- **calendar**: The "who is away" calendar: one row per person, one cell per day.
+- **year**: One person's year at a glance: twelve months of days, each marked when the person is away.
+
 ## Transport Service
 
 Transportation management: shipments built from inbound purchase orders, assigned to a carrier
 and tracked to delivery, with carrier on-time performance and freight spend.
 
 - **unassigned inbound**: Inbound purchase orders that are on the way but not yet on a shipment.
+
+## User Accounts
+
+The life of an account: invited, registered, approved or rejected, deactivated with a handover, reactivated,
+and signed out of its devices. Every step is written to the activity log.
+
+- **invite days**: Days an invitation link works (config auth.passwords.users.expire, in minutes).
+- **invite expired**: An invitation whose link no longer works.
+- **invite**: Adds a person. No password is chosen for them: they set their own through the emailed link.
+  - Refused with: Choose the supplier company this person belongs to.
+- **send invitation**: Sends (again) the link with which an invited person sets a password, with the note of the inviter.
+- **checks**: What an administrator should know before approving a self-registered account.
+- **reject**: 
+  - Refused with: Say in a few words why the registration is rejected.
+- **ask more**: Asks the person for something more; the account stays in the queue.
+  - Refused with: Write what you need from the person.
+- **work**: What a person holds that someone must take over when the account is closed.
+- **stand in**: The stand-in that is in force today or comes next.
+- **deactivate**: Closes an account. Open documents go to the person named; nobody keeps a session.
+  - Refused with: You cannot deactivate your own account.
+  - Refused with: This is the last active administrator. Add another one first.
+  - Refused with: Choose who takes over the open documents of this person.
+  - Refused with: Choose an active colleague of your own organisation.
+- **reactivate**: 
+  - Refused with: Only a deactivated account can be reactivated.
+- **sessions**: Where a person is signed in. Known only when sessions are kept in the database.
+- **sign out**: Ends one session of a person, or all of them; "remember me" stops working on every device.
+- **device**: "Chrome on Windows" from a browser's own description of itself.
+- **cents**: 
+  - Refused with: This registration was already decided.
 
 ## Warehouse Ops
 
@@ -1048,7 +1218,42 @@ put away on receipt, pick for despatch, internal moves and counts.
 
 ## Workforce Service
 
-The workforce: the procurement team as employees, their department and reporting line,
-their approval authority, and leave. Employees can be seeded from the staff user accounts.
+The workforce: employees with their department, position and reporting line, what they may approve,
+and the people who join and leave. Time off is in TimeOffService, checklists in ChecklistService.
 
 - **seed from users**: Create an employee for each active staff user that does not have one yet.
+- **next number**: The next free employee number: the prefix from the settings and four digits.
+- **save**: Adds an employee or changes one. Changes of position, department, manager and limit go to the history.
+  - Refused with: An employee needs a name.
+  - Refused with: The work email is not a valid address.
+  - Refused with: Another employee already has this work email.
+  - Refused with: The approval limit is not a valid amount.
+  - Refused with: The … is not a valid date.
+  - Refused with: Probation cannot end before the first day.
+  - Refused with: Choose a manager who works here.
+  - Refused with: This would make a circle: the manager you chose reports to this person.
+- **depart**: Records that a person leaves. Until the last day has passed they stay active.
+  - Refused with: This person has already left.
+  - Refused with: Give the last working day. It cannot be before the first day.
+  - Refused with: Say why the person leaves.
+- **stay**: The person stays after all.
+  - Refused with: No departure is recorded for this person.
+- **finish**: The last day has passed: the person is no longer part of the workforce.
+- **without manager**: Employees whose manager is missing: nobody set, or the manager has left. People at the top who lead others are not counted.
+- **attention**: What an administrator should look at, most urgent first. Only lines with something behind them are returned.
+- **flow**: People who joined and left in each of the last six months. @return array<int, array{0:string,1:int,2:int}>
+- **tree**: The reporting lines as a tree. Children of a person are loaded only when the person is open.
+- **save department**: 
+  - Refused with: Give the department a name.
+  - Refused with: A department with this name already exists.
+  - Refused with: A department cannot be part of itself.
+- **remove department**: 
+  - Refused with: People still work in this department. Move them first.
+  - Refused with: Other departments are part of this one. Move them first.
+- **save position**: 
+  - Refused with: Give the position a name.
+  - Refused with: A position with this name already exists.
+  - Refused with: The grade is a number from 1 to 20.
+  - Refused with: The approval limit is not a valid amount.
+- **remove position**: 
+  - Refused with: People still hold this position. Give them another one first.

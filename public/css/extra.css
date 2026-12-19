@@ -995,7 +995,9 @@ body:has(.m) .mi-fab,body:has(.m) .mi-peek{display:none}
 .nv-gh:hover,.nv-d.open .nv-gh{background:var(--sb-2);color:var(--sb-strong)}.nv-gh:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
 .nv-gh .l{overflow:hidden;text-overflow:ellipsis}.nv-gh .sb-count{margin-left:auto}.nv-gh .ch{display:inline-flex;opacity:.55;margin-left:6px;transition:transform .28s var(--ease)}.nv-gh .l + .ch{margin-left:auto}
 .nv-gh.has{color:var(--sb-strong)}.nv-gh.has::before{content:"";position:absolute;left:-10px;top:9px;width:3px;height:18px;border-radius:0 2px 2px 0;background:var(--brand)}
-.nv-now{font-size:11.5px;color:var(--sb-text);opacity:.7;padding:0 10px 4px 37px;margin-top:-5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* The page you are on: a full row under its group, tied to it with a short line */
+.nv-here{margin:3px 0 6px 20px;width:calc(100% - 20px);position:relative}.nv-here span:not(.sb-count){overflow:hidden;text-overflow:ellipsis}
+.nv-here::before{content:"";position:absolute;left:-11px;top:-7px;width:9px;height:24px;border-left:1.5px solid var(--line-2);border-bottom:1.5px solid var(--line-2);border-radius:0 0 0 8px;pointer-events:none}
 .nv-fly{position:fixed;left:0;top:0;width:256px;max-height:calc(100vh - 24px);overflow-y:auto;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh-pop);padding:8px;z-index:85;opacity:0;transform:translateX(-8px);pointer-events:none;visibility:hidden;transition:opacity .18s,transform .28s var(--ease),visibility 0s .28s}
 .nv-d.open .nv-fly{opacity:1;transform:none;pointer-events:auto;visibility:visible;transition:opacity .18s,transform .28s var(--ease)}
 .nv-fh{font:700 14px var(--display);margin:6px 10px 6px;color:var(--text)}
@@ -1004,14 +1006,15 @@ body:has(.m) .mi-fab,body:has(.m) .mi-peek{display:none}
 .nv-fly .sb-count{background:var(--brand);color:#12151C;font-weight:600}
 @media (min-width:901px){
   .collapsed .nv-fly .sb-item span{display:initial}.collapsed .nv-fly .sb-count{display:inline-block}
-  .collapsed .nv-gh,.collapsed .nv-all,.collapsed .nv-pin{justify-content:center;padding:0}.collapsed .nv-gh .l,.collapsed .nv-gh .ch,.collapsed .nv-gh .sb-count,.collapsed .nv-now,.collapsed .nv-all span,.collapsed .nv-all kbd,.collapsed .nv-pin .l,.collapsed .nv-pin .sb-count,.collapsed .nv-pins .sb-label{display:none}
+  .collapsed .nv-gh,.collapsed .nv-all,.collapsed .nv-pin{justify-content:center;padding:0}.collapsed .nv-gh .l,.collapsed .nv-gh .ch,.collapsed .nv-gh .sb-count,.collapsed .nv-all span,.collapsed .nv-all kbd,.collapsed .nv-pin .l,.collapsed .nv-pin .sb-count,.collapsed .nv-pins .sb-label{display:none}
   .collapsed .nv-gh.has::before{left:-6px}
+  .collapsed .nv-here{margin:2px 0 4px;width:100%}.collapsed .nv-here::before{display:none}
 }
 @media (max-width:900px){
   /* In the drawer there is no room beside the menu: the pages open under their group */
   .nv-fly{position:static;width:auto;max-height:none;background:none;border:0;box-shadow:none;padding:0 0 4px;transform:none;opacity:1;visibility:visible;pointer-events:auto;display:none}.nv-d.open .nv-fly{display:block}
   .nv-fh,.nv-all kbd{display:none}.nv-fly .sb-item{color:var(--sb-text);padding-left:37px;height:34px}.nv-fly .sb-item svg{display:none}.nv-fly .sb-item:hover{background:var(--sb-2);color:var(--sb-strong)}.nv-fly .sb-item.on{background:var(--sb-2);color:var(--sb-strong)}
-  .nv-fly .sb-count{background:rgba(255,255,255,.1);color:var(--sb-strong)}.nv-d.open .nv-gh .ch{transform:rotate(90deg)}.nv-d.open .nv-now{display:none}
+  .nv-fly .sb-count{background:rgba(255,255,255,.1);color:var(--sb-strong)}.nv-d.open .nv-gh .ch{transform:rotate(90deg)}.nv-d.open .nv-here{display:none}
 }
 .nv-over{position:fixed;inset:0;z-index:95;background:rgba(18,21,28,.42);display:grid;place-items:start center;padding:8vh 20px 20px}
 .nv-mega{width:min(1120px,100%);max-height:84vh;background:var(--surface);color:var(--text);border-radius:24px;box-shadow:var(--sh-pop);display:flex;flex-direction:column;overflow:hidden;animation:nv-in .32s var(--ease)}@keyframes nv-in{from{transform:translateY(10px) scale(.98)}to{transform:none}}

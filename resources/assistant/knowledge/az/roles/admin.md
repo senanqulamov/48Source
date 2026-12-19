@@ -15,7 +15,7 @@ Alıcının edə bildiyi hər şey, üstəgəl istifadəçilər və rollar, kate
 | Məhsullar və bazarlar | bəli | bəli | bəli | bəli |
 | Sahə qiymətləndirmələri | bəli | bəli | bəli | bəli |
 | Hesabatlar | bəli | bəli | bəli | bəli |
-| İstifadəçilər və rollar | bəli | bəli | bəli | bəli |
+| İstifadəçilər və giriş | bəli | bəli | bəli | bəli |
 | Sistem ayarları | bəli | bəli | bəli | bəli |
 | Daxili tələblər | bəli | bəli | bəli | bəli |
 | Müqavilələr | bəli | bəli | bəli | bəli |
@@ -93,8 +93,8 @@ Alıcının edə bildiyi hər şey, üstəgəl istifadəçilər və rollar, kate
 ### İnsanlar
 
 - **İşçi qüvvəsi** (`/workforce`): The workforce: departments, approval authority and leave.
-- **İstifadəçilər və rollar** (`/users`): Hesablar, rollar və hər rola nə icazə verilir.
-- **Mesajlar** (`/messages`): Alıcı ilə təchizatçı arasında yazışmalar.
+- **İstifadəçilər və giriş** (`/users`): Hesablar, rollar və hər rola nə icazə verilir.
+- **Mesajlar** (`/messages`): Fərdi söhbətlər, qruplar, təchizatçılarla yazışmalar və sənəd üzrə müzakirələr.
 
 ### Sistem
 
@@ -113,7 +113,7 @@ Alıcının edə bildiyi hər şey, üstəgəl istifadəçilər və rollar, kate
 
 ## İlk addımlar
 
-1. "İstifadəçilər və rollar"ı açın və həmkarlarınızı düzgün rolla dəvət edin
+1. "İstifadəçilər və giriş"ı açın və həmkarlarınızı düzgün rolla dəvət edin
 2. Hər rolun nəyi görə və dəyişə biləcəyini yoxlayın
 3. Təchizatçılarınızı əlavə edin və ya idxal edin
 4. Sorğular üçün təchizatçılar təklif olunsun deyə kateqoriyaları qurun
@@ -126,7 +126,7 @@ Q: İnzibatçı nə edə bilər?
 A: Alıcının edə bildiyi hər şey, üstəgəl istifadəçilər və rollar, kateqoriyalar, bazarlar, monitorinq, sistem səhifələri, vergi və hesablar.
 
 Q: İnzibatçı hansı səhifələri görür?
-A: İcmal: İdarə paneli; Mənbə: Qiymət sorğuları, Təklifləri müqayisə et, Məlumat sorğuları, İdarə olunan satınalma, Kateqoriya idarəetməsi; Alış: Daxili tələblər, Kataloq, Satınalma sifarişləri, Təsdiqlər, Nəqliyyat; Təchizatçılar: Təchizatçılar, Təchizatçı 360, Təchizatçı riski, Təchizatçı qeydiyyatı, Biznes şəbəkəsi; Müqavilələr: Müqavilələr, Müqavilə sənədləri; Maliyyə: Hesab-fakturalar və qəbullar, Xidmətin qəbulu, Ödəniş paketləri, Xərclər və büdcələr, Qənaət, Xərc təhlili, Kontrollinq, Layihə sistemi, Vergi və hesablar; Anbar və logistika: Məhsullar, Ehtiyat nəzarəti, Anbar, Anbar idarəetməsi (EWM), Kateqoriyalar, Bazarlar, Bazar sifarişləri; Təhlil: Köməkçi, 48Source-dan soruş, RFQ monitorinqi, SLA izləyicisi, KPI hesabatları; İnsanlar: İşçi qüvvəsi, İstifadəçilər və rollar, Mesajlar; Sistem: Bildirişlər, Jurnallar, Sistemin vəziyyəti, Yoxlayıcı, Şirkətlər və obyektlər, İnteqrasiyalar, Funksiya açarları, İdxal / ixrac, Göndərilən e-poçtlar, Demo sorğuları, Rəylər, Mühasibat ixracı
+A: İcmal: İdarə paneli; Mənbə: Qiymət sorğuları, Təklifləri müqayisə et, Məlumat sorğuları, İdarə olunan satınalma, Kateqoriya idarəetməsi; Alış: Daxili tələblər, Kataloq, Satınalma sifarişləri, Təsdiqlər, Nəqliyyat; Təchizatçılar: Təchizatçılar, Təchizatçı 360, Təchizatçı riski, Təchizatçı qeydiyyatı, Biznes şəbəkəsi; Müqavilələr: Müqavilələr, Müqavilə sənədləri; Maliyyə: Hesab-fakturalar və qəbullar, Xidmətin qəbulu, Ödəniş paketləri, Xərclər və büdcələr, Qənaət, Xərc təhlili, Kontrollinq, Layihə sistemi, Vergi və hesablar; Anbar və logistika: Məhsullar, Ehtiyat nəzarəti, Anbar, Anbar idarəetməsi (EWM), Kateqoriyalar, Bazarlar, Bazar sifarişləri; Təhlil: Köməkçi, 48Source-dan soruş, RFQ monitorinqi, SLA izləyicisi, KPI hesabatları; İnsanlar: İşçi qüvvəsi, İstifadəçilər və giriş, Mesajlar; Sistem: Bildirişlər, Jurnallar, Sistemin vəziyyəti, Yoxlayıcı, Şirkətlər və obyektlər, İnteqrasiyalar, Funksiya açarları, İdxal / ixrac, Göndərilən e-poçtlar, Demo sorğuları, Rəylər, Mühasibat ixracı
 
 Q: İnzibatçı "Qiymət sorğuları" sahəsində yaratma edə bilərmi?
 A: Bəli.
@@ -191,13 +191,13 @@ A: Bəli.
 Q: İnzibatçı "Hesabatlar" sahəsində təsdiq edə bilərmi?
 A: Bəli.
 
-Q: İnzibatçı "İstifadəçilər və rollar" sahəsində yaratma edə bilərmi?
+Q: İnzibatçı "İstifadəçilər və giriş" sahəsində yaratma edə bilərmi?
 A: Bəli.
 
-Q: İnzibatçı "İstifadəçilər və rollar" sahəsində redaktə edə bilərmi?
+Q: İnzibatçı "İstifadəçilər və giriş" sahəsində redaktə edə bilərmi?
 A: Bəli.
 
-Q: İnzibatçı "İstifadəçilər və rollar" sahəsində təsdiq edə bilərmi?
+Q: İnzibatçı "İstifadəçilər və giriş" sahəsində təsdiq edə bilərmi?
 A: Bəli.
 
 Q: İnzibatçı "Sistem ayarları" sahəsində yaratma edə bilərmi?

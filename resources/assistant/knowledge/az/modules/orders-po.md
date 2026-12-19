@@ -62,7 +62,7 @@ Seçimlərdən yaranan satınalma sifarişləri. Hər birini verilmədən çatd�
 - **Harada yerləşir:** Menyuda yoxdur: başqa səhifədən açılır
 - **İcazə sahəsi:** Satınalma sifarişləri (baxış)
 - **Cədvəl sütunları:** "Mal", "Miqdar", "Qəbul edilib və fakturalanıb", "Vahid qiymət", "Vergi", "Net / Line total", "Son tarix", "Çatıb", "Vəziyyət", "Sifariş edilib", "Qəbul edilib", "Hələ gələcək", "Gedişat", "Qəbul edilib", "Rədd edilib", "Vergi kodu", "Xərc mərkəzi", "Layihə", "Mühasibat hesabı"
-- **Düymələr:** "PDF", "Mesaj", "Müqavilə yarat", "Sifarişi ləğv et", "Open …", "Vergi və hesablar", "Çatdırılma obyektini dəyiş", "Change / Split into deliveries", "Bu çatdırılmanı sil", "Çatdırılma əlavə et", "Qrafiki sil", "Ləğv et", "Qrafiki yadda saxla", "Record acceptance / Report work done", "Qəbulu qeyd et", "Hesab-faktura göndər", "Göndər", "Sifarişi saxla", "Hər sətrə köçür", "Yadda saxla"
+- **Düymələr:** "PDF", "Mesaj", "Müzakirə", "Müqavilə yarat", "Sifarişi ləğv et", "Open …", "Vergi və hesablar", "Çatdırılma obyektini dəyiş", "Change / Split into deliveries", "Bu çatdırılmanı sil", "Çatdırılma əlavə et", "Qrafiki sil", "Ləğv et", "Qrafiki yadda saxla", "Record acceptance / Report work done", "Qəbulu qeyd et", "Hesab-faktura göndər", "Göndər", "Sifarişi saxla", "Hər sətrə köçür", "Yadda saxla"
 - **Səhifədəki bölmələr:** "Mallar", "Şərtlər", "Tarixçə", "Delivery schedule - One delivery on the delivery date", "Receipts and invoices - Goods received and the invoices checked against them"
 - **Sahələr:** "Qəbul tarixi", "Qeyd", "Hesab-fakturanızın nömrəsi", "Hesab-faktura tarixi", "Ödəniş tarixi", "To  … To the buyer", "Səbəb"
 - **Siyahılarda təklif olunan seçimlər:** "Saxla", "… - …", "Yoxdur"
@@ -198,7 +198,7 @@ Q: Satınalma sifarişləri siyahısı nəyi göstərir?
 A: Sütunları: "Sifariş", "Buyer / Supplier", "Əlaqəli RFQ", "Contact / Buyer", "Məbləğ", "Verilib", "Çatdırılma tarixi", "Status".
 
 Q: Orders Show səhifəsində nə edə bilərəm?
-A: Bu düymələrdən istifadə edə bilərsiniz: "PDF", "Mesaj", "Müqavilə yarat", "Sifarişi ləğv et", "Open …", "Vergi və hesablar", "Çatdırılma obyektini dəyiş", "Change / Split into deliveries", "Bu çatdırılmanı sil", "Çatdırılma əlavə et", "Qrafiki sil", "Ləğv et", "Qrafiki yadda saxla", "Record acceptance / Report work done", "Qəbulu qeyd et", "Hesab-faktura göndər", "Göndər", "Sifarişi saxla", "Hər sətrə köçür", "Yadda saxla".
+A: Bu düymələrdən istifadə edə bilərsiniz: "PDF", "Mesaj", "Müzakirə", "Müqavilə yarat", "Sifarişi ləğv et", "Open …", "Vergi və hesablar", "Çatdırılma obyektini dəyiş", "Change / Split into deliveries", "Bu çatdırılmanı sil", "Çatdırılma əlavə et", "Qrafiki sil", "Ləğv et", "Qrafiki yadda saxla", "Record acceptance / Report work done", "Qəbulu qeyd et", "Hesab-faktura göndər", "Göndər", "Sifarişi saxla", "Hər sətrə köçür", "Yadda saxla".
 
 Q: Orders Show siyahısı nəyi göstərir?
 A: Sütunları: "Mal", "Miqdar", "Qəbul edilib və fakturalanıb", "Vahid qiymət", "Vergi", "Net / Line total", "Son tarix", "Çatıb", "Vəziyyət", "Sifariş edilib", "Qəbul edilib", "Hələ gələcək", "Gedişat", "Qəbul edilib", "Rədd edilib", "Vergi kodu", "Xərc mərkəzi", "Layihə", "Mühasibat hesabı".

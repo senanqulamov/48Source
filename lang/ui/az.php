@@ -5590,7 +5590,7 @@ return [
     'One email with everything unread, not one per message. Needs email notifications switched on.' => 'Bütün oxunmamışlar bir məktubda, hər mesaj üçün ayrıca yox. E-poçt bildirişləri açıq olmalıdır.',
     'Once a day' => 'Gündə bir dəfə',
     'Show when I have read a message' => 'Mesajı oxuduğumu göstər',
-    'Others see "Seen" under their messages.' => 'Başqaları öz mesajlarının altında "Görüldü" görür.',
+    'Others see "Seen" under their messages.' => 'Başqaları öz mesajlarının altında "Baxılıb" görür.',
     'Enter sends the message' => 'Enter mesajı göndərir',
     'Off: Ctrl+Enter sends, Enter makes a new line.' => 'Sönülü: Ctrl+Enter göndərir, Enter yeni sətir açır.',
     'Muted conversations' => 'Səssiz söhbətlər',

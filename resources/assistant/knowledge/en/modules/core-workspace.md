@@ -1,4 +1,4 @@
-# Dashboard, search, notifications and messages
+# Dashboard, search and notifications
 
 Your starting page. It shows what needs your attention first: things to do, deadlines, recent activity and key figures for your role.
 
@@ -14,6 +14,12 @@ Your starting page. It shows what needs your attention first: things to do, dead
 | Seller | yes | no | no | no |
 | Market worker | no | no | no | no |
 | Supplier field worker | yes | no | no | no |
+
+## How it works
+
+- When a role has 15 pages or more, the menu on the left shows groups. A click on a group opens its pages beside it, and the page you are on stays as a row under its group.
+- All pages at the top of the menu, or Ctrl+/, opens a window with every page and a search field. The star next to a page pins it to the top of the menu; pins are kept in the browser you use.
+- At the bottom right of every page there are two buttons: Ask (Ctrl+J) opens the assistant and the round button above it (Ctrl+M) opens Messages.
 
 ## Pages
 
@@ -95,35 +101,6 @@ Everything the system told you.
 
 - No unread notifications … No notifications yet: You are told here when a request, quotation or order needs you.
 
-### Messages
-
-Conversations with suppliers. Everything said here stays on record. … Conversations with the buyer.
-
-Conversations between the buyer and a supplier, kept together instead of in email.
-
-**What you can do here**
-
-- Start a conversation with a supplier or the buyer
-- Reply and see unread counts in the menu
-
-Conversations between the buyer and a supplier.
-
-- **Address:** `/messages`
-- **Where to find it:** Administrator: People > Messages; Buyer: Network > Messages; Supplier: Team > Messages
-- **Buttons:** "New message", "Send", "Cancel"
-- **Sections on the page:** "- With the buyer"
-- **Fields:** "Supplier", "Subject", "Message"
-- **Choices offered in lists:** "Choose a supplier"
-
-**Windows and side panels**
-
-- Window "New message" - Opened with: "New message" - Fields: "Supplier", "Subject", "Message" - Buttons: "Cancel", "Send"
-
-**When there is nothing to show**
-
-- No conversations: Start one with the button above.
-- Choose a conversation: Pick one on the left to read it and reply.
-
 ### Handbook
 
 Every process, every page and every status, explained for your role. Search, or pick a topic.
@@ -146,33 +123,16 @@ Every process, every page and every status, explained for your role. Search, or 
 - An administrator changes the adjustable numbers on the SLA tracker page.
 - If no reminders arrive, an administrator opens the SLA tracker. When the hourly check has never run, that page shows what the server needs.
 
-## How to
-
-### New message
-
-1. Open Messages (People > Messages).
-2. Choose "New message".
-3. Fill in: Supplier, Subject, Message.
-4. Choose "Send" to finish.
-
-## Rules the system enforces
-
-- You can only write on behalf of your own company.
-- Your role cannot send messages.
-- A message needs a subject and a text.
-- You are not part of this conversation.
-- Write a message first.
-
 ## Messages you may see
 
 - All notifications marked as read.
 
 ## FAQ
 
-Q: Where do I find Dashboard, search, notifications and messages?
-A: Administrator: menu Overview > Dashboard. Buyer: menu Workspace > My dashboard. Supplier: menu Workspace > Dashboard. Seller: menu Workspace > Dashboard. Supplier field worker: menu My work > Dashboard. Administrator: menu System > Notifications. Administrator: menu People > Messages. Buyer: menu Network > Messages. Supplier: menu Team > Messages.
+Q: Where do I find Dashboard, search and notifications?
+A: Administrator: menu Overview > Dashboard. Buyer: menu Workspace > My dashboard. Supplier: menu Workspace > Dashboard. Seller: menu Workspace > Dashboard. Supplier field worker: menu My work > Dashboard. Administrator: menu System > Notifications.
 
-Q: Who has the "view" permission in Dashboard, search, notifications and messages?
+Q: Who has the "view" permission in Dashboard, search and notifications?
 A: Administrator, Buyer, Supplier, Seller, Supplier field worker.
 
 Q: What can I do on the Good morning … Good afternoon … Good evening page?
@@ -184,17 +144,11 @@ A: Its columns are: "Request", "Status", "Deadline", "Quotes".
 Q: What can I do on the Notifications page?
 A: You can use these buttons: "Mark all as read", "! $n->read_at])>…General …".
 
-Q: What can I do on the Messages page?
-A: You can use these buttons: "New message", "Send", "Cancel".
-
-Q: How do I use "New message"?
-A: 1) Open Messages (People > Messages). 2) Choose "New message". 3) Fill in: Supplier, Subject, Message. 4) Choose "Send" to finish.
-
 Q: What can I do on the Handbook page?
 A: You can use these buttons: "Print", "Clear search", "Show me", "Show", "Open", "All processes", "Close", "Open this page".
 
 Q: What does the Handbook list show?
 A: Its columns are: "Role", "Who it is", "Works with", "Step", "From an estimated total of", "Page", "What it is for", "Request 4", "Deadline", "Quotations", "Status", "What it means", "Reminder", "Who is told", "When", "Days".
 
-Q: Why does the system refuse an action in Dashboard, search, notifications and messages?
-A: It refuses when a rule is broken. The messages are: You can only write on behalf of your own company. | Your role cannot send messages. | A message needs a subject and a text. | You are not part of this conversation. | Write a message first.
+Q: How do I find a page in the long menu?
+A: The menu shows groups. Click a group to see its pages beside it; the page you are on stays as a row under its group. All pages at the top of the menu, or Ctrl+/, opens every page with a search field. The star there pins a page to the top of your menu.
