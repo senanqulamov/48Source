@@ -267,6 +267,7 @@ Route::middleware(['auth', 'active', 'verified', \App\Http\Middleware\EnforceMod
     Route::get('/workforce/people', Livewire\Hcm\People::class)->middleware('perm:users,V')->name('hcm.people');
     Route::get('/workforce/people/create', Livewire\Hcm\Create::class)->middleware('perm:users,C')->name('hcm.create');
     Route::get('/workforce/people/{employee}', Livewire\Hcm\Show::class)->whereNumber('employee')->middleware('perm:users,V')->name('hcm.show');
+    Route::get('/workforce/structure', Livewire\Hcm\Structure::class)->middleware('perm:users,V')->name('hcm.structure');
     Route::get('/workforce/org', Livewire\Hcm\Org::class)->middleware('perm:users,V')->name('hcm.org');
     Route::get('/workforce/time-off', Livewire\Hcm\TimeOff::class)->middleware('perm:users,V')->name('hcm.timeoff');
     Route::get('/workforce/positions', Livewire\Hcm\Positions::class)->middleware('perm:users,V')->name('hcm.positions');

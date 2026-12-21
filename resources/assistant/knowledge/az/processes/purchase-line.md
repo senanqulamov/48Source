@@ -34,3 +34,6 @@ A: Sorğunu, təklif sorğusunu və ya sifarişi açın və "Kim nə edir" kart�
 
 Q: Sorğu hansı şöbə üçündür və bu nə üçün vacibdir?
 A: Sorğu formasında "Hansı şöbə üçün" sahəsi var. Yeni sorğu onu verən şəxsin şöbəsi ilə başlayır. Səhifədə və siyahıda bu, "Kimin üçün" kimi göstərilir. Qayda şöbə rəhbərini göstərdikdə addım məhz bu şöbənin rəhbərinə gedir.
+
+Q: Sənəd axınında göstərilən insanları və sənədləri aça bilərəmmi?
+A: Bəli. Sənəd axınında hər mərhələnin adı və sənəd nömrəsi öz sənədini açır; qəbul aid olduğu sifarişi, ödəniş isə öz hesab-fakturasını açır. Mərhələnin altındakı, "Hazırda kimdədir" və "Kim nə edir" hissələrindəki ad həmin şəxsi İşçi qüvvəsində, ya hesabını, ya da İşçi qüvvəsini aça bilmədiyiniz halda onunla söhbəti açır. Təchizatçının adı təchizatçını açır.

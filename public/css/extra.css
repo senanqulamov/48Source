@@ -1064,3 +1064,18 @@ body:has(.m) .mi-fab,body:has(.m) .mi-peek{display:none}
 /* Two columns of unequal height: the last card of the shorter one grows, so no hole is left in the page */
 .g-fill{align-items:stretch}.g-fill > .stack{display:flex;flex-direction:column}.g-fill > .stack > :last-child,.g-fill > .card{flex:1 1 auto}
 .g-fill > .card{display:flex;flex-direction:column}
+
+/* Structure: the holding, its companies and their departments drawn like the org chart */
+.st-org .w-node{cursor:default}.st-org .w-node.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}[data-theme=dark] .st-org .w-node.on{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+.st-unit{width:262px;align-items:flex-start}.st-unit.st-top{background:var(--ink);border-color:var(--ink);color:#fff}.st-unit.st-top span{color:#C9CFDB}.st-unit.st-top .c{background:#262C39;color:#fff}
+.st-unit .st-meta{margin-top:3px;font-size:11px;white-space:normal}.st-unit .st-meta span{display:inline}
+.st-dep{width:200px}
+.st-ic{width:30px;height:30px;border-radius:9px;display:grid!important;place-items:center;flex:none;background:var(--sunken);color:var(--text-2)!important}
+.st-top .st-ic{background:var(--brand);color:#12151C!important}.st-ic.lg{width:42px;height:42px;border-radius:12px}
+.st-n{font:600 11px var(--mono)!important;background:var(--sunken);border-radius:8px;padding:3px 7px;flex:none;color:var(--text-2)}
+.st-head{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.st-t{font:700 20px var(--display);margin:0}
+a.pw-a{color:inherit;text-decoration:none}a.pw-a:hover b{text-decoration:underline}
+.flow-wa{color:inherit;text-decoration:none}.flow-wa:hover b{text-decoration:underline;color:var(--primary)}
+.flow-rb{background:none;border:0;padding:0;font-family:inherit;font-size:12.5px;font-weight:600;line-height:1.25;text-align:left;cursor:pointer;text-decoration:none;display:block}.flow-rb:hover{text-decoration:underline}
+.pw-co a.pw-co-a{border:1px dashed var(--line-2);border-radius:14px;padding:9px 14px;text-decoration:none;color:var(--text)}.pw-co a.pw-co-a:hover{border-color:var(--ink)}
+.st-page asis-48{display:inline}.st-head > .grow{flex:1 1 320px;min-width:0}

@@ -15,9 +15,9 @@
     </x-card>
     <x-card title="Departments" :flush="true">
         @if ($departments->isEmpty())<x-empty icon="building" title="No departments yet" text="Add the departments, then put people in them." />
-        @else<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Department</th><th class="hide-sm">Part of</th><th>Head</th><th>People</th><th class="hide-sm">Cost centre</th><th class="hide-sm">Away today</th><th></th></tr></thead><tbody>
+        @else<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Department</th><th class="hide-sm">Company</th><th class="hide-sm">Part of</th><th>Head</th><th>People</th><th class="hide-sm">Cost centre</th><th class="hide-sm">Away today</th><th></th></tr></thead><tbody>
             @foreach ($departments as $dep)
-                <tr wire:key="dep-{{ $dep->id }}"><td class="t1"><a href="{{ route('hcm.people', ['f' => ['dep' => [(string) $dep->id]]]) }}" wire:navigate style="color:inherit;text-decoration:none">{{ $dep->name }}</a></td><td class="hide-sm muted">{{ $dep->parent?->name ?: '-' }}</td>
+                <tr wire:key="dep-{{ $dep->id }}"><td class="t1"><a href="{{ route('hcm.people', ['f' => ['dep' => [(string) $dep->id]]]) }}" wire:navigate style="color:inherit;text-decoration:none">{{ $dep->name }}</a></td><td class="hide-sm">@if ($dep->company)<a class="link" href="{{ route('hcm.structure', ['sel' => 'c:' . $dep->company_id]) }}" wire:navigate>{{ $dep->company->name }}</a>@else<span class="muted">-</span>@endif</td><td class="hide-sm muted">{{ $dep->parent?->name ?: '-' }}</td>
                     <td>@if ($dep->head)<a class="link" href="{{ route('hcm.show', $dep->head_id) }}" wire:navigate>{{ $dep->head->name }}</a>@else<span class="muted">-</span>@endif</td><td>{{ $counts[$dep->id] ?? 0 }}</td>
                     <td class="hide-sm">@if ($dep->costCenter)<span class="mono">{{ $dep->costCenter->code }}</span>@else<span class="muted">-</span>@endif</td><td class="hide-sm">{{ $awayBy[$dep->id] ?? '-' }}</td>
                     <td style="text-align:right">@perm('users', 'E')<button type="button" class="icon-btn" wire:click="editDepartment({{ $dep->id }})" aria-label="Edit"><x-icon name="edit" /></button>@endperm</td></tr>
@@ -29,6 +29,7 @@
         <x-modal :title="$depId ? 'Edit department' : 'New department'">
             <form wire:submit="saveDepartment" class="grid-2" id="o-dep" novalidate>
                 <x-field label="Name" for="dp-n" :full="true"><input id="dp-n" class="input" wire:model="d.name" maxlength="80" autofocus></x-field>
+                <x-field label="Belongs to" for="dp-co" :opt="true" :full="true"><select id="dp-co" class="select" wire:model="d.company_id"><option value="">No company</option>@foreach ($companies as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</select></x-field>
                 <x-field label="Part of" for="dp-p" :opt="true"><select id="dp-p" class="select" wire:model="d.parent_id"><option value="">Nothing</option>@foreach ($parents as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</select></x-field>
                 <x-field label="Head" for="dp-h" :opt="true"><select id="dp-h" class="select" wire:model="d.head_id"><option value="">Nobody</option>@foreach ($heads as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</select></x-field>
                 <x-field label="Cost centre" for="dp-c" :opt="true" :full="true"><select id="dp-c" class="select" wire:model="d.cost_center_id"><option value="">None</option>@foreach ($centres as $c)<option value="{{ $c->id }}">{{ $c->code }} {{ $c->name }}</option>@endforeach</select></x-field>

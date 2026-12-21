@@ -46,6 +46,7 @@ class CompanyService
     public function saveCompany(User $user, array $data, ?Company $company = null): Company
     {
         $this->admin($user);
+        $company?->refresh();
         $name = trim((string) ($data['name'] ?? ''));
         if (mb_strlen($name) < 2 || mb_strlen($name) > 160) {
             throw new BusinessRule('Give the company its legal name, 2 to 160 characters.');
@@ -60,6 +61,28 @@ class CompanyService
         }
         $fields = ['code' => $this->code((string) ($data['code'] ?? $company?->code ?? ''), 'CO-', Company::class, $company?->id), 'name' => $name, 'tax_number' => $tax ?: null,
             'address' => trim((string) ($data['address'] ?? '')) ?: null, 'city' => trim((string) ($data['city'] ?? '')) ?: null, 'currency' => $currency, 'vat_payer' => (bool) ($data['vat_payer'] ?? true)];
+        // Place in the structure: only what the form sends is changed, so the plain company form keeps the rest.
+        if (array_key_exists('is_group', $data)) {
+            $fields['is_group'] = (bool) $data['is_group'];
+            if ($fields['is_group'] && Company::where('is_group', true)->when($company, fn ($q) => $q->whereKeyNot($company->id))->exists()) {
+                throw new BusinessRule('There is already a holding. A structure has one top.');
+            }
+        }
+        $group = $fields['is_group'] ?? (bool) $company?->is_group;
+        if (array_key_exists('parent_id', $data) || $group) {
+            $parent = $group ? null : ((int) ($data['parent_id'] ?? 0) ?: null);
+            if ($parent && ! Company::whereKey($parent)->where('is_group', true)->when($company, fn ($q) => $q->whereKeyNot($company->id))->exists()) {
+                throw new BusinessRule('A company can only be part of the holding.');
+            }
+            $fields['parent_id'] = $parent;
+        }
+        if (array_key_exists('head_id', $data)) {
+            $head = (int) $data['head_id'] ?: null;
+            if ($head && ! \App\Models\Employee::whereKey($head)->where('status', '!=', 'left')->exists()) {
+                throw new BusinessRule('Choose the head from the people who work here.');
+            }
+            $fields['head_id'] = $head;
+        }
         if ($company) {
             $company->update($fields);
         } else {
@@ -116,6 +139,9 @@ class CompanyService
         }
         if ($company->sites()->exists()) {
             throw new BusinessRule('Delete or move the sites of this company first.');
+        }
+        if ($company->companies()->exists() || $company->departments()->exists()) {
+            throw new BusinessRule('Move the companies and the departments of this one first.');
         }
         $company->delete();
         Audit::log('Company', "Deleted company {$company->code}", null, $company->code);

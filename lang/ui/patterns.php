@@ -410,4 +410,7 @@ return [
     '~^Reminded (.+)$~u' => ['az' => 'Xatırladıldı: {1}', 'ru' => 'Напомнили: {1}'],
     '~^(.+) gave you a step of (\\S+): (.+)\\.$~u' => ['az' => '{1} sizə {2} üzrə addım verdi: {3}.', 'ru' => '{1} передал вам шаг по {2}: {3}.'],
     '~^(.+) reminds you: (\\S+) waits for you at the step (.+)\\.$~u' => ['az' => '{1} xatırladır: {2} sizi "{3}" addımında gözləyir.', 'ru' => '{1} напоминает: {2} ждёт вас на шаге «{3}».'],
+    '~^(\\d+) in this company$~u' => ['az' => 'bu şirkətdə {1}', 'ru' => '{1} в этой компании'],
+    '~^(\\d+) in this holding$~u' => ['az' => 'bu holdinqdə {1}', 'ru' => '{1} в этом холдинге'],
+    '~^Placed (.+) in the structure$~u' => ['az' => '{1} strukturda yerləşdirildi', 'ru' => '{1} размещён в структуре'],
 ];

@@ -36,7 +36,7 @@ class PurchaseLine
     public const STEPS = ['request' => 'Request', 'need' => 'Approval of the need', 'sourcing' => 'Sourcing', 'award' => 'Award', 'order' => 'Order',
         'delivery' => 'Delivery', 'receipt' => 'Receipt and inspection', 'invoice' => 'Invoice', 'payment' => 'Payment'];
 
-    public const ACTORS = ['requester' => 'The person who asked', 'head' => 'Head of the department', 'buyer' => 'The buyer of the document', 'keeper' => 'Keeper of the receiving site',
+    public const ACTORS = ['requester' => 'The person who asked', 'head' => 'Head of the department', 'company_head' => 'Head of the company', 'group_head' => 'Head of the holding', 'buyer' => 'The buyer of the document', 'keeper' => 'Keeper of the receiving site',
         'supplier' => 'The supplier', 'chain' => 'The approval chain', 'position' => 'Everybody in a position', 'user' => 'One person'];
 
     /** step => [who does it, who checks it, days allowed]. Used when no rule is kept for a step. */
@@ -274,7 +274,15 @@ class PurchaseLine
                 $dep = ($did = $c['req']?->department_id) ? ($this->memo['d'.$did] ??= Department::with('head:id,user_id,name')->find($did)) : null;
                 $u = $this->user($dep?->head?->user_id);
 
-                return $u ? $this->person($u, 'Head of the department') : $group('Head of the department', $dep ? 'The department has no head' : 'No department on the request');
+                return $u ? $this->person($u, 'Head of the department') : $group('Head of the department', $dep ? 'The department has no head' : 'No department on the request', ['open' => 'structure']);
+            case 'company_head':
+            case 'group_head':
+                $unit = $actor === 'group_head' ? ($this->memo['g'] ??= \App\Models\Company::where('is_group', true)->with('head:id,user_id,name')->first() ?? false)
+                    : ($ctx['company'] ? ($this->memo['c'.$ctx['company']] ??= \App\Models\Company::with('head:id,user_id,name')->find($ctx['company']) ?? false) : null);
+                $u = $unit ? $this->user($unit->head?->user_id) : null;
+                $title = self::ACTORS[$actor];
+
+                return $u ? $this->person($u, $title) : $group($title, $unit && $unit->head ? 'The head has no account' : 'No head chosen', ['open' => 'structure']);
             case 'buyer':
                 $u = $this->user($buyer());
 
@@ -287,20 +295,21 @@ class PurchaseLine
             case 'supplier':
                 $names = $c['orders']->map(fn ($o) => $o->supplier?->name)->filter()->unique()->values();
 
-                return ['label' => $names->isEmpty() ? 'The supplier' : ($names->count() === 1 ? $names[0] : $names->count().' suppliers'), 'sub' => 'Supplier', 'ids' => [], 'kind' => 'supplier'];
+                return ['label' => $names->isEmpty() ? 'The supplier' : ($names->count() === 1 ? $names[0] : $names->count().' suppliers'), 'sub' => 'Supplier', 'ids' => [], 'kind' => 'supplier',
+                    'supplier' => $names->count() === 1 ? $c['orders']->first()?->supplier_id : null];
             case 'chain':
                 if ($step === 'need' && ! $c['need'] && $c['agreed'] && ($u = $this->user($c['agreed']->approver_id))) {
                     return $this->person($u, 'Approved it');
                 }
                 if ($step === 'need' && $c['need']) {
-                    return $group($c['need']->label, Perm::ROLES[$c['need']->role] ?? $c['need']->role, ['role' => $c['need']->role, 'module' => 'requisitions', 'not' => $c['req']?->requester_id]);
+                    return $group($c['need']->label, Perm::ROLES[$c['need']->role] ?? $c['need']->role, ['role' => $c['need']->role, 'module' => 'requisitions', 'not' => $c['req']?->requester_id, 'open' => 'rules']);
                 }
                 $a = $c['approvals']->first(fn ($a) => $a->subject_type === ($step === 'invoice' ? 'invoice' : 'purchase_order'));
 
                 // Orders and invoices that wait for approval are listed among the approvals, so they carry no role here.
                 return $a && in_array($step, ['order', 'invoice'], true)
-                    ? $group($a->label, \App\Models\ApprovalRule::ROLES[$a->role] ?? $a->role)
-                    : $group('The approval chain', $checks ? 'When the amount needs it' : 'By the amount');
+                    ? $group($a->label, \App\Models\ApprovalRule::ROLES[$a->role] ?? $a->role, ['open' => 'rules'])
+                    : $group('The approval chain', $checks ? 'When the amount needs it' : 'By the amount', ['open' => 'rules']);
             case 'position':
                 $pos = $id ? ($this->memo['p'.$id] ??= Position::find($id)) : null;
                 $ids = $pos ? ($this->memo['pe'.$id] ??= Employee::where('position_id', $pos->id)->where('status', '!=', 'left')->whereNotNull('user_id')->pluck('user_id')->all()) : [];
@@ -308,7 +317,7 @@ class PurchaseLine
                     return ['who' => $pos->name, 'sub' => ''] + $this->person($u, '');
                 }
 
-                return ['label' => $pos?->name ?? 'A position', 'sub' => count($ids) ? count($ids).' people' : 'Nobody holds this position', 'ids' => $this->withStandins(array_map('intval', $ids)), 'kind' => 'group'];
+                return ['label' => $pos?->name ?? 'A position', 'sub' => count($ids) ? count($ids).' people' : 'Nobody holds this position', 'ids' => $this->withStandins(array_map('intval', $ids)), 'kind' => 'group', 'open' => 'positions'];
             default:
                 $u = $this->user($id);
 
@@ -321,7 +330,7 @@ class PurchaseLine
         $ids = $this->withStandins([$u->id]);
         $stand = count($ids) > 1 ? $this->user($ids[1]) : null;
 
-        return ['label' => $u->name, 'sub' => $stand ? 'Away. Stand-in:' : $sub, 'who' => $stand?->name, 'ids' => $ids, 'kind' => 'user'];
+        return ['label' => $u->name, 'sub' => $stand ? 'Away. Stand-in:' : $sub, 'who' => $stand?->name, 'ids' => $ids, 'kind' => 'user', 'uid' => $u->id];
     }
 
     /** @param array<int, int> $ids */
@@ -353,6 +362,41 @@ class PurchaseLine
         $this->users([$id]);
 
         return $this->users[$id] ?? null;
+    }
+
+    /**
+     * The page a party opens for this viewer: the person in Workforce, else the account, else a chat with them;
+     * the supplier's page; or the page where a group is set. Null when the viewer may open none of them.
+     */
+    public static function link(array $party, ?User $viewer): ?string
+    {
+        if (! $viewer || ! $viewer->isSourcing()) {
+            return null;
+        }
+        if (($party['kind'] ?? '') === 'supplier') {
+            return ! empty($party['supplier']) && $viewer->allowed('suppliers', 'V') ? route('suppliers.show', $party['supplier']) : null;
+        }
+        if ($uid = $party['uid'] ?? null) {
+            if ($viewer->allowed('users', 'V')) {
+                // Looked up once per request: a page shows the same few people many times.
+                $known = request()->attributes->get('pw-employees', []);
+                if (! array_key_exists($uid, $known)) {
+                    $known[$uid] = Employee::where('user_id', $uid)->value('id') ?? 0;
+                    request()->attributes->set('pw-employees', $known);
+                }
+
+                return $known[$uid] ? route('hcm.show', $known[$uid]) : route('users.show', $uid);
+            }
+
+            return $uid !== $viewer->id && app(MessageService::class)->mayOpen($viewer) ? route('messages.with', $uid) : null;
+        }
+
+        return match ($party['open'] ?? null) {
+            'rules' => route('approvals.index', ['tab' => 'rules']),
+            'positions' => $viewer->allowed('users', 'V') ? route('hcm.positions') : null,
+            'structure' => $viewer->allowed('users', 'V') ? route('hcm.structure') : null,
+            default => null,
+        };
     }
 
     /* ---------- acting on one purchase ---------- */
@@ -505,7 +549,9 @@ class PurchaseLine
         }
         $attrs = ['company_id' => $company, 'step' => $step, 'category_id' => (int) ($data['category_id'] ?? 0) ?: null, 'min_cents' => max(0, $min), 'doer' => $doer, 'doer_id' => $doerId,
             'checker' => $checker, 'checker_id' => $checkerId, 'days' => $days === '' ? null : (int) $days];
-        $rule ? $rule->update($attrs) : ($rule = LineRule::create($attrs));
+        // One line per step, company, category and amount: saving the same again changes that line.
+        $rule ??= LineRule::where('step', $step)->where('company_id', $company)->where('category_id', $attrs['category_id'])->where('min_cents', $attrs['min_cents'])->first();
+        $rule ? $rule->update($attrs + ['is_active' => true]) : ($rule = LineRule::create($attrs));
         $this->rules = null;
         Audit::log('Purchase line', 'Saved who does what', null, self::STEPS[$step]);
 

@@ -471,12 +471,12 @@ class WorkforceTest extends TestCase
         app(ChecklistService::class)->start($admin, $e, 'joining');
         $svc->depart($admin, $boss, '2027-06-30', 'Retired');
 
-        $urls = ['overview' => route('hcm.index'), 'people' => route('hcm.people'), 'org' => route('hcm.org'), 'timeoff' => route('hcm.timeoff'), 'positions' => route('hcm.positions'), 'joining' => route('hcm.joining'), 'setup' => route('hcm.setup')];
+        $urls = ['overview' => route('hcm.index'), 'people' => route('hcm.people'), 'structure' => route('hcm.structure'), 'org' => route('hcm.org'), 'timeoff' => route('hcm.timeoff'), 'positions' => route('hcm.positions'), 'joining' => route('hcm.joining'), 'setup' => route('hcm.setup')];
         $html = [];
         foreach ($urls as $key => $url) {
             $page = $this->get($url)->assertOk();
             $bar = \Illuminate\Support\Str::betweenFirst($page->getContent(), '<nav class="tabs"', '</nav>');
-            $this->assertSame([7, 1], [substr_count($bar, 'class="tab'), substr_count($bar, 'aria-current="page"')], $key);
+            $this->assertSame([8, 1], [substr_count($bar, 'class="tab'), substr_count($bar, 'aria-current="page"')], $key);
             $html[$key] = $page->getContent();
             $this->actingAs($this->buyer())->get($url)->assertForbidden();
             $this->actingAs($admin);

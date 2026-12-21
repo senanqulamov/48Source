@@ -10,13 +10,36 @@ class Company extends Model
 {
     use \App\Models\Concerns\LocalTimes;
 
-    protected $fillable = ['code', 'name', 'tax_number', 'address', 'city', 'currency', 'vat_payer', 'is_default', 'is_active'];
+    protected $fillable = ['code', 'name', 'tax_number', 'address', 'city', 'currency', 'vat_payer', 'is_default', 'is_active', 'parent_id', 'is_group', 'head_id'];
 
-    protected $attributes = ['tax_number' => null, 'address' => null, 'city' => null, 'currency' => 'USD', 'vat_payer' => true, 'is_default' => false, 'is_active' => true];
+    protected $attributes = ['tax_number' => null, 'address' => null, 'city' => null, 'currency' => 'USD', 'vat_payer' => true, 'is_default' => false, 'is_active' => true, 'parent_id' => null, 'is_group' => false, 'head_id' => null];
 
     protected function casts(): array
     {
-        return ['vat_payer' => 'boolean', 'is_default' => 'boolean', 'is_active' => 'boolean'];
+        return ['vat_payer' => 'boolean', 'is_default' => 'boolean', 'is_active' => 'boolean', 'is_group' => 'boolean'];
+    }
+
+    /** The holding this company is part of. */
+    public function parent(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(self::class, 'parent_id');
+    }
+
+    /** The companies of a holding. */
+    public function companies(): HasMany
+    {
+        return $this->hasMany(self::class, 'parent_id');
+    }
+
+    /** The person who leads the company or the holding. */
+    public function head(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Employee::class, 'head_id');
+    }
+
+    public function departments(): HasMany
+    {
+        return $this->hasMany(Department::class);
     }
 
     public function sites(): HasMany

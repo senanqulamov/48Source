@@ -24,7 +24,7 @@ class Org extends Component
 
     public ?int $depId = null;
 
-    public array $d = ['name' => '', 'parent_id' => '', 'head_id' => '', 'cost_center_id' => ''];
+    public array $d = ['name' => '', 'company_id' => '', 'parent_id' => '', 'head_id' => '', 'cost_center_id' => ''];
 
     public function mount(WorkforceService $svc): void
     {
@@ -54,7 +54,7 @@ class Org extends Component
         $this->need('users', 'E');
         $dep = $id ? Department::findOrFail($id) : null;
         $this->depId = $dep?->id;
-        $this->d = ['name' => (string) $dep?->name, 'parent_id' => (string) $dep?->parent_id, 'head_id' => (string) $dep?->head_id, 'cost_center_id' => (string) $dep?->cost_center_id];
+        $this->d = ['name' => (string) $dep?->name, 'company_id' => (string) $dep?->company_id, 'parent_id' => (string) $dep?->parent_id, 'head_id' => (string) $dep?->head_id, 'cost_center_id' => (string) $dep?->cost_center_id];
         $this->open('department');
     }
 
@@ -83,7 +83,8 @@ class Org extends Component
 
         return view('livewire.hcm.org', [
             'tree' => $svc->tree($this->shown), 'away' => $away, 'people' => Employee::where('status', '!=', 'left')->count(),
-            'departments' => Department::with(['parent', 'head', 'costCenter'])->orderBy('name')->get(), 'counts' => $counts, 'awayBy' => $awayBy,
+            'departments' => Department::with(['parent', 'head', 'costCenter', 'company:id,name'])->orderBy('name')->get(),
+            'companies' => $this->modal === 'department' ? \App\Models\Company::orderByDesc('is_group')->orderBy('name')->pluck('name', 'id') : collect(), 'counts' => $counts, 'awayBy' => $awayBy,
             'parents' => $this->modal === 'department' ? Department::when($this->depId, fn ($q) => $q->where('id', '!=', $this->depId))->orderBy('name')->pluck('name', 'id') : collect(),
             'heads' => $this->modal === 'department' ? Employee::where('status', '!=', 'left')->orderBy('name')->pluck('name', 'id') : collect(),
             'centres' => $this->modal === 'department' ? CostCenter::where('is_active', true)->orderBy('code')->get(['id', 'code', 'name']) : collect(),

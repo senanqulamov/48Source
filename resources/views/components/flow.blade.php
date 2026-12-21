@@ -20,7 +20,7 @@
             @php $first = $s['nodes'][0] ?? null; $n = count($s['nodes']) + $s['more']; @endphp
             <li class="{{ $s['state'] }} {{ collect($s['nodes'])->contains('here', true) ? 'here' : '' }}">
                 <span class="d" aria-hidden="true">@if ($s['state'] === 'done')<x-icon name="check" :size="11" />@else{{ $loop->iteration }}@endif</span>
-                <span class="flow-rt"><span class="flow-rl">{{ $s['label'] }}</span>
+                <span class="flow-rt">@if ($first && $n > 1)<button type="button" class="flow-rl flow-rb" x-on:click="open || flip()">{{ $s['label'] }}</button>@elseif ($first && $first['url'])<a class="flow-rl flow-rb" href="{{ $first['url'] }}" wire:navigate>{{ $s['label'] }}</a>@else<span class="flow-rl">{{ $s['label'] }}</span>@endif
                     @if ($first)
                         @if ($first['url'] && $n === 1)<a class="flow-rn" href="{{ $first['url'] }}" wire:navigate><asis-48>{{ $first['number'] }}</asis-48></a>
                         @elseif ($n === 1)<span class="flow-rn"><asis-48>{{ $first['number'] }}</asis-48></span>
@@ -28,7 +28,8 @@
                     @else<span class="flow-rn none">-</span>@endif
                 </span>
                 @if ($st = $by[\App\Services\PurchaseLine::STAGES[$s['label']] ?? ''] ?? null)
-                    <span class="flow-w"><b>@if ($st['doer']['kind'] === 'group'){{ $st['doer']['label'] }}@else<asis-48>{{ $st['doer']['label'] }}</asis-48>@endif</b>@if ($st['state'] === 'done' && $st['done_at'])<span>Done</span> {{ $st['done_at']->format('j M') }}@elseif ($st['state'] === 'now')<span>Has it now</span>@else{{ $st['doer']['sub'] }}@endif</span>
+                    @php $who = \App\Services\PurchaseLine::link($st['doer'], auth()->user()); @endphp
+                    <span class="flow-w">@if ($who)<a class="flow-wa" href="{{ $who }}" wire:navigate>@endif<b>@if ($st['doer']['kind'] === 'group'){{ $st['doer']['label'] }}@else<asis-48>{{ $st['doer']['label'] }}</asis-48>@endif</b>@if ($who)</a>@endif@if ($st['state'] === 'done' && $st['done_at'])<span>Done</span> {{ $st['done_at']->format('j M') }}@elseif ($st['state'] === 'now')<span>Has it now</span>@else{{ $st['doer']['sub'] }}@endif</span>
                 @endif
             </li>
         @endforeach

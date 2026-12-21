@@ -5,6 +5,7 @@
             @if ($companies->isNotEmpty())<button type="button" class="btn" wire:click="site"><x-icon name="plus" />Add site</button>@endif
             <button type="button" class="btn btn-p" wire:click="company"><x-icon name="plus" />Add company</button>
         @endif
+        <a class="btn" href="{{ route('hcm.structure') }}" wire:navigate><x-icon name="users" />Structure</a>
     </x-ph>
     <x-strip :items="$strip" />
     <x-tabs :on="$tab" :tabs="$tabs" />

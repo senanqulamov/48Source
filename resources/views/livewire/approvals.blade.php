@@ -79,7 +79,8 @@
     @elseif ($tab === 'rules')
         <div class="pw-co" role="group" aria-label="Company">
             <button type="button" @class(['on' => ! $company]) wire:click="$set('co', '')"><b>Every company</b><span>The rule of the group</span></button>
-            @foreach ($companies as $c)<button type="button" wire:key="pc-{{ $c->id }}" @class(['on' => $company?->id === $c->id]) wire:click="$set('co', '{{ $c->id }}')"><b><asis-48>{{ $c->name }}</asis-48></b><span>Keeps the rule or has lines of its own</span></button>@endforeach
+            @foreach ($companies as $c)<button type="button" wire:key="pc-{{ $c->id }}" @class(['on' => $company?->id === $c->id]) wire:click="$set('co', '{{ $c->id }}')"><b><asis-48>{{ $c->name }}</asis-48></b><span>{{ $c->is_group ? 'The holding itself, when it buys' : 'Keeps the rule or has lines of its own' }}</span></button>@endforeach
+            <a class="pw-co-a" href="{{ route('hcm.structure') }}" wire:navigate><b>Structure</b><span>Companies, departments and heads</span></a>
         </div>
         <x-card title="Steps of a purchase" :sub="$company ? 'who does each step in this company' : 'who does each step, in every company'" :flush="true" style="margin-bottom:16px">
             <div class="tbl-wrap"><table class="tbl" style="min-width:0"><thead><tr><th>Step</th><th>Who does it</th><th>Who checks or approves</th><th>From amount</th><th>Time allowed</th><th>Rule from</th>@if ($canRules)<th style="width:170px"></th>@endif</tr></thead><tbody>

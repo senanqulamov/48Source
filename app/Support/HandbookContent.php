@@ -1603,6 +1603,24 @@ final class HandbookContent
             'a' => 'The requisition form has the field For which department. A new requisition starts with the department of the person who asks. The page and the list show it as For whom. When a rule names the head of the department, the step goes to the head of this department.',
             'process' => null,
         ],
+        [
+            'q' => 'How do I set up the holding and its companies?',
+            'roles' => ['admin'],
+            'a' => 'Open Workforce, Structure. Choose Set up the holding, give it a name and a head, and keep the tick that puts the existing companies under it. Add more companies with New company. Each company can have a head, and a company can stand alone outside the holding.',
+            'process' => null,
+        ],
+        [
+            'q' => 'How do I put departments, sites and people into a company?',
+            'roles' => ['admin'],
+            'a' => 'On the Structure page press the box of the company. Department adds a department to it, Site adds a warehouse, an office or a store with its keeper. Press a department to see its people; Person adds somebody to it and Move puts a person into another department, position or site. Two companies may each have a department with the same name.',
+            'process' => null,
+        ],
+        [
+            'q' => 'Can I open the people and documents shown in the Document flow?',
+            'roles' => ['admin'],
+            'a' => 'Yes. Every stage name and document number in the Document flow opens its document; a receipt opens the order it belongs to and a payment opens its invoice. The name under a stage, in With now and in Who does what opens that person in Workforce, or the account, or a chat with them when you may not open Workforce. A supplier name opens the supplier.',
+            'process' => null,
+        ],
     ];
 
     /** Words used in the application. */

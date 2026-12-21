@@ -21,6 +21,12 @@ class Site extends Model
         return ['is_active' => 'boolean'];
     }
 
+    /** The person who receives what is delivered here. */
+    public function keeper(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'keeper_id');
+    }
+
     public function company(): BelongsTo
     {
         return $this->belongsTo(Company::class);

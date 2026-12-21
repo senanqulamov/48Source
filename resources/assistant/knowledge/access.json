@@ -571,6 +571,12 @@
     "V"
    ]
   ],
+  "/workforce/structure": [
+   [
+    "users",
+    "V"
+   ]
+  ],
   "/workforce/org": [
    [
     "users",
@@ -765,6 +771,9 @@
    "admin",
    "buyer",
    "market_worker"
+  ],
+  "core-structure": [
+   "admin"
   ]
  },
  "page_roles": {
@@ -1035,6 +1044,9 @@
    "admin"
   ],
   "/workforce/people/{employee}": [
+   "admin"
+  ],
+  "/workforce/structure": [
    "admin"
   ],
   "/workforce/org": [

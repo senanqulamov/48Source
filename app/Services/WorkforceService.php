@@ -307,16 +307,24 @@ class WorkforceService
         if (mb_strlen($name) < 2) {
             throw new BusinessRule('Give the department a name.');
         }
-        if (Department::where('name', $name)->when($dep, fn ($q) => $q->where('id', '!=', $dep->id))->exists()) {
+        $parent = ((int) ($d['parent_id'] ?? 0)) ?: null;
+        // A department sits in the holding or in one company. Inside another department it follows that one.
+        $company = array_key_exists('company_id', $d) ? ((int) $d['company_id'] ?: null) : $dep?->company_id;
+        if ($parent && ($up = Department::find($parent))) {
+            $company = $up->company_id;
+        }
+        if ($company && ! \App\Models\Company::whereKey($company)->exists()) {
+            throw new BusinessRule('Choose the company from the list.');
+        }
+        if (Department::where('name', $name)->where('company_id', $company)->when($dep, fn ($q) => $q->where('id', '!=', $dep->id))->exists()) {
             throw new BusinessRule('A department with this name already exists.');
         }
-        $parent = ((int) ($d['parent_id'] ?? 0)) ?: null;
         for ($i = 0, $up = $parent ? Department::find($parent) : null; $dep && $up && $i < 30; $i++, $up = $up->parent) {
             if ($up->id === $dep->id) {
                 throw new BusinessRule('A department cannot be part of itself.');
             }
         }
-        $data = ['name' => $name, 'parent_id' => $parent && Department::whereKey($parent)->exists() ? $parent : null,
+        $data = ['name' => $name, 'company_id' => $company, 'parent_id' => $parent && Department::whereKey($parent)->exists() ? $parent : null,
             'head_id' => ($h = (int) ($d['head_id'] ?? 0)) && Employee::whereKey($h)->where('status', '!=', 'left')->exists() ? $h : null,
             'cost_center_id' => ($c = (int) ($d['cost_center_id'] ?? 0)) && \App\Models\CostCenter::whereKey($c)->exists() ? $c : null];
         if ($dep) {
@@ -325,6 +333,11 @@ class WorkforceService
             if ($renamed) {
                 Employee::where('department_id', $dep->id)->update(['department' => $name]);
                 User::whereIn('id', Employee::where('department_id', $dep->id)->whereNotNull('user_id')->pluck('user_id'))->update(['department' => $name]);
+            }
+            // The departments inside it move with it to the same company.
+            for ($ids = [$dep->id], $i = 0; $ids && $i < 30; $i++) {
+                $ids = Department::whereIn('parent_id', $ids)->pluck('id')->all();
+                Department::whereIn('id', $ids)->update(['company_id' => $company]);
             }
         } else {
             $dep = Department::create($data);

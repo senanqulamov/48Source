@@ -7,6 +7,7 @@
     $items = [
         'overview' => ['Overview', route('hcm.index'), null],
         'people' => ['People', route('hcm.people'), Employee::where('status', '!=', 'left')->count()],
+        'structure' => ['Structure', route('hcm.structure'), null],
         'org' => ['Org chart', route('hcm.org'), null],
         'timeoff' => ['Time off', route('hcm.timeoff'), LeaveRequest::where('status', 'pending')->count() ?: null],
         'positions' => ['Positions & authority', route('hcm.positions'), null],

@@ -235,7 +235,7 @@ class Approvals extends Component
         return view('livewire.approvals', [
             'pace' => $this->tab === 'pace' ? $approvals->pace($me) : null,
             'work' => $work, 'company' => $company,
-            'companies' => $this->tab === 'rules' ? \App\Models\Company::where('is_active', true)->orderBy('name')->get(['id', 'name']) : collect(),
+            'companies' => $this->tab === 'rules' ? \App\Models\Company::where('is_active', true)->orderByDesc('is_group')->orderBy('name')->get(['id', 'name', 'is_group']) : collect(),
             'table' => $this->tab === 'rules' ? $line->table($company?->id) : [],
             'hands' => $this->tab === 'rules' ? \App\Models\LineAssignment::with('user:id,name', 'giver:id,name')->latest('id')->limit(15)->get() : collect(),
             'positions' => $this->modal === 'line' ? \App\Models\Position::orderBy('name')->pluck('name', 'id') : collect(),

@@ -34,3 +34,6 @@ A: Open the requisition, request or order and find the card Who does what. Choos
 
 Q: For which department is a requisition, and why does it matter?
 A: The requisition form has the field For which department. A new requisition starts with the department of the person who asks. The page and the list show it as For whom. When a rule names the head of the department, the step goes to the head of this department.
+
+Q: Can I open the people and documents shown in the Document flow?
+A: Yes. Every stage name and document number in the Document flow opens its document; a receipt opens the order it belongs to and a payment opens its invoice. The name under a stage, in With now and in Who does what opens that person in Workforce, or the account, or a chat with them when you may not open Workforce. A supplier name opens the supplier.

@@ -90,7 +90,7 @@ class Form extends Component
 
         $used = fn (string $key) => array_filter(array_column($this->items, $key));
 
-        return view('livewire.requisitions.form', ['categories' => Category::options(), 'companies' => app(\App\Services\CompanyService::class)->options($this->me()), 'total' => $total, 'chain' => $service->chainFor($total), 'departments' => \App\Models\Department::orderBy('name')->pluck('name', 'id'),
+        return view('livewire.requisitions.form', ['categories' => Category::options(), 'companies' => app(\App\Services\CompanyService::class)->options($this->me()), 'total' => $total, 'chain' => $service->chainFor($total), 'departments' => \App\Models\Department::with('company:id,name')->orderBy('name')->get(['id', 'name', 'company_id'])->groupBy(fn ($d) => $d->company?->name ?? ''),
             'costCenters' => \App\Models\CostCenter::where('is_active', true)->orWhereIn('id', $used('cost_center_id'))->orderBy('code')->get(['id', 'code', 'name']),
             'projects' => \App\Models\Project::where('is_active', true)->orWhereIn('id', $used('project_id'))->orderBy('code')->get(['id', 'code', 'name']),
             'ccRequired' => app(\App\Services\FinanceService::class)->requiresCostCenter()]);
