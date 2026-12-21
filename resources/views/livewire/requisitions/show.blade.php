@@ -36,7 +36,8 @@
             @if ($req->rfq && auth()->user()->allowed('rfqs'))<a class="btn btn-sm" href="{{ route('rfqs.show', $req->rfq) }}" wire:navigate>Open {{ $req->rfq->number }}</a>@endif
         </x-life>
     @endif
-    <div class="grid g-2-1">
+    @if (auth()->user()->isSourcing())<div style="margin-bottom:16px"><livewire:line.card type="requisition" :doc-id="$req->id" :key="'line-requisition-' . $req->id" /></div>@endif
+    <div class="grid g-2-1 g-fill">
         <div class="stack">
             @if ($req->justification)<x-card title="Why it is needed"><p style="max-width:75ch;white-space:pre-line">{{ $req->justification }}</p></x-card>@endif
             <x-card title="Items" :flush="true"><div class="tbl-wrap"><table class="tbl" style="min-width:0"><thead><tr><th>Item</th><th class="num">Quantity</th><th class="num">Est. unit price</th><th class="num">Est. total</th></tr></thead><tbody>
@@ -45,7 +46,6 @@
             </tbody></table></div></x-card>
         </div>
         <div class="stack">
-            @if (auth()->user()->isSourcing())<livewire:line.card type="requisition" :doc-id="$req->id" :key="'line-requisition-' . $req->id" />@endif
             <x-card title="Approval chain" :sub="$req->approvals->isEmpty() ? 'Built when the requisition is submitted' : null">
                 @if ($req->approvals->isEmpty())<p class="faint">Not submitted yet.</p>
                 @else

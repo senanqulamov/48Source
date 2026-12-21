@@ -46,7 +46,8 @@
             <div class="ful-c"><div class="ful-t"><span class="lbl">Still to receive</span></div><div class="ful-v mono">{{ Money::format(max(0, $po->total_cents - $recVal), $po->currency) }}</div><div class="muted xs">@if ($recVal > $invVal)Received and not invoiced: <span class="mono">{{ Money::format($recVal - $invVal, $po->currency) }}</span>@elseif ($invVal > $recVal)Invoiced before receipt: <span class="mono">{{ Money::format($invVal - $recVal, $po->currency) }}</span>@else Receipts and invoices agree @endif</div></div>
         </section>
     @endif
-    <div class="grid g-2-1">
+    @if (auth()->user()->isSourcing())<div style="margin-bottom:16px"><livewire:line.card type="purchase_order" :doc-id="$po->id" :key="'line-purchase_order-' . $po->id" /></div>@endif
+    <div class="grid g-2-1 g-fill">
         <x-card title="Items" :sub="$po->items->count() . ' line(s)'" :flush="true">
             <x-slot:act>@if ($canAssign)<button type="button" class="btn btn-sm" wire:click="openAssign"><x-icon name="sliders" :size="14" />Tax and accounts</button>@endif</x-slot:act>
             @php $taxed = $po->items->contains(fn ($i) => $i->tax_code_id !== null); @endphp
@@ -72,7 +73,6 @@
             </dl>
         </x-card>
         <div class="stack">
-            @if (auth()->user()->isSourcing())<livewire:line.card type="purchase_order" :doc-id="$po->id" :key="'line-purchase_order-' . $po->id" />@endif
             <x-card title="Terms"><dl class="kv" style="grid-template-columns:140px 1fr">
                 <dt>Supplier</dt><dd>{{ $po->supplier->name }}</dd><dt>Payment terms</dt><dd>{{ $po->payment_terms ?: '-' }}</dd>@if ($sourcing && $po->company)<dt>Company</dt><dd>{{ $po->company->name }}</dd>@endif<dt>Deliver to</dt><dd>{{ $po->delivery_location ?: '-' }}@if ($po->site?->contact_name)<div class="muted sm">{{ $po->site->contact_name }}@if ($po->site->contact_phone), {{ $po->site->contact_phone }}@endif</div>@endif @if ($po->site?->receiving_hours)<div class="muted sm">Receiving hours: {{ $po->site->receiving_hours }}</div>@endif
                     @if ($sourcing && $po->status === 'draft' && $companies->isNotEmpty())@perm('orders', 'E')<div style="margin-top:6px"><button type="button" class="btn btn-sm" wire:click="place">Change delivery site</button></div>@endperm @endif</dd><dt>Expected</dt><dd>{{ $po->expected_at?->format('j M Y') ?? '-' }}</dd><dt>Currency</dt><dd>{{ $po->currency }}</dd>

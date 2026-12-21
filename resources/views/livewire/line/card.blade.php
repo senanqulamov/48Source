@@ -1,25 +1,45 @@
 <div>
     @if ($line)
-        <x-card title="Who does what" sub="on this purchase">
-            <ol class="steps-v pw-steps">
-                @foreach ($line['steps'] as $s)
-                    <li class="{{ $s['state'] === 'done' ? 'done' : ($s['state'] === 'now' ? 'now' : '') }}" wire:key="ls-{{ $s['key'] }}">
-                        <div class="row" style="gap:6px"><b>{{ $s['label'] }}</b>
-                            @if ($s['state'] === 'now')@if ($s['late'])<span class="badge b-bad"><span>Late</span> <span class="mono">{{ $s['days'] }}</span> <span>d</span></span>@elseif ($s['days'] > 0)<span class="badge b-warn"><span>Waiting</span> <span class="mono">{{ $s['days'] }}</span> <span>d</span></span>@else<span class="badge b-info">Now</span>@endif @endif
-                            @if ($s['given'])<span class="tag">Given by hand</span>@endif
-                            <span class="sp"></span>
-                            @if ($may && ! $line['closed'] && $s['state'] !== 'done')
-                                @if ($s['given'])<button type="button" class="btn btn-sm btn-g" wire:click="release('{{ $s['key'] }}')" title="The rule decides again">By the rule</button>@endif
-                                <button type="button" class="btn btn-sm btn-g" wire:click="give('{{ $s['key'] }}')">Give</button>
+        <x-card title="Who does what" sub="on this purchase" :flush="true">
+            <x-slot:act>
+                @if ($line['now'] && $may)
+                    <button type="button" class="btn btn-sm" wire:click="remind" wire:loading.attr="disabled"><x-icon name="bell" :size="14" />Remind</button>
+                @endif
+            </x-slot:act>
+            <ol class="pw-grid" style="--pw-rows: {{ (int) ceil(count($line['steps']) / 2) }}">
+                @foreach ($line['steps'] as $i => $s)
+                    <li wire:key="ls-{{ $s['key'] }}" @class(['pw-it', 'pw-now' => $s['state'] === 'now', 'pw-todo' => $s['state'] === 'todo'])>
+                        <div class="pw-step"><span @class(['pw-dot', 'done' => $s['state'] === 'done', 'now' => $s['state'] === 'now']) aria-hidden="true">@if ($s['state'] === 'done')<x-icon name="check" :size="12" />@else {{ $i + 1 }} @endif</span><div><b>{{ $s['label'] }}</b>@if ($s['given']) <div><span class="tag">Given by hand</span></div> @endif</div></div>
+                        <div class="pw-who"><x-who :p="$s['doer']" :small="true" />@if ($s['checker']) <div class="pw-chk"><span>Checks:</span> @if ($s['checker']['kind'] === 'group'){{ $s['checker']['label'] }}@else<asis-48>{{ $s['checker']['label'] }}</asis-48>@endif</div> @endif</div>
+                        <div class="pw-when">
+                            @if ($s['state'] === 'done')
+                                <span class="muted"><span>Done</span>@if ($s['done_at']) {{ $s['done_at']->format('j M Y') }}@endif</span>
+                            @elseif ($s['state'] === 'now')
+                                @if ($s['late'])
+                                    <span class="badge b-bad"><span>Late</span> <span class="mono">{{ $s['days'] }}</span> <span>d</span></span>
+                                @elseif ($s['days'] > 0)
+                                    <span class="badge b-warn"><span>Waiting</span> <span class="mono">{{ $s['days'] }}</span> <span>d</span></span>
+                                @else
+                                    <span class="badge b-info">Now</span>
+                                @endif
+                                @if ($s['due'])
+                                    <div class="t2"><span>Due</span> {{ $s['due']->format('j M Y') }}</div>
+                                @endif
+                            @elseif ($s['allowed'])
+                                <span class="faint"><span>Time allowed:</span> <span class="mono">{{ $s['allowed'] }}</span> <span>d</span></span>
                             @endif
                         </div>
-                        <div class="pw-row"><x-who :p="$s['doer']" :small="true" /></div>
-                        @if ($s['checker'])<div class="pw-row"><span class="muted sm">Checks:</span> <x-who :p="$s['checker']" :small="true" /></div>@endif
-                        <div class="faint xs">@if ($s['state'] === 'done' && $s['done_at'])<span>Done</span> {{ $s['done_at']->format('j M Y') }}@elseif ($s['state'] === 'now' && $s['due'])<span>Due</span> {{ $s['due']->format('j M Y') }}@elseif ($s['allowed'])<span>Time allowed:</span> <span class="mono">{{ $s['allowed'] }}</span> <span>d</span>@endif</div>
+                        <div class="pw-act">
+                            @if ($may && ! $line['closed'] && $s['state'] !== 'done')
+                                @if ($s['given'])
+                                    <button type="button" class="btn btn-sm btn-g" wire:click="release('{{ $s['key'] }}')" title="The rule decides again">By the rule</button>
+                                @endif
+                                <button type="button" class="btn btn-sm" wire:click="give('{{ $s['key'] }}')">Give</button>
+                            @endif
+                        </div>
                     </li>
                 @endforeach
             </ol>
-            @if ($line['now'] && $may)<div class="row wrap" style="margin-top:14px"><button type="button" class="btn btn-sm" wire:click="remind" wire:loading.attr="disabled"><x-icon name="bell" :size="14" />Remind</button></div>@endif
         </x-card>
     @endif
 

@@ -69,7 +69,8 @@
             $awardBy = $rfq->status === 'closed' ? ($rfq->closed_at ?? $rfq->deadline_at)?->copy()->addDays(\App\Support\Setting::int('sla.award_days')) : ($rfq->deadline_at?->copy()->addDays(\App\Support\Setting::int('sla.award_days')));
             $canSeal = $mine && $u->allowed('rfqs', 'E') && ($rfq->status === 'draft' || ($rfq->status === 'open' && ! $rfq->sealed && $live->isEmpty()));
         @endphp
-        <div class="grid g-2-1">
+        @if (auth()->user()->isSourcing())<div style="margin-bottom:16px"><livewire:line.card type="rfq" :doc-id="$rfq->id" :key="'line-rfq-' . $rfq->id" /></div>@endif
+        <div class="grid g-2-1 g-fill">
             <div class="stack">
                 @if ($assessments->isNotEmpty() || ($u->allowed('field', 'A') && in_array($rfq->status, ['open', 'closed']) && $rfq->invitations->isNotEmpty()))
                     <x-card title="Field assessments" :sub="$assessments->isEmpty() ? 'Site checks asked from invited suppliers' : 'Open one to approve or reject it'" :flush="true">
@@ -123,7 +124,6 @@
                 @endif
             </div>
             <div class="stack">
-                @if (auth()->user()->isSourcing())<livewire:line.card type="rfq" :doc-id="$rfq->id" :key="'line-rfq-' . $rfq->id" />@endif
                 <x-card title="Important dates"><dl class="kv" style="grid-template-columns:150px 1fr">
                     <dt>Created</dt><dd>{{ $rfq->created_at->format('j M Y') }}</dd>
                     <dt>Published</dt><dd>{{ $rfq->published_at?->format('j M Y') ?? '-' }}</dd>
