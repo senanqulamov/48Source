@@ -3,8 +3,8 @@
     $tone = ['approved' => 'ok', 'rejected' => 'bad', 'pending' => 'warn', 'waiting' => 'mute'];
 @endphp
 <div>
-    <x-ph title="Approvals" desc="Purchase orders, contracts and invoices that need a second pair of eyes before they go out. The rules say which document, from which amount, needs whom." :crumbs="[['Approvals']]">
-        @if ($tab === 'rules' && $canRules)<button type="button" class="btn btn-p" wire:click="rule"><x-icon name="plus" />Add rule</button>@endif
+    <x-ph title="My work" desc="Everything that waits for you: documents to approve and the steps of a purchase that are yours. Who does what says who gets which step." :crumbs="[['My work']]">
+        @if ($tab === 'rules' && $canRules)<button type="button" class="btn" wire:click="rule"><x-icon name="plus" />Add approval rule</button><button type="button" class="btn btn-p" wire:click="lineRule"><x-icon name="plus" />Add a line</button>@endif
         @if ($tab === 'standins')<button type="button" class="btn btn-p" wire:click="standin"><x-icon name="plus" />Add stand-in</button>@endif
     </x-ph>
     <x-strip :items="$strip" />
@@ -39,6 +39,23 @@
             @endif
         </div>
     @elseif ($rows !== null)
+        @if ($tab === 'inbox' && $work->isNotEmpty())
+            <x-card title="Steps of purchases" sub="yours to do, oldest first" :flush="true" style="margin-bottom:16px">
+                <div class="tbl-wrap"><table class="tbl" style="min-width:0"><thead><tr><th>Purchase</th><th>What</th><th>My step</th><th class="hide-md">Waiting since</th><th>Due</th></tr></thead><tbody>
+                    @foreach ($work->take(40) as $l)
+                        @php $n = $l['now']; @endphp
+                        <tr wire:key="wk-{{ $l['key'] }}" class="click" data-href="{{ $l['doc']['url'] }}" tabindex="0">
+                            <td><div class="mono b">{{ $l['doc']['number'] }}</div><div class="t2">{{ $l['doc']['kind'] }}</div></td>
+                            <td class="tmain"><div class="t1"><asis-48>{{ $l['doc']['title'] }}</asis-48></div>@if ($l['doc']['amount'])<div class="t2 mono">{{ $l['doc']['amount'] }}</div>@endif</td>
+                            <td><div>{{ $n['label'] }}</div>@if ($n['doer']['kind'] === 'supplier')<div class="t2"><span>You follow it. With:</span> <asis-48>{{ $n['doer']['label'] }}</asis-48></div>@endif</td>
+                            <td class="hide-md">{{ $n['since']?->format('j M Y') ?? '-' }}</td>
+                            <td>@if ($n['late'])<span class="badge b-bad"><span>Late</span> <span class="mono">{{ $n['days'] }}</span> <span>d</span></span>@elseif ($n['due'])<span class="badge b-ok">{{ $n['due']->format('j M') }}</span>@else<span class="faint">-</span>@endif</td>
+                        </tr>
+                    @endforeach
+                </tbody></table></div>
+                @if ($work->count() > 40)<p class="muted sm" style="padding:10px 16px;margin:0"><span>Shown: the oldest 40 of</span> <span class="mono">{{ $work->count() }}</span></p>@endif
+            </x-card>
+        @endif
         <x-dt :lw="$this" :rows="$rows" :id="'apv' . $tab" search="Search document, supplier or step" label="Search approvals" noun="approvals" :all="$tab === 'inbox' ? $tabs['inbox'][1] : null" :quick="$quick" :facets="$facets" :export="true" :cols="['supplier' => 'Supplier', 'by' => 'Sent by', 'sent' => 'Sent']">
             <x-slot:empty>
                 @if ($tab === 'inbox')<x-empty icon="check" title="Nothing is waiting for you" text="When a document reaches a step you approve, it is listed here and you are told." />
@@ -60,6 +77,35 @@
             @endforeach
         </x-dt>
     @elseif ($tab === 'rules')
+        <div class="pw-co" role="group" aria-label="Company">
+            <button type="button" @class(['on' => ! $company]) wire:click="$set('co', '')"><b>Every company</b><span>The rule of the group</span></button>
+            @foreach ($companies as $c)<button type="button" wire:key="pc-{{ $c->id }}" @class(['on' => $company?->id === $c->id]) wire:click="$set('co', '{{ $c->id }}')"><b><asis-48>{{ $c->name }}</asis-48></b><span>Keeps the rule or has lines of its own</span></button>@endforeach
+        </div>
+        <x-card title="Steps of a purchase" :sub="$company ? 'who does each step in this company' : 'who does each step, in every company'" :flush="true" style="margin-bottom:16px">
+            <div class="tbl-wrap"><table class="tbl" style="min-width:0"><thead><tr><th>Step</th><th>Who does it</th><th>Who checks or approves</th><th>From amount</th><th>Time allowed</th><th>Rule from</th>@if ($canRules)<th style="width:170px"></th>@endif</tr></thead><tbody>
+                @foreach ($table as $i => $r)
+                    <tr wire:key="lr-{{ $r['id'] ?? 'd' . $i }}" @class(['pw-own' => $r['own']])>
+                        <td class="b">{{ $r['label'] }}@if ($r['category']) <span class="tag"><asis-48>{{ $r['category'] }}</asis-48></span>@endif</td>
+                        <td>@if (in_array($r['doer_kind'], ['user', 'position'], true))<asis-48>{{ $r['doer'] }}</asis-48>@else{{ $r['doer'] }}@endif</td>
+                        <td>@if ($r['checker']){{ $r['checker'] }}@else<span class="faint">Nobody needed</span>@endif</td>
+                        <td class="mono">{{ $r['min'] ? Money::qty(intdiv($r['min'], 100) * 1000) : '' }}</td>
+                        <td>@if ($r['days'])<span class="mono">{{ $r['days'] }}</span> <span>d</span>@endif</td>
+                        <td><x-badge :status="$r['own'] ? 'info' : 'mute'" :label="$r['own'] ? 'Own rule' : 'Every company'" /></td>
+                        @if ($canRules)<td class="num" style="white-space:nowrap">
+                            @if ($r['id'] && ($r['own'] || ! $company))<button type="button" class="btn btn-sm" wire:click="lineRule({{ $r['id'] }})">Edit</button> <button type="button" class="icon-btn" wire:click="removeLineRule({{ $r['id'] }})" wire:confirm="Remove this line? The step then goes by the general rule." aria-label="Remove line" title="Remove"><x-icon name="trash" :size="15" /></button>
+                            @elseif ($r['id'])<button type="button" class="btn btn-sm" wire:click="lineRule({{ $r['id'] }}, '{{ $r['step'] }}', true)">Set own</button>
+                            @else<button type="button" class="btn btn-sm" wire:click="lineRule(null, '{{ $r['step'] }}')">Set</button>@endif</td>@endif
+                    </tr>
+                @endforeach
+            </tbody></table></div>
+        </x-card>
+        <div style="margin-bottom:16px"><x-note kind="info">A line for one category or from an amount is an exception: it wins over the general line. A line of a company wins over the line for every company. One step of one purchase is given to a person on the page of that purchase. Who stands in while somebody is away is on the Stand-ins tab.</x-note></div>
+        @if ($hands->isNotEmpty())
+            <x-card title="Given by hand" sub="steps of single purchases given to a named person" :flush="true" style="margin-bottom:16px"><ul class="list">
+                @foreach ($hands as $h)<li wire:key="lh-{{ $h->id }}"><span class="tag">{{ \App\Services\PurchaseLine::STEPS[$h->step] ?? $h->step }}</span><div class="grow"><div class="t1"><asis-48>{{ $h->user?->name }}</asis-48></div><div class="t2"><span>Given by</span> <asis-48>{{ $h->giver?->name ?? '-' }}</asis-48> · {{ $h->created_at->format('j M Y') }}@if ($h->note) · <asis-48>{{ $h->note }}</asis-48>@endif</div></div></li>@endforeach
+            </ul></x-card>
+        @endif
+        <h3 class="pw-sub">Approval rules by amount</h3>
         @if ($rules->isEmpty())
             <x-card><x-empty icon="shield" title="No approval rules yet" text="Without a rule, orders are issued, contracts activated and invoices approved by the buyer alone, as before.">
                 @if ($canRules)<div class="row" style="justify-content:center"><button type="button" class="btn" wire:click="usualRules">Add the usual rules</button><button type="button" class="btn btn-p" wire:click="rule">Add rule</button></div>@endif</x-empty></x-card>
@@ -133,6 +179,25 @@
                 @if (($form['document'] ?? '') === 'invoice')<label class="row fin-check"><input type="checkbox" class="chk" wire:model="form.only_mismatch"><span>Only when the invoice does not match the order and the receipt</span></label>@endif
             </form>
             <x-slot:foot><button type="button" class="btn" wire:click="close">Cancel</button><button type="submit" form="apRule" class="btn btn-p">Save</button></x-slot:foot>
+        </x-modal>
+    @endif
+
+    @if ($modal === 'line')
+        <x-modal :title="$lineId ? 'Edit who does the step' : 'Who does the step'">
+            <form class="stack" wire:submit="saveLineRule" id="apLine" novalidate>
+                <div class="fin-two"><x-field label="Step" for="alStep"><select id="alStep" class="select" wire:model="form.step">@foreach (\App\Services\PurchaseLine::STEPS as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select></x-field>
+                    <x-field label="Company" for="alCo" help="Empty means every company."><select id="alCo" class="select" wire:model="form.company_id"><option value="">Every company</option>@foreach (\App\Models\Company::where('is_active', true)->orderBy('name')->pluck('name', 'id') as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</select></x-field></div>
+                <div class="fin-two"><x-field label="Who does it" for="alDoer"><select id="alDoer" class="select" wire:model.live="form.doer">@foreach (\App\Services\PurchaseLine::ACTORS as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select></x-field>
+                    @if (($form['doer'] ?? '') === 'position')<x-field label="Position" for="alDoerP"><select id="alDoerP" class="select" wire:model="form.doer_id"><option value="">Choose a position</option>@foreach ($positions as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</select></x-field>
+                    @elseif (($form['doer'] ?? '') === 'user')<x-field label="Person" for="alDoerU"><select id="alDoerU" class="select" wire:model="form.doer_id" data-search><option value="">Choose a person</option>@foreach ($people as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</select></x-field>@endif</div>
+                <div class="fin-two"><x-field label="Who checks or approves" for="alChk" :opt="true"><select id="alChk" class="select" wire:model.live="form.checker"><option value="">Nobody needed</option>@foreach (\App\Services\PurchaseLine::ACTORS as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select></x-field>
+                    @if (($form['checker'] ?? '') === 'position')<x-field label="Position" for="alChkP"><select id="alChkP" class="select" wire:model="form.checker_id"><option value="">Choose a position</option>@foreach ($positions as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</select></x-field>
+                    @elseif (($form['checker'] ?? '') === 'user')<x-field label="Person" for="alChkU"><select id="alChkU" class="select" wire:model="form.checker_id" data-search><option value="">Choose a person</option>@foreach ($people as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</select></x-field>@endif</div>
+                <div class="fin-two"><x-field label="From amount" for="alMin" :opt="true" help="Empty means every purchase. A line from a higher amount wins."><input id="alMin" class="input mono" inputmode="decimal" wire:model="form.min" placeholder="0.00"></x-field>
+                    <x-field label="Time allowed, days" for="alDays" :opt="true" help="After it the step counts as late."><input id="alDays" class="input mono" inputmode="numeric" wire:model="form.days" maxlength="3"></x-field></div>
+                <x-field label="Only for the category" for="alCat" :opt="true"><select id="alCat" class="select" wire:model="form.category_id"><option value="">Every category</option>@foreach ($categories as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</select></x-field>
+            </form>
+            <x-slot:foot><button type="button" class="btn" wire:click="close">Cancel</button><button type="submit" form="apLine" class="btn btn-p">Save</button></x-slot:foot>
         </x-modal>
     @endif
 

@@ -44,7 +44,7 @@ Everything a buyer can do, plus users and roles, categories, markets, monitoring
 - **Requisitions** (`/requisitions`): Internal requests to buy. They pass an approval chain before becoming a request for quotation.
 - **Catalogue** (`/catalogue`): 
 - **Purchase orders** (`/orders`): Purchase orders from awards. Follow each one from issue to delivery, record receipts and invoices.
-- **Approvals** (`/approvals`): Orders, contracts and invoices waiting for approval, the rules and the stand-ins.
+- **My work** (`/approvals`): Orders, contracts and invoices waiting for approval, the rules and the stand-ins.
 - **Transportation** (`/transport`): Shipments from inbound orders, carriers and on-time delivery.
 
 ### Suppliers

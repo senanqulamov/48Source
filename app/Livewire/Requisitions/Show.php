@@ -68,7 +68,7 @@ class Show extends Component
 
     public function render(RequisitionService $service)
     {
-        $req = $this->req()->load('items.costCenter:id,code,name', 'items.project:id,code,name', 'requester', 'category', 'approvals.approver', 'rfq');
+        $req = $this->req()->load('items.costCenter:id,code,name', 'items.project:id,code,name', 'requester', 'category', 'approvals.approver', 'rfq', 'department:id,name');
 
         // What this request would do to the budget of its category, while that still matters.
         $budget = in_array($req->status, ['draft', 'pending', 'approved'], true) && $req->total_cents

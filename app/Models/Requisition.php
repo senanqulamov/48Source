@@ -13,7 +13,7 @@ class Requisition extends Model
 
     public const STATUSES = ['draft' => 'Draft', 'pending' => 'Awaiting approval', 'approved' => 'Approved', 'rejected' => 'Rejected', 'converted' => 'Converted to RFQ', 'cancelled' => 'Cancelled'];
 
-    protected $fillable = ['number', 'requester_id', 'category_id', 'rfq_id', 'title', 'justification', 'needed_by', 'currency', 'total_cents', 'status', 'submitted_at', 'decided_at', 'company_id', 'site_id'];
+    protected $fillable = ['number', 'requester_id', 'category_id', 'rfq_id', 'title', 'justification', 'needed_by', 'currency', 'total_cents', 'status', 'submitted_at', 'decided_at', 'company_id', 'site_id', 'department_id'];
 
     protected $attributes = ['status' => 'draft', 'currency' => 'USD', 'total_cents' => 0, 'rfq_id' => null, 'company_id' => null, 'site_id' => null];
 
@@ -76,5 +76,11 @@ class Requisition extends Model
     public function site(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(Site::class);
+    }
+
+    /** The department the goods or the work are for. */
+    public function department(): BelongsTo
+    {
+        return $this->belongsTo(Department::class);
     }
 }

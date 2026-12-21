@@ -16,7 +16,7 @@ Q: Müqavilənin mətnini şablondan necə alım?
 A: Qaralama müqavilədə "Şablondan istifadə et" seçin, şablonu seçin və önizləməni yoxlayın. Mətn şərtlərə yazılır. Bəndlər və şablonlar Müqavilə sənədləri səhifəsində saxlanılır.
 
 Q: Sifariş, müqavilə və ya hesab-faktura təsdiq tələb etdiyini yazır. İndi nə etməli?
-A: Sənəddə "Təsdiqə göndər" seçin. Təsdiqləyicilərə bildirilir. Hər addım təsdiqləndikdə sifarişi verə, müqaviləni aktivləşdirə və ya hesab-fakturanı təsdiqləyə bilərsiniz. Qaydalar Təsdiqlər səhifəsindədir.
+A: Sənəddə "Təsdiqə göndər" seçin. Təsdiqləyicilərə bildirilir. Hər addım təsdiqləndikdə sifarişi verə, müqaviləni aktivləşdirə və ya hesab-fakturanı təsdiqləyə bilərsiniz. Qaydalar İşim səhifəsindədir.
 
 Q: Mühasibat sistemini necə qoşum?
 A: İnteqrasiyalar səhifəsini açın və API açarı yaradın. Mühasibat sistemi onunla təsdiqlənmiş hesab-fakturaları və sifarişləri oxuyur və hesab-faktura uçota alındıqda və ya ödənildikdə geri bildirir. Vebhuklar nəsə baş verən kimi ona dərhal xəbər verir.

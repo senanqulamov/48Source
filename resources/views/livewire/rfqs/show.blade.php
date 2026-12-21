@@ -123,6 +123,7 @@
                 @endif
             </div>
             <div class="stack">
+                @if (auth()->user()->isSourcing())<livewire:line.card type="rfq" :doc-id="$rfq->id" :key="'line-rfq-' . $rfq->id" />@endif
                 <x-card title="Important dates"><dl class="kv" style="grid-template-columns:150px 1fr">
                     <dt>Created</dt><dd>{{ $rfq->created_at->format('j M Y') }}</dd>
                     <dt>Published</dt><dd>{{ $rfq->published_at?->format('j M Y') ?? '-' }}</dd>

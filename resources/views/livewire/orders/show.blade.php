@@ -72,6 +72,7 @@
             </dl>
         </x-card>
         <div class="stack">
+            @if (auth()->user()->isSourcing())<livewire:line.card type="purchase_order" :doc-id="$po->id" :key="'line-purchase_order-' . $po->id" />@endif
             <x-card title="Terms"><dl class="kv" style="grid-template-columns:140px 1fr">
                 <dt>Supplier</dt><dd>{{ $po->supplier->name }}</dd><dt>Payment terms</dt><dd>{{ $po->payment_terms ?: '-' }}</dd>@if ($sourcing && $po->company)<dt>Company</dt><dd>{{ $po->company->name }}</dd>@endif<dt>Deliver to</dt><dd>{{ $po->delivery_location ?: '-' }}@if ($po->site?->contact_name)<div class="muted sm">{{ $po->site->contact_name }}@if ($po->site->contact_phone), {{ $po->site->contact_phone }}@endif</div>@endif @if ($po->site?->receiving_hours)<div class="muted sm">Receiving hours: {{ $po->site->receiving_hours }}</div>@endif
                     @if ($sourcing && $po->status === 'draft' && $companies->isNotEmpty())@perm('orders', 'E')<div style="margin-top:6px"><button type="button" class="btn btn-sm" wire:click="place">Change delivery site</button></div>@endperm @endif</dd><dt>Expected</dt><dd>{{ $po->expected_at?->format('j M Y') ?? '-' }}</dd><dt>Currency</dt><dd>{{ $po->currency }}</dd>

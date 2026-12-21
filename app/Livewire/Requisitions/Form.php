@@ -27,11 +27,12 @@ class Form extends Component
     {
         $this->need('requisitions', $number ? 'E' : 'C');
         $this->f += app(\App\Services\CompanyService::class)->defaults($this->me());
+        $this->f['department_id'] = (string) \App\Models\Employee::where('user_id', $this->me()->id)->value('department_id');
         if ($number) {
             $r = Requisition::visibleTo($this->me())->where('number', $number)->where('status', 'draft')->firstOrFail();
             abort_unless($r->requester_id === $this->me()->id || $this->me()->isAdmin(), 403);
             $this->number = $number;
-            $this->f = ['title' => $r->title, 'justification' => (string) $r->justification, 'needed_by' => $r->needed_by?->format('Y-m-d') ?? '', 'category_id' => (string) $r->category_id, 'currency' => $r->currency, 'company_id' => (string) $r->company_id, 'site_id' => (string) $r->site_id];
+            $this->f = ['title' => $r->title, 'justification' => (string) $r->justification, 'needed_by' => $r->needed_by?->format('Y-m-d') ?? '', 'category_id' => (string) $r->category_id, 'currency' => $r->currency, 'company_id' => (string) $r->company_id, 'site_id' => (string) $r->site_id, 'department_id' => (string) $r->department_id];
             $this->items = $r->items->map(fn ($i) => ['name' => $i->name, 'quantity' => Money::qtyInput($i->quantity_milli), 'unit' => $i->unit, 'est_price' => Money::input($i->est_price_cents), 'cost_center_id' => (string) $i->cost_center_id, 'project_id' => (string) $i->project_id, 'service' => $i->kind === 'service', 'per_pack' => Money::qtyInput($i->per_pack_milli), 'per_pack_unit' => (string) $i->per_pack_unit])->all() ?: $this->items;
         }
     }
@@ -89,7 +90,7 @@ class Form extends Component
 
         $used = fn (string $key) => array_filter(array_column($this->items, $key));
 
-        return view('livewire.requisitions.form', ['categories' => Category::options(), 'companies' => app(\App\Services\CompanyService::class)->options($this->me()), 'total' => $total, 'chain' => $service->chainFor($total),
+        return view('livewire.requisitions.form', ['categories' => Category::options(), 'companies' => app(\App\Services\CompanyService::class)->options($this->me()), 'total' => $total, 'chain' => $service->chainFor($total), 'departments' => \App\Models\Department::orderBy('name')->pluck('name', 'id'),
             'costCenters' => \App\Models\CostCenter::where('is_active', true)->orWhereIn('id', $used('cost_center_id'))->orderBy('code')->get(['id', 'code', 'name']),
             'projects' => \App\Models\Project::where('is_active', true)->orWhereIn('id', $used('project_id'))->orderBy('code')->get(['id', 'code', 'name']),
             'ccRequired' => app(\App\Services\FinanceService::class)->requiresCostCenter()]);

@@ -59,9 +59,15 @@ class RequisitionService
 
         $place = app(CompanyService::class)->pick($data, $req?->company_id, $req?->site_id, $user);
 
-        return DB::transaction(function () use ($user, $data, $lines, $req, $place) {
+        // The department the purchase is for. A new request starts with the department of the person who asks.
+        $department = array_key_exists('department_id', $data) ? ((int) $data['department_id'] ?: null) : ($req ? $req->department_id : \App\Models\Employee::where('user_id', $user->id)->value('department_id'));
+        if ($department && ! \App\Models\Department::whereKey($department)->exists()) {
+            throw new BusinessRule('Choose a department from the list.');
+        }
+
+        return DB::transaction(function () use ($user, $data, $lines, $req, $place, $department) {
             $attrs = $place + ['title' => trim($data['title']), 'justification' => trim($data['justification'] ?? '') ?: null, 'needed_by' => ($data['needed_by'] ?? null) ?: null,
-                'category_id' => ($data['category_id'] ?? null) ?: null, 'currency' => $data['currency'] ?? 'USD', 'total_cents' => array_sum(array_column($lines, 'total_cents'))];
+                'category_id' => ($data['category_id'] ?? null) ?: null, 'department_id' => $department, 'currency' => $data['currency'] ?? 'USD', 'total_cents' => array_sum(array_column($lines, 'total_cents'))];
             if ($req) {
                 $req->update($attrs);
                 $req->items()->delete();

@@ -359,14 +359,14 @@ final class HandbookContent
             'roles' => ['admin', 'buyer'],
             'sum' => 'An administrator sets rules: which document, from which amount, who approves. A document that falls under a rule waits until every step is approved.',
             'steps' => [
-                ['who' => 'admin', 'text' => 'Open Approvals, tab Rules, and add a rule: the document, the amount it starts from, who approves and the name of the step.', 'page' => 'approvals'],
+                ['who' => 'admin', 'text' => 'Open My work, tab Who does what, and add an approval rule: the document, the amount it starts from, who approves and the name of the step.', 'page' => 'approvals'],
                 ['who' => 'buyer', 'text' => 'On the order, contract, contract amendment or invoice choose Send for approval. You can add a note for the approvers.', 'page' => 'approvals'],
-                ['who' => 'approver', 'text' => 'Open Approvals, read the document and approve or reject. A rejection needs a reason. Nobody approves their own document.', 'page' => 'approvals'],
+                ['who' => 'approver', 'text' => 'Open My work, read the document and approve or reject. A rejection needs a reason. Nobody approves their own document.', 'page' => 'approvals'],
                 ['who' => 'buyer', 'text' => 'When every step is approved, issue the order, activate the contract, put the amendment in force or approve the invoice as usual.', 'page' => 'approvals'],
             ],
             'notes' => [
                 'When the amount changes after approval, the approval is void and the document is sent again.',
-                'An approver who is away names a stand-in for a period on the Approvals page.',
+                'An approver who is away names a stand-in for a period on the My work page.',
                 'Without rules nothing changes: documents move as before.',
             ],
         ],
@@ -953,9 +953,9 @@ final class HandbookContent
             'id' => 'approvals',
             'route' => 'approvals.index',
             'sub' => null,
-            'name' => 'Approvals',
-            'what' => 'Orders, contracts, contract amendments and invoices that wait for a decision, and the rules behind them.',
-            'can' => ['Approve or reject what waits for you', 'See what you sent and how far it is', 'Name a stand-in while you are away', 'Administrator: set the rules'],
+            'name' => 'My work',
+            'what' => 'Everything that waits for you: documents to approve and the steps of a purchase that are yours. Also who does what on a purchase, and the stand-ins.',
+            'can' => ['Approve or reject what waits for you', 'See the purchase steps that are yours, oldest first', 'See what you sent and how far it is', 'Name a stand-in while you are away', 'Administrator: set who does what and the approval rules'],
             'tip' => 'The document itself also shows its approval steps.',
         ],
         [
@@ -1342,7 +1342,7 @@ final class HandbookContent
         [
             'q' => 'An order, contract or invoice says it needs approval. What now?',
             'roles' => ['admin', 'buyer'],
-            'a' => 'Choose Send for approval on the document. The approvers are told. When every step is approved you can issue the order, activate the contract or approve the invoice. The rules are on the Approvals page.',
+            'a' => 'Choose Send for approval on the document. The approvers are told. When every step is approved you can issue the order, activate the contract or approve the invoice. The rules are on the My work page.',
             'process' => 'approval',
         ],
         [
@@ -1577,6 +1577,30 @@ final class HandbookContent
             'q' => 'What happens in Workforce when an employee joins or leaves?',
             'roles' => ['admin'],
             'a' => 'A checklist starts with the usual steps, such as creating the account or handing over open documents. Open Workforce, Joining & leaving to tick the steps. The steps of both checklists are set under Workforce, Settings.',
+            'process' => null,
+        ],
+        [
+            'q' => 'Who has a purchase now, and how long has it waited?',
+            'roles' => ['admin', 'buyer'],
+            'a' => 'Open the requisition, the request for quotation or the order. The Document flow shows a name under every stage, and "With now" at the top says who holds the open step and for how many days. The card Who does what lists every step with the person who does it and the person who checks it. The Requisitions list has the same in the column With now.',
+            'process' => null,
+        ],
+        [
+            'q' => 'How do I set who does each step of a purchase?',
+            'roles' => ['admin', 'buyer'],
+            'a' => 'Open My work, tab Who does what. The first table is the rule for every company: for each step who does it, who checks it and how many days it may take. Choose a company to give it a line of its own; that line wins over the general one. A line from an amount or for one category is an exception and wins too. Only an administrator changes this.',
+            'process' => null,
+        ],
+        [
+            'q' => 'How do I give one step of one purchase to a colleague?',
+            'roles' => ['admin', 'buyer'],
+            'a' => 'Open the requisition, request or order and find the card Who does what. Choose Give on a step that is not done yet, pick the colleague and save. The colleague is told. By the rule gives the step back to whoever the rule names. Remind tells the holder of the open step that it waits.',
+            'process' => null,
+        ],
+        [
+            'q' => 'For which department is a requisition, and why does it matter?',
+            'roles' => ['admin', 'buyer'],
+            'a' => 'The requisition form has the field For which department. A new requisition starts with the department of the person who asks. The page and the list show it as For whom. When a rule names the head of the department, the step goes to the head of this department.',
             'process' => null,
         ],
     ];

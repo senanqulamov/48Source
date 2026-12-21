@@ -78,6 +78,7 @@
                 <div class="fin-two"><x-field label="Contact on site" for="stCn" :opt="true"><input id="stCn" class="input" wire:model="form.contact_name" maxlength="120"></x-field>
                     <x-field label="Phone" for="stPh" :opt="true"><input id="stPh" class="input mono" wire:model="form.contact_phone" maxlength="40"></x-field></div>
                 <x-field label="Receiving hours" for="stHr" :opt="true"><input id="stHr" class="input" wire:model="form.receiving_hours" maxlength="80" placeholder="Mon-Fri 09:00-17:00"></x-field>
+                <x-field label="Keeper" for="stKeep" :opt="true" help="Receives what is delivered here. The receipt step of a purchase goes to this person."><select id="stKeep" class="select" wire:model="form.keeper_id" data-search><option value="">Nobody</option>@foreach (\App\Models\User::where('status', 'active')->whereIn('role', ['admin', 'buyer', 'market_worker'])->orderBy('name')->pluck('name', 'id') as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</select></x-field>
             </form>
             <x-slot:foot><button type="button" class="btn" wire:click="close">Cancel</button><button type="submit" form="stForm" class="btn btn-p">Save</button></x-slot:foot>
         </x-modal>

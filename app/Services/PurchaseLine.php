@@ -1,0 +1,524 @@
+<?php
+
+namespace App\Services;
+
+use App\Exceptions\BusinessRule;
+use App\Models\Approval;
+use App\Models\ApprovalDelegation;
+use App\Models\Department;
+use App\Models\Employee;
+use App\Models\GoodsReceipt;
+use App\Models\Invoice;
+use App\Models\LineAssignment;
+use App\Models\LineRule;
+use App\Models\Position;
+use App\Models\PurchaseOrder;
+use App\Models\Requisition;
+use App\Models\RequisitionApproval;
+use App\Models\Rfq;
+use App\Models\Site;
+use App\Models\User;
+use App\Notifications\SystemNotice;
+use App\Support\Audit;
+use App\Support\Money;
+use App\Support\Perm;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+
+/**
+ * The line of one purchase, from the request to the payment: for every step who does it, who checks it,
+ * whether it is done, and for the step that is open now, since when it waits and when it is due.
+ * Nothing is stored about the state: it is read from the documents. Only the rules and the hand-overs are stored.
+ */
+class PurchaseLine
+{
+    public const STEPS = ['request' => 'Request', 'need' => 'Approval of the need', 'sourcing' => 'Sourcing', 'award' => 'Award', 'order' => 'Order',
+        'delivery' => 'Delivery', 'receipt' => 'Receipt and inspection', 'invoice' => 'Invoice', 'payment' => 'Payment'];
+
+    public const ACTORS = ['requester' => 'The person who asked', 'head' => 'Head of the department', 'buyer' => 'The buyer of the document', 'keeper' => 'Keeper of the receiving site',
+        'supplier' => 'The supplier', 'chain' => 'The approval chain', 'position' => 'Everybody in a position', 'user' => 'One person'];
+
+    /** step => [who does it, who checks it, days allowed]. Used when no rule is kept for a step. */
+    public const DEFAULTS = ['request' => ['requester', null, null], 'need' => ['chain', null, 2], 'sourcing' => ['buyer', null, 7], 'award' => ['buyer', null, 2], 'order' => ['buyer', 'chain', 1],
+        'delivery' => ['supplier', 'buyer', null], 'receipt' => ['keeper', 'requester', 1], 'invoice' => ['buyer', 'chain', 5], 'payment' => ['buyer', null, 5]];
+
+    /** A stage of the document flow and the step whose person is shown under it. */
+    public const STAGES = ['Requisition' => 'request', 'Request for quotation' => 'sourcing', 'Quotations' => 'award', 'Purchase order' => 'order', 'Receipt' => 'receipt', 'Invoice' => 'invoice', 'Payment' => 'payment'];
+
+    private ?Collection $rules = null;
+
+    private ?Collection $standins = null;
+
+    private array $users = [];
+
+    private ?Collection $hands = null;
+
+    private array $memo = [];
+
+    /* ---------- reading ---------- */
+
+    /** The line of the purchase this document belongs to, or null for a document outside a purchase. */
+    public function forDoc(Model $doc): ?array
+    {
+        if ($doc instanceof Invoice) {
+            $doc = PurchaseOrder::find($doc->purchase_order_id);
+        }
+        $chains = match (true) {
+            $doc instanceof Requisition => $this->chains(collect([$doc]), collect(), collect()),
+            $doc instanceof Rfq => $this->chains(Requisition::where('rfq_id', $doc->id)->orderBy('id')->limit(1)->get(), collect([$doc]), collect()),
+            $doc instanceof PurchaseOrder => $this->chains(collect(), collect(), collect([$doc])),
+            default => [],
+        };
+
+        return $chains ? $this->line(array_values($chains)[0]) : null;
+    }
+
+    /**
+     * @param  Collection<int, Requisition>  $reqs
+     * @return array<int, array<string, mixed>> requisition id => line
+     */
+    public function forRequisitions(Collection $reqs): array
+    {
+        $out = [];
+        foreach ($this->chains($reqs, collect(), collect()) as $chain) {
+            $out[$chain['req']->id] = $this->line($chain);
+        }
+
+        return $out;
+    }
+
+    /** Every open purchase whose open step waits for this person, oldest first. */
+    public function work(User $user): Collection
+    {
+        $reqs = Requisition::whereIn('status', ['draft', 'pending', 'approved', 'converted'])->orderByDesc('id')->limit(1500)->get();
+        $rfqs = Rfq::whereNotIn('status', ['cancelled'])->whereNotIn('id', $reqs->pluck('rfq_id')->filter())->orderByDesc('id')->limit(1500)->get();
+        $orders = PurchaseOrder::whereNull('rfq_id')->whereNotIn('status', ['cancelled'])->orderByDesc('id')->limit(1500)->get();
+
+        return collect($this->chains($reqs, $rfqs, $orders))->map(fn ($c) => $this->line($c))
+            ->filter(fn ($l) => $l['now'] && $this->waitsFor($l, $user))->sortBy(fn ($l) => $l['now']['since']?->timestamp ?? PHP_INT_MAX)->values();
+    }
+
+    /** Is the open step of this line with this person? A step the supplier holds goes to its follower once it is late. */
+    public function waitsFor(array $line, User $user): bool
+    {
+        $now = $line['now'];
+        if (! $now) {
+            return false;
+        }
+        $mine = fn (?array $p) => $p !== null && (in_array($user->id, $p['ids'], true)
+            || (($p['role'] ?? null) && ($user->isAdmin() || $user->role === $p['role']) && $user->allowed($p['module'] ?? 'requisitions', 'A') && ($p['not'] ?? null) !== $user->id));
+
+        return $mine($now['doer']) || ($now['doer']['kind'] === 'supplier' && $now['late'] && $mine($now['checker']));
+    }
+
+    /* ---------- the chain of documents ---------- */
+
+    /** @return array<string, array<string, mixed>> */
+    private function chains(Collection $reqs, Collection $rfqs, Collection $orders): array
+    {
+        $perOrder = $orders->isNotEmpty() && $reqs->isEmpty() && $rfqs->isEmpty() && $orders->count() === 1;
+        $rfqIds = $reqs->pluck('rfq_id')->merge($orders->pluck('rfq_id'))->filter()->unique()->diff($rfqs->pluck('id'));
+        $allRfqs = $rfqs->concat($rfqIds->isEmpty() ? [] : Rfq::whereIn('id', $rfqIds)->get())->keyBy('id');
+        if ($perOrder && ($first = $orders->first()) && $first->rfq_id) {
+            $reqs = Requisition::where('rfq_id', $first->rfq_id)->orderBy('id')->limit(1)->get();
+        }
+        $allOrders = $perOrder ? $orders : $orders->concat($allRfqs->isEmpty() ? [] : PurchaseOrder::whereIn('rfq_id', $allRfqs->keys())->whereNotIn('id', $orders->pluck('id'))->get());
+        $allOrders = \Illuminate\Database\Eloquent\Collection::make($allOrders->where('status', '!=', 'cancelled')->values()->all())->load('supplier:id,name');
+        $orderIds = $allOrders->pluck('id');
+        $received = $orderIds->isEmpty() ? collect() : GoodsReceipt::whereIn('purchase_order_id', $orderIds)->selectRaw('purchase_order_id, min(created_at) as first_at')->groupBy('purchase_order_id')->pluck('first_at', 'purchase_order_id');
+        $invoices = $orderIds->isEmpty() ? collect() : Invoice::whereIn('purchase_order_id', $orderIds)->where('status', '!=', 'rejected')->get()->groupBy('purchase_order_id');
+        $asked = $reqs->isEmpty() ? collect() : RequisitionApproval::whereIn('requisition_id', $reqs->pluck('id'))->whereIn('status', ['pending', 'approved'])->orderBy('step')->get();
+        $pending = $asked->where('status', 'pending')->groupBy('requisition_id');
+        $agreed = $asked->where('status', 'approved')->groupBy('requisition_id');
+        $waiting = Approval::where('status', 'pending')->where(fn ($w) => $w->where(fn ($x) => $x->where('subject_type', 'purchase_order')->whereIn('subject_id', $orderIds))
+            ->orWhere(fn ($x) => $x->where('subject_type', 'invoice')->whereIn('subject_id', $invoices->flatten()->pluck('id'))))->orderBy('step')->get();
+        $byRfq = $allOrders->whereNotNull('rfq_id')->groupBy('rfq_id');
+        $this->users($reqs->pluck('requester_id')->merge($allRfqs->pluck('buyer_id'))->merge($allOrders->pluck('buyer_id'))->merge($asked->pluck('approver_id'))->all());
+
+        $chains = [];
+        $make = function (string $key, ?Requisition $req, ?Rfq $rfq, Collection $os) use (&$chains, $received, $invoices, $pending, $agreed, $waiting) {
+            $inv = $os->flatMap(fn ($o) => $invoices[$o->id] ?? []);
+            $chains[$key] = ['key' => $key, 'req' => $req, 'rfq' => $rfq, 'orders' => $os, 'received' => $received->only($os->pluck('id')->all()), 'invoices' => $inv,
+                'need' => $req ? ($pending[$req->id] ?? collect())->first() : null, 'agreed' => $req ? ($agreed[$req->id] ?? collect())->last() : null,
+                'approvals' => $waiting->filter(fn ($a) => ($a->subject_type === 'purchase_order' && $os->contains('id', $a->subject_id)) || ($a->subject_type === 'invoice' && $inv->contains('id', $a->subject_id)))->values()];
+        };
+        $used = [];
+        foreach ($reqs as $req) {
+            $rfq = $req->rfq_id ? $allRfqs->get($req->rfq_id) : null;
+            $make('requisition:'.$req->id, $req, $rfq, $perOrder ? $allOrders : ($rfq ? ($byRfq[$rfq->id] ?? collect()) : collect()));
+            $used[$req->rfq_id ?? 0] = true;
+        }
+        foreach ($rfqs as $rfq) {
+            if (! isset($used[$rfq->id])) {
+                $make('rfq:'.$rfq->id, null, $rfq, $byRfq[$rfq->id] ?? collect());
+            }
+        }
+        foreach ($orders as $o) {
+            if ($o->status !== 'cancelled' && ($reqs->isEmpty() || ! $perOrder) && (! $o->rfq_id || $perOrder)) {
+                // An order page shows its own order only, on the line of the request it came from.
+                $rfq = $o->rfq_id ? $allRfqs->get($o->rfq_id) : null;
+                $make($rfq ? 'rfq:'.$rfq->id : 'purchase_order:'.$o->id, null, $rfq, $allOrders->where('id', $o->id)->values());
+            }
+        }
+
+        return $chains;
+    }
+
+    /** @return array{key:string,steps:array<int,array<string,mixed>>,now:?array<string,mixed>,closed:bool,doc:array<string,mixed>} */
+    private function line(array $c): array
+    {
+        /** @var ?Requisition $req */
+        $req = $c['req'];
+        /** @var ?Rfq $rfq */
+        $rfq = $c['rfq'];
+        /** @var Collection<int, PurchaseOrder> $orders */
+        $orders = $c['orders'];
+        $invoices = $c['invoices'];
+        $closed = ($req && in_array($req->status, ['rejected', 'cancelled'], true)) || ($rfq && $rfq->status === 'cancelled');
+        $at = fn ($v) => $v ? Carbon::parse($v) : null;
+        $max = fn (Collection $items, string $col) => $at($items->max($col));
+
+        $issued = $orders->where('status', '!=', 'draft');
+        $open = $orders->whereIn('status', ['issued', 'acknowledged', 'in_transit']);
+        $partial = $open->filter(fn ($o) => isset($c['received'][$o->id]));
+        $delivered = $orders->isNotEmpty() && $orders->every(fn ($o) => in_array($o->status, ['delivered', 'invoiced'], true));
+        $billed = $delivered && $invoices->isNotEmpty() && $invoices->every(fn ($i) => in_array($i->status, ['approved', 'paid'], true));
+
+        // step => [done, when it was done, left out]
+        $s = [];
+        if ($req) {
+            $s['request'] = [$req->status !== 'draft', $req->submitted_at, false];
+            $s['need'] = [in_array($req->status, ['approved', 'converted'], true), $req->decided_at, false];
+        }
+        $direct = ! $rfq && $orders->isNotEmpty();
+        $s['sourcing'] = [(bool) $rfq && in_array($rfq->status, ['closed', 'awarded'], true), $at($rfq?->closed_at ?? $rfq?->awarded_at), $direct];
+        $s['award'] = [(bool) $rfq && $rfq->status === 'awarded', $at($rfq?->awarded_at), $direct];
+        $s['order'] = [$orders->isNotEmpty() && $issued->count() === $orders->count(), $max($issued, 'issued_at'), false];
+        $s['delivery'] = [$delivered || ($open->isNotEmpty() && $partial->count() === $open->count() && $issued->count() === $orders->count()), $max($orders, 'delivered_at') ?? $at($c['received']->max()), false];
+        $s['receipt'] = [$delivered, $max($orders, 'delivered_at'), false];
+        $s['invoice'] = [$billed, $max($invoices, 'decided_at'), false];
+        $s['payment'] = [$billed && $invoices->every(fn ($i) => $i->status === 'paid'), $max($invoices, 'paid_at'), false];
+
+        $ctx = ['c' => $c, 'company' => $req?->company_id ?? $rfq?->company_id ?? $orders->first()?->company_id, 'category' => $req?->category_id ?? $rfq?->category_id,
+            'amount' => (int) ($orders->sum('total_cents') ?: ($req?->total_cents ?: ($rfq?->budget_cents ?? 0))), 'anchor' => explode(':', $c['key'])];
+        $this->hands ??= LineAssignment::with('user:id,name,role,position')->get()->groupBy(fn ($a) => $a->subject_type.':'.$a->subject_id);
+        $hand = ($this->hands[$c['key']] ?? collect())->keyBy('step');
+
+        $steps = [];
+        $now = null;
+        $prev = $at($req?->created_at ?? $rfq?->created_at ?? $orders->min('created_at'));
+        foreach ($s as $key => [$done, $when, $skip]) {
+            if ($skip) {
+                continue;
+            }
+            $rule = $this->rule($key, $ctx);
+            $state = $closed ? ($done ? 'done' : 'todo') : ($now ? 'todo' : ($done ? 'done' : 'now'));
+            $step = ['key' => $key, 'label' => self::STEPS[$key], 'state' => $state, 'given' => isset($hand[$key]),
+                'doer' => isset($hand[$key]) ? $this->person($hand[$key]->user, 'Given by hand') : $this->party($rule[0], $rule[3], $key, $ctx),
+                'checker' => $rule[1] ? $this->party($rule[1], $rule[4], $key, $ctx, true) : null,
+                'allowed' => $rule[2], 'done_at' => $state === 'done' ? $at($when) : null, 'since' => null, 'due' => null, 'late' => false, 'days' => 0];
+            // While an order or an invoice is with its approvers, the step is theirs.
+            if ($state === 'now' && ! $step['given'] && in_array($key, ['order', 'invoice'], true) && $c['approvals']->contains('subject_type', $key === 'invoice' ? 'invoice' : 'purchase_order')) {
+                $step['doer'] = $this->party('chain', null, $key, $ctx);
+                $step['checker'] = null;
+            }
+            if ($state === 'now') {
+                $step['since'] = $prev;
+                $due = $key === 'delivery' ? $at($open->min('expected_at')) : ($rule[2] && $prev ? $prev->copy()->addDays($rule[2]) : null);
+                $step['due'] = $due;
+                $step['late'] = $due !== null && $due->copy()->endOfDay()->isPast();
+                $step['days'] = (int) floor(($step['late'] ? $due->copy()->endOfDay() : ($prev ?? now()))->diffInDays(now(), true));
+                $now = $step;
+            }
+            if ($state === 'done' && $when) {
+                $prev = $at($when);
+            }
+            $steps[] = $step;
+        }
+        $head = $req ?? $rfq ?? $orders->first();
+
+        return ['key' => $c['key'], 'steps' => $steps, 'now' => $now, 'closed' => $closed,
+            'doc' => ['number' => $head->number, 'title' => (string) ($req?->title ?? $rfq?->title ?? $orders->first()?->supplier?->name), 'kind' => $req ? 'Requisition' : ($rfq ? 'Request for quotation' : 'Purchase order'),
+                'url' => $req ? route('requisitions.show', ['number' => $req->number]) : ($rfq ? route('rfqs.show', $rfq) : route('orders.show', $head)),
+                'amount' => $ctx['amount'] ? Money::format($ctx['amount'], $head->currency ?: 'AZN') : null, 'department' => $req?->department_id]];
+    }
+
+    /* ---------- who ---------- */
+
+    /** @return array{0:string,1:?string,2:?int,3:?int,4:?int} doer, checker, days, doer id, checker id */
+    private function rule(string $step, array $ctx): array
+    {
+        $this->rules ??= LineRule::where('is_active', true)->get();
+        $fit = $this->rules->filter(fn (LineRule $r) => $r->step === $step && ($r->company_id === null || $r->company_id === $ctx['company'])
+            && ($r->category_id === null || $r->category_id === $ctx['category']) && $r->min_cents <= $ctx['amount'])
+            ->sortByDesc(fn (LineRule $r) => [$r->category_id !== null, $r->company_id !== null, $r->min_cents])->first();
+
+        return $fit ? [$fit->doer, $fit->checker, $fit->days, $fit->doer_id, $fit->checker_id] : [self::DEFAULTS[$step][0], self::DEFAULTS[$step][1], self::DEFAULTS[$step][2], null, null];
+    }
+
+    /** @return array{label:string,sub:string,ids:array<int,int>,kind:string} */
+    private function party(string $actor, ?int $id, string $step, array $ctx, bool $checks = false): array
+    {
+        $c = $ctx['c'];
+        $order = $c['orders']->first();
+        $group = fn (string $label, string $sub = '', array $more = []) => ['label' => $label, 'sub' => $sub, 'ids' => [], 'kind' => 'group'] + $more;
+        $buyer = fn () => in_array($step, ['sourcing', 'award'], true) ? ($c['rfq']?->buyer_id ?? $order?->buyer_id) : ($order?->buyer_id ?? $c['rfq']?->buyer_id);
+
+        switch ($actor) {
+            case 'requester':
+                $u = $this->user($c['req']?->requester_id ?? $buyer());
+
+                return $u ? $this->person($u, $c['req'] ? 'Requester' : 'Buyer') : $group('The person who asked');
+            case 'head':
+                $dep = ($did = $c['req']?->department_id) ? ($this->memo['d'.$did] ??= Department::with('head:id,user_id,name')->find($did)) : null;
+                $u = $this->user($dep?->head?->user_id);
+
+                return $u ? $this->person($u, 'Head of the department') : $group('Head of the department', $dep ? 'The department has no head' : 'No department on the request');
+            case 'buyer':
+                $u = $this->user($buyer());
+
+                return $u ? $this->person($u, 'Buyer') : $group('Procurement', 'No buyer yet');
+            case 'keeper':
+                $site = ($sid = $order?->site_id ?? $c['rfq']?->site_id ?? $c['req']?->site_id) ? ($this->memo['s'.$sid] ??= Site::find($sid)) : null;
+                $u = $this->user($site?->keeper_id);
+
+                return $u ? $this->person($u, 'Keeper of the site') : (($b = $this->user($buyer())) ? $this->person($b, $site ? 'Buyer; the site has no keeper' : 'Buyer') : $group('Keeper of the receiving site'));
+            case 'supplier':
+                $names = $c['orders']->map(fn ($o) => $o->supplier?->name)->filter()->unique()->values();
+
+                return ['label' => $names->isEmpty() ? 'The supplier' : ($names->count() === 1 ? $names[0] : $names->count().' suppliers'), 'sub' => 'Supplier', 'ids' => [], 'kind' => 'supplier'];
+            case 'chain':
+                if ($step === 'need' && ! $c['need'] && $c['agreed'] && ($u = $this->user($c['agreed']->approver_id))) {
+                    return $this->person($u, 'Approved it');
+                }
+                if ($step === 'need' && $c['need']) {
+                    return $group($c['need']->label, Perm::ROLES[$c['need']->role] ?? $c['need']->role, ['role' => $c['need']->role, 'module' => 'requisitions', 'not' => $c['req']?->requester_id]);
+                }
+                $a = $c['approvals']->first(fn ($a) => $a->subject_type === ($step === 'invoice' ? 'invoice' : 'purchase_order'));
+
+                // Orders and invoices that wait for approval are listed among the approvals, so they carry no role here.
+                return $a && in_array($step, ['order', 'invoice'], true)
+                    ? $group($a->label, \App\Models\ApprovalRule::ROLES[$a->role] ?? $a->role)
+                    : $group('The approval chain', $checks ? 'When the amount needs it' : 'By the amount');
+            case 'position':
+                $pos = $id ? ($this->memo['p'.$id] ??= Position::find($id)) : null;
+                $ids = $pos ? ($this->memo['pe'.$id] ??= Employee::where('position_id', $pos->id)->where('status', '!=', 'left')->whereNotNull('user_id')->pluck('user_id')->all()) : [];
+                if (count($ids) === 1 && ($u = $this->user($ids[0]))) {
+                    return ['who' => $pos->name, 'sub' => ''] + $this->person($u, '');
+                }
+
+                return ['label' => $pos?->name ?? 'A position', 'sub' => count($ids) ? count($ids).' people' : 'Nobody holds this position', 'ids' => $this->withStandins(array_map('intval', $ids)), 'kind' => 'group'];
+            default:
+                $u = $this->user($id);
+
+                return $u ? $this->person($u, Perm::ROLES[$u->role] ?? '') : $group('Nobody chosen');
+        }
+    }
+
+    private function person(User $u, string $sub): array
+    {
+        $ids = $this->withStandins([$u->id]);
+        $stand = count($ids) > 1 ? $this->user($ids[1]) : null;
+
+        return ['label' => $u->name, 'sub' => $stand ? 'Away. Stand-in:' : $sub, 'who' => $stand?->name, 'ids' => $ids, 'kind' => 'user'];
+    }
+
+    /** @param array<int, int> $ids */
+    private function withStandins(array $ids): array
+    {
+        $this->standins ??= ApprovalDelegation::current()->get(['user_id', 'delegate_id']);
+        $more = $this->standins->whereIn('user_id', $ids)->pluck('delegate_id')->all();
+        $this->users($more);
+
+        return array_values(array_unique(array_merge($ids, array_map('intval', $more))));
+    }
+
+    /** @param array<int, mixed> $ids */
+    private function users(array $ids): void
+    {
+        $need = array_diff(array_filter(array_map('intval', $ids)), array_keys($this->users));
+        if ($need) {
+            foreach (User::whereIn('id', $need)->get(['id', 'name', 'role', 'position', 'status']) as $u) {
+                $this->users[$u->id] = $u;
+            }
+        }
+    }
+
+    private function user(?int $id): ?User
+    {
+        if (! $id) {
+            return null;
+        }
+        $this->users([$id]);
+
+        return $this->users[$id] ?? null;
+    }
+
+    /* ---------- acting on one purchase ---------- */
+
+    /** May this person hand a step of the line to somebody, or remind its holder? */
+    public function mayDirect(array $line, User $user): bool
+    {
+        return $user->isAdmin() || collect($line['steps'])->contains(fn ($s) => in_array($user->id, $s['doer']['ids'], true) || in_array($user->id, $s['checker']['ids'] ?? [], true));
+    }
+
+    public function assign(Model $doc, string $step, int $userId, User $by, ?string $note = null): void
+    {
+        $line = $this->forDoc($doc);
+        $found = $line ? collect($line['steps'])->firstWhere('key', $step) : null;
+        if (! $found || $line['closed'] || $found['state'] === 'done') {
+            throw new BusinessRule('Only a step that is not done yet can be given to somebody.');
+        }
+        if (! $this->mayDirect($line, $by)) {
+            throw new BusinessRule('Only an administrator or a person on this purchase can give a step to somebody.');
+        }
+        $to = User::where('status', 'active')->whereIn('role', ['admin', 'buyer', 'market_worker'])->find($userId);
+        if (! $to) {
+            throw new BusinessRule('Choose an active colleague.');
+        }
+        [$type, $id] = explode(':', $line['key']);
+        $this->hands = null;
+        LineAssignment::updateOrCreate(['subject_type' => $type, 'subject_id' => (int) $id, 'step' => $step], ['user_id' => $to->id, 'assigned_by' => $by->id, 'note' => trim((string) $note) ?: null]);
+        if ($to->id !== $by->id) {
+            $to->notify(new SystemNotice("{$by->name} gave you a step of {$line['doc']['number']}: ".self::STEPS[$step].'.', $line['doc']['url'], 'Purchases'));
+        }
+        Audit::log('Purchase line', 'Gave a step to '.$to->name, $doc, $line['doc']['number'].': '.self::STEPS[$step]);
+    }
+
+    /** The rule decides again who does the step. */
+    public function release(Model $doc, string $step, User $by): void
+    {
+        $line = $this->forDoc($doc);
+        if (! $line || ! $this->mayDirect($line, $by)) {
+            throw new BusinessRule('Only an administrator or a person on this purchase can change who does a step.');
+        }
+        [$type, $id] = explode(':', $line['key']);
+        LineAssignment::where('subject_type', $type)->where('subject_id', (int) $id)->where('step', $step)->delete();
+        $this->hands = null;
+        Audit::log('Purchase line', 'Step goes by the rule again', $doc, $line['doc']['number'].': '.self::STEPS[$step]);
+    }
+
+    /** Tell whoever holds the open step that it waits. Returns how many people were told. */
+    public function remind(Model $doc, User $by): int
+    {
+        $line = $this->forDoc($doc);
+        $now = $line['now'] ?? null;
+        if (! $now) {
+            throw new BusinessRule('No step of this purchase is waiting.');
+        }
+        $party = $now['doer']['ids'] ? $now['doer'] : ($now['checker'] ?? $now['doer']);
+        $people = User::whereIn('id', $party['ids'])->where('status', 'active')->where('id', '!=', $by->id)->get();
+        if ($people->isEmpty()) {
+            throw new BusinessRule('This step is not with a colleague who can be reminded.');
+        }
+        foreach ($people as $p) {
+            $p->notify(new SystemNotice("{$by->name} reminds you: {$line['doc']['number']} waits for you at the step {$now['label']}.", $line['doc']['url'], 'Purchases'));
+        }
+        Audit::log('Purchase line', 'Reminded '.$people->pluck('name')->implode(', '), $doc, $line['doc']['number'].': '.$now['label']);
+
+        return $people->count();
+    }
+
+    /* ---------- the rules ---------- */
+
+    /**
+     * What applies in one company (or, without one, the rule for every company), step by step.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function table(?int $companyId): array
+    {
+        $all = LineRule::with('category:id,name')->orderBy('min_cents')->orderBy('id')->get();
+        $positions = Position::pluck('name', 'id');
+        $people = User::whereIn('id', $all->pluck('doer_id')->merge($all->pluck('checker_id'))->filter())->pluck('name', 'id');
+        $name = fn (?string $actor, ?int $id) => match ($actor) {
+            null => null,
+            'position' => $positions[$id] ?? 'A position',
+            'user' => $people[$id] ?? 'Nobody chosen',
+            default => self::ACTORS[$actor],
+        };
+        $rows = [];
+        foreach (self::STEPS as $step => $label) {
+            $own = $all->where('step', $step)->filter(fn ($r) => $companyId !== null && $r->company_id === $companyId);
+            $general = $all->where('step', $step)->whereNull('company_id');
+            // A company's own line for the same amount and category takes the place of the general one.
+            $shown = $general->reject(fn ($g) => $own->contains(fn ($o) => $o->min_cents === $g->min_cents && $o->category_id === $g->category_id))->concat($own)->sortBy('min_cents')->values();
+            if ($shown->isEmpty()) {
+                $rows[] = ['step' => $step, 'label' => $label, 'id' => null, 'own' => false, 'active' => true, 'doer' => self::ACTORS[self::DEFAULTS[$step][0]], 'doer_kind' => self::DEFAULTS[$step][0],
+                    'checker' => self::DEFAULTS[$step][1] ? self::ACTORS[self::DEFAULTS[$step][1]] : null, 'min' => 0, 'days' => self::DEFAULTS[$step][2], 'category' => null];
+            }
+            foreach ($shown as $r) {
+                $rows[] = ['step' => $step, 'label' => $label, 'id' => $r->id, 'own' => $r->company_id !== null, 'active' => $r->is_active, 'doer' => $name($r->doer, $r->doer_id), 'doer_kind' => $r->doer,
+                    'checker' => $name($r->checker, $r->checker_id), 'min' => $r->min_cents, 'days' => $r->days, 'category' => $r->category?->name];
+            }
+        }
+
+        return $rows;
+    }
+
+    public function saveRule(User $by, array $data, ?LineRule $rule = null): LineRule
+    {
+        if (! $by->isAdmin()) {
+            throw new BusinessRule('Only an administrator sets who does what.');
+        }
+        $step = (string) ($data['step'] ?? '');
+        if (! isset(self::STEPS[$step])) {
+            throw new BusinessRule('Choose the step.');
+        }
+        $pick = function (string $key, bool $required) use ($data) {
+            $actor = (string) ($data[$key] ?? '');
+            if ($actor === '') {
+                if ($required) {
+                    throw new BusinessRule('Choose who does the step.');
+                }
+
+                return [null, null];
+            }
+            if (! isset(self::ACTORS[$actor])) {
+                throw new BusinessRule('Choose who does the step.');
+            }
+            $id = (int) ($data[$key.'_id'] ?? 0) ?: null;
+            if ($actor === 'position' && ! ($id && Position::whereKey($id)->exists())) {
+                throw new BusinessRule('Choose the position.');
+            }
+            if ($actor === 'user' && ! ($id && User::whereKey($id)->where('status', 'active')->whereIn('role', ['admin', 'buyer', 'market_worker'])->exists())) {
+                throw new BusinessRule('Choose an active colleague.');
+            }
+
+            return [$actor, in_array($actor, ['position', 'user'], true) ? $id : null];
+        };
+        [$doer, $doerId] = $pick('doer', true);
+        [$checker, $checkerId] = $pick('checker', false);
+        try {
+            $min = Money::parse($data['min'] ?? null) ?? 0;
+        } catch (\InvalidArgumentException) {
+            throw new BusinessRule('The amount is not a number.');
+        }
+        $days = trim((string) ($data['days'] ?? ''));
+        if ($days !== '' && (! ctype_digit($days) || (int) $days < 1 || (int) $days > 365)) {
+            throw new BusinessRule('The time allowed is a number of days from 1 to 365.');
+        }
+        $company = (int) ($data['company_id'] ?? 0) ?: null;
+        if ($company && ! \App\Models\Company::whereKey($company)->exists()) {
+            throw new BusinessRule('Choose the company.');
+        }
+        $attrs = ['company_id' => $company, 'step' => $step, 'category_id' => (int) ($data['category_id'] ?? 0) ?: null, 'min_cents' => max(0, $min), 'doer' => $doer, 'doer_id' => $doerId,
+            'checker' => $checker, 'checker_id' => $checkerId, 'days' => $days === '' ? null : (int) $days];
+        $rule ? $rule->update($attrs) : ($rule = LineRule::create($attrs));
+        $this->rules = null;
+        Audit::log('Purchase line', 'Saved who does what', null, self::STEPS[$step]);
+
+        return $rule;
+    }
+
+    public function removeRule(User $by, LineRule $rule): void
+    {
+        if (! $by->isAdmin()) {
+            throw new BusinessRule('Only an administrator sets who does what.');
+        }
+        $rule->delete();
+        $this->rules = null;
+        Audit::log('Purchase line', 'Removed a line of who does what', null, self::STEPS[$rule->step] ?? $rule->step);
+    }
+}

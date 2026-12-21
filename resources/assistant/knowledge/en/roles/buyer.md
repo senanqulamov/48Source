@@ -39,7 +39,7 @@ Requisitions, requests for quotation, comparison and award, purchase orders, rec
 - **Transportation** (`/transport`): Shipments from inbound orders, carriers and on-time delivery.
 - **Requisitions** (`/requisitions`): Internal requests to buy. They pass an approval chain before becoming a request for quotation.
 - **Catalogue** (`/catalogue`): 
-- **Approvals** (`/approvals`): Orders, contracts and invoices waiting for approval, the rules and the stand-ins.
+- **My work** (`/approvals`): Orders, contracts and invoices waiting for approval, the rules and the stand-ins.
 - **Guided buying** (`/buying`): Guided buying: the right channel and supplier for each need, and orders that went off policy.
 - **Information requests** (`/rfis`): Questions to suppliers before prices are asked.
 - **Contracts** (`/contracts`): Framework contracts with fixed prices. Place release orders against them.

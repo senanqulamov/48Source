@@ -8,7 +8,7 @@
         @if (in_array($req->status, ['draft', 'pending']) && $mine)<button type="button" class="btn btn-d" wire:click="open('cancel')">Cancel</button>@endif
     </x-ph>
     <x-flow :doc="$req" />
-    <x-facts :items="[['Estimated total', $req->total_cents ? Money::format($req->total_cents, $req->currency) : 'No prices given', '', true], ['Requester', $req->requester->name], ['Needed by', $req->needed_by?->format('j M Y') ?? 'Not set'], ['Items', $req->items->count(), '', true], ['Submitted', $req->submitted_at?->format('j M Y') ?? 'Not yet']]" />
+    <x-facts :items="[['Estimated total', $req->total_cents ? Money::format($req->total_cents, $req->currency) : 'No prices given', '', true], ['Requester', $req->requester->name], ['For whom', $req->department?->name ?? 'No department given'], ['Needed by', $req->needed_by?->format('j M Y') ?? 'Not set'], ['Items', $req->items->count(), '', true], ['Submitted', $req->submitted_at?->format('j M Y') ?? 'Not yet']]" />
     @if ($budget)
         <div @class(['bud-line', 'over' => $budget['over']])>
             <div><b>Budget of the year <span class="mono">{{ $budget['budget']->year }}</span> · <asis-48>{{ $budget['name'] }}</asis-48></b>
@@ -45,6 +45,7 @@
             </tbody></table></div></x-card>
         </div>
         <div class="stack">
+            @if (auth()->user()->isSourcing())<livewire:line.card type="requisition" :doc-id="$req->id" :key="'line-requisition-' . $req->id" />@endif
             <x-card title="Approval chain" :sub="$req->approvals->isEmpty() ? 'Built when the requisition is submitted' : null">
                 @if ($req->approvals->isEmpty())<p class="faint">Not submitted yet.</p>
                 @else

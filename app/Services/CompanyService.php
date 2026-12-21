@@ -141,7 +141,9 @@ class CompanyService
             throw new BusinessRule('Choose the kind of site.');
         }
         $fields = ['company_id' => $company->id, 'code' => $this->code((string) ($data['code'] ?? $site?->code ?? ''), 'ST-', Site::class, $site?->id), 'name' => $name, 'type' => $data['type'] ?? 'office', 'address' => $address,
-            'contact_name' => trim((string) ($data['contact_name'] ?? '')) ?: null, 'contact_phone' => trim((string) ($data['contact_phone'] ?? '')) ?: null, 'receiving_hours' => trim((string) ($data['receiving_hours'] ?? '')) ?: null];
+            'contact_name' => trim((string) ($data['contact_name'] ?? '')) ?: null, 'contact_phone' => trim((string) ($data['contact_phone'] ?? '')) ?: null, 'receiving_hours' => trim((string) ($data['receiving_hours'] ?? '')) ?: null,
+            // The keeper receives what is delivered to this site. Only an active colleague can be one.
+            'keeper_id' => ($k = (int) ($data['keeper_id'] ?? 0)) && User::whereKey($k)->where('status', 'active')->whereIn('role', ['admin', 'buyer', 'market_worker'])->exists() ? $k : null];
         $site ? $site->update($fields) : $site = Site::create($fields);
         Audit::log('Company', "Saved site {$site->code}", null, $site->code);
 

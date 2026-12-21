@@ -107,7 +107,7 @@ class Companies extends Component
         $s = $id ? Site::findOrFail($id) : null;
         $this->editId = $s?->id;
         $this->form = ['company_id' => (string) ($s?->company_id ?? $companyId ?? Company::where('is_active', true)->orderByDesc('is_default')->value('id') ?? ''), 'code' => $s?->code ?? '', 'name' => $s?->name ?? '', 'type' => $s?->type ?? 'office',
-            'address' => $s?->address ?? '', 'contact_name' => $s?->contact_name ?? '', 'contact_phone' => $s?->contact_phone ?? '', 'receiving_hours' => $s?->receiving_hours ?? ''];
+            'address' => $s?->address ?? '', 'contact_name' => $s?->contact_name ?? '', 'contact_phone' => $s?->contact_phone ?? '', 'receiving_hours' => $s?->receiving_hours ?? '', 'keeper_id' => (string) $s?->keeper_id];
         $this->open('site');
     }
 

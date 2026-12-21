@@ -1,4 +1,6 @@
-# Təsdiqlər
+# İşim
+
+Bu səhifə əvvəl "Təsdiqlər" adlanırdı. Burada təsdiqinizi gözləyən sənədlər və satınalmanın sizə aid addımları göstərilir, həmçinin "Kim nə edir", təsdiq qaydaları və əvəzedicilər buradadır.
 
 Qərar gözləyən sifarişlər, müqavilələr, əlavə razılaşmalar və hesab-fakturalar və onların arxasındakı qaydalar.
 
@@ -18,7 +20,7 @@ Qərar gözləyən sifarişlər, müqavilələr, əlavə razılaşmalar və hesa
 
 ## Səhifələr
 
-### Təsdiqlər
+### İşim
 
 Çıxmazdan əvvəl ikinci baxış tələb edən satınalma sifarişləri, müqavilələr və hesab-fakturalar. Qaydalar hansı sənədin, hansı məbləğdən kimin təsdiqinə ehtiyacı olduğunu göstərir.
 
@@ -36,7 +38,7 @@ Qərar gözləyən sifarişlər, müqavilələr, əlavə razılaşmalar və hesa
 Təsdiq gözləyən sifarişlər, müqavilələr və hesab-fakturalar, qaydalar və əvəzedicilər.
 
 - **Ünvan:** `/approvals`
-- **Harada yerləşir:** İnzibatçı: Alış > Təsdiqlər; Alıcı: Tədarük > Təsdiqlər
+- **Harada yerləşir:** İnzibatçı: Alış > İşim; Alıcı: Tədarük > İşim
 - **Yuxarıdakı göstəricilər:** "Məni gözləyir", "Mənim göndərdiklərim, hələ açıq", "Approved this month (steps)", "Aktiv qaydalar"
 - **Cədvəl sütunları:** "Addım", "Qərar verilib", "Rədd edilib", "Orta vaxt", "Gözləyir", "Təsdiqləyən", "Sənəd", "Nə", "Təchizatçı", "Məbləğ", "Göndərən", "Göndərilib", "Status", "Məbləğdən başlayaraq", "Təsdiqləyən", "Kim", "Əvəzedici", "Başlanğıc", "Bu tarixədək", "Səbəb"
 - **Axtarış sahəsi:** "Sənəd, təchizatçı və ya addım axtar"
@@ -76,26 +78,26 @@ Təsdiq gözləyən sifarişlər, müqavilələr və hesab-fakturalar, qaydalar 
 
 İnzibatçı qaydalar təyin edir: hansı sənəd, hansı məbləğdən, kim təsdiqləyir. Qaydaya düşən sənəd hər addım təsdiqlənənə qədər gözləyir.
 
-1. **İnzibatçı:** Təsdiqlər səhifəsində Qaydalar tabını açın və qayda əlavə edin: sənəd, başlanğıc məbləğ, kim təsdiqləyir və addımın adı.
+1. **İnzibatçı:** İşim səhifəsində "Kim nə edir" tabını açın və təsdiq qaydası əlavə edin: sənəd, başlanğıc məbləğ, kim təsdiqləyir və addımın adı.
 2. **Alıcı:** Sifarişdə, müqavilədə, müqaviləyə əlavə razılaşmada və ya hesab-fakturada "Təsdiqə göndər" seçin. Təsdiqləyicilər üçün qeyd əlavə edə bilərsiniz.
-3. **Təsdiqləyən:** Təsdiqlər səhifəsini açın, sənədi oxuyun və təsdiqləyin və ya rədd edin. Rədd üçün səbəb lazımdır. Heç kim öz sənədini təsdiqləmir.
+3. **Təsdiqləyən:** İşim səhifəsini açın, sənədi oxuyun və təsdiqləyin və ya rədd edin. Rədd üçün səbəb lazımdır. Heç kim öz sənədini təsdiqləmir.
 4. **Alıcı:** Hər addım təsdiqləndikdə sifarişi verin, müqaviləni aktivləşdirin, əlavə razılaşmanı qüvvəyə mindirin və ya hesab-fakturanı həmişəki kimi təsdiqləyin.
 
 **Bilmək faydalıdır**
 
 - Təsdiqdən sonra məbləğ dəyişdikdə təsdiq etibarsız olur və sənəd yenidən göndərilir.
-- Yerində olmayan təsdiqləyici Təsdiqlər səhifəsində müəyyən dövr üçün əvəzedici təyin edir.
+- Yerində olmayan təsdiqləyici İşim səhifəsində müəyyən dövr üçün əvəzedici təyin edir.
 - Qaydalar olmadıqda heç nə dəyişmir: sənədlər əvvəlki kimi hərəkət edir.
 
 ### Edit approval rule … Add approval rule
 
-1. Təsdiqlər səhifəsini açın (Alış > Təsdiqlər).
+1. İşim səhifəsini açın (Alış > İşim).
 2. Bu sahələri doldurun: Sənəd, Məbləğdən başlayaraq, Addımın adı, Təsdiqləyən.
 3. Bitirmək üçün "Yadda saxla" düyməsini seçin.
 
 ### Əvəzedici əlavə et
 
-1. Təsdiqlər səhifəsini açın (Alış > Təsdiqlər).
+1. İşim səhifəsini açın (Alış > İşim).
 2. Bu sahələri doldurun: Yerində olmayan təsdiqləyici, Əvəzedici, İlk gün, Son gün, Səbəb.
 3. Bitirmək üçün "Yadda saxla" düyməsini seçin.
 
@@ -133,7 +135,7 @@ Sistemdəki kod: `approved`, `pending`
 ## Tez-tez verilən suallar
 
 Q: Təsdiqlər harada yerləşir?
-A: İnzibatçı: menyu Alış > Təsdiqlər. Alıcı: menyu Tədarük > Təsdiqlər.
+A: İnzibatçı: menyu Alış > İşim. Alıcı: menyu Tədarük > İşim.
 
 Q: Təsdiqlər bölməsində "baxış" icazəsi kimdədir?
 A: İnzibatçı.
@@ -147,23 +149,23 @@ A: İnzibatçı.
 Q: Təsdiqlər bölməsində "təsdiq" icazəsi kimdədir?
 A: İnzibatçı.
 
-Q: Təsdiqlər səhifəsində nə edə bilərəm?
+Q: İşim səhifəsində nə edə bilərəm?
 A: Bu düymələrdən istifadə edə bilərsiniz: "Qayda əlavə et", "Əvəzedici əlavə et", "Adi qaydaları əlavə et", "Addım əlavə et", "Redaktə et", "Switch off / Switch on", "Qaydanı sil", "Əvəzedicini sil", "Sənədi aç", "Rədd et", "Təsdiqlə", "Ləğv et", "Yadda saxla".
 
 Q: Təsdiqlər siyahısı nəyi göstərir?
 A: Sütunları: "Addım", "Qərar verilib", "Rədd edilib", "Orta vaxt", "Gözləyir", "Təsdiqləyən", "Sənəd", "Nə", "Təchizatçı", "Məbləğ", "Göndərən", "Göndərilib", "Status", "Məbləğdən başlayaraq", "Təsdiqləyən", "Kim", "Əvəzedici", "Başlanğıc", "Bu tarixədək", "Səbəb".
 
 Q: "Edit approval rule … Add approval rule" pəncərəsindən necə istifadə edim?
-A: 1) Təsdiqlər səhifəsini açın (Alış > Təsdiqlər). 2) Bu sahələri doldurun: Sənəd, Məbləğdən başlayaraq, Addımın adı, Təsdiqləyən. 3) Bitirmək üçün "Yadda saxla" düyməsini seçin.
+A: 1) İşim səhifəsini açın (Alış > İşim). 2) Bu sahələri doldurun: Sənəd, Məbləğdən başlayaraq, Addımın adı, Təsdiqləyən. 3) Bitirmək üçün "Yadda saxla" düyməsini seçin.
 
 Q: "Əvəzedici əlavə et" pəncərəsindən necə istifadə edim?
-A: 1) Təsdiqlər səhifəsini açın (Alış > Təsdiqlər). 2) Bu sahələri doldurun: Yerində olmayan təsdiqləyici, Əvəzedici, İlk gün, Son gün, Səbəb. 3) Bitirmək üçün "Yadda saxla" düyməsini seçin.
+A: 1) İşim səhifəsini açın (Alış > İşim). 2) Bu sahələri doldurun: Yerində olmayan təsdiqləyici, Əvəzedici, İlk gün, Son gün, Səbəb. 3) Bitirmək üçün "Yadda saxla" düyməsini seçin.
 
 Q: Artıq qüvvədə olan müqaviləni necə dəyişim?
 A: Müqaviləni açın, Əlavə razılaşmalar tabında "Müqaviləyə əlavə et" seçin. Yalnız dəyişəni daxil edin: bitmə tarixi, hədd, ödəniş şərtləri və ya qiymətlər. Əlavə razılaşmanı qüvvəyə mindirin; müqavilə yeni versiya alır və əvvəlki dəyərləri saxlayır.
 
 Q: Sifariş, müqavilə və ya hesab-faktura təsdiq tələb etdiyini yazır. İndi nə etməli?
-A: Sənəddə "Təsdiqə göndər" seçin. Təsdiqləyicilərə bildirilir. Hər addım təsdiqləndikdə sifarişi verə, müqaviləni aktivləşdirə və ya hesab-fakturanı təsdiqləyə bilərsiniz. Qaydalar Təsdiqlər səhifəsindədir.
+A: Sənəddə "Təsdiqə göndər" seçin. Təsdiqləyicilərə bildirilir. Hər addım təsdiqləndikdə sifarişi verə, müqaviləni aktivləşdirə və ya hesab-fakturanı təsdiqləyə bilərsiniz. Qaydalar İşim səhifəsindədir.
 
 Q: Təsdiqlər bölməsində sistem əməliyyatı niyə rədd edir?
 A: Qayda pozulduqda rədd edir. Mesajlar: Bu sənəd üçün təsdiq istəmək artıq gecdir. | Bu sənəd üçün təsdiq lazım deyil. | Bu hesab-faktura uyğun gəlmir. Buna baxmayaraq nə üçün ödənilməli olduğunu ən azı 15 simvolla izah edin. | Choose a cost centre before sending the order for approval. Missing on: | Bu addım üzrə artıq qərar verilib. | Özünüzün təsdiqə göndərdiyinizi təsdiqləyə bilməzsiniz. Qərarı başqa təsdiqləyici verməlidir. | Bu addım başqa təsdiqləyicini gözləyir. | Nə üçün rədd edildiyini ən azı 5 simvolla yazın. | Sənəd irəli gedib və artıq onun üzrə qərar vermək olmaz. | Təsdiq qaydalarını yalnız inzibatçı dəyişə bilər. | Qaydanın aid olduğu sənədi seçin. | Kimin təsdiqlədiyini seçin.

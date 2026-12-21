@@ -210,7 +210,7 @@ class AskTest extends TestCase
 
         // In the panel an administrator gets the chat only; teaching stays on the full page.
         Livewire::actingAs($this->admin())->test(Ask::class, ['panel' => true])->assertSee('What can I do on this page?')->assertDontSee('Teach an answer')
-            ->call('here', '/approvals')->assertSee('Approvals')->set('question', 'What is a credit note?')->call('send')->assertSee('Credit note');
+            ->call('here', '/approvals')->assertSee('My work')->set('question', 'What is a credit note?')->call('send')->assertSee('Credit note');
     }
 
     public function test_somebody_who_wants_to_do_something_gets_the_step_and_a_button_to_start(): void

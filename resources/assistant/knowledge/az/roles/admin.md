@@ -44,7 +44,7 @@ Alıcının edə bildiyi hər şey, üstəgəl istifadəçilər və rollar, kate
 - **Daxili tələblər** (`/requisitions`): Daxili satınalma tələbləri. Təklif sorğusuna çevrilməzdən əvvəl təsdiq zəncirindən keçir.
 - **Kataloq** (`/catalogue`): 
 - **Satınalma sifarişləri** (`/orders`): Seçimlərdən yaranan satınalma sifarişləri. Hər birini verilmədən çatdırılmaya qədər izləyin, qəbul və hesab-fakturaları qeyd edin.
-- **Təsdiqlər** (`/approvals`): Təsdiq gözləyən sifarişlər, müqavilələr və hesab-fakturalar, qaydalar və əvəzedicilər.
+- **İşim** (`/approvals`): Təsdiq gözləyən sifarişlər, müqavilələr və hesab-fakturalar, qaydalar və əvəzedicilər.
 - **Nəqliyyat** (`/transport`): Shipments from inbound orders, carriers and on-time delivery.
 
 ### Təchizatçılar

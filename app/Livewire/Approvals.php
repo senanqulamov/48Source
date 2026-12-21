@@ -16,9 +16,9 @@ use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
-/** One place for approvals: what waits for me, what I sent, the rules and the stand-ins. */
+/** One place for my work: the approvals and the purchase steps that wait for me, what I sent, who does what, and the stand-ins. */
 #[Layout('components.layouts.app')]
-#[Title('Approvals')]
+#[Title('My work')]
 class Approvals extends Component
 {
     use Page, WithTable;
@@ -35,6 +35,12 @@ class Approvals extends Component
     public array $form = [];
 
     public ?int $ruleId = null;
+
+    /** The company whose "who does what" is shown. Empty: the rule for every company. */
+    #[Url(except: '')]
+    public string $co = '';
+
+    public ?int $lineId = null;
 
     public function mount(): void
     {
@@ -154,6 +160,34 @@ class Approvals extends Component
         $this->attempt(fn () => $approvals->addUsualRules($this->me()), 'The usual rules are added. Change them to fit your company.');
     }
 
+    /* ---------- who does what ---------- */
+
+    public function lineRule(?int $id = null, string $step = 'sourcing', bool $own = false): void
+    {
+        $this->need('system', 'E');
+        $rule = $id ? \App\Models\LineRule::findOrFail($id) : null;
+        // "Own" starts a line of the chosen company from the general one.
+        $this->lineId = $own ? null : $rule?->id;
+        $this->form = ['step' => $rule?->step ?? (isset(\App\Services\PurchaseLine::STEPS[$step]) ? $step : 'sourcing'), 'company_id' => $own || ! $rule ? $this->co : (string) $rule->company_id,
+            'category_id' => (string) $rule?->category_id, 'min' => $rule && $rule->min_cents ? Money::input($rule->min_cents) : '', 'doer' => $rule?->doer ?? 'buyer', 'doer_id' => (string) $rule?->doer_id,
+            'checker' => (string) $rule?->checker, 'checker_id' => (string) $rule?->checker_id, 'days' => (string) $rule?->days];
+        $this->open('line');
+    }
+
+    public function saveLineRule(\App\Services\PurchaseLine $line): void
+    {
+        $this->need('system', 'E');
+        if ($this->attempt(fn () => $line->saveRule($this->me(), $this->form, $this->lineId ? \App\Models\LineRule::findOrFail($this->lineId) : null), 'Saved. It applies to every open purchase from now on.')) {
+            $this->close();
+        }
+    }
+
+    public function removeLineRule(\App\Services\PurchaseLine $line, int $id): void
+    {
+        $this->need('system', 'D');
+        $this->attempt(fn () => $line->removeRule($this->me(), \App\Models\LineRule::findOrFail($id)), 'Line removed.');
+    }
+
     /* ---------- stand-ins ---------- */
 
     public function standin(): void
@@ -174,11 +208,15 @@ class Approvals extends Component
         $this->attempt(fn () => $approvals->removeDelegation($this->me(), ApprovalDelegation::findOrFail($id)), 'Stand-in removed.');
     }
 
-    public function render(ApprovalService $approvals)
+    public function render(ApprovalService $approvals, \App\Services\PurchaseLine $line)
     {
         $me = $this->me();
         $inbox = $approvals->inbox($me);
         $mine = (clone $inbox)->count();
+        // Steps of purchases that wait for me, next to the documents that wait for my approval.
+        $work = $line->work($me);
+        $late = $work->filter(fn ($l) => $l['now']['late'])->count();
+        $company = $this->co !== '' ? \App\Models\Company::find((int) $this->co) : null;
         $list = in_array($this->tab, ['inbox', 'sent', 'all'], true);
         $rows = $list ? $this->query()->paginate($this->perPage()) : null;
         $step = $this->modal === 'step' && $this->stepId ? $this->base()->with('requester:id,name', 'supplier:id,name')->find($this->stepId) : null;
@@ -191,11 +229,17 @@ class Approvals extends Component
                 default => $doc->items()->get()->map(fn ($i) => [$i->name, Money::qty($i->quantity_milli).' '.$i->unit, Money::format($i->total_cents, $doc->currency)]),
             };
         }
-        $tabs = ['inbox' => ['Waiting for me', $mine], 'sent' => ['Sent by me', Approval::where('requested_by', $me->id)->where('status', 'pending')->count()]]
-            + ($me->isAdmin() ? ['all' => ['All approvals', Approval::count()]] : []) + ['rules' => ['Rules', ApprovalRule::where('is_active', true)->count()], 'standins' => ['Stand-ins', ApprovalDelegation::current()->count()], 'pace' => 'Performance'];
+        $tabs = ['inbox' => ['Waiting for me', $mine + $work->count()], 'sent' => ['Sent by me', Approval::where('requested_by', $me->id)->where('status', 'pending')->count()]]
+            + ($me->isAdmin() ? ['all' => ['All approvals', Approval::count()]] : []) + ['rules' => 'Who does what', 'standins' => ['Stand-ins', ApprovalDelegation::current()->count()], 'pace' => 'Performance'];
 
         return view('livewire.approvals', [
             'pace' => $this->tab === 'pace' ? $approvals->pace($me) : null,
+            'work' => $work, 'company' => $company,
+            'companies' => $this->tab === 'rules' ? \App\Models\Company::where('is_active', true)->orderBy('name')->get(['id', 'name']) : collect(),
+            'table' => $this->tab === 'rules' ? $line->table($company?->id) : [],
+            'hands' => $this->tab === 'rules' ? \App\Models\LineAssignment::with('user:id,name', 'giver:id,name')->latest('id')->limit(15)->get() : collect(),
+            'positions' => $this->modal === 'line' ? \App\Models\Position::orderBy('name')->pluck('name', 'id') : collect(),
+            'categories' => $this->modal === 'line' ? \App\Models\Category::options() : [],
             'tabs' => $tabs, 'rows' => $rows, 'step' => $step, 'doc' => $doc, 'lines' => $lines,
             'steps' => $doc ? $approvals->steps($doc) : collect(),
             'canDecide' => $step ? $approvals->canDecide($step, $me) : false,
@@ -204,14 +248,14 @@ class Approvals extends Component
             'facets' => ['doc' => ['Document', ApprovalRule::DOCUMENTS]],
             'rules' => $this->tab === 'rules' ? ApprovalRule::orderBy('min_cents')->orderBy('id')->get()->groupBy('document') : collect(),
             'standins' => $this->tab === 'standins' ? ApprovalDelegation::with('user:id,name', 'delegate:id,name')->whereDate('ends_on', '>=', \App\Support\UserTime::today())->orderBy('starts_on')->get() : collect(),
-            'people' => $this->modal === 'standin' ? User::whereIn('role', ['admin', 'buyer'])->where('status', 'active')->orderBy('name')->pluck('name', 'id') : collect(),
+            'people' => in_array($this->modal, ['standin', 'line'], true) ? User::whereIn('role', ['admin', 'buyer'])->where('status', 'active')->orderBy('name')->pluck('name', 'id') : collect(),
             'canRules' => $me->isAdmin() && $me->allowed('system', 'E'),
             'reqWaiting' => $me->allowed('requisitions', 'A') ? Requisition::visibleTo($me)->where('status', 'pending')->where('requester_id', '!=', $me->id)->count() : 0,
             'strip' => [
-                ['l' => 'Waiting for me', 'v' => $mine, 's' => $mine ? 'decide to keep work moving' : 'nothing to decide', 'c' => $mine ? 'warn' : ''],
+                ['l' => 'Waiting for me', 'v' => $mine + $work->count(), 's' => $mine + $work->count() ? 'decide and do to keep work moving' : 'nothing waits for you', 'c' => $mine + $work->count() ? 'warn' : ''],
                 ['l' => 'Sent by me, still open', 'v' => $tabs['sent'][1], 's' => 'with the approvers'],
                 ['l' => 'Approved this month', 'v' => Approval::where('status', 'approved')->where('decided_at', '>=', now()->startOfMonth())->count(), 's' => 'steps'],
-                ['l' => 'Active rules', 'v' => $tabs['rules'][1], 's' => $tabs['rules'][1] ? 'on orders, contracts and invoices' : 'no document needs approval'],
+                ['l' => 'Over the time allowed', 'v' => $late, 's' => $late ? 'of the steps that wait for me' : 'nothing of mine is late', 'c' => $late ? 'bad' : ''],
             ],
         ]);
     }

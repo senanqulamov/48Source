@@ -1031,3 +1031,23 @@ body:has(.m) .mi-fab,body:has(.m) .mi-peek{display:none}
 @media (max-width:760px){.nv-over{padding:0}.nv-mega{width:100%;max-height:none;height:100dvh;border-radius:0}.nv-mb{columns:1}}
 @media (prefers-reduced-motion:reduce){.nv-fly,.nv-mega{transition-duration:.01s!important;animation:none!important}}
 @media print{.nv-over{display:none}}
+
+/* Who does what: a person or a group on a purchase step */
+.pw{display:inline-flex;align-items:center;gap:8px;min-width:0;max-width:100%;vertical-align:middle;text-align:left}
+.pw .avatar{width:26px;height:26px;font-size:10px}.pw.sm .avatar{width:22px;height:22px;font-size:9px}
+.pw .pw-g{border-radius:8px;background:var(--ink);color:var(--brand)}[data-theme=dark] .pw .pw-g{background:var(--brand);color:#12151C}
+.pw > span:last-child{min-width:0}.pw b{display:block;font-weight:600;font-size:13px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pw small{display:block;font-size:11.5px;color:var(--text-2);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pw asis-48{display:inline}
+.flow-w{font-size:11.5px;color:var(--text-2);line-height:1.3;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;margin-top:auto}
+.flow-w b{display:block;color:var(--text);font-weight:600;font-size:12px;overflow:hidden;text-overflow:ellipsis}.flow-w asis-48{display:inline}
+.flow-rail li.todo .flow-w b{color:var(--text-2)}
+.flow-with{gap:10px}.flow-with .pw{max-width:300px}
+.pw-steps li{padding-bottom:13px}.pw-steps li.now::before{background:var(--ink);border-color:var(--ink);box-shadow:0 0 0 4px var(--brand-soft)}
+.pw-steps li:not(.done):not(.now) > .row b{color:var(--text-2)}.pw-row{display:flex;align-items:center;gap:6px;margin-top:4px;min-width:0}
+.pw-cell .pw{max-width:190px}.pw-cell .t2{margin-top:2px}.pw-late{color:var(--bad)!important}
+.pw-co{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.pw-co button{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:9px 14px;text-align:left;cursor:pointer;font:inherit;color:var(--text)}
+.pw-co button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.pw-co b{display:block;font-size:13.5px}.pw-co span{font-size:12px;color:var(--text-2)}
+.tbl tr.pw-own td{background:var(--primary-soft)}
+.pw-sub{font:600 13px var(--font);color:var(--text-2);margin:4px 2px 10px}

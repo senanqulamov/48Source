@@ -16,7 +16,7 @@ Q: How do I get the text of a contract from a template?
 A: On a draft contract choose Use a template, pick the template and check the preview. The text goes into the terms. Clauses and templates are kept on the Contract documents page.
 
 Q: An order, contract or invoice says it needs approval. What now?
-A: Choose Send for approval on the document. The approvers are told. When every step is approved you can issue the order, activate the contract or approve the invoice. The rules are on the Approvals page.
+A: Choose Send for approval on the document. The approvers are told. When every step is approved you can issue the order, activate the contract or approve the invoice. The rules are on the My work page.
 
 Q: How do I connect the accounting system?
 A: Open Integrations and make an API key. The accounting system reads approved invoices and orders with it and reports back when an invoice is booked or paid. Webhooks tell it at once when something happens.

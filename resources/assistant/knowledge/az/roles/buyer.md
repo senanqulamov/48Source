@@ -39,7 +39,7 @@ Daxili tələblər, qiymət sorğuları, müqayisə və qalibin seçilməsi, sat
 - **Nəqliyyat** (`/transport`): Shipments from inbound orders, carriers and on-time delivery.
 - **Daxili tələblər** (`/requisitions`): Daxili satınalma tələbləri. Təklif sorğusuna çevrilməzdən əvvəl təsdiq zəncirindən keçir.
 - **Kataloq** (`/catalogue`): 
-- **Təsdiqlər** (`/approvals`): Təsdiq gözləyən sifarişlər, müqavilələr və hesab-fakturalar, qaydalar və əvəzedicilər.
+- **İşim** (`/approvals`): Təsdiq gözləyən sifarişlər, müqavilələr və hesab-fakturalar, qaydalar və əvəzedicilər.
 - **İdarə olunan satınalma** (`/buying`): Guided buying: the right channel and supplier for each need, and orders that went off policy.
 - **Məlumat sorğuları** (`/rfis`): Qiymət istənilməzdən əvvəl təchizatçılara suallar.
 - **Müqavilələr** (`/contracts`): Sabit qiymətli çərçivə müqavilələri. Onlar üzrə çağırış sifarişi verin.

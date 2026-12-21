@@ -405,4 +405,9 @@ return [
     '~^(.+) added you to the group (.+)$~u' => ['az' => '{1} sizi "{2}" qrupuna əlavə etdi', 'ru' => '{1} добавил(а) вас в группу "{2}"'],
     '~^Message rules changed: (.+)$~u' => ['az' => 'Mesaj qaydaları dəyişdi: {1}', 'ru' => 'Правила сообщений изменены: {1}'],
     '~^Removed (\\d+) messages older than (\\d+) days$~u' => ['az' => '{2} gündən köhnə {1} mesaj silindi', 'ru' => 'Удалено сообщений старше {2} дн.: {1}'],
+    '~^(\\d+) people$~u' => ['az' => '{1} nəfər', 'ru' => '{1} чел.'],
+    '~^Gave a step to (.+)$~u' => ['az' => 'Addım verildi: {1}', 'ru' => 'Шаг передан: {1}'],
+    '~^Reminded (.+)$~u' => ['az' => 'Xatırladıldı: {1}', 'ru' => 'Напомнили: {1}'],
+    '~^(.+) gave you a step of (\\S+): (.+)\\.$~u' => ['az' => '{1} sizə {2} üzrə addım verdi: {3}.', 'ru' => '{1} передал вам шаг по {2}: {3}.'],
+    '~^(.+) reminds you: (\\S+) waits for you at the step (.+)\\.$~u' => ['az' => '{1} xatırladır: {2} sizi "{3}" addımında gözləyir.', 'ru' => '{1} напоминает: {2} ждёт вас на шаге «{3}».'],
 ];

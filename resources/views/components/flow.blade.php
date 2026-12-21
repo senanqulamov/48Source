@@ -3,11 +3,16 @@
 @php
     $flow = \App\Support\DocFlow::for($doc, auth()->user());
     $count = collect($flow['stages'])->sum(fn ($s) => count($s['nodes']) + $s['more']);
+    // Colleagues also see who stands behind every stage and who has the purchase now.
+    $line = auth()->user()->isSourcing() ? app(\App\Services\PurchaseLine::class)->forDoc($doc) : null;
+    $by = $line ? collect($line['steps'])->keyBy('key') : collect();
+    $now = $line['now'] ?? null;
 @endphp
 <section class="card flow" aria-label="Document flow" x-data="{ open: localStorage.getItem('flow48') === '1', flip() { this.open = ! this.open; localStorage.setItem('flow48', this.open ? '1' : '0') } }">
     <div class="card-h">
         <h2 class="card-t">Document flow</h2><span class="card-s">{{ $count }} <span>documents</span></span><span class="sp"></span>
-        @if ($flow['next'])<span class="flow-next"><span class="muted sm">Next:</span> <span class="tag">{{ $flow['next'] }}</span></span>@else<span class="tag ok">Complete</span>@endif
+        @if ($now)<span class="flow-next flow-with"><span class="muted sm">With now:</span><x-who :p="$now['doer']" />@if ($now['late'])<span class="badge b-bad"><span>Late</span> <span class="mono">{{ $now['days'] }}</span> <span>d</span></span>@elseif ($now['days'] > 0)<span class="badge b-warn"><span>Waiting</span> <span class="mono">{{ $now['days'] }}</span> <span>d</span></span>@endif</span>
+        @elseif ($flow['next'])<span class="flow-next"><span class="muted sm">Next:</span> <span class="tag">{{ $flow['next'] }}</span></span>@else<span class="tag ok">Complete</span>@endif
         <button type="button" class="btn btn-sm btn-g" x-on:click="flip()" :aria-expanded="open"><span x-show="! open">Show documents</span><span x-show="open" x-cloak>Hide documents</span><x-icon name="down" :size="14" /></button>
     </div>
     <ol class="flow-rail">
@@ -22,6 +27,9 @@
                         @else<button type="button" class="flow-rn" x-on:click="open || flip()">{{ $n }} <span>documents</span></button>@endif
                     @else<span class="flow-rn none">-</span>@endif
                 </span>
+                @if ($st = $by[\App\Services\PurchaseLine::STAGES[$s['label']] ?? ''] ?? null)
+                    <span class="flow-w"><b>@if ($st['doer']['kind'] === 'group'){{ $st['doer']['label'] }}@else<asis-48>{{ $st['doer']['label'] }}</asis-48>@endif</b>@if ($st['state'] === 'done' && $st['done_at'])<span>Done</span> {{ $st['done_at']->format('j M') }}@elseif ($st['state'] === 'now')<span>Has it now</span>@else{{ $st['doer']['sub'] }}@endif</span>
+                @endif
             </li>
         @endforeach
     </ol>

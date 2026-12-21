@@ -12,7 +12,7 @@ class Site extends Model
 
     public const TYPES = ['office' => 'Office', 'site' => 'Construction site', 'warehouse' => 'Warehouse', 'depot' => 'Depot', 'store' => 'Store', 'other' => 'Other'];
 
-    protected $fillable = ['company_id', 'code', 'name', 'type', 'address', 'contact_name', 'contact_phone', 'receiving_hours', 'is_active'];
+    protected $fillable = ['company_id', 'code', 'name', 'type', 'address', 'contact_name', 'contact_phone', 'receiving_hours', 'is_active', 'keeper_id'];
 
     protected $attributes = ['type' => 'office', 'contact_name' => null, 'contact_phone' => null, 'receiving_hours' => null, 'is_active' => true];
 
