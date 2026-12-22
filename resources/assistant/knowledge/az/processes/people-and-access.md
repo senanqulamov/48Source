@@ -20,6 +20,7 @@ Hər hesab bir istifadəçidir və insanlar aid olduqları modulda idarə olunur
 - Sistem bölməsindəki İstifadəçilər və rollar hər hesabı onu idarə edən modulla göstərir. Orada heç kim əlavə olunmur.
 - Satınalmanın addımı yalnız rolu həmin işi görən, satın alan şirkətdə və ya holdinqdə işləyən şəxsə verilə bilər. Şirkətdə addım üçün heç kim olmadıqda digər şirkətlərin əməkdaşları təklif olunur.
 - İnsanların hər siyahısı adın altında vəzifəni və şöbəni göstərir.
+- Şəxs əlavə olunanda və ya düzəldiləndə iş sahələri bir-birinə bağlıdır: şirkət şöbələri və obyektləri, şöbə isə vəzifələri müəyyən edir və öz rəhbərini menecer kimi gətirir.
 - İlk inzibatçı sistem qurulanda serverin ayarlarından yaradılır. Heç kim inzibatçı kimi əlavə edilə bilməz.
 - Təşkilatın sahibi tətbiqi holdinq üçün idarə edən şəxsdir. İnzibatçılardan başqa, inzibatçı hüquqlarını yalnız sahib verir və həmişə ən azı bir sahib olur.
 - Mağaza işçiləri (bazar işçiləri) öz mağazalarına aiddir və İşçi qüvvəsinə daxil deyil.

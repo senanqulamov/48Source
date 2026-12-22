@@ -462,7 +462,7 @@ abstract class Chat extends Component
             'suppliers' => $this->modal === 'new' && $u->isSourcing() ? Supplier::whereIn('status', ['active', 'pending'])->orderBy('name')->pluck('name', 'id') : collect(),
             'found' => $picker && mb_strlen(trim($this->who)) >= 1 ? $service->colleagues($u)->where('name', 'like', '%'.trim($this->who).'%')->whereNotIn('id', [...$taken, ...$chosen])->orderBy('name')->limit(8)->get(['id', 'name', 'role']) : collect(),
             'chosen' => $picker && $chosen !== [] ? User::whereIn('id', $chosen)->orderBy('name')->get(['id', 'name']) : collect(),
-            'departments' => $picker && ($this->modal === 'add' || $this->new['kind'] === 'group') ? Department::orderBy('name')->pluck('name', 'id') : collect(),
+            'departments' => $picker && ($this->modal === 'add' || $this->new['kind'] === 'group') ? \App\Support\JobOptions::departmentsNamed() : collect(),
             'mayGroup' => MessageService::canGroup($u), 'filesOn' => MessageService::rule('files') === '1',
         ];
     }

@@ -186,6 +186,23 @@ class Structure extends Component
         $this->open('person');
     }
 
+    /** Another department in the person window: a position nobody holds there, or a site of another company, is dropped. */
+    public function updatedFDepartmentId(): void
+    {
+        if ($this->modal !== 'person') {
+            return;
+        }
+        $dep = (int) ($this->f['department_id'] ?? 0) ?: null;
+        $keep = $this->editId ? Employee::whereKey($this->editId)->value('position_id') : null;
+        if (($this->f['position_id'] ?? '') !== '' && ! \App\Support\JobOptions::positions($dep, $keep)->has((int) $this->f['position_id'])) {
+            $this->f['position_id'] = '';
+        }
+        $company = \App\Support\JobOptions::companyOf($dep);
+        if (($this->f['site_id'] ?? '') !== '' && $company && (int) Site::whereKey((int) $this->f['site_id'])->value('company_id') !== $company) {
+            $this->f['site_id'] = '';
+        }
+    }
+
     public function savePerson(StructureService $svc): void
     {
         $this->need('users', 'E');
@@ -215,6 +232,8 @@ class Structure extends Component
         $home = $dep?->company_id ? $tree['units']->firstWhere('id', $dep->company_id) : null;
         $m = $this->modal;
         $depCompany = (int) ($this->f['company_id'] ?? 0) ?: null;
+        // In the person window the department decides which positions and sites are offered.
+        $pd = $m === 'person' ? ((int) ($this->f['department_id'] ?? 0) ?: null) : null;
 
         return view('livewire.hcm.structure', $tree + ['svc' => $svc, 'unit' => $unit, 'dep' => $dep?->load('head:id,name,user_id,position', 'parent:id,name', 'costCenter:id,code,name'), 'home' => $home,
             'staff' => $svc->people($unit, $dep), 'subs' => $dep ? Department::where('parent_id', $dep->id)->with('head:id,name')->orderBy('name')->get() : collect(),
@@ -226,8 +245,8 @@ class Structure extends Component
             'parents' => $m === 'department' ? Department::where('company_id', $depCompany)->when($this->editId, fn ($q) => $q->where('id', '!=', $this->editId))->orderBy('name')->pluck('name', 'id') : collect(),
             'centres' => $m === 'department' ? CostCenter::where('is_active', true)->orderBy('code')->get(['id', 'code', 'name']) : collect(),
             'allDeps' => $m === 'person' ? Department::with('company:id,name')->orderBy('name')->get(['id', 'name', 'company_id']) : collect(),
-            'positions' => $m === 'person' ? Position::orderBy('name')->pluck('name', 'id') : collect(),
-            'sites' => $m === 'person' ? Site::where('is_active', true)->orderBy('name')->pluck('name', 'id') : collect(),
+            'positions' => $m === 'person' ? \App\Support\JobOptions::positions($pd, $this->editId ? Employee::whereKey($this->editId)->value('position_id') : null) : collect(),
+            'sites' => $m === 'person' ? Site::where('is_active', true)->when(\App\Support\JobOptions::companyOf($pd), fn ($q, $c) => $q->where('company_id', $c))->orderBy('name')->pluck('name', 'id') : collect(),
             'others' => $m === 'person' && ! $this->editId ? Employee::where('status', '!=', 'left')->when($dep, fn ($q) => $q->where(fn ($w) => $w->whereNull('department_id')->orWhere('department_id', '!=', $dep->id)))->orderBy('name')->pluck('id')->pipe(fn ($ids) => app(\App\Services\PeoplePicker::class)->staff()->only($ids->all())) : collect(),
         ]);
     }

@@ -513,4 +513,54 @@ class WorkforceTest extends TestCase
             }
         }
     }
+    public function test_the_job_fields_of_a_person_follow_each_other_in_every_form(): void
+    {
+        $admin = $this->admin();
+        $svc = app(WorkforceService::class);
+        $group = \App\Models\Company::create(['name' => 'Group', 'code' => 'GRP', 'is_group' => true]);
+        $north = \App\Models\Company::create(['name' => 'North', 'code' => 'NOR', 'parent_id' => $group->id]);
+        $south = \App\Models\Company::create(['name' => 'South', 'code' => 'SOU', 'parent_id' => $group->id]);
+        $nSite = \App\Models\Site::create(['company_id' => $north->id, 'name' => 'North yard', 'code' => 'N1', 'type' => 'warehouse', 'address' => 'North road 1', 'is_active' => true]);
+        $sSite = \App\Models\Site::create(['company_id' => $south->id, 'name' => 'South yard', 'code' => 'S1', 'type' => 'warehouse', 'address' => 'South road 1', 'is_active' => true]);
+        [$buyerPos, $keeperPos, $accPos] = [$svc->savePosition($admin, ['name' => 'Buyer']), $svc->savePosition($admin, ['name' => 'Storekeeper']), $svc->savePosition($admin, ['name' => 'Accountant'])];
+        $nFin = Department::create(['name' => 'Finance', 'company_id' => $north->id]);
+        $sFin = Department::create(['name' => 'Finance', 'company_id' => $south->id]);
+        $sStore = Department::create(['name' => 'Warehouse', 'company_id' => $south->id]);
+        $head = $svc->save($admin, ['name' => 'Hana Head', 'email' => 'hana@example.test', 'department_id' => $sStore->id, 'position_id' => $keeperPos->id]);
+        $sStore->update(['head_id' => $head->id]);
+        $svc->save($admin, ['name' => 'Sami Store', 'email' => 'sami@example.test', 'department_id' => $sStore->id, 'position_id' => $keeperPos->id]);
+        $svc->save($admin, ['name' => 'Nina North', 'email' => 'nina@example.test', 'department_id' => $nFin->id, 'position_id' => $accPos->id]);
+        $e = $svc->save($admin, ['name' => 'Emil Mover', 'email' => 'emil@example.test', 'department_id' => $nFin->id, 'position_id' => $buyerPos->id, 'site_id' => $nSite->id]);
+
+        // The edit window opens on the company of the person and offers only its departments, sites and people.
+        $page = Livewire::actingAs($admin)->test(Show::class, ['employee' => $e->id])->call('edit')->assertSet('f.company_id', (string) $north->id)
+            ->assertViewHas('departments', fn ($d) => $d->keys()->all() === [$nFin->id])->assertViewHas('sites', fn ($d) => $d->keys()->all() === [$nSite->id])
+            // In Finance of North people are accountants; the position the person already holds stays among the choices.
+            ->assertViewHas('positions', fn ($d) => $d->keys()->sort()->values()->all() === collect([$buyerPos->id, $accPos->id])->sort()->values()->all())
+            ->assertViewHas('managers', fn ($rows) => collect($rows)->pluck('name')->contains('Nina North') && ! collect($rows)->pluck('name')->contains('Sami Store') && collect($rows)->firstWhere('name', 'Nina North')['sub'] === 'Accountant · Finance');
+        // Another company starts the job again.
+        $page->set('f.company_id', (string) $south->id)->assertSet('f.department_id', '')->assertSet('f.position_id', '')->assertSet('f.site_id', '')->assertSet('f.manager_id', '')
+            ->assertViewHas('departments', fn ($d) => $d->keys()->sort()->values()->all() === [$sFin->id, $sStore->id])->assertViewHas('sites', fn ($d) => $d->keys()->all() === [$sSite->id]);
+        // The department brings its head as the manager and its own positions.
+        $page->set('f.position_id', (string) $accPos->id)->set('f.department_id', (string) $sStore->id)->assertSet('f.manager_id', (string) $head->id)->assertSet('f.position_id', '')
+            ->assertViewHas('positions', fn ($d) => $d->keys()->sort()->values()->all() === collect([$buyerPos->id, $keeperPos->id])->sort()->values()->all())
+            ->set('f.position_id', (string) $keeperPos->id)->set('f.site_id', (string) $sSite->id)->call('save')->assertSet('modal', null);
+        $e->refresh();
+        $this->assertSame([$sStore->id, $keeperPos->id, $sSite->id, $head->id, 'Storekeeper'], [$e->department_id, $e->position_id, $e->site_id, $e->manager_id, $e->user?->roleLabel() ?? 'Storekeeper']);
+        // What does not belong together is refused, whatever the browser sends.
+        Livewire::actingAs($admin)->test(Show::class, ['employee' => $e->id])->call('edit')->set('f.department_id', (string) $nFin->id)->set('f.company_id', (string) $south->id)->set('f.department_id', (string) $nFin->id)->call('save')->assertSet('modal', 'edit');
+        $this->assertSame($sStore->id, $e->fresh()->department_id);
+        Livewire::actingAs($admin)->test(Show::class, ['employee' => $e->id])->call('edit')->set('f.site_id', (string) $nSite->id)->call('save')->assertSet('modal', 'edit');
+
+        // The same in the window of the Structure page: the department decides the positions and the sites.
+        Livewire::actingAs($admin)->test(\App\Livewire\Hcm\Structure::class)->call('editPerson', $e->id)->assertViewHas('sites', fn ($d) => $d->keys()->all() === [$sSite->id])
+            ->set('f.department_id', (string) $nFin->id)->assertSet('f.site_id', '')->assertSet('f.position_id', (string) $keeperPos->id)->assertViewHas('sites', fn ($d) => $d->keys()->all() === [$nSite->id])
+            ->assertViewHas('positions', fn ($d) => $d->has($accPos->id) && $d->has($keeperPos->id) && ! $d->has($buyerPos->id));
+        // Two departments with the same name are told apart by their company wherever departments are listed.
+        $this->assertSame(['Finance · North', 'Finance · South', 'Warehouse · South'], \App\Support\JobOptions::departmentsNamed()->values()->all());
+        // On the account page the job of a company person is shown, and changed in Workforce.
+        $u = User::create(['name' => 'Emil Mover', 'email' => 'emil.account@example.test', 'password' => 'secret-Pass-123', 'role' => 'buyer', 'status' => 'active']);
+        $e->update(['user_id' => $u->id]);
+        Livewire::actingAs($admin)->test(\App\Livewire\Users\Show::class, ['user' => $u->id])->call('edit')->assertSee('Change the job in Workforce')->assertSee('The job of a company person is kept in Workforce.');
+    }
 }

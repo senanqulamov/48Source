@@ -5794,4 +5794,11 @@ return [
     'You cannot change your own rights.' => 'Нельзя менять собственные права.',
     'No users match' => 'Подходящих пользователей нет',
     'No sign-ins match' => 'Подходящих входов нет',
+    'Only the sites of this company.' => 'Только объекты этой компании.',
+    'The positions of the chosen department.' => 'Должности выбранного отдела.',
+    'The sites of the company of that department.' => 'Объекты компании этого отдела.',
+    'The job of a company person is kept in Workforce.' => 'Работа сотрудника компании ведётся в разделе «Персонал».',
+    'Change the job in Workforce' => 'Изменить работу в разделе «Персонал»',
+    'This department belongs to another company. Choose a department of the chosen company.' => 'Этот отдел относится к другой компании. Выберите отдел выбранной компании.',
+    'This site belongs to another company. Choose a site of the chosen company.' => 'Этот объект относится к другой компании. Выберите объект выбранной компании.',
 ];

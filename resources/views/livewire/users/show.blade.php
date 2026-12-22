@@ -154,8 +154,13 @@
                 <x-field label="Work email" for="e-email" name="f.email"><input id="e-email" class="input" type="email" wire:model="f.email"></x-field>
                 <x-field label="Phone" for="e-phone" name="f.phone" :opt="true"><input id="e-phone" class="input" wire:model="f.phone"></x-field>
                 <x-field label="Language" for="e-locale" name="f.locale"><select id="e-locale" class="select" wire:model="f.locale"><option value="en">English</option><option value="az">Azərbaycanca</option><option value="ru">Русский</option></select></x-field>
-                <x-field label="Department" for="e-dep" name="f.department" :opt="true"><input id="e-dep" class="input" wire:model="f.department"></x-field>
-                <x-field label="Position" for="e-pos" name="f.position" :opt="true"><input id="e-pos" class="input" wire:model="f.position"></x-field>
+                @if ($u->isCompany() && $u->employee)
+                    <x-field label="Department" for="e-dep" :opt="true" help="The job of a company person is kept in Workforce."><input id="e-dep" class="input" value="{{ $u->employee->unit?->name ?? $u->department }}" disabled></x-field>
+                    <x-field label="Position" for="e-pos" :opt="true"><input id="e-pos" class="input" value="{{ $u->employee->position ?: $u->position }}" disabled><a class="link sm" href="{{ route('hcm.show', ['employee' => $u->employee->id]) }}" wire:navigate style="display:inline-block;margin-top:6px">Change the job in Workforce</a></x-field>
+                @else
+                    <x-field label="Department" for="e-dep" name="f.department" :opt="true"><input id="e-dep" class="input" wire:model="f.department"></x-field>
+                    <x-field label="Position" for="e-pos" name="f.position" :opt="true"><input id="e-pos" class="input" wire:model="f.position"></x-field>
+                @endif
                 <x-field label="Role" for="e-role" name="f.role" :help="$own ? 'You cannot change your own role.' : ($u->isCompany() ? 'Comes from the position of the person in Workforce.' : null)"><select id="e-role" class="select" wire:model.live="f.role" @disabled($own || $u->isCompany() || ! $me->allowed('users', 'A'))>@foreach ($roles as $k => $r)<option value="{{ $k }}">{{ $r['name'] }}</option>@endforeach</select></x-field>
                 @if (in_array($roles[$f['role'] ?? '']['base'] ?? '', ['supplier', 'supplier_worker'], true))
                     <x-field label="Supplier company" for="e-sup" name="f.supplier_id"><select id="e-sup" class="select" wire:model="f.supplier_id"><option value="">Choose the company</option>@foreach ($suppliers as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</select></x-field>

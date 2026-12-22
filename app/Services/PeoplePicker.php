@@ -129,6 +129,28 @@ final class PeoplePicker
             });
     }
 
+    /** The same people as rows for the person select: the name, and under it the position and the department. Keyed by the id of the employee. */
+    public function staffRows(?int $companyId = null, ?int $except = null): array
+    {
+        $this->all();
+        $deps = Department::get(['id', 'name', 'company_id'])->keyBy('id');
+        $companies = Company::pluck('name', 'id');
+
+        return Employee::where('status', '!=', 'left')->when($except, fn ($q) => $q->where('id', '!=', $except))->orderBy('name')->get(['id', 'name', 'position', 'department', 'department_id'])
+            ->filter(function ($e) use ($deps, $companyId) {
+                $co = $deps[$e->department_id]->company_id ?? null;
+
+                return ! $companyId || ! $co || $co === $companyId || $co === $this->groupId;
+            })->sortBy(fn ($e) => [$companyId && ($deps[$e->department_id]->company_id ?? null) !== $companyId ? 1 : 0, (string) ($deps[$e->department_id]->name ?? $e->department), $e->name])
+            ->map(function ($e) use ($deps, $companies) {
+                $dep = $deps[$e->department_id] ?? null;
+                $company = (string) ($companies[$dep?->company_id] ?? '');
+
+                return ['id' => $e->id, 'name' => $e->name, 'sub' => implode(' · ', array_filter([$e->position, $dep->name ?? $e->department])), 'tag' => '',
+                    'cap' => trim((string) ($dep->name ?? $e->department).($company ? ' · '.$company : ''), ' ·')];
+            })->values()->all();
+    }
+
     /** How many company people there are in all, to say "6 of 159 fit". */
     public function total(): int
     {

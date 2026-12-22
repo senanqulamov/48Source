@@ -68,10 +68,7 @@ class Create extends Component
     /** The positions of the chosen department: the ones its people hold. A department nobody works in yet offers every position. */
     private function positions()
     {
-        $dep = (int) $this->f['department_id'];
-        $held = $dep ? Employee::where('department_id', $dep)->where('status', '!=', 'left')->whereNotNull('position_id')->distinct()->pluck('position_id') : collect();
-
-        return Position::with('role')->when($held->isNotEmpty(), fn ($q) => $q->whereIn('id', $held))->orderBy('name')->get();
+        return Position::with('role')->whereIn('id', \App\Support\JobOptions::positions((int) $this->f['department_id'] ?: null)->keys())->orderBy('name')->get();
     }
 
     /** The account behind the email: a company account without a place in Workforce is taken; anything else stops the step. */

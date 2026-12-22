@@ -5963,4 +5963,11 @@ return [
     'You cannot change your own rights.' => 'Öz hüquqlarınızı dəyişə bilməzsiniz.',
     'No users match' => 'Uyğun istifadəçi yoxdur',
     'No sign-ins match' => 'Uyğun giriş yoxdur',
+    'Only the sites of this company.' => 'Yalnız bu şirkətin obyektləri.',
+    'The positions of the chosen department.' => 'Seçilmiş şöbənin vəzifələri.',
+    'The sites of the company of that department.' => 'Həmin şöbənin şirkətinin obyektləri.',
+    'The job of a company person is kept in Workforce.' => 'Şirkət əməkdaşının işi İşçi qüvvəsində saxlanılır.',
+    'Change the job in Workforce' => 'İşi İşçi qüvvəsində dəyiş',
+    'This department belongs to another company. Choose a department of the chosen company.' => 'Bu şöbə başqa şirkətə aiddir. Seçilmiş şirkətin şöbəsini seçin.',
+    'This site belongs to another company. Choose a site of the chosen company.' => 'Bu obyekt başqa şirkətə aiddir. Seçilmiş şirkətin obyektini seçin.',
 ];

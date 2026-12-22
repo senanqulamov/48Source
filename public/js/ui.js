@@ -24,6 +24,9 @@
   function dropGonePops() { alpinePops.forEach(pop => { if (! pop.$el || ! pop.$el.isConnected) alpinePops.delete(pop); }); }
   document.addEventListener('livewire:navigated', () => setTimeout(dropGonePops, 0));
   function closePop() { if (POP) { POP.el.remove(); POP = null; } }
+  /* An open list stays with its field: when the page scrolls or the window changes size it moves, it does not close. */
+  let popMove = 0;
+  function movePop() { if (popMove) return; popMove = requestAnimationFrame(() => { popMove = 0; if (!POP) return; if (!document.contains(POP.anchor)) return closePop(); const st = POP.el.scrollTop; placePop(POP.anchor, POP.el, POP.o); POP.el.scrollTop = st; }); }
   function placePop(anchor, p, o = {}) {
     const edge = 8, gap = 6, r = anchor.getBoundingClientRect(), w = Math.min(o.w || 220, innerWidth - edge * 2);
     p.style.width = w + 'px';
@@ -50,7 +53,7 @@
       document.body.appendChild(p);
       if (overlay) p.classList.add('pop-top');
     }
-    placePop(anchor, p, o); POP = {el: p, anchor};
+    placePop(anchor, p, o); POP = {el: p, anchor, o};
     return p;
   }
 
@@ -158,8 +161,8 @@
   document.addEventListener('change', e => { const t = e.target; if (t.classList && t.classList.contains('native-hide')) csSync(t); if (t.dataset && t.dataset.tmi && DP && POP) { const h = parseInt(POP.el.querySelector('[data-tmi=h]').value, 10) || 0, m = parseInt(POP.el.querySelector('[data-tmi=m]').value, 10) || 0; tmSet(Math.min(23, Math.max(0, h)), Math.min(59, Math.max(0, m))); } });
   document.addEventListener('input', e => { if (e.target.id === 'gsearch') searchOpen(e.target); if (e.target.tagName === 'TEXTAREA') autoGrow(e.target); if (POP && e.target.closest && e.target.closest('.cs-find')) csFilter(e.target); if (e.target.dataset && e.target.dataset.tmi) e.target.value = e.target.value.replace(/\D/g, ''); });
   document.addEventListener('focusin', e => { if (e.target.id === 'gsearch') searchOpen(e.target); });
-  document.addEventListener('scroll', e => { const w = e.target; if (w.classList && (w.classList.contains('tbl-wrap') || w.classList.contains('cmp-wrap'))) edges(w); else if (POP && !(w.nodeType === 1 && POP.el.contains(w))) closePop(); tipHide(); }, true);
-  window.addEventListener('resize', () => { closePop(); $$('.tbl-wrap,.cmp-wrap').forEach(edges); });
+  document.addEventListener('scroll', e => { const w = e.target; if (w.classList && (w.classList.contains('tbl-wrap') || w.classList.contains('cmp-wrap'))) edges(w); else if (POP && !(w.nodeType === 1 && POP.el.contains(w))) movePop(); tipHide(); }, true);
+  window.addEventListener('resize', () => { movePop(); $$('.tbl-wrap,.cmp-wrap').forEach(edges); });
   document.addEventListener('keydown', e => {
     const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
     if (POP && e.key === 'Escape') { e.stopPropagation(); const an = POP.anchor; closePop(); if (document.contains(an)) an.focus(); return; }
@@ -263,8 +266,9 @@
   document.addEventListener('DOMContentLoaded', boot);
   document.addEventListener('livewire:init', () => {
     let keep = null;
-    window.Livewire.hook('morph', () => { closePop(); closeAlpinePops(); const a = document.activeElement; keep = a && a.classList.contains('cs') && a.previousElementSibling ? a.previousElementSibling.id : null; });
-    window.Livewire.hook('morphed', () => { rows(); tabfx(); enhance(); /* Livewire fills wire:model values just after the new fields appear: read the labels again once it has. */ setTimeout(() => $$('select.native-hide,input.native-hide').forEach(csSync), 0); setTimeout(() => $$('select.native-hide,input.native-hide').forEach(csSync), 120); if (keep) { const s = document.getElementById(keep); if (s && s.nextElementSibling) s.nextElementSibling.focus(); keep = null; } });
+    /* Only the part of the page that is being redrawn closes what is open inside it. Before, every background refresh (the messenger asks the server every few seconds) closed an open list anywhere on the page. */
+    window.Livewire.hook('morph', ({el} = {}) => { const inside = n => !el || !n || el === n || el.contains(n); if (POP && inside(POP.anchor)) closePop(); alpinePops.forEach(pop => { if (inside(pop.$el)) pop.close(); }); const a = document.activeElement; keep = a && a.classList.contains('cs') && a.previousElementSibling ? a.previousElementSibling.id : null; });
+    window.Livewire.hook('morphed', () => { if (POP && !document.contains(POP.anchor)) closePop(); rows(); tabfx(); enhance(); /* Livewire fills wire:model values just after the new fields appear: read the labels again once it has. */ setTimeout(() => $$('select.native-hide,input.native-hide').forEach(csSync), 0); setTimeout(() => $$('select.native-hide,input.native-hide').forEach(csSync), 120); if (keep) { const s = document.getElementById(keep); if (s && s.nextElementSibling) s.nextElementSibling.focus(); keep = null; } });
     window.Livewire.hook('commit', ({component, commit, succeed}) => { const list = commit && ((commit.updates && Object.keys(commit.updates).some(k => /^(search|q|status|page|sort|dir|per|f$|f\.)/.test(k))) || (commit.calls || []).some(c => /^(setStatus|toggleFacet|sortBy|gotoPage|nextPage|previousPage|clearFilters|setPage)/.test(c.method))); succeed(() => queueMicrotask(() => { enhance(); rows(); if (list && component && component.el) fx(component.el); })); });
   });
   document.addEventListener('alpine:init', () => {

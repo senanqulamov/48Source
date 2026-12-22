@@ -75,15 +75,50 @@ class Show extends Component
         $this->need('users', 'E');
         $e = $this->emp();
         $this->f = ['name' => $e->name, 'email' => (string) $e->email, 'phone' => (string) $e->phone, 'personal_phone' => (string) $e->personal_phone, 'emergency_contact' => (string) $e->emergency_contact,
+            'company_id' => (string) ($e->unit?->company_id ?? ''),
             'position_id' => (string) $e->position_id, 'department_id' => (string) $e->department_id, 'manager_id' => (string) $e->manager_id, 'site_id' => (string) $e->site_id, 'employment' => $e->employment,
             'join_date' => (string) $e->join_date?->toDateString(), 'probation_until' => (string) $e->probation_until?->toDateString(), 'limit' => $e->approval_limit_cents !== null ? Money::input($e->approval_limit_cents) : ''];
         $this->open('edit');
     }
 
+    /** Another company: its departments, sites and people are others, so the job starts again. */
+    public function updatedFCompanyId(): void
+    {
+        if ($this->modal === 'edit') {
+            $this->f = ['department_id' => '', 'position_id' => '', 'manager_id' => '', 'site_id' => ''] + $this->f;
+        }
+    }
+
+    /** Another department: its head becomes the manager, and a position nobody holds there is dropped. */
+    public function updatedFDepartmentId(): void
+    {
+        if ($this->modal !== 'edit') {
+            return;
+        }
+        $e = $this->emp();
+        $dep = (int) $this->f['department_id'] ?: null;
+        $this->f['manager_id'] = (string) (\App\Support\JobOptions::headOf($dep, $e->id) ?? '');
+        if ($this->f['position_id'] !== '' && ! \App\Support\JobOptions::positions($dep, $e->position_id)->has((int) $this->f['position_id'])) {
+            $this->f['position_id'] = '';
+        }
+    }
+
     public function save(WorkforceService $svc): void
     {
         $this->need('users', 'E');
-        if ($this->attempt(fn () => $svc->save($this->me(), $this->f, $this->emp()), 'Employee saved.')) {
+        $ok = $this->attempt(function () use ($svc) {
+            // What is saved belongs together: the department and the site are of the chosen company.
+            $company = (int) ($this->f['company_id'] ?? 0) ?: null;
+            $dep = (int) ($this->f['department_id'] ?? 0) ?: null;
+            if ($company && $dep && \App\Support\JobOptions::companyOf($dep) !== $company) {
+                throw new BusinessRule('This department belongs to another company. Choose a department of the chosen company.');
+            }
+            if ($company && ($site = (int) ($this->f['site_id'] ?? 0)) && (int) Site::whereKey($site)->value('company_id') !== $company) {
+                throw new BusinessRule('This site belongs to another company. Choose a site of the chosen company.');
+            }
+            $svc->save($this->me(), $this->f, $this->emp());
+        }, 'Employee saved.');
+        if ($ok) {
             $this->close();
         }
     }
@@ -281,6 +316,9 @@ class Show extends Component
         $checklist = $e->checklists()->whereNull('closed_at')->with('items')->latest('id')->first();
         $modal = $this->modal;
 
+        // The job fields of the edit window follow each other: the company decides the departments and the sites, the department the positions.
+        $co = $modal === 'edit' ? ((int) ($this->f['company_id'] ?? 0) ?: null) : null;
+        $dp = $modal === 'edit' ? ((int) ($this->f['department_id'] ?? 0) ?: null) : null;
         return view('livewire.hcm.show', [
             'e' => $e, 'chain' => $chain, 'reports' => $e->reports()->where('status', '!=', 'left')->orderBy('name')->get(), 'awayIds' => $time->awayIds(), 'away' => $away,
             'shown' => $e->shown($away && $away->from_on->lte(today())), 'checklist' => $checklist ? $lists->sync($checklist) : null,
@@ -293,9 +331,11 @@ class Show extends Component
             'standIns' => $u && $this->tab === 'authority' ? ApprovalDelegation::with('delegate')->where('user_id', $u->id)->whereDate('ends_on', '>=', today())->orderBy('starts_on')->get() : collect(),
             'logs' => $this->tab === 'history' ? $svc->history($e) : collect(),
             'types' => $modal === 'timeoff' ? $time->types() : collect(),
-            'positions' => $modal === 'edit' ? Position::orderBy('name')->pluck('name', 'id') : collect(), 'departments' => $modal === 'edit' ? Department::orderBy('name')->pluck('name', 'id') : collect(),
-            'sites' => $modal === 'edit' ? Site::orderBy('name')->pluck('name', 'id') : collect(),
-            'managers' => $modal === 'edit' ? app(\App\Services\PeoplePicker::class)->staff($e->unit?->company_id, $e->id) : collect(),
+            'companies' => $modal === 'edit' ? \App\Support\JobOptions::companies() : collect(),
+            'departments' => $modal === 'edit' ? \App\Support\JobOptions::departments($co) : collect(),
+            'positions' => $modal === 'edit' ? \App\Support\JobOptions::positions($dp, $e->position_id) : collect(), 'narrowed' => $modal === 'edit' && \App\Support\JobOptions::narrowed($dp),
+            'sites' => $modal === 'edit' ? \App\Support\JobOptions::sites($co) : collect(),
+            'managers' => $modal === 'edit' ? app(\App\Services\PeoplePicker::class)->staffRows($co, $e->id) : [],
             'delegates' => $modal === 'standin' ? app(\App\Services\PeoplePicker::class)->labels(app(\App\Services\PeoplePicker::class)->ofCompany($e->unit?->company_id, null, $e->user_id)) : collect(),
             'roles' => $modal === 'account' ? array_map(fn ($r) => $r['name'], $this->roles()) : [],
             'freeUsers' => $modal === 'account' ? User::whereDoesntHave('employee')->whereNotIn('role', \App\Services\WorkforceService::OUTSIDE)->where('status', '!=', 'disabled')->orderBy('name')->limit(300)->get(['id', 'name', 'email']) : collect(),

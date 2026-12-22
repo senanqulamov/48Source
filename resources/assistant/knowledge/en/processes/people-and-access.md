@@ -20,6 +20,7 @@ Every account is one user, and the people are managed in the module they belong 
 - Users & roles under System shows every account with the module that manages it. Nobody is added there.
 - A step of a purchase can be given only to somebody whose role does that job, in the company that buys or in the holding. When the company has nobody for the step, the people of the other companies are offered.
 - Every list of people shows the position and the department under the name.
+- When a person is added or edited, the job fields follow each other: the company decides the departments and the sites, the department decides the positions and brings its head as the manager.
 - The first administrator is created when the system is set up, from the settings of the server. Nobody can be added as an administrator.
 - The owner of the organisation is the person who controls the application for the holding. Next to administrators, only an owner gives admin rights, and there is always at least one owner.
 - Store staff (market workers) belong to their store and are not part of Workforce.
