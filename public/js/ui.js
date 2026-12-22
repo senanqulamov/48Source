@@ -20,6 +20,9 @@
   let POP = null, CS = null, DP = null;
   const alpinePops = new Set();
   function closeAlpinePops(except = null) { alpinePops.forEach(pop => { if (pop !== except) pop.close(); }); }
+  // A page that was left takes its popups with it. Without this every page ever opened stays in memory, and the browser slows down the longer it runs.
+  function dropGonePops() { alpinePops.forEach(pop => { if (! pop.$el || ! pop.$el.isConnected) alpinePops.delete(pop); }); }
+  document.addEventListener('livewire:navigated', () => setTimeout(dropGonePops, 0));
   function closePop() { if (POP) { POP.el.remove(); POP = null; } }
   function placePop(anchor, p, o = {}) {
     const edge = 8, gap = 6, r = anchor.getBoundingClientRect(), w = Math.min(o.w || 220, innerWidth - edge * 2);
@@ -81,7 +84,10 @@
   function csOpen(b) {
     if (POP && POP.anchor === b) return closePop(); const s = b.previousElementSibling; CS = s;
     const find = s.options.length > 7 ? `<div class="cs-find"><input type="search" placeholder="${tx('Search')}" aria-label="${tx('Search options')}" autocomplete="off"></div>` : '';
-    const p = openPop(b, find + [...s.options].map((o, i) => `<button type="button" class="pop-i ${i === s.selectedIndex ? 'on' : ''}" role="option" aria-selected="${i === s.selectedIndex}" ${o.disabled ? 'disabled' : ''} data-pick="${i}"><span style="flex:1;min-width:0">${esc(o.text)}</span>${i === s.selectedIndex ? `<span class="k">${ic('check', 15)}</span>` : ''}</button>`).join('') + `<div class="cs-none" hidden>${tx('Nothing matches')}</div>`, {w: Math.max(b.offsetWidth, 200), left: true, keepFocus: true});
+    const ppl = s.hasAttribute('data-people'); let cap = null;
+    const ini = n => { const w = n.trim().split(/\s+/); return ((w[0] || ' ')[0] + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase(); };
+    const body = o => ppl && o.value ? `<span class="cs-who"><span class="avatar av${(o.text.length % 4) + 1}" aria-hidden="true">${esc(ini(o.text))}</span><span><b>${esc(o.text)}</b>${o.dataset.sub ? `<small>${esc(o.dataset.sub)}</small>` : ''}</span></span>${o.dataset.tag ? `<span class="tag">${esc(o.dataset.tag)}</span>` : ''}` : `<span style="flex:1;min-width:0">${esc(o.text)}</span>`;
+    const p = openPop(b, find + [...s.options].map((o, i) => { const c = ppl && o.value && o.dataset.cap && o.dataset.cap !== cap ? `<div class="cs-cap">${esc(cap = o.dataset.cap)}</div>` : ''; return c + `<button type="button" class="pop-i ${i === s.selectedIndex ? 'on' : ''}" role="option" aria-selected="${i === s.selectedIndex}" ${o.disabled ? 'disabled' : ''} data-pick="${i}">${body(o)}${i === s.selectedIndex ? `<span class="k">${ic('check', 15)}</span>` : ''}</button>`; }).join('') + `<div class="cs-none" hidden>${tx('Nothing matches')}</div>`, {w: Math.max(b.offsetWidth, ppl ? 380 : 200), left: true, keepFocus: true});
     p.setAttribute('role', 'listbox'); p.classList.add('cs-pop');
     const on = p.querySelector('.on') || p.querySelector('button');
     if (on) p.scrollTop = Math.max(0, on.offsetTop + on.offsetHeight - p.clientHeight);
@@ -90,6 +96,7 @@
   function csFilter(input) {
     const q = input.value.trim().toLowerCase(); let n = 0;
     $$('[data-pick]', POP.el).forEach(o => { const hit = !q || o.textContent.toLowerCase().includes(q); o.hidden = !hit; if (hit) n++; });
+    $$('.cs-cap', POP.el).forEach(c => { let e = c.nextElementSibling, any = false; while (e && !e.classList.contains('cs-cap')) { if (e.matches('[data-pick]') && !e.hidden) any = true; e = e.nextElementSibling; } c.hidden = !any; });
     const none = POP.el.querySelector('.cs-none'); if (none) none.hidden = n > 0;
     POP.el.scrollTop = 0;
   }

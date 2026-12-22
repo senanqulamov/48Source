@@ -15,7 +15,7 @@ Assigned field assessments and own activity.
 | Products & markets | no | no | no | no |
 | Field assessments | yes | yes | yes | no |
 | Reports | no | no | no | no |
-| Users & access | no | no | no | no |
+| Users & roles | no | no | no | no |
 | System settings | no | no | no | no |
 | Requisitions | no | no | no | no |
 | Contracts | no | no | no | no |
@@ -109,13 +109,13 @@ A: No.
 Q: Can a Supplier field worker approve Reports?
 A: No.
 
-Q: Can a Supplier field worker create Users & access?
+Q: Can a Supplier field worker create Users & roles?
 A: No.
 
-Q: Can a Supplier field worker edit Users & access?
+Q: Can a Supplier field worker edit Users & roles?
 A: No.
 
-Q: Can a Supplier field worker approve Users & access?
+Q: Can a Supplier field worker approve Users & roles?
 A: No.
 
 Q: Can a Supplier field worker create System settings?

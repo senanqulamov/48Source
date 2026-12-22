@@ -7,7 +7,7 @@ Q: Kredit-nota nədir və nə vaxt istifadə olunur?
 A: Kredit-nota həddən artıq yüksək olan hesab-fakturanı düzəldir: mallar qaytarılıb və ya qiymət səhv olub. Xidmətin qəbulu səhifəsində Kredit-notalar tabını açın, hesab-fakturanı və kredit ediləcək miqdarı və ya qiyməti seçin. O, ödəniləcək məbləği azaldır.
 
 Q: Yeni istifadəçini necə əlavə edim və ya rolun nə edə biləcəyini necə dəyişim?
-A: İstifadəçilər və giriş səhifəsini açın. Şəxsi rolu ilə əlavə edin və ya Rollar və icazələr tabını açıb hər rolun nəyə baxa, nə yarada, redaktə edə və təsdiqləyə biləcəyini işarələyin.
+A: İstifadəçilər və rollar səhifəsini açın. Şəxsi rolu ilə əlavə edin və ya Rollar və icazələr tabını açıb hər rolun nəyə baxa, nə yarada, redaktə edə və təsdiqləyə biləcəyini işarələyin.
 
 Q: İmzalanmış müqaviləni tətbiqdə necə təsdiqləyim?
 A: Müqaviləni açın, Sənədlər tabına keçin. İmzalanmış nüsxədə və ya əlavədə "Təsdiqlə" seçin və parolunuzu daxil edin. Adınız, vaxt və faylın barmaq izi qeyd olunur. Bu, gücləndirilmiş elektron imza deyil.
@@ -28,7 +28,7 @@ Q: Təlimatı oxumaq əvəzinə sual verə bilərəmmi?
 A: Bəli. Yuxarı paneldən "48Source-dan soruş" bölməsini açın və sualınızı ingilis, Azərbaycan və ya rus dilində yazın. O, bu təlimatdan və görə bildiyiniz qeydlərdən cavab verir.
 
 Q: Həmkarımda olan səhifəni görmürəm.
-A: Menyu rolunuzdan və inzibatçının həmin rola nəyə baxmağa icazə verdiyindən asılıdır. İnzibatçınızdan "İstifadəçilər və giriş" səhifəsini yoxlamağı xahiş edin.
+A: Menyu rolunuzdan və inzibatçının həmin rola nəyə baxmağa icazə verdiyindən asılıdır. İnzibatçınızdan "İstifadəçilər və rollar" səhifəsini yoxlamağı xahiş edin.
 
 Q: Təchizatçı sifarişi görmədiyini deyir.
 A: Qaralama sifarişi yalnız alıcı görür. Onu açın və "Təchizatçıya göndər" seçin.
@@ -55,7 +55,7 @@ Q: Təklifimi səhvən dəyişmişəm.
 A: Təklifi son tarixə qədər dəyişə və ya geri götürə bilərsiniz. Son tarixdən sonra "Mesajlar" bölməsində alıcıya yazın.
 
 Q: Dəvət e-poçtunu almamışam.
-A: Spam qovluğunu yoxlayın. İnzibatçı e-poçtun göndərilib-göndərilmədiyini "Göndərilən e-poçtlar" səhifəsində görə və dəvəti "İstifadəçilər və giriş" səhifəsindən yenidən göndərə bilər.
+A: Spam qovluğunu yoxlayın. İnzibatçı e-poçtun göndərilib-göndərilmədiyini "Göndərilən e-poçtlar" səhifəsində görə və dəvəti "İstifadəçilər və rollar" səhifəsindən yenidən göndərə bilər.
 
 Q: Dili necə dəyişim?
 A: Yuxarı paneldəki dil düyməsindən istifadə edin: ingilis, Azərbaycan və ya rus dili. Seçim hesabınızda saxlanılır.
@@ -118,13 +118,13 @@ Q: Uzun menyuda səhifəni necə tapım?
 A: Menyu qrupları göstərir. Qrupa klikləyin, səhifələri yanında açılır; olduğunuz səhifə öz qrupunun altında sətir kimi qalır. Menyunun yuxarısındakı "Bütün səhifələr" və ya Ctrl+/ bütün səhifələri axtarış sahəsi ilə açır. Oradakı ulduz səhifəni menyunuzun yuxarısına bərkidir.
 
 Q: Bir şəxsə rolundan çox və ya az icazə necə verim?
-A: "İstifadəçilər və giriş" bölməsini açın, şəxsi açın və "İstisnalar" altında istisna əlavə edin. İstisna yalnız həmin şəxs üçün bir icazəni verir və ya götürür. Bir neçə nəfər üçün "Rollar və icazələr" səhifəsində öz rolunuzu yaradın.
+A: "İstifadəçilər və rollar" bölməsini açın, şəxsi açın və "İstisnalar" altında istisna əlavə edin. İstisna yalnız həmin şəxs üçün bir icazəni verir və ya götürür. Bir neçə nəfər üçün "Rollar və icazələr" səhifəsində öz rolunuzu yaradın.
 
 Q: Hər kəs üçün parol qaydalarını və ya giriş kodunu necə təyin edim?
-A: "İstifadəçilər və giriş", "Təhlükəsizlik siyasəti" bölməsini açın. Orada ən qısa parolu, onun bitmə müddətini, səhv parollardan sonra hesabın nə vaxt kilidləndiyini, sessiyanın müddətini və hansı rolların girişdə kod tələb etdiyini təyin edirsiniz.
+A: "İstifadəçilər və rollar", "Təhlükəsizlik siyasəti" bölməsini açın. Orada ən qısa parolu, onun bitmə müddətini, səhv parollardan sonra hesabın nə vaxt kilidləndiyini, sessiyanın müddətini və hansı rolların girişdə kod tələb etdiyini təyin edirsiniz.
 
 Q: Kimin haradan daxil olduğunu harada görürəm?
-A: "İstifadəçilər və giriş", "Giriş tarixçəsi" bölməsini açın. Hər giriş və hər uğursuz cəhd vaxtı, cihazı və ünvanı ilə göstərilir. İndi harada daxil olduğunu görmək və onu hər yerdən çıxarmaq üçün şəxsi açın.
+A: "İstifadəçilər və rollar", "Giriş tarixçəsi" bölməsini açın. Hər giriş və hər uğursuz cəhd vaxtı, cihazı və ünvanı ilə göstərilir. İndi harada daxil olduğunu görmək və onu hər yerdən çıxarmaq üçün şəxsi açın.
 
 Q: Məzuniyyəti necə sorğu edim və ya təsdiqləyim?
 A: "İşçi qüvvəsi", "Məzuniyyət" bölməsini açın və "Yeni sorğu" seçin: şəxs, növ və tarixlər. Səhifə qalığı və başqa kimin işdə olmadığını göstərir. Şəxsin rəhbəri və ya administrator onu həmin səhifədə təsdiqləyir və ya rədd edir.

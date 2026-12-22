@@ -131,7 +131,7 @@ class TimeOff extends Component
             'cal' => $time->calendar($start, $span, ((int) $this->dept) ?: null),
             'title' => $this->view === 'month' ? $start->format('F Y') : $start->format('j M').' - '.$end->format('j M Y'),
             'departments' => Department::orderBy('name')->pluck('name', 'id'),
-            'delegates' => $waiting->isNotEmpty() ? User::whereIn('role', ['admin', 'buyer'])->where('status', 'active')->orderBy('name')->pluck('name', 'id') : collect(),
+            'delegates' => $waiting->isNotEmpty() ? app(\App\Services\PeoplePicker::class)->labels(app(\App\Services\PeoplePicker::class)->ofCompany()) : collect(),
             'employees' => $this->modal === 'add' ? Employee::where('status', '!=', 'left')->orderBy('name')->limit(1000)->get(['id', 'name', 'position']) : collect(),
             'types' => $this->modal === 'add' ? $time->types() : collect(),
         ]);

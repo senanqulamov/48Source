@@ -15,7 +15,7 @@ Təyin olunmuş sahə qiymətləndirmələri və öz fəaliyyəti.
 | Məhsullar və bazarlar | xeyr | xeyr | xeyr | xeyr |
 | Sahə qiymətləndirmələri | bəli | bəli | bəli | xeyr |
 | Hesabatlar | xeyr | xeyr | xeyr | xeyr |
-| İstifadəçilər və giriş | xeyr | xeyr | xeyr | xeyr |
+| İstifadəçilər və rollar | xeyr | xeyr | xeyr | xeyr |
 | Sistem ayarları | xeyr | xeyr | xeyr | xeyr |
 | Daxili tələblər | xeyr | xeyr | xeyr | xeyr |
 | Müqavilələr | xeyr | xeyr | xeyr | xeyr |
@@ -109,13 +109,13 @@ A: Xeyr.
 Q: Təchizatçının sahə işçisi "Hesabatlar" sahəsində təsdiq edə bilərmi?
 A: Xeyr.
 
-Q: Təchizatçının sahə işçisi "İstifadəçilər və giriş" sahəsində yaratma edə bilərmi?
+Q: Təchizatçının sahə işçisi "İstifadəçilər və rollar" sahəsində yaratma edə bilərmi?
 A: Xeyr.
 
-Q: Təchizatçının sahə işçisi "İstifadəçilər və giriş" sahəsində redaktə edə bilərmi?
+Q: Təchizatçının sahə işçisi "İstifadəçilər və rollar" sahəsində redaktə edə bilərmi?
 A: Xeyr.
 
-Q: Təchizatçının sahə işçisi "İstifadəçilər və giriş" sahəsində təsdiq edə bilərmi?
+Q: Təchizatçının sahə işçisi "İstifadəçilər və rollar" sahəsində təsdiq edə bilərmi?
 A: Xeyr.
 
 Q: Təchizatçının sahə işçisi "Sistem ayarları" sahəsində yaratma edə bilərmi?

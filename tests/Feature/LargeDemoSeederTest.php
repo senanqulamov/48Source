@@ -17,7 +17,8 @@ class LargeDemoSeederTest extends TestCase
 
         $this->assertSame(240, DB::table('rfqs')->count());
         $this->assertSame(130, DB::table('suppliers')->count());
-        $this->assertSame(105, DB::table('users')->where('role','buyer')->count());
+        // 105 office accounts and 53 people who work on site: all of them company people.
+        $this->assertSame(158, DB::table('users')->where('role','buyer')->count());
         $this->assertSame(105, DB::table('users')->where('role','seller')->count());
     }
 

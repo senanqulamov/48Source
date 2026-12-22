@@ -29,7 +29,7 @@ class BusinessIdentitySeeder extends Seeder
         $groups = DB::table('categories')->whereNull('parent_id')->whereIn('name', array_keys(ReferenceCatalogSeeder::GROUPS))->orderBy('id')->pluck('id')->all();
         $admin = Fixture::insert('users', Fixture::stamped([
             'name' => 'Nərgiz Məmmədova', 'email' => 'admin@workflow.48source.test',
-            'password' => Fixture::passwordHash(), 'role' => 'admin',
+            'password' => Fixture::passwordHash(), 'role' => 'admin', 'is_owner' => true,
             'status' => 'active', 'department' => 'Administration',
             'email_verified_at' => $now,
         ], $now), true);

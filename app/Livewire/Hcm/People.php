@@ -76,10 +76,10 @@ class People extends Component
         $this->need('users');
 
         return view('livewire.hcm.people', [
-            'rows' => $this->scope()->with(['manager', 'site', 'user'])->orderBy($this->sortCol('name'), $this->sort === '' ? 'asc' : $this->sortDir())->orderBy('id')->paginate($this->perPage()),
+            'rows' => $this->scope()->with(['manager', 'site', 'user.customRole'])->orderBy($this->sortCol('name'), $this->sort === '' ? 'asc' : $this->sortDir())->orderBy('id')->paginate($this->perPage()),
             'all' => Employee::where('status', '!=', 'left')->count(), 'away' => $time->awayIds(),
             'facets' => array_filter([
-                'dep' => ['Department', Department::orderBy('name')->pluck('name', 'id')->all()], 'pos' => ['Position', Position::orderBy('name')->pluck('name', 'id')->all()],
+                'dep' => ['Department', Department::with('company:id,name')->orderBy('name')->get()->mapWithKeys(fn ($d) => [$d->id => $d->name.($d->company ? ' · '.$d->company->name : '')])->all()], 'pos' => ['Position', Position::orderBy('name')->pluck('name', 'id')->all()],
                 'site' => ['Site', Site::orderBy('name')->pluck('name', 'id')->all()], 'emp' => ['Employment', Employee::EMPLOYMENT], 'st' => ['Status', self::STATES],
             ], fn ($f) => $f[1] !== []),
         ]);

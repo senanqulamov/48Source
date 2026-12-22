@@ -1,7 +1,8 @@
 <div>
-    <x-ph title="Markets & stores" desc="The markets, the stores that stand in them, and which seller and worker accounts belong to each store." :crumbs="[['Markets & stores']]">
+    <x-ph title="Markets & stores" desc="The markets and the stores that stand in them. The sellers and the staff of each store, their roles and their sign-ins are on the other pages of this bar." :crumbs="[['Markets & stores']]">
         <button type="button" class="btn" wire:click="market"><x-icon name="plus" />Add market</button><button type="button" class="btn btn-p" wire:click="store"><x-icon name="plus" />Add store</button>
     </x-ph>
+    <x-users-nav scope="market" on="home" />
     <div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:start">
         <x-card title="Markets" :sub="$markets->count() . ' in total'" :flush="true">
             @if ($markets->isEmpty())<x-empty icon="pin" title="No markets yet" text="Add the first market, then its stores." />

@@ -39,7 +39,7 @@
             </div>
             <div class="stack">
                 <x-card title="Company"><dl class="kv" style="grid-template-columns:120px 1fr"><dt>Contact</dt><dd>{{ $s->contact_name ?? '-' }}</dd><dt>Email</dt><dd>{{ $s->email ?? '-' }}</dd><dt>Phone</dt><dd>{{ $s->phone ?? '-' }}</dd><dt>City</dt><dd>{{ $s->city ?? '-' }}</dd><dt>Since</dt><dd>{{ $s->created_at->format('j M Y') }}</dd></dl></x-card>
-                <x-card title="People" :flush="true"><ul class="list">@forelse ($s->users as $usr)<li><span class="avatar av{{ $usr->id % 5 }}" aria-hidden="true">{{ $usr->initials() }}</span><div class="grow"><div class="t1">{{ $usr->name }}</div><div class="muted sm">{{ $usr->roleLabel() }}</div></div><x-badge :status="$usr->status" /></li>@empty<li class="faint">No user accounts.</li>@endforelse</ul></x-card>
+                <x-card title="People" sub="who can sign in for this supplier" :flush="true"><x-slot:act>@perm('users', 'C')<a class="btn btn-sm" href="{{ route('suppliers.users.create', ['supplier' => $s->id]) }}" wire:navigate><x-icon name="plus" :size="14" />Add user</a>@endperm</x-slot:act><ul class="list">@forelse ($s->users as $usr)<li><span class="avatar av{{ $usr->id % 5 }}" aria-hidden="true">{{ $usr->initials() }}</span><div class="grow"><div class="t1">{{ $usr->name }}</div><div class="muted sm">{{ $usr->roleLabel() }}</div></div><x-badge :status="$usr->status" /></li>@empty<li class="faint">No user accounts.</li>@endforelse</ul></x-card>
             </div>
         </div>
     @elseif ($tab === 'docs')

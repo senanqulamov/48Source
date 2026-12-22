@@ -243,7 +243,7 @@ class PurchaseLine
         return ['key' => $c['key'], 'steps' => $steps, 'now' => $now, 'closed' => $closed,
             'doc' => ['number' => $head->number, 'title' => (string) ($req?->title ?? $rfq?->title ?? $orders->first()?->supplier?->name), 'kind' => $req ? 'Requisition' : ($rfq ? 'Request for quotation' : 'Purchase order'),
                 'url' => $req ? route('requisitions.show', ['number' => $req->number]) : ($rfq ? route('rfqs.show', $rfq) : route('orders.show', $head)),
-                'amount' => $ctx['amount'] ? Money::format($ctx['amount'], $head->currency ?: 'AZN') : null, 'department' => $req?->department_id]];
+                'amount' => $ctx['amount'] ? Money::format($ctx['amount'], $head->currency ?: 'AZN') : null, 'department' => $req?->department_id, 'company' => $ctx['company'] ?? null]];
     }
 
     /* ---------- who ---------- */
@@ -304,13 +304,13 @@ class PurchaseLine
                     return $this->person($u, 'Approved it');
                 }
                 if ($step === 'need' && $c['need']) {
-                    return $group($c['need']->label, Perm::ROLES[$c['need']->role] ?? $c['need']->role, ['role' => $c['need']->role, 'module' => 'requisitions', 'not' => $c['req']?->requester_id, 'open' => 'rules']);
+                    return $group($c['need']->label, \App\Models\ApprovalRule::ROLES[$c['need']->role] ?? (Perm::ROLES[$c['need']->role] ?? $c['need']->role), ['role' => $c['need']->role, 'module' => 'requisitions', 'not' => $c['req']?->requester_id, 'open' => 'rules']);
                 }
                 $a = $c['approvals']->first(fn ($a) => $a->subject_type === ($step === 'invoice' ? 'invoice' : 'purchase_order'));
 
                 // Orders and invoices that wait for approval are listed among the approvals, so they carry no role here.
                 return $a && in_array($step, ['order', 'invoice'], true)
-                    ? $group($a->label, \App\Models\ApprovalRule::ROLES[$a->role] ?? $a->role, ['open' => 'rules'])
+                    ? $group($a->label, \App\Models\ApprovalRule::ROLES[$a->role] ?? $a->role, ['open' => 'rules', 'chain' => true])
                     : $group('The approval chain', $checks ? 'When the amount needs it' : 'By the amount', ['open' => 'rules']);
             case 'position':
                 $pos = $id ? ($this->memo['p'.$id] ??= Position::find($id)) : null;
@@ -329,7 +329,7 @@ class PurchaseLine
             default:
                 $u = $this->user($id);
 
-                return $u ? $this->person($u, Perm::ROLES[$u->role] ?? '') : $group('Nobody chosen');
+                return $u ? $this->person($u, $u->roleLabel()) : $group('Nobody chosen');
         }
     }
 
@@ -425,9 +425,13 @@ class PurchaseLine
         if (! $this->mayDirect($line, $by)) {
             throw new BusinessRule('Only an administrator or a person on this purchase can give a step to somebody.');
         }
-        $to = User::where('status', 'active')->whereIn('role', ['admin', 'buyer', 'market_worker'])->find($userId);
+        $to = User::where('status', 'active')->where('role', 'buyer')->find($userId);
         if (! $to) {
             throw new BusinessRule('Choose an active colleague.');
+        }
+        // Only somebody whose role does this job, in the company that buys or in the holding.
+        if (! app(PeoplePicker::class)->fits($to, PeoplePicker::job($step, $found), $line['doc']['company'])) {
+            throw new BusinessRule($to->name.' cannot be given this step: it is not a job of their role in this company.');
         }
         [$type, $id] = explode(':', $line['key']);
         $this->hands = null;

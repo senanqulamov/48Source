@@ -180,7 +180,7 @@ class Finance extends Component
             'rows' => $rows, 'counts' => $counts, 'all' => $counts[''],
             'usage' => $this->tab === 'cat' ? [] : $finance->usage($this->tab, $ids),
             'committed' => $this->tab === 'cc' ? $finance->committedByCostCenter() : [],
-            'people' => $this->modal === 'form' && in_array($this->tab, ['cc', 'proj'], true) ? User::whereIn('role', ['admin', 'buyer'])->orderBy('name')->pluck('name', 'id') : collect(),
+            'people' => $this->modal === 'form' && in_array($this->tab, ['cc', 'proj'], true) ? app(\App\Services\PeoplePicker::class)->labels(app(\App\Services\PeoplePicker::class)->ofCompany()) : collect(),
             'accounts' => $this->tab === 'cat' ? LedgerAccount::where('is_active', true)->orderBy('code')->get(['id', 'code', 'name']) : collect(),
             'taxCodes' => TaxCode::where('is_active', true)->orderBy('code')->get(['id', 'code', 'name', 'rate_bp']),
             'tabs' => ['tax' => ['Tax codes', TaxCode::count()], 'cc' => ['Cost centres', CostCenter::count()], 'proj' => ['Projects', Project::count()], 'gl' => ['Ledger accounts', LedgerAccount::count()], 'cat' => ['Categories', Category::count()]],

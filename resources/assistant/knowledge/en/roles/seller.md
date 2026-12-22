@@ -15,7 +15,7 @@ Price list (products, prices, stock), marketplace orders, workers and their task
 | Products & markets | yes | yes | yes | no |
 | Field assessments | no | no | no | no |
 | Reports | yes | no | no | no |
-| Users & access | no | no | no | no |
+| Users & roles | no | no | no | no |
 | System settings | no | no | no | no |
 | Requisitions | no | no | no | no |
 | Contracts | no | no | no | no |
@@ -125,13 +125,13 @@ A: No.
 Q: Can a Seller approve Reports?
 A: No.
 
-Q: Can a Seller create Users & access?
+Q: Can a Seller create Users & roles?
 A: No.
 
-Q: Can a Seller edit Users & access?
+Q: Can a Seller edit Users & roles?
 A: No.
 
-Q: Can a Seller approve Users & access?
+Q: Can a Seller approve Users & roles?
 A: No.
 
 Q: Can a Seller create System settings?

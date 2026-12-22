@@ -5,9 +5,9 @@
     <x-workforce-nav on="positions" />
     <x-card title="Positions" :flush="true" style="margin-bottom:16px">
         @if ($positions->isEmpty())<x-empty icon="award" title="No positions yet" text="Add the positions of the organisation with the amount each may approve." />
-        @else<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Position</th><th>Grade</th><th>People</th><th class="num">Approval limit</th><th></th></tr></thead><tbody>
+        @else<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Position</th><th>Role</th><th>Grade</th><th>People</th><th class="num">Approval limit</th><th></th></tr></thead><tbody>
             @foreach ($positions as $pos)
-                <tr wire:key="pos-{{ $pos->id }}"><td class="t1"><a href="{{ route('hcm.people', ['f' => ['pos' => [(string) $pos->id]]]) }}" wire:navigate style="color:inherit;text-decoration:none">{{ $pos->name }}</a></td><td>{{ $pos->grade ?? '-' }}</td><td>{{ $counts[$pos->id] ?? 0 }}</td>
+                <tr wire:key="pos-{{ $pos->id }}"><td class="t1"><a href="{{ route('hcm.people', ['f' => ['pos' => [(string) $pos->id]]]) }}" wire:navigate style="color:inherit;text-decoration:none">{{ $pos->name }}</a></td><td>@if ($pos->role)<a class="tag" href="{{ route('hcm.roles', ['role' => $pos->role->key()]) }}" wire:navigate style="text-decoration:none">{{ $pos->role->name }}</a>@else<span class="muted">-</span>@endif</td><td>{{ $pos->grade ?? '-' }}</td><td>{{ $counts[$pos->id] ?? 0 }}</td>
                     <td class="num mono">@if ($pos->no_limit)<span class="tag">No limit</span>@elseif ($pos->approval_limit_cents !== null){{ number_format($pos->approval_limit_cents / 100) }}@else<span class="muted">-</span>@endif</td>
                     <td style="text-align:right">@perm('users', 'A')<button type="button" class="icon-btn" wire:click="editPosition({{ $pos->id }})" aria-label="Edit"><x-icon name="edit" /></button>@endperm</td></tr>
             @endforeach
@@ -32,6 +32,7 @@
         <x-modal :title="$posId ? 'Edit position' : 'New position'">
             <form wire:submit="savePosition" class="grid-2" id="p-pos" novalidate>
                 <x-field label="Name" for="ps-n" :full="true"><input id="ps-n" class="input" wire:model="p.name" maxlength="80" autofocus></x-field>
+                <x-field label="Role" for="ps-r" :full="true" help="Everyone who holds this position gets this role: what they may see and do, and which steps of a purchase they can be given."><select id="ps-r" class="select" wire:model="p.role_id"><option value="">By the name of the position</option>@foreach ($roles as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</select></x-field>
                 <x-field label="Grade" for="ps-g" :opt="true" help="1 to 20. Higher is more senior."><input id="ps-g" class="input" type="number" min="1" max="20" wire:model="p.grade"></x-field>
                 <x-field label="Approval limit" for="ps-l" :opt="true" help="For one document. Empty: no limit is set."><input id="ps-l" class="input" wire:model="p.limit" inputmode="decimal" @disabled($p['no_limit'])></x-field>
                 <label class="row full" style="gap:8px;cursor:pointer"><input type="checkbox" class="chk" wire:model.live="p.no_limit"><span>This position approves any amount</span></label>

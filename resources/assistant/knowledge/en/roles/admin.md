@@ -15,7 +15,7 @@ Everything a buyer can do, plus users and roles, categories, markets, monitoring
 | Products & markets | yes | yes | yes | yes |
 | Field assessments | yes | yes | yes | yes |
 | Reports | yes | yes | yes | yes |
-| Users & access | yes | yes | yes | yes |
+| Users & roles | yes | yes | yes | yes |
 | System settings | yes | yes | yes | yes |
 | Requisitions | yes | yes | yes | yes |
 | Contracts | yes | yes | yes | yes |
@@ -93,7 +93,7 @@ Everything a buyer can do, plus users and roles, categories, markets, monitoring
 ### People
 
 - **Workforce** (`/workforce`): The workforce: departments, approval authority and leave.
-- **Users & access** (`/users`): Accounts, roles and what each role is allowed to do.
+- **Users & roles** (`/users`): Accounts, roles and what each role is allowed to do.
 - **Messages** (`/messages`): Direct chats, groups, conversations with suppliers and threads about a document.
 
 ### System
@@ -113,7 +113,7 @@ Everything a buyer can do, plus users and roles, categories, markets, monitoring
 
 ## First steps
 
-1. Open Users & access and invite your colleagues with the right role
+1. Open Users & roles and invite your colleagues with the right role
 2. Check what each role may view and edit
 3. Add or import your suppliers
 4. Set up categories so suppliers are suggested for requests
@@ -126,7 +126,7 @@ Q: What can a Administrator do?
 A: Everything a buyer can do, plus users and roles, categories, markets, monitoring, system pages, tax and accounts.
 
 Q: Which pages does a Administrator see?
-A: Overview: Dashboard; Source: RFQs, Compare quotations, Information requests, Guided buying, Category management; Buy: Requisitions, Catalogue, Purchase orders, Approvals, Transportation; Suppliers: Suppliers, Supplier 360, Supplier risk, Supplier registration, Business network; Contracts: Contracts, Contract documents; Finance: Invoices & receipts, Service acceptance, Payment runs, Spend & budgets, Savings, Spend analysis, Controlling, Project system, Tax & accounts; Inventory & logistics: Products, Stock control, Inventory, Warehouse management, Categories, Markets, Marketplace orders; Insight: Assistant, Ask 48Source, RFQ monitoring, SLA tracker, KPI reports; People: Workforce, Users & access, Messages; System: Notifications, Logs, System health, Inspector, Companies & sites, Integrations, Feature flags, Import / export, Email outbox, Demo requests, Feedback, Accounting export
+A: Overview: Dashboard; Source: RFQs, Compare quotations, Information requests, Guided buying, Category management; Buy: Requisitions, Catalogue, Purchase orders, Approvals, Transportation; Suppliers: Suppliers, Supplier 360, Supplier risk, Supplier registration, Business network; Contracts: Contracts, Contract documents; Finance: Invoices & receipts, Service acceptance, Payment runs, Spend & budgets, Savings, Spend analysis, Controlling, Project system, Tax & accounts; Inventory & logistics: Products, Stock control, Inventory, Warehouse management, Categories, Markets, Marketplace orders; Insight: Assistant, Ask 48Source, RFQ monitoring, SLA tracker, KPI reports; People: Workforce, Users & roles, Messages; System: Notifications, Logs, System health, Inspector, Companies & sites, Integrations, Feature flags, Import / export, Email outbox, Demo requests, Feedback, Accounting export
 
 Q: Can a Administrator create RFQs?
 A: Yes.
@@ -191,13 +191,13 @@ A: Yes.
 Q: Can a Administrator approve Reports?
 A: Yes.
 
-Q: Can a Administrator create Users & access?
+Q: Can a Administrator create Users & roles?
 A: Yes.
 
-Q: Can a Administrator edit Users & access?
+Q: Can a Administrator edit Users & roles?
 A: Yes.
 
-Q: Can a Administrator approve Users & access?
+Q: Can a Administrator approve Users & roles?
 A: Yes.
 
 Q: Can a Administrator create System settings?

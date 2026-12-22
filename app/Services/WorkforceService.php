@@ -58,8 +58,8 @@ class WorkforceService
     }
 
     /** Create an employee for each active staff user that does not have one yet. */
-    /** Roles that work for the organisation. Suppliers, their people and marketplace sellers are outside it. */
-    public const OUTSIDE = ['owner', 'supplier', 'supplier_worker', 'seller'];
+    /** Roles that work for the organisation. Suppliers and their people, sellers and the staff of their stores are outside it. */
+    public const OUTSIDE = ['owner', 'supplier', 'supplier_worker', 'seller', 'market_worker'];
 
     /** A person of the organisation is a user first: this gives the account its place in Workforce, once. */
     public function ensure(User $u): ?Employee
@@ -69,7 +69,7 @@ class WorkforceService
         }
 
         return Employee::where('user_id', $u->id)->first()
-            ?? Employee::create(['user_id' => $u->id, 'name' => $u->name, 'email' => $u->email, 'phone' => $u->phone, 'department' => $u->department, 'position' => $u->position ?: $u->roleLabel(),
+            ?? Employee::create(['user_id' => $u->id, 'name' => $u->name, 'email' => $u->email, 'phone' => $u->phone, 'department' => $u->department, 'position' => $u->position ?: ($u->isAdmin() ? 'Administrator' : null),
                 'status' => 'active', 'join_date' => $u->created_at ?? now()]);
     }
 
@@ -78,7 +78,7 @@ class WorkforceService
         $made = 0;
         foreach (User::whereIn('status', ['active', 'invited'])->whereNotIn('role', self::OUTSIDE)->whereDoesntHave('employee')->get() as $u) {
             if (! Employee::where('user_id', $u->id)->exists()) {
-                Employee::create(['user_id' => $u->id, 'name' => $u->name, 'email' => $u->email, 'department' => $u->department, 'position' => $u->position ?: $u->roleLabel(), 'status' => 'active', 'join_date' => $u->created_at?->toDateString()]);
+                Employee::create(['user_id' => $u->id, 'name' => $u->name, 'email' => $u->email, 'department' => $u->department, 'position' => $u->position ?: ($u->isAdmin() ? 'Administrator' : null), 'status' => 'active', 'join_date' => $u->created_at?->toDateString()]);
                 $made++;
             }
         }
@@ -395,13 +395,26 @@ class WorkforceService
             throw new BusinessRule('The approval limit is not a valid amount.');
         }
         $data = ['name' => $name, 'grade' => $grade, 'approval_limit_cents' => $limit, 'no_limit' => $unlimited];
+        // The role of the position: the one chosen, else the one it has, else what its name stands for.
+        $guess = \App\Support\CompanyRoles::id(\App\Support\CompanyRoles::guess($name));
+        $roleId = ((int) ($d['role_id'] ?? 0)) ?: (array_key_exists('role_id', $d) ? $guess : ($pos?->role_id ?: $guess));
+        if ($roleId && ! \App\Models\Role::whereKey($roleId)->where('base', 'buyer')->exists()) {
+            throw new BusinessRule('Choose a company role for the position.');
+        }
+        $data['role_id'] = $roleId;
         if ($pos) {
+            $roleChanged = (int) $pos->role_id !== (int) $roleId;
             $renamed = $pos->name !== $name;
             $changed = $pos->approval_limit_cents !== $limit || $pos->no_limit !== $unlimited;
             $pos->update($data);
             if ($renamed) {
                 Employee::where('position_id', $pos->id)->update(['position' => $name]);
                 User::whereIn('id', Employee::where('position_id', $pos->id)->whereNotNull('user_id')->pluck('user_id'))->update(['position' => $name]);
+            }
+            if ($roleChanged && $roleId) {
+                User::whereIn('id', Employee::where('position_id', $pos->id)->whereNotNull('user_id')->pluck('user_id'))->where('role', 'buyer')->update(['role_id' => $roleId]);
+                \App\Support\Perm::flush();
+                Audit::log('Workforce', 'Role of the position '.$name.' set to '.\App\Models\Role::whereKey($roleId)->value('name'));
             }
             if ($changed) {
                 Audit::log('Workforce', 'Approval limit of the position '.$name.' set to '.($unlimited ? 'no limit' : ($limit !== null ? Money::input($limit) : 'none')));

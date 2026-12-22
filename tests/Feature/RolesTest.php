@@ -64,8 +64,9 @@ class RolesTest extends TestCase
         $draft = array_map(fn ($a) => str_contains($a, 'V') ? 'V' : '', Perm::matrix()[$role->key()]);
         $this->assertGreaterThan(0, $roles->save($role->key(), $draft));
 
-        Livewire::actingAs($admin)->test(Create::class)->set('f.name', 'Nigar Read')->set('f.email', 'nigar.read@example.test')->set('f.role', $role->key())->call('save')->assertHasNoErrors();
-        $u = User::where('email', 'nigar.read@example.test')->firstOrFail();
+        $u = $this->buyer();
+        $u->forceFill(['role_id' => $role->id])->save();
+        Perm::flush();
         $this->assertSame(['buyer', $role->id], [$u->role, $u->role_id]);
         $u->forceFill(['status' => 'active', 'email_verified_at' => now()])->save();
         $this->assertSame('Read-only buyer', $u->roleLabel());
@@ -74,13 +75,14 @@ class RolesTest extends TestCase
         $this->actingAs($u)->get(route('rfqs.index'))->assertOk();
         $this->actingAs($u)->get(route('rfqs.create'))->assertForbidden();
 
-        // The role cannot be deleted while someone has it; moving the person to a built-in role frees it.
+        // The role cannot be deleted while someone has it; moving the person to another company role frees it.
+        $other = Perm::CUSTOM.\App\Support\CompanyRoles::id('procurement');
         Livewire::actingAs($admin)->test(Roles::class)->call('pick', $role->key())->call('remove');
         $this->assertNotNull(Role::find($role->id));
-        Livewire::actingAs($admin)->test(Show::class, ['user' => $u->id])->call('edit')->set('f.role', 'buyer')->call('save')->assertHasNoErrors();
-        $this->assertNull($u->refresh()->role_id);
+        Livewire::actingAs($admin)->test(Show::class, ['user' => $u->id])->call('edit')->set('f.role', $other)->call('save')->assertHasNoErrors();
+        $this->assertSame(\App\Support\CompanyRoles::id('procurement'), $u->refresh()->role_id);
         $this->assertTrue($u->allowed('rfqs', 'C'));
-        Livewire::actingAs($admin)->test(Roles::class)->call('pick', $role->key())->call('remove')->assertSet('role', 'buyer');
+        Livewire::actingAs($admin)->test(Roles::class)->call('pick', $role->key())->call('remove')->assertSet('role', 'admin');
         $this->assertNull(Role::find($role->id));
         $this->assertArrayNotHasKey($role->key(), Perm::matrix());
     }
@@ -145,8 +147,10 @@ class RolesTest extends TestCase
     public function test_the_pages_warn_compare_and_keep_the_old_address_working(): void
     {
         $admin = $this->admin();
+        // The plain company account is among the roles while somebody still has it.
+        $this->buyer();
         $this->actingAs($admin)->get('/users?tab=roles')->assertRedirect(route('users.roles'));
-        $this->actingAs($admin)->get(route('users.roles'))->assertOk()->assertSee('Built in')->assertSee('Export')->assertSee('Delete')->assertSee('These permissions are enforced everywhere.');
+        $this->actingAs($admin)->get(route('users.roles'))->assertOk()->assertSee('System')->assertSee('Company people')->assertSee('How it is given')->assertSee('Export')->assertSee('Delete')->assertSee('These permissions are enforced everywhere.');
 
         $page = Livewire::actingAs($admin)->test(Roles::class)->call('pick', 'supplier')->call('toggle', 'invoices', 'A')->assertSee('one person could create a document and approve it')
             ->call('toggle', 'users', 'E')->assertSee('This role could change roles and permissions, its own included.');
@@ -157,15 +161,15 @@ class RolesTest extends TestCase
         // What only one of the two roles may do is marked, so the difference is seen at a glance.
         Livewire::actingAs($admin)->test(Roles::class)->call('pick', 'admin')->call('open', 'compare')->set('other', 'buyer')->assertSeeHtml('<span class="only">Approve</span>')->assertSee('only this role may do it.');
 
-        // The five pages share one bar of links, and the role is a filter of the list like status and department.
+        // The four pages share one bar of links, and the role is a filter of the list like status and department.
         $buyer = $this->buyer();
-        foreach ([route('users.index'), route('users.index', ['tab' => 'approval']), route('users.roles'), route('users.security'), route('users.signins')] as $url) {
+        foreach ([route('users.index'), route('users.roles'), route('users.security'), route('users.signins')] as $url) {
             $page = $this->actingAs($admin)->get($url)->assertOk();
             foreach (['users.roles', 'users.security', 'users.signins'] as $name) {
                 $page->assertSee('href="'.route($name).'"', false);
             }
             $bar = \Illuminate\Support\Str::betweenFirst($page->getContent(), '<nav class="tabs"', '</nav>');
-            $this->assertSame([5, 1], [substr_count($bar, 'class="tab'), substr_count($bar, 'aria-current="page"')], $url);
+            $this->assertSame([4, 1], [substr_count($bar, 'class="tab'), substr_count($bar, 'aria-current="page"')], $url);
         }
         Livewire::actingAs($admin)->test(\App\Livewire\Users\Index::class)->set('f', ['role' => ['buyer']])->assertSee($buyer->email)->assertDontSee($admin->email);
         Livewire::actingAs($admin)->withQueryParams(['status' => 'admin'])->test(\App\Livewire\Users\Index::class)->assertSet('f', ['role' => ['admin']])->assertSee($admin->email)->assertDontSee($buyer->email);

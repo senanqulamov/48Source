@@ -59,12 +59,46 @@ class Show extends Component
         $this->open('form');
     }
 
+    /**
+     * The roles this person can have: the roles of the module they belong to. Administrator is not among them:
+     * admin rights are given and taken with their own button, by an administrator or the owner.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    private function rolesFor(User $u): array
+    {
+        $all = app(RoleService::class)->all();
+        $scope = \App\Support\Scope::of($u);
+        $mine = $scope === 'all' ? $all : collect(\App\Support\Scope::roles($scope, $all))->collapse()->all();
+        $now = Perm::keyOf($u);
+
+        return ($u->role === 'admin' ? ['admin' => $all['admin']] : $mine) + (isset($all[$now]) ? [$now => $all[$now]] : []);
+    }
+
+    public function giveAdmin(UserAccounts $accounts): void
+    {
+        $u = $this->user();
+        $this->attempt(fn () => $accounts->setAdmin($this->me(), $u, true), "{$u->name} is an administrator now.");
+    }
+
+    public function takeAdmin(UserAccounts $accounts): void
+    {
+        $u = $this->user();
+        $this->attempt(fn () => $accounts->setAdmin($this->me(), $u, false), "{$u->name} is not an administrator any more.");
+    }
+
+    public function toggleOwner(UserAccounts $accounts): void
+    {
+        $u = $this->user();
+        $this->attempt(fn () => $accounts->setOwner($this->me(), $u, ! $u->ownsOrganisation()), $u->ownsOrganisation() ? "{$u->name} is not an owner any more." : "{$u->name} is an owner of the organisation now.");
+    }
+
     public function save(): void
     {
         $this->need('users', 'E');
         $u = $this->user();
         $this->f['email'] = mb_strtolower(trim((string) $this->f['email']));
-        $roles = app(RoleService::class)->all();
+        $roles = $this->rolesFor($u);
         $base = $roles[$this->f['role']]['base'] ?? '';
         $supplierRole = in_array($base, ['supplier', 'supplier_worker'], true);
         $this->validate([
@@ -234,9 +268,10 @@ class Show extends Component
             'pages' => $this->tab === 'access' ? \App\Support\Handbook::for($u)['pages'] : [], 'matrix' => $this->tab === 'access' ? Perm::effective($u) : [],
             'roleMatrix' => $this->tab === 'access' ? (Perm::matrix()[Perm::keyOf($u)] ?? []) : [],
             'exceptions' => $this->tab === 'access' ? $u->permissionExceptions()->with('author')->orderBy('module')->get() : collect(),
-            'roles' => $this->modal === 'form' ? app(RoleService::class)->all() : [],
+            'roles' => $this->modal === 'form' ? $this->rolesFor($u) : [],
+            'mayAdmin' => UserAccounts::mayGiveAdmin($this->me()), 'mayOwner' => UserAccounts::mayNameOwner($this->me()), 'managed' => \App\Support\Scope::managedIn($u),
             'suppliers' => $this->modal === 'form' ? Supplier::orderBy('name')->pluck('name', 'id') : collect(),
-            'heirs' => $this->modal === 'off' ? User::whereIn('role', ['admin', 'buyer'])->where('status', 'active')->where('id', '!=', $u->id)->orderBy('name')->pluck('name', 'id') : collect(),
+            'heirs' => $this->modal === 'off' ? app(\App\Services\PeoplePicker::class)->labels(app(\App\Services\PeoplePicker::class)->ofCompany(null, null, $u->id)) : collect(),
         ])->title($u->name);
     }
 }

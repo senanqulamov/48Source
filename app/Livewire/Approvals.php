@@ -248,7 +248,7 @@ class Approvals extends Component
             'facets' => ['doc' => ['Document', ApprovalRule::DOCUMENTS]],
             'rules' => $this->tab === 'rules' ? ApprovalRule::orderBy('min_cents')->orderBy('id')->get()->groupBy('document') : collect(),
             'standins' => $this->tab === 'standins' ? ApprovalDelegation::with('user:id,name', 'delegate:id,name')->whereDate('ends_on', '>=', \App\Support\UserTime::today())->orderBy('starts_on')->get() : collect(),
-            'people' => in_array($this->modal, ['standin', 'line'], true) ? User::whereIn('role', ['admin', 'buyer'])->where('status', 'active')->orderBy('name')->pluck('name', 'id') : collect(),
+            'people' => in_array($this->modal, ['standin', 'line'], true) ? app(\App\Services\PeoplePicker::class)->labels(app(\App\Services\PeoplePicker::class)->ofCompany($this->modal === 'line' && $this->co ? (int) $this->co : null)) : collect(),
             'canRules' => $me->isAdmin() && $me->allowed('system', 'E'),
             'reqWaiting' => $me->allowed('requisitions', 'A') ? Requisition::visibleTo($me)->where('status', 'pending')->where('requester_id', '!=', $me->id)->count() : 0,
             'strip' => [

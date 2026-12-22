@@ -28,6 +28,12 @@ class Employee extends Model
      */
     protected static function booted(): void
     {
+        // The account follows the job: when the position or the account of a person changes, the role is taken from the position.
+        static::saved(function (Employee $e) {
+            if ($e->wasRecentlyCreated || $e->wasChanged(['position_id', 'user_id'])) {
+                \App\Support\CompanyRoles::sync($e);
+            }
+        });
         static::saving(function (Employee $e) {
             foreach (['department' => [Department::class, 'department_id'], 'position' => [Position::class, 'position_id']] as $name => [$model, $key]) {
                 if ($e->isDirty($key) || ($e->{$key} && ! $e->{$name})) {

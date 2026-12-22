@@ -21,7 +21,8 @@ class PeopleTest extends TestCase
     {
         Notification::fake();
         $admin = $this->admin();
-        Livewire::actingAs($admin)->test(\App\Livewire\Users\Create::class)->set('f.name', 'Nora New')->set('f.email', 'Nora@Example.test')->set('f.role', 'buyer')->call('save')->assertHasNoErrors();
+        $supplier = \App\Models\Supplier::factory()->create();
+        Livewire::actingAs($admin)->test(\App\Livewire\Users\Create::class, ['scope' => 'supplier'])->set('f.name', 'Nora New')->set('f.email', 'Nora@Example.test')->set('f.supplier_id', (string) $supplier->id)->call('save')->assertHasNoErrors();
         $u = User::where('email', 'nora@example.test')->firstOrFail();
         $this->assertSame('invited', $u->status);
         $this->assertFalse(Hash::check('password', $u->password));
@@ -32,8 +33,8 @@ class PeopleTest extends TestCase
     public function test_a_supplier_user_must_belong_to_a_supplier_and_emails_are_unique(): void
     {
         $admin = $this->admin();
-        Livewire::actingAs($admin)->test(\App\Livewire\Users\Create::class)->set('f.name', 'Sam Sup')->set('f.email', 'sam@example.test')->set('f.role', 'supplier')->call('save')->assertHasErrors('f.supplier_id');
-        Livewire::actingAs($admin)->test(\App\Livewire\Users\Create::class)->set('f.name', 'Dup')->set('f.email', $admin->email)->set('f.role', 'buyer')->call('save')->assertHasErrors('f.email');
+        Livewire::actingAs($admin)->test(\App\Livewire\Users\Create::class, ['scope' => 'supplier'])->set('f.name', 'Sam Sup')->set('f.email', 'sam@example.test')->set('f.role', 'supplier')->call('save')->assertHasErrors('f.supplier_id');
+        Livewire::actingAs($admin)->test(\App\Livewire\Users\Create::class, ['scope' => 'supplier'])->set('f.name', 'Dup')->set('f.email', $admin->email)->call('save')->assertHasErrors('f.email');
     }
 
     public function test_an_admin_cannot_deactivate_themselves_or_the_last_admin(): void

@@ -15,7 +15,7 @@ Invitations and quotations, purchase orders, invoices, company profile and docum
 | Products & markets | yes | yes | yes | no |
 | Field assessments | yes | yes | yes | no |
 | Reports | no | no | no | no |
-| Users & access | no | no | no | no |
+| Users & roles | no | no | no | no |
 | System settings | no | no | no | no |
 | Requisitions | no | no | no | no |
 | Contracts | yes | no | yes | no |
@@ -141,13 +141,13 @@ A: No.
 Q: Can a Supplier approve Reports?
 A: No.
 
-Q: Can a Supplier create Users & access?
+Q: Can a Supplier create Users & roles?
 A: No.
 
-Q: Can a Supplier edit Users & access?
+Q: Can a Supplier edit Users & roles?
 A: No.
 
-Q: Can a Supplier approve Users & access?
+Q: Can a Supplier approve Users & roles?
 A: No.
 
 Q: Can a Supplier create System settings?

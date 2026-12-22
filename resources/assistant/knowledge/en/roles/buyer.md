@@ -15,7 +15,7 @@ Requisitions, requests for quotation, comparison and award, purchase orders, rec
 | Products & markets | yes | no | no | no |
 | Field assessments | yes | no | no | yes |
 | Reports | yes | no | no | no |
-| Users & access | no | no | no | no |
+| Users & roles | no | no | no | no |
 | System settings | no | no | no | no |
 | Requisitions | yes | yes | yes | yes |
 | Contracts | yes | yes | yes | no |
@@ -161,13 +161,13 @@ A: No.
 Q: Can a Buyer approve Reports?
 A: No.
 
-Q: Can a Buyer create Users & access?
+Q: Can a Buyer create Users & roles?
 A: No.
 
-Q: Can a Buyer edit Users & access?
+Q: Can a Buyer edit Users & roles?
 A: No.
 
-Q: Can a Buyer approve Users & access?
+Q: Can a Buyer approve Users & roles?
 A: No.
 
 Q: Can a Buyer create System settings?

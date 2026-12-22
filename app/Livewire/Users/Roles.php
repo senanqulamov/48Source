@@ -20,28 +20,54 @@ class Roles extends Component
 {
     use Page;
 
-    #[Url(except: 'buyer')]
-    public string $role = 'buyer';
+    #[Url(except: '')]
+    public string $role = '';
 
     /** The permissions of the open role as they are being edited: area => letters. */
     public array $draft = [];
 
-    public array $n = ['name' => '', 'from' => 'buyer', 'description' => ''];
+    public array $n = ['name' => '', 'from' => '', 'description' => ''];
 
     public string $other = '';
 
-    public function mount(RoleService $roles): void
+    /** The view: every role (the system page), or the roles of one module (company, supplier, market). */
+    #[\Livewire\Attributes\Locked]
+    public string $scope = 'all';
+
+    public function mount(RoleService $roles, string $scope = ''): void
     {
         $this->need('users');
-        if (! isset($roles->all()[$this->role])) {
-            $this->role = 'buyer';
+        $this->scope = \App\Support\Scope::valid($scope ?: \App\Support\Scope::fromRoute());
+        if (! isset($this->mine($roles)[$this->role])) {
+            $this->role = $this->first($roles);
         }
         $this->draft = Perm::matrix()[$this->role];
     }
 
+    /** @return array<string, array<string, mixed>> the roles of this view */
+    private function mine(RoleService $roles): array
+    {
+        return collect(\App\Support\Scope::roles($this->scope, $roles->all()))->collapse()->all();
+    }
+
+    private function first(RoleService $roles): string
+    {
+        $mine = $this->mine($roles);
+        $start = \App\Support\Perm::CUSTOM.\App\Support\CompanyRoles::id('procurement');
+
+        return $this->scope !== 'all' && isset($mine[$start]) ? $start : (string) (array_key_first($mine) ?? 'admin');
+    }
+
+    /** Which jobs of a purchase the people of a company role can be given. */
+    public function toggleStep(string $job, RoleService $roles): void
+    {
+        $this->need('users', 'A');
+        $this->attempt(fn () => $roles->toggleStep($this->role, $job));
+    }
+
     public function pick(string $key, RoleService $roles): void
     {
-        if (isset($roles->all()[$key])) {
+        if (isset($this->mine($roles)[$key])) {
             $this->role = $key;
             $this->draft = Perm::matrix()[$key];
         }
@@ -108,20 +134,26 @@ class Roles extends Component
             return;
         }
         if ($this->attempt(fn () => $roles->remove($role), 'The role was deleted.')) {
-            $this->role = 'buyer';
-            $this->draft = Perm::matrix()['buyer'];
+            $this->role = $this->first($roles);
+            $this->draft = Perm::matrix()[$this->role];
         }
     }
 
     public function render(RoleService $roles)
     {
         $this->need('users');
-        $all = $roles->all();
+        $all = $this->mine($roles);
+        if (! isset($all[$this->role])) {
+            $this->role = $this->first($roles);
+            $this->draft = Perm::matrix()[$this->role];
+        }
         $saved = Perm::matrix()[$this->role] ?? [];
+        $model = $all[$this->role]['id'] ? Role::find($all[$this->role]['id']) : null;
         $dirty = array_keys(array_filter(Perm::MODULES, fn ($l, $m) => ($this->draft[$m] ?? '') !== ($saved[$m] ?? ''), ARRAY_FILTER_USE_BOTH));
 
         return view('livewire.users.roles', [
-            'all' => $all, 'current' => $all[$this->role], 'saved' => $saved, 'dirty' => $dirty, 'warnings' => $dirty ? $roles->warnings($this->role, $this->draft) : [],
+            'all' => $all, 'groups' => \App\Support\Scope::roles($this->scope, $roles->all()), 'current' => $all[$this->role], 'model' => $model,
+            'positions' => $model && $model->base === 'buyer' ? \App\Models\Position::where('role_id', $model->id)->orderBy('name')->pluck('name')->all() : [], 'saved' => $saved, 'dirty' => $dirty, 'warnings' => $dirty ? $roles->warnings($this->role, $this->draft) : [],
             'may' => $this->me()->allowed('users', 'A'),
             'pages' => count(\App\Support\Handbook::for(new \App\Models\User(['role' => $all[$this->role]['base'], 'role_id' => $all[$this->role]['id'], 'status' => 'active']))['pages']),
             'history' => $this->modal === 'history' ? $roles->history($this->role) : collect(),

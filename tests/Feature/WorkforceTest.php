@@ -86,11 +86,11 @@ class WorkforceTest extends TestCase
         $dep = $svc->saveDepartment($admin, ['name' => 'Procurement']);
         $boss = $this->emp(['name' => 'Leyla Huseynova']);
         $this->actingAs($this->buyer())->get(route('hcm.create'))->assertForbidden();
-        $this->actingAs($admin)->get(route('hcm.create'))->assertOk()->assertSee('Account and first days');
+        $this->actingAs($admin)->get(route('hcm.create'))->assertOk()->assertSee('User account')->assertSee('the role of the position');
 
         $page = Livewire::actingAs($admin)->test(Create::class)->set('f.name', 'Aysel Karimova')->set('f.email', 'Aysel.Karimova@Example.test')->set('f.position_id', (string) $pos->id)->set('f.department_id', (string) $dep->id)
             ->set('f.manager_id', (string) $boss->id)->set('f.join_date', '2027-03-22')->set('f.probation', '3')->assertSee('22 Jun 2027')->assertSee('10,000')
-            ->set('account', true)->set('role', 'buyer')->call('save')->assertHasNoErrors();
+            ->call('go', 3)->assertSet('step', 3)->assertSee('Comes from the position')->assertSee('Procurement specialist')->call('save')->assertHasNoErrors();
         $e = Employee::where('name', 'Aysel Karimova')->firstOrFail();
         $page->assertRedirect(route('hcm.show', $e->id));
         $this->assertSame(['Buyer', 'Procurement', $boss->id, '2027-06-22'], [$e->position, $e->department, $e->manager_id, $e->probation_until->toDateString()]);
@@ -101,6 +101,8 @@ class WorkforceTest extends TestCase
         // The account exists, but the invitation waits for the first day.
         $u = $e->user;
         $this->assertSame(['invited', 'buyer', 'Procurement', null], [$u->status, $u->role, $u->department, $u->invited_at]);
+        // The role is the one of the position, and nothing was chosen by hand.
+        $this->assertSame('Procurement specialist', $u->roleLabel());
         $list = Checklist::where('employee_id', $e->id)->where('kind', 'joining')->firstOrFail();
         $state = fn () => $list->fresh()->items->mapWithKeys(fn ($i) => [$i->auto ?: $i->text => $i->done_at !== null])->all();
         $this->assertSame(['position' => true, 'contract' => false, 'account' => true, 'invite' => false], array_slice($state(), 0, 4, true));
@@ -112,11 +114,17 @@ class WorkforceTest extends TestCase
         $this->assertTrue($state()['invite']);
         $this->assertSame('Probation', $e->fresh()->shown()[1]);
 
-        // Without an email there is no account, and an address that already has one is refused.
-        Livewire::actingAs($admin)->test(Create::class)->set('f.name', 'No Mail')->set('account', true)->call('save');
+        // Without an email there is no person, and the address of a supplier's user or of somebody already in Workforce is refused.
+        Livewire::actingAs($admin)->test(Create::class)->set('f.name', 'No Mail')->call('go', 2)->assertSet('step', 1)->call('save');
         $this->assertNull(Employee::where('name', 'No Mail')->first());
-        Livewire::actingAs($admin)->test(Create::class)->set('f.name', 'Dup Mail')->set('f.email', $admin->email)->set('account', true)->call('save');
+        Livewire::actingAs($admin)->test(Create::class)->set('f.name', 'Dup Mail')->set('f.email', $this->supplierUser()->email)->call('save');
+        Livewire::actingAs($admin)->test(Create::class)->set('f.name', 'Dup Mail')->set('f.email', $u->email)->call('save');
         $this->assertNull(Employee::where('name', 'Dup Mail')->first());
+        // A company account that has no place in Workforce yet is taken: only the job is added.
+        $loose = $this->buyer();
+        Livewire::actingAs($admin)->test(Create::class)->set('f.name', $loose->name)->set('f.email', $loose->email)->assertSee('That user is taken')->set('f.position_id', (string) $pos->id)->call('save')->assertHasNoErrors();
+        $this->assertSame([$loose->id, 1], [Employee::where('email', $loose->email)->value('user_id'), User::where('email', $loose->email)->count()]);
+        $this->assertSame('Procurement specialist', $loose->fresh()->roleLabel());
     }
 
     public function test_changes_go_to_the_history_and_a_reporting_circle_is_refused(): void
@@ -210,6 +218,7 @@ class WorkforceTest extends TestCase
         $this->actingAs($admin);
         $time = app(TimeOffService::class);
         Perm::set('buyer', 'orders', 'VCEA');
+        Perm::set(Perm::CUSTOM.\App\Support\CompanyRoles::id('procurement'), 'orders', 'VCEA');
         [$anna, $boris, $asker] = [$this->buyer(), $this->buyer(), $this->buyer()];
         $svc = app(WorkforceService::class);
         $pos = $svc->savePosition($admin, ['name' => 'Buyer', 'limit' => '1000']);
@@ -462,6 +471,7 @@ class WorkforceTest extends TestCase
         $dep = $svc->saveDepartment($admin, ['name' => 'Procurement']);
         $user = $this->buyer();
         Perm::set('buyer', 'orders', 'VCEA');
+        Perm::set(Perm::CUSTOM.\App\Support\CompanyRoles::id('procurement'), 'orders', 'VCEA');
         $boss = $this->emp(['name' => 'Rashad Boss', 'position_id' => $pos->id, 'department_id' => $dep->id], $user);
         $e = $this->emp(['name' => 'Kamran Low', 'manager_id' => $boss->id, 'position_id' => $pos->id, 'department_id' => $dep->id, 'probation_until' => '2027-03-20', 'phone' => '+994 12 000 00 00']);
         $time->request($admin, $boss, ['type_id' => $this->type('annual')->id, 'from_on' => '2027-03-15', 'to_on' => '2027-03-19', 'note' => 'Trip']);
@@ -471,12 +481,12 @@ class WorkforceTest extends TestCase
         app(ChecklistService::class)->start($admin, $e, 'joining');
         $svc->depart($admin, $boss, '2027-06-30', 'Retired');
 
-        $urls = ['overview' => route('hcm.index'), 'people' => route('hcm.people'), 'structure' => route('hcm.structure'), 'org' => route('hcm.org'), 'timeoff' => route('hcm.timeoff'), 'positions' => route('hcm.positions'), 'joining' => route('hcm.joining'), 'setup' => route('hcm.setup')];
+        $urls = ['overview' => route('hcm.index'), 'people' => route('hcm.people'), 'structure' => route('hcm.structure'), 'org' => route('hcm.org'), 'timeoff' => route('hcm.timeoff'), 'positions' => route('hcm.positions'), 'roles' => route('hcm.roles'), 'joining' => route('hcm.joining'), 'signins' => route('hcm.signins'), 'setup' => route('hcm.setup')];
         $html = [];
         foreach ($urls as $key => $url) {
             $page = $this->get($url)->assertOk();
             $bar = \Illuminate\Support\Str::betweenFirst($page->getContent(), '<nav class="tabs"', '</nav>');
-            $this->assertSame([8, 1], [substr_count($bar, 'class="tab'), substr_count($bar, 'aria-current="page"')], $key);
+            $this->assertSame([10, 1], [substr_count($bar, 'class="tab'), substr_count($bar, 'aria-current="page"')], $key);
             $html[$key] = $page->getContent();
             $this->actingAs($this->buyer())->get($url)->assertForbidden();
             $this->actingAs($admin);

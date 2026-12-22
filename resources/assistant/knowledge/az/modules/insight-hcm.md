@@ -3,7 +3,7 @@
 Təşkilatın adamları: harada işləyirlər, kimə tabedirlər, nəyi təsdiqləyə bilərlər və nə vaxt işdə olmurlar.
 
 - **Modul:** Təhlil
-- **İcazə sahəsi:** İstifadəçilər və giriş
+- **İcazə sahəsi:** İstifadəçilər və rollar
 
 ## Kim istifadə edə bilər
 
@@ -47,7 +47,7 @@ The workforce: departments, approval authority and leave.
 
 - **Ünvan:** `/workforce`
 - **Harada yerləşir:** İnzibatçı: İnsanlar > İşçi qüvvəsi
-- **İcazə sahəsi:** İstifadəçilər və giriş (baxış)
+- **İcazə sahəsi:** İstifadəçilər və rollar (baxış)
 - **Düymələr:** "Əməkdaş əlavə et", "İşçi hesablarından əlavə et", "Əlavə et"
 - **Səhifədəki bölmələr:** "Diqqətinizi tələb edir", "Şöbələr üzrə əməkdaşlar", "Bu gün işdə olmayanlar", "Son 6 ayda gələnlər və gedənlər"
 
@@ -62,7 +62,7 @@ Hər əməkdaş vəzifəsi, şöbəsi və rəhbəri ilə. Bütün məlumat üç�
 
 - **Ünvan:** `/workforce/people`
 - **Harada yerləşir:** Menyuda yoxdur: başqa səhifədən açılır
-- **İcazə sahəsi:** İstifadəçilər və giriş (baxış)
+- **İcazə sahəsi:** İstifadəçilər və rollar (baxış)
 - **Cədvəl sütunları:** "Əməkdaş", "Nömrə", "Vəzifə", "Şöbə", "Rəhbər", "Obyekt", "Başlanıb", "Status", "Hesab"
 - **Axtarış sahəsi:** "Ad, e-poçt, vəzifə və ya nömrə axtar"
 - **Düymələr:** "Əməkdaş əlavə et"
@@ -77,9 +77,9 @@ Hər əməkdaş vəzifəsi, şöbəsi və rəhbəri ilə. Bütün məlumat üç�
 
 - **Ünvan:** `/workforce/people/create`
 - **Harada yerləşir:** Menyuda yoxdur: başqa səhifədən açılır
-- **İcazə sahəsi:** İstifadəçilər və giriş (yaratma)
+- **İcazə sahəsi:** İstifadəçilər və rollar (yaratma)
 - **Düymələr:** "Əməkdaş əlavə et", "Ləğv et"
-- **Səhifədəki bölmələr:** "1. Şəxs", "2. İş", "3. Hesab və ilk günlər"
+- **Səhifədəki bölmələr:** "1. İstifadəçi hesabı", "2. İş", "3. Giriş hüququ"
 - **Sahələr:** "Tam ad", "İş e-poçtu", "İş telefonu", "Mobil", "Təcili əlaqə şəxsi", "Vəzifə", "Şöbə", "Rəhbər", "Obyekt", "Məşğulluq", "İlk gün", "Sınaq müddəti", "Şəxsi təsdiq limiti"
 - **Siyahılarda təklif olunan seçimlər:** "Vəzifəni seçin", "Şöbəni seçin", "Heç kim", "Sahəni seçin", "Yoxdur", "1 ay", "2 ay", "3 ay", "6 ay"
 
@@ -91,7 +91,7 @@ Hər əməkdaş vəzifəsi, şöbəsi və rəhbəri ilə. Bütün məlumat üç�
 
 - **Ünvan:** `/workforce/people/{employee}`
 - **Harada yerləşir:** Menyuda yoxdur: başqa səhifədən açılır
-- **İcazə sahəsi:** İstifadəçilər və giriş (baxış)
+- **İcazə sahəsi:** İstifadəçilər və rollar (baxış)
 - **Cədvəl sütunları:** "Tarixlər", "Növ", "İş günləri", "Status", "Qərar verən", "Əvəzedici", "Sənəd", "Əlavə edilib", "Etibarlılıq tarixi"
 - **Düymələr:** "Mesaj", "Redaktə et", "Məzuniyyət əlavə et", "İşdən çıxmanı ləğv et", "İşdən çıxmanı qeyd et", "Açıq", "Hesabı aç", "Hesab ver", "Başlanğıc", "Əvvəlki il", "Növbəti il", "Qərar ver", "Ləğv et", "Sənəd əlavə et", "Yüklə", "Sil", "Yadda saxla", "Vəzifələr", "Əlavə et"
 - **Səhifədəki bölmələr:** "İş", "Tabelik xətti", "Əlaqə", "İstifadəçi hesabı", "İşdə deyil", "Joining checklist … Leaving checklist", "İşə qəbul siyahısı", "İl bir baxışda", "Sorğular", "Sənədlər", "Bu şəxs nəyi təsdiqləyə bilər", "Olmadıqda əvəzedici", "İş tarixçəsi"
@@ -123,7 +123,7 @@ Hər əməkdaş vəzifəsi, şöbəsi və rəhbəri ilə. Bütün məlumat üç�
 
 - Last working day … · …. After that day the person leaves the workforce and the account is closed. Open the checklist
 - (! $e->user)This person has no account, so they approve nothing. (! $approver)The role of the account does not approve documents. The limit applies once it does. Which documents they approve comes from the role …. A document above the limit waits for somebody with a higher limit or an administrator.
-- Şəxsiyyət və tibbi sənədləri yalnız "İstifadəçilər və giriş" üzrə "Təsdiq" icazəsi olanlar aça bilər.
+- Şəxsiyyət və tibbi sənədləri yalnız "İstifadəçilər və rollar" üzrə "Təsdiq" icazəsi olanlar aça bilər.
 
 **Hər sahədə nə olmalıdır**
 
@@ -138,7 +138,7 @@ Hər əməkdaş vəzifəsi, şöbəsi və rəhbəri ilə. Bütün məlumat üç�
 
 - **Ünvan:** `/workforce/org`
 - **Harada yerləşir:** Menyuda yoxdur: başqa səhifədən açılır
-- **İcazə sahəsi:** İstifadəçilər və giriş (baxış)
+- **İcazə sahəsi:** İstifadəçilər və rollar (baxış)
 - **Cədvəl sütunları:** "Şöbə", "Tərkibində olduğu", "Rəhbər", "İnsanlar", "Xərc mərkəzi", "Bu gün işdə olmayanlar"
 - **Düymələr:** "Yeni şöbə", "Hamısını aç", "Hamısını bağla", ""Əməkdaşlar"ı aç", "Redaktə et", "Sil", "Ləğv et", "Yadda saxla"
 - **Səhifədəki bölmələr:** "Tabelik xətləri", "Şöbələr"
@@ -168,7 +168,7 @@ Gözləyən sorğular, kimin olmadığı və hər yoxluğun təsdiqlər üçün 
 
 - **Ünvan:** `/workforce/time-off`
 - **Harada yerləşir:** Menyuda yoxdur: başqa səhifədən açılır
-- **İcazə sahəsi:** İstifadəçilər və giriş (baxış)
+- **İcazə sahəsi:** İstifadəçilər və rollar (baxış)
 - **Düymələr:** "Məzuniyyət əlavə et", "Əvvəlki", "Bu gün", "Sonrakı", "İmtina et", "Təsdiqlə", "Ləğv et", "Yadda saxla"
 - **Səhifədəki bölmələr:** "Qərar gözləyir"
 - **Sahələr:** "Səbəb", "Şəxs", "Növ", "İlk gün", "Son gün", "Qeyd"
@@ -194,7 +194,7 @@ Hər vəzifənin təsdiq limiti var. Şəxs onu vəzifə ilə alır, ona görə 
 
 - **Ünvan:** `/workforce/positions`
 - **Harada yerləşir:** Menyuda yoxdur: başqa səhifədən açılır
-- **İcazə sahəsi:** İstifadəçilər və giriş (baxış)
+- **İcazə sahəsi:** İstifadəçilər və rollar (baxış)
 - **Cədvəl sütunları:** "Vəzifə", "Dərəcə", "İnsanlar", "Təsdiq limiti"
 - **Düymələr:** "Yeni vəzifə", "Redaktə et", "Əlavə et", "Sil", "Təyin edin:", "Sil", "Ləğv et", "Yadda saxla"
 - **Səhifədəki bölmələr:** "Vəzifələr", "Əvəzedicilər: indi və qarşıda", "Əvəzedicisi olmadan işdə deyil"
@@ -222,7 +222,7 @@ Hər vəzifənin təsdiq limiti var. Şəxs onu vəzifə ilə alır, ona görə 
 
 - **Ünvan:** `/workforce/joining`
 - **Harada yerləşir:** Menyuda yoxdur: başqa səhifədən açılır
-- **İcazə sahəsi:** İstifadəçilər və giriş (baxış)
+- **İcazə sahəsi:** İstifadəçilər və rollar (baxış)
 - **Düymələr:** "İşə qəbul addımları", "İşdən çıxma addımları", "Başlanğıc", "Sil", "Addım əlavə et", "Ləğv et", "Yadda saxla"
 
 **Pəncərələr və yan panellər**
@@ -235,7 +235,7 @@ Məzuniyyət növləri, iş həftəsi və qeyri-iş günləri.
 
 - **Ünvan:** `/workforce/settings`
 - **Harada yerləşir:** Menyuda yoxdur: başqa səhifədən açılır
-- **İcazə sahəsi:** İstifadəçilər və giriş (baxış)
+- **İcazə sahəsi:** İstifadəçilər və rollar (baxış)
 - **Cədvəl sütunları:** "Növ", "İldə gün sayı", "Ödənilib", "Təsdiq tələb edir", "Növbəti ilə keçir"
 - **Düymələr:** "Əlavə et", "Redaktə et", "Yadda saxla", "Sil", "Sil", "Ləğv et"
 - **Səhifədəki bölmələr:** "Məzuniyyət növləri", "İş həftəsi", "Qeyri-iş günləri"
@@ -506,3 +506,15 @@ A: Hesabın yaradılması və ya açıq sənədlərin təhvil verilməsi kimi ad
 
 Q: İşçi qüvvəsi bölməsində sistem əməliyyatı niyə rədd edir?
 A: Qayda pozulduqda rədd edir. Mesajlar: Hesab üçün şəxsin iş e-poçtu lazımdır. | Bu e-poçtla istifadəçi hesabı artıq var. Həmin şəxs artıq İşçi qüvvəsindədir və ya ora İstifadəçilər səhifəsindən düşür. | Hesabın rolunu seçin. | Təsdiq limiti düzgün məbləğ deyil. | Bu əməkdaşın artıq hesabı var. | Hələ heç bir əməkdaşa aid olmayan hesab seçin. | Bu e-poçtla istifadəçi hesabı artıq var. Onu siyahıdan seçin. | Məzuniyyət növünə ad verin. | Bu adda məzuniyyət növü artıq var. | İldə gün sayı 1-dən 366-ya qədər rəqəmdir, limitsiz üçün boş saxlayın. | Bu növdə məzuniyyət var. Növü silmək əvəzinə söndürün. | Günə ad verin.
+
+Q: Əməkdaşı necə əlavə edim?
+A: İşçi qüvvəsi, İnsanlar bölməsini açın və Əməkdaş əlavə et düyməsini basın. Əvvəl istifadəçi hesabı, sonra şirkət, şöbə və vəzifə, sonra giriş hüququ. Rol vəzifədən gəlir. Şəxs parol təyin etmək üçün dəvət alır.
+
+Q: «Alıcı» rolu haradadır?
+A: Artıq tək «alıcı» rolu yoxdur. Şirkət əməkdaşları öz vəzifələrinin roluna malikdir: Şirkət direktoru, Şöbə rəhbəri, Satınalma mütəxəssisi, Maliyyə, Anbardar, Sahə işçisi və ya Əməkdaş.
+
+Q: Kiminsə nə edə biləcəyini necə dəyişim?
+A: İşçi qüvvəsində onun vəzifəsini, və ya Vəzifələr və səlahiyyətlər bölməsində həmin vəzifənin rolunu, və ya İşçi qüvvəsi, Rollar bölməsində rolun icazələrini dəyişin. Yalnız bir şəxs üçün onun hesabını açın və istisna əlavə edin.
+
+Q: «Ver» düyməsinin arxasındakı siyahı niyə yalnız bir neçə nəfəri göstərir?
+A: Addım yalnız rolu həmin işi görən, satın alan şirkətdə və ya holdinqdə işləyən şəxsə verilə bilər. Maliyyə yoxlaması Maliyyəyə, qəbul anbardarlara, təchizatçı seçimi satınalmaya təklif olunur. Rola hansı addımların verilə biləcəyi İşçi qüvvəsi, Rollar bölməsində təyin olunur.

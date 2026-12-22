@@ -1,29 +1,48 @@
-@php use App\Support\Perm; use App\Models\User; $me = auth()->user(); @endphp
+@php use App\Support\Perm; use App\Support\Scope; use App\Models\User; $me = auth()->user(); $org = ['all' => 'Belongs to', 'supplier' => 'Supplier', 'market' => 'Store'][$scope]; @endphp
 <div>
-    <x-ph title="Users & access" desc="Everyone who can sign in, what they may do, and how their accounts are protected." :crumbs="[['Users & access']]">
-        @perm('users', 'C')<a class="btn btn-p" href="{{ route('users.create') }}" wire:navigate><x-icon name="plus" />Add user</a>@endperm
+    @php
+        $head = [
+            'all' => ['Users & roles', 'Every account of the system. Daily work with people is in their module: Workforce, Suppliers, Market. Here the administrator sees and controls all of them.', [['Users & roles']]],
+            'supplier' => ['Supplier users', 'The people of suppliers who can sign in. Add the user first, then choose the supplier and the role.', [['Suppliers', route('suppliers.index')], ['Supplier users']]],
+            'market' => ['Sellers & store staff', 'The people who run a store or work in it. Add the user first, then choose the store and the role.', [['Markets & stores', route('markets.index')], ['Sellers & store staff']]],
+        ][$scope];
+        $here = fn (array $p = []) => Scope::route($scope, 'index', $p);
+    @endphp
+    <x-ph :title="$head[0]" :desc="$head[1]" :crumbs="$head[2]">
+        @if ($scope !== 'all') @perm('users', 'C')<a class="btn btn-p" href="{{ Scope::route($scope, 'create') }}" wire:navigate><x-icon name="plus" />{{ $scope === 'supplier' ? 'Add supplier user' : 'Add seller or staff' }}</a>@endperm @endif
     </x-ph>
-    <x-users-nav :on="$tab === 'approval' ? 'approval' : 'users'" />
-    <x-strip :items="[
-        ['l' => 'Active', 'v' => $figures['active'], 's' => 'accounts can sign in'],
-        ['l' => 'Invited', 'v' => $figures['invited'], 's' => $figures['expired'] ? $figures['expired'] . ' with an expired link' : 'have not signed in yet', 'c' => $figures['expired'] ? 'warn' : ''],
-        ['l' => 'Awaiting approval', 'v' => $figures['pending'], 's' => $approvalOn ? 'registered themselves' : 'approval is switched off', 'c' => $figures['pending'] ? 'warn' : '', 'href' => route('users.index', ['tab' => 'approval'])],
-        ['l' => '2-step sign-in', 'v' => $figures['twoFactor'] . '%', 's' => 'of active users'],
-    ]" />
+    <x-users-nav :scope="$scope" :on="$tab === 'approval' ? 'approval' : 'users'" />
+    @if ($scope === 'all')
+        <x-strip :items="[
+            ['l' => 'Company people', 'v' => (int) ($counts['buyer'] ?? 0), 's' => 'managed in Workforce', 'href' => route('hcm.people')],
+            ['l' => 'Supplier users', 'v' => (int) ($counts['supplier'] ?? 0) + (int) ($counts['supplier_worker'] ?? 0), 's' => 'managed in Suppliers', 'href' => route('suppliers.users')],
+            ['l' => 'Sellers & store staff', 'v' => (int) ($counts['seller'] ?? 0) + (int) ($counts['market_worker'] ?? 0), 's' => 'managed in Market', 'href' => route('markets.users')],
+            ['l' => 'Administrators', 'v' => (int) ($counts['admin'] ?? 0), 's' => 'given by an administrator or the owner'],
+        ]" />
+        <div style="margin-bottom:14px"><x-note kind="info"><b>People are added in their module.</b> An employee in Workforce, a supplier user in Suppliers, a seller in Market: the user first, then the place. Administrator cannot be chosen when a person is added: an administrator or the owner gives admin rights on the page of the person.</x-note></div>
+    @else
+        <x-strip :items="[
+            ['l' => 'Active', 'v' => $figures['active'], 's' => 'accounts can sign in'],
+            ['l' => 'Invited', 'v' => $figures['invited'], 's' => $figures['expired'] ? $figures['expired'] . ' with an expired link' : 'have not signed in yet', 'c' => $figures['expired'] ? 'warn' : ''],
+            ['l' => 'Awaiting approval', 'v' => $figures['pending'], 's' => $approvalOn ? 'registered themselves' : 'approval is switched off', 'c' => $figures['pending'] ? 'warn' : '', 'href' => $here(['tab' => 'approval'])],
+            ['l' => '2-step sign-in', 'v' => $figures['twoFactor'] . '%', 's' => 'of active users'],
+        ]" />
+    @endif
 
     @if ($tab === 'users')
         <x-dt :lw="$this" :rows="$rows" id="usr" :keys="$rows->pluck('id')" search="Search name, email, phone or department" label="Search users" noun="users" :all="$figures['total']"
-              :facets="array_filter(['role' => ['Role', collect($roles)->map(fn ($r) => $r['name'])->all()], 'st' => ['Status', User::STATUSES + ['locked' => 'Locked']], 'dep' => $departments ? ['Department', array_combine($departments, $departments)] : null, 'tf' => ['2-step', ['on' => 'On', 'off' => 'Off']], 'seen' => ['Last active', ['week' => 'In the last 7 days', 'month' => '8 to 30 days ago', 'older' => 'More than 30 days ago', 'never' => 'Never']]])"
-              :cols="['org' => 'Department', 'tf' => '2-step', 'last_login_at' => 'Last active']" :export="true">
+              :facets="array_filter(['role' => ['Role', collect($roles)->map(fn ($r) => $r['name'])->all()], 'st' => ['Status', User::STATUSES + ['locked' => 'Locked']], 'dep' => $departments && $scope === 'all' ? ['Department', array_combine($departments, $departments)] : null, 'tf' => ['2-step', ['on' => 'On', 'off' => 'Off']], 'seen' => ['Last active', ['week' => 'In the last 7 days', 'month' => '8 to 30 days ago', 'older' => 'More than 30 days ago', 'never' => 'Never']]])"
+              :cols="['org' => $org, 'tf' => '2-step', 'last_login_at' => 'Last active']" :export="true">
             <x-slot:head>
-                <x-th col="name" :sort="$sort ?: 'name'" :dir="$sort === '' ? 'asc' : $dir">User</x-th><x-th col="role">Role</x-th><th class="hide-md" data-c="org">Department</th><x-th col="status">Status</x-th><th class="hide-md" data-c="tf">2-step</th><x-th col="last_login_at" cls="hide-sm">Last active</x-th>
+                <x-th col="name" :sort="$sort ?: 'name'" :dir="$sort === '' ? 'asc' : $dir">User</x-th><x-th col="role">Role</x-th><th class="hide-md" data-c="org">{{ $org }}</th><x-th col="status">Status</x-th>@if ($scope === 'all')<th class="hide-md">Managed in</th>@endif<th class="hide-md" data-c="tf">2-step</th><x-th col="last_login_at" cls="hide-sm">Last active</x-th>
             </x-slot:head>
             @foreach ($rows as $usr)
                 <tr wire:key="u-{{ $usr->id }}" class="click {{ in_array((string) $usr->id, array_map('strval', $selected), true) ? 'sel' : '' }}" tabindex="0" x-data x-on:click="Livewire.navigate('{{ route('users.show', $usr->id) }}')" x-on:keydown.enter="Livewire.navigate('{{ route('users.show', $usr->id) }}')">
                     <td class="hide-sm" x-on:click.stop><input type="checkbox" class="chk" value="{{ $usr->id }}" wire:model.live="selected" aria-label="Select row"></td>
                     <td class="tmain"><div class="row"><span class="avatar av{{ $usr->id % 5 }}" aria-hidden="true">{{ $usr->initials() }}</span><div style="min-width:0"><div class="t1"><a href="{{ route('users.show', $usr->id) }}" wire:navigate x-on:click.stop style="color:inherit;text-decoration:none">{{ $usr->name }}</a>@if ($usr->id === $me->id) <span class="tag">You</span>@endif</div><div class="t2">{{ $usr->email }}</div></div></div></td>
-                    <td><span class="tag">{{ $usr->roleLabel() }}</span></td><td class="hide-md" data-c="org">{{ $usr->supplier?->name ?? ($usr->department ?: '-') }}</td>
+                    <td><span class="tag">{{ $usr->roleLabel() }}</span></td><td class="hide-md" data-c="org">@if ($usr->supplier)<asis-48>{{ $usr->supplier->name }}</asis-48>@elseif ($usr->store)<asis-48>{{ $usr->store->name }}</asis-48>@else{{ $usr->employee?->unit?->name ?? ($usr->department ?: '-') }}@if ($scope === 'all' && $usr->employee?->unit?->company)<div class="muted sm"><asis-48>{{ $usr->employee->unit->company->name }}</asis-48></div>@endif @endif</td>
                     <td><x-badge :status="$usr->shownStatus()" :label="$usr->statusLabel()" /></td>
+                    @if ($scope === 'all')@php $in = Scope::managedIn($usr); @endphp<td class="hide-md" x-on:click.stop><a class="link" href="{{ $in[1] }}" wire:navigate>{{ $in[0] }}</a></td>@endif
                     <td class="hide-md" data-c="tf">@if ($usr->two_factor)<span class="u-dot"></span>On @else<span class="u-dot off"></span><span class="muted">Off</span>@endif</td>
                     <td class="hide-sm muted" data-c="last_login_at">{{ $usr->last_login_at?->diffForHumans() ?? 'Never' }}</td>
                 </tr>

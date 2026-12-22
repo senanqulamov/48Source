@@ -19,7 +19,9 @@ class DatabaseSeeder extends Seeder
         $this->call(ReferenceCatalogSeeder::class);
         $this->call(ProductSpecSeeder::class);
         if (app()->environment(['production', 'staging'])) {
-            Fixture::note('Safety', 'Reference catalog only; synthetic business records disabled in this environment.');
+            // The one account a real installation starts with. Its address and password come from the environment.
+            $this->call(AdminSeeder::class);
+            Fixture::note('Safety', 'Reference catalog and the first administrator only; synthetic business records disabled in this environment.');
 
             return;
         }

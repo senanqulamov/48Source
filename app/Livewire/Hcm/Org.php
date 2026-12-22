@@ -86,7 +86,7 @@ class Org extends Component
             'departments' => Department::with(['parent', 'head', 'costCenter', 'company:id,name'])->orderBy('name')->get(),
             'companies' => $this->modal === 'department' ? \App\Models\Company::orderByDesc('is_group')->orderBy('name')->pluck('name', 'id') : collect(), 'counts' => $counts, 'awayBy' => $awayBy,
             'parents' => $this->modal === 'department' ? Department::when($this->depId, fn ($q) => $q->where('id', '!=', $this->depId))->orderBy('name')->pluck('name', 'id') : collect(),
-            'heads' => $this->modal === 'department' ? Employee::where('status', '!=', 'left')->orderBy('name')->pluck('name', 'id') : collect(),
+            'heads' => $this->modal === 'department' ? app(\App\Services\PeoplePicker::class)->staff() : collect(),
             'centres' => $this->modal === 'department' ? CostCenter::where('is_active', true)->orderBy('code')->get(['id', 'code', 'name']) : collect(),
         ]);
     }

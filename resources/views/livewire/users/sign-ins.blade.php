@@ -1,7 +1,15 @@
 @php use App\Models\SignIn; @endphp
 <div>
-    <x-ph title="Sign-in history" desc="Every sign-in and every failed try, kept for 12 months." :crumbs="[['Users & access', route('users.index')], ['Sign-in history']]" />
-    <x-users-nav on="signins" />
+    @php
+        $head = [
+            'all' => ['Every sign-in and every failed try, kept for 12 months.', [['Users & roles', route('users.index')], ['Sign-in history']]],
+            'company' => ['Sign-ins and failed tries of company people, kept for 12 months. Suppliers and sellers have their own history in their modules.', [['Workforce', route('hcm.index')], ['Sign-in history']]],
+            'supplier' => ['Sign-ins and failed tries of the users of suppliers, kept for 12 months.', [['Suppliers', route('suppliers.index')], ['Sign-in history']]],
+            'market' => ['Sign-ins and failed tries of sellers and store staff, kept for 12 months.', [['Markets & stores', route('markets.index')], ['Sign-in history']]],
+        ][$scope];
+    @endphp
+    <x-ph title="Sign-in history" :desc="$head[0]" :crumbs="$head[1]" />
+    <x-users-nav :scope="$scope" on="signins" />
     <x-strip :items="[
         ['l' => 'Signed in today', 'v' => $figures['people'], 's' => 'people'],
         ['l' => 'Failed tries today', 'v' => $figures['failed'], 's' => $figures['worst'] > 2 ? $figures['worst'] . ' on one account' : 'wrong passwords and closed accounts', 'c' => $figures['worst'] > 2 ? 'warn' : null],

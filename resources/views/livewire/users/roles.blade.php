@@ -1,33 +1,42 @@
 @php use App\Support\Perm; @endphp
 <div>
-    <x-ph title="Roles & permissions" desc="A role is a set of permissions. Change it here and everyone with that role gets the change at once." :crumbs="[['Users & access', route('users.index')], ['Roles & permissions']]">
+    @php
+        $head = [
+            'all' => ['Every role of the system, grouped by where its people are managed: Workforce, Suppliers and Market.', [['Users & roles', route('users.index')], ['Roles & permissions']]],
+            'company' => ['The roles of company people. A position gives its role to everyone who holds it, so access follows the job.', [['Workforce', route('hcm.index')], ['Roles & permissions']]],
+            'supplier' => ['What the users of suppliers may see and do.', [['Suppliers', route('suppliers.index')], ['Roles & permissions']]],
+            'market' => ['What sellers and store staff may see and do.', [['Markets & stores', route('markets.index')], ['Roles & permissions']]],
+        ][$scope];
+    @endphp
+    <x-ph title="Roles & permissions" :desc="$head[0]" :crumbs="$head[1]">
         <button type="button" class="btn" wire:click="open('compare')">Compare roles</button>
         @if ($may)<button type="button" class="btn btn-p" wire:click="startNew"><x-icon name="plus" />New role</button>@endif
     </x-ph>
-    <x-users-nav on="roles" />
+    <x-users-nav :scope="$scope" on="roles" />
     <div class="r-two">
         <nav class="r-list" aria-label="Roles">
-            <div class="r-cap">Built in</div>
-            @foreach ($all as $r)
-                @if (! $r['custom'])<button type="button" wire:key="r-{{ $r['key'] }}" @class(['on' => $role === $r['key']]) wire:click="pick('{{ $r['key'] }}')"><span><b>{{ $r['name'] }}</b></span><span class="c">{{ $r['people'] }}</span></button>@endif
+            @foreach ($groups as $cap => $list)
+                <div class="r-cap" @if (! $loop->first) style="margin-top:12px" @endif>{{ $cap }}</div>
+                @foreach ($list as $r)
+                    <button type="button" wire:key="r-{{ $r['key'] }}" @class(['on' => $role === $r['key']]) wire:click="pick('{{ $r['key'] }}')"><span><b>{{ $r['name'] }}</b></span><span class="c">{{ $r['people'] }}</span></button>
+                @endforeach
             @endforeach
-            <div class="r-cap" style="margin-top:12px">Your own</div>
-            @php $own = array_filter($all, fn ($r) => $r['custom']); @endphp
-            @forelse ($own as $r)
-                <button type="button" wire:key="r-{{ $r['key'] }}" @class(['on' => $role === $r['key']]) wire:click="pick('{{ $r['key'] }}')"><span><b>{{ $r['name'] }}</b><span class="muted sm"><span>Works as</span> {{ Perm::ROLES[$r['base']] ?? $r['base'] }}</span></span><span class="c">{{ $r['people'] }}</span></button>
-            @empty
-                <p class="muted sm" style="margin:4px 12px">None yet. A role of your own starts as a copy of another role.</p>
-            @endforelse
         </nav>
         <section class="card">
             <div class="card-h" style="flex-wrap:wrap;gap:8px">
-                <div style="min-width:0"><h2 class="card-t">{{ $current['name'] }}</h2><div class="muted sm">{{ $current['people'] }} <span>people</span> · {{ $pages }} <span>pages in the menu</span>@if ($current['custom']) · <span>Works as</span> {{ Perm::ROLES[$current['base']] ?? $current['base'] }}@endif</div>@if ($current['note'])<div class="muted sm">{{ $current['note'] }}</div>@endif</div>
+                <div style="min-width:0"><h2 class="card-t">{{ $current['name'] }}</h2><div class="muted sm">{{ $current['people'] }} <span>people</span> · {{ $pages }} <span>pages in the menu</span>@if ($current['custom'] && $current['base'] !== 'buyer') · <span>Works as</span> {{ Perm::ROLES[$current['base']] ?? $current['base'] }}@endif</div>@if ($current['note'])<div class="muted sm">{{ $current['note'] }}</div>@endif</div>
                 <span class="sp"></span>
                 <a class="btn btn-sm" href="{{ route('users.index', ['f' => ['role' => [$current['key']]]]) }}" wire:navigate><x-icon name="users" :size="14" />People</a>
                 <button type="button" class="btn btn-sm" wire:click="open('history')">History</button>
                 @if ($may)<button type="button" class="btn btn-sm" wire:click="startNew"><x-icon name="copy" :size="14" />Copy as new role</button>
-                    @if ($current['custom'])<button type="button" class="btn btn-sm btn-d" wire:click="remove" wire:confirm="Delete this role? This cannot be undone.">Delete</button>@endif @endif
+                    @if ($current['custom'] && ! $model?->code)<button type="button" class="btn btn-sm btn-d" wire:click="remove" wire:confirm="Delete this role? This cannot be undone.">Delete</button>@endif @endif
             </div>
+            @if ($current['base'] === 'admin' && ! $current['custom'])
+                <div class="r-how"><span>How it is given</span><div>The first administrator is created when the system is set up. After that, only an administrator or the owner gives admin rights, on the page of the person. It cannot be chosen when a person is added.</div></div>
+            @elseif ($model && $model->base === 'buyer')
+                <div class="r-how"><span>Positions with this role</span><div class="r-chips">@forelse ($positions as $p)<span class="tag"><asis-48>{{ $p }}</asis-48></span>@empty<span class="muted sm">No position gives this role yet.</span>@endforelse <a class="link sm" href="{{ route('hcm.positions') }}" wire:navigate>Change</a></div></div>
+                <div class="r-how"><span>May be given the steps</span><div class="r-chips">@foreach (\App\Support\CompanyRoles::JOBS as $job => $jl)<button type="button" wire:key="st-{{ $role }}-{{ $job }}" @class(['r-step', 'on' => $model->does($job)]) role="checkbox" aria-checked="{{ $model->does($job) ? 'true' : 'false' }}" wire:click="toggleStep('{{ $job }}')" @disabled(! $may)>{{ $jl }}</button>@endforeach</div></div>
+            @endif
             <div class="tbl-wrap"><table class="r-pm"><thead><tr><th>Area</th>@foreach (Perm::ABILITIES as $l)<th>{{ $l }}</th>@endforeach</tr></thead><tbody>
                 @foreach (Perm::MODULES as $m => $label)
                     <tr wire:key="{{ $role }}-{{ $m }}"><td>{{ $label }}</td>

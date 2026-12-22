@@ -46,8 +46,14 @@
     @if ($modal === 'give')
         <x-modal title="Give this step to a colleague">
             <form class="stack" wire:submit="save" id="lineGive" novalidate>
-                <p class="muted" style="margin:0">{{ \App\Services\PurchaseLine::STEPS[$step] ?? '' }}</p>
-                <x-field label="Colleague" for="lgTo"><select id="lgTo" class="select" wire:model="to" data-search><option value="">Choose a person</option>@foreach ($people as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</select></x-field>
+                <p class="muted" style="margin:0"><b style="color:var(--text)">{{ \App\Support\CompanyRoles::JOBS[$job] ?? (\App\Services\PurchaseLine::STEPS[$step] ?? '') }}</b> · <asis-48 style="display:inline">{{ $line['doc']['number'] }}</asis-48></p>
+                <x-field label="Colleague" for="lgTo"><x-person-select id="lgTo" wire:model="to" :people="$people" /></x-field>
+                @if ($people && $why)
+                    <div class="pw-why"><span>{{ $why['shown'] }} of {{ $why['total'] }} people fit this step.</span>
+                        @if ($why['roles'])<span class="r-chips"><span>Roles:</span>@foreach ($why['roles'] as $r)<span class="tag">{{ $r }}</span>@endforeach</span>@endif
+                        @if ($why['company'])<span>{{ $why['own'] ? 'People of '.$why['company'].' and of the holding.' : $why['company'].' has nobody for this step, so people of the other companies are offered.' }}</span>@endif</div>
+                @endif
+                @if (! $people)<x-note kind="warn">Nobody fits this step in this company: no role that does it has people here. <a class="link" href="{{ route('hcm.roles') }}" wire:navigate>Open the roles</a></x-note>@endif
                 <x-field label="Note" for="lgNote" :opt="true"><input id="lgNote" class="input" wire:model="note" maxlength="200"></x-field>
             </form>
             <x-slot:foot><button type="button" class="btn" wire:click="close">Cancel</button><button type="submit" form="lineGive" class="btn btn-p">Give the step</button></x-slot:foot>

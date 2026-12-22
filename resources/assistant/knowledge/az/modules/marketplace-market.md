@@ -669,3 +669,6 @@ A: Bəli, mal kataloqa açıq müqavilə üzrədirsə. "Kataloq"u açın, miqdar
 
 Q: Bazar və kataloq bölməsində sistem əməliyyatı niyə rədd edir?
 A: Qayda pozulduqda rədd edir. Mesajlar: The quantity for … is not a number. | Enter a quantity above zero for …. | "…" from … is no longer on sale. | "…" from …: the smallest order is | "…" from …: only | Rolunuz bazarda alış edə bilməz. | Təchizatçı hesabınız aktiv deyil. | Səbətiniz boşdur. | Malların hara çatdırılacağını yazın. | {…[ | Bu sifarişi növbəti addıma keçirə bilməzsiniz. | Bu sifarişi artıq ləğv edə bilməzsiniz.
+
+Q: Təchizatçının istifadəçisini, satıcını və ya mağaza işçisini harada əlavə edim?
+A: Təchizatçının istifadəçisi Təchizatçılar, Təchizatçı istifadəçiləri bölməsində əlavə olunur. Satıcı və ya mağaza işçisi Bazarlar və mağazalar, Satıcılar və mağaza işçiləri bölməsində əlavə olunur. Hər ikisində əvvəl istifadəçi hesabı, sonra təchizatçı və ya mağaza, sonra rol gəlir.

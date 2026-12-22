@@ -14,14 +14,16 @@ class RealisticWorkflowSeederTest extends TestCase
         $this->seed(DatabaseSeeder::class);
 
         $this->assertSame(130, DB::table('suppliers')->count());
-        $this->assertSame(105, DB::table('users')->where('role','buyer')->count());
+        // 105 office accounts and 53 people who work on site: all of them company people.
+        $this->assertSame(158, DB::table('users')->where('role','buyer')->count());
         $this->assertSame(105, DB::table('users')->where('role','seller')->count());
         $this->assertSame(105, DB::table('markets')->count());
         $this->assertSame(105, DB::table('stores')->count());
         $this->assertSame(240, DB::table('rfqs')->count());
         // 240 that were sourced, and 15 that still wait for approval, are approved or were sent back.
         $this->assertSame(255, DB::table('requisitions')->count());
-        $this->assertSame(count(\App\Support\Perm::ROLES)*count(\App\Support\Perm::MODULES),
+        // The built-in roles and the seven roles of company people, each with a line per area.
+        $this->assertSame((count(\App\Support\Perm::ROLES) + count(\App\Support\CompanyRoles::ROLES)) * count(\App\Support\Perm::MODULES),
             DB::table('role_permissions')->count());
         $this->assertGreaterThan(0, DB::table('sequences')->count());
         $this->assertGreaterThan(280, DB::table('products')->count());

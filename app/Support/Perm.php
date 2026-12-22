@@ -18,7 +18,7 @@ final class Perm
 {
     public const ROLES = [
         'admin' => 'Administrator',
-        'buyer' => 'Buyer',
+        'buyer' => 'Company user',
         'supplier' => 'Supplier',
         'seller' => 'Seller',
         'market_worker' => 'Market worker',
@@ -153,6 +153,10 @@ final class Perm
         if ($user->role === 'owner') {
             return true;
         }
+        // The owner of the organisation controls who may do what, whatever their own role is.
+        if ($module === 'users' && $user->ownsOrganisation()) {
+            return true;
+        }
         $own = self::exceptions($user)[$module][$ability] ?? null;
 
         return $own ?? str_contains(self::matrix()[self::keyOf($user)][$module] ?? '', $ability);
@@ -169,5 +173,6 @@ final class Perm
     {
         self::$cache = null;
         self::$own = [];
+        CompanyRoles::flush();
     }
 }

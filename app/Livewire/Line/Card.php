@@ -74,8 +74,18 @@ class Card extends Component
     public function render(PurchaseLine $line)
     {
         $l = $line->forDoc($this->doc());
+        $people = [];
+        $why = null;
+        $job = '';
+        if ($this->modal === 'give' && $l) {
+            $picker = app(\App\Services\PeoplePicker::class);
+            $job = \App\Services\PeoplePicker::job($this->step, collect($l['steps'])->firstWhere('key', $this->step));
+            $fit = $picker->fit($job, $l['doc']['company']);
+            $people = $picker->rows($fit, 'user_id', $l['doc']['company']);
+            $why = $picker->why($job, $l['doc']['company'], $fit->count());
+        }
 
         return view('livewire.line.card', ['line' => $l, 'may' => $l ? $line->mayDirect($l, $this->me()) : false,
-            'people' => $this->modal === 'give' ? User::where('status', 'active')->whereIn('role', ['admin', 'buyer', 'market_worker'])->orderBy('name')->pluck('name', 'id') : collect()]);
+            'people' => $people, 'why' => $why, 'job' => $job]);
     }
 }

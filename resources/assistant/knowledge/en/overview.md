@@ -74,7 +74,7 @@
 
 ### People
 
-- **Users & access and activity log**: Accounts, roles and what each role is allowed to do.
+- **Users & roles and activity log**: Accounts, roles and what each role is allowed to do.
 
 ### Administration
 

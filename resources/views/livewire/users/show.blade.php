@@ -1,13 +1,13 @@
 @php use App\Support\Perm; $own = $u->id === $me->id; $external = in_array($u->role, ['supplier', 'supplier_worker', 'seller', 'market_worker'], true); @endphp
 <div>
-    <x-ph :title="$u->name"   :crumbs="[['Users & access', route('users.index')], [$u->name]]" :recent="$u->name" recent-sub="User">
+    <x-ph :title="$u->name"   :crumbs="[[$managed[0], \App\Support\Scope::route(\App\Support\Scope::of($u) === 'all' ? 'all' : \App\Support\Scope::of($u), 'index')], [$u->name]]" :recent="$u->name" recent-sub="User">
         <x-slot:pre></x-slot:pre>
         @if (! $own && $u->status === 'active' && \App\Services\MessageService::isStaff($u) && \App\Services\MessageService::isStaff(auth()->user()))<a class="btn" href="{{ route('messages.with', $u->id) }}" wire:navigate><x-icon name="mail" />Message</a>@endif
     </x-ph>
     <section class="card u-head">
         <span class="avatar av{{ $u->id % 5 }}" aria-hidden="true">{{ $u->initials() }}</span>
         <div class="u-head-b">
-            <div class="row" style="flex-wrap:wrap;gap:6px 8px"><x-badge :status="$u->shownStatus()" :label="$u->statusLabel()" /><span class="tag">{{ $u->roleLabel() }}</span>
+            <div class="row" style="flex-wrap:wrap;gap:6px 8px"><x-badge :status="$u->shownStatus()" :label="$u->statusLabel()" /><span class="tag">{{ $u->roleLabel() }}</span>@if ($u->ownsOrganisation())<span class="badge b-info">Owner</span>@endif
                 @if ($u->position || $u->department)<span class="tag">{{ implode(' · ', array_filter([$u->position, $u->department])) }}</span>@endif
                 @if ($u->two_factor)<span class="badge b-info">2-step on</span>@endif @if ($own)<span class="tag">You</span>@endif</div>
             <div class="muted" style="margin-top:6px;overflow-wrap:anywhere"><span>{{ $u->email }}</span>@if ($u->phone) · <span>{{ $u->phone }}</span>@endif · @if ($u->last_login_at)<span>Last sign-in</span> <span title="{{ $u->last_login_at }}">{{ $u->last_login_at->diffForHumans() }}</span>@else<span>Has never signed in</span>@endif</div>
@@ -79,7 +79,18 @@
     @elseif ($tab === 'access')
         <div class="u-two">
             <x-card title="What the role allows" :flush="true">
-                <x-slot:act><span class="tag">{{ $u->roleLabel() }}</span>@perm('users', 'A')@unless ($own)<button type="button" class="btn btn-sm" wire:click="edit">Change role</button>@endunless @endperm</x-slot:act>
+                <x-slot:act><span class="tag">{{ $u->roleLabel() }}</span>@perm('users', 'A')@unless ($own || $u->role === 'admin' || $u->role === 'buyer')<button type="button" class="btn btn-sm" wire:click="edit">Change role</button>@endunless @endperm</x-slot:act>
+                @if ($u->isCompany())
+                    <div class="u-pol" style="padding:12px 18px;border-bottom:1px solid var(--line)"><div class="g"><b>{{ $u->role === 'admin' ? 'Administrator' : 'The role comes from the position' }}</b><span>{{ $u->role === 'admin' ? 'Everything, including users and settings. Only an administrator or the owner gives and takes these rights.' : 'Change the position of the person in Workforce, or the role of the position, to change what they may do.' }}</span></div>
+                        @if (! $own && $mayAdmin)
+                            @if ($u->role === 'admin')<button type="button" class="btn btn-sm" wire:click="takeAdmin" wire:confirm="Take the admin rights back? The person returns to the role of their position.">Take admin rights back</button>
+                            @elseif ($u->status === 'active')<button type="button" class="btn btn-sm" wire:click="giveAdmin" wire:confirm="Give this person admin rights? They will control users, roles and settings.">Give admin rights</button>@endif
+                        @endif</div>
+                    @if ($mayOwner && ($u->ownsOrganisation() || $u->status === 'active'))
+                        <div class="u-pol" style="padding:12px 18px;border-bottom:1px solid var(--line)"><div class="g"><b>Owner of the organisation</b><span>The person who controls the application for the holding. Next to administrators, only an owner gives admin rights.</span></div>
+                            <button type="button" class="btn btn-sm" wire:click="toggleOwner" wire:confirm="{{ $u->ownsOrganisation() ? 'Remove the owner mark from this person?' : 'Name this person an owner of the organisation?' }}">{{ $u->ownsOrganisation() ? 'Remove the owner mark' : 'Name as owner' }}</button></div>
+                    @endif
+                @endif
                 <div class="tbl-wrap"><table class="tbl compact"><thead><tr><th>Area</th>@foreach (Perm::ABILITIES as $l)<th style="text-align:center;width:84px">{{ $l }}</th>@endforeach</tr></thead><tbody>
                     @foreach (Perm::MODULES as $m => $label)
                         @if (($matrix[$m] ?? '') !== '' || ($roleMatrix[$m] ?? '') !== '')<tr><td class="t1">{{ $label }}</td>@foreach (Perm::ABILITIES as $a => $al)
@@ -92,7 +103,7 @@
                 <x-card title="What this means">
                     <div class="u-mini"><div><b>{{ count($pages) }}</b><span>pages in the menu</span></div><div><b>{{ collect($matrix)->filter(fn ($v) => str_contains($v, 'A'))->count() }}</b><span>areas where they approve</span></div></div>
                     <p class="muted sm" style="margin:12px 0 0">Permissions come from the role. An exception gives this person one more, or takes one away.</p>
-                    <a class="btn btn-sm" style="margin-top:10px" href="{{ route('users.roles', ['role' => Perm::keyOf($u)]) }}" wire:navigate>Open the role</a>
+                    <a class="btn btn-sm" style="margin-top:10px" href="{{ \App\Support\Scope::route(\App\Support\Scope::of($u), 'roles', ['role' => Perm::keyOf($u)]) }}" wire:navigate>Open the role</a>
                 </x-card>
                 <x-card title="Exceptions for this person">
                     <x-slot:act>@perm('users', 'A')@unless ($own)<button type="button" class="btn btn-sm" wire:click="startException"><x-icon name="plus" :size="14" />Add exception</button>@endunless @endperm</x-slot:act>
@@ -145,7 +156,7 @@
                 <x-field label="Language" for="e-locale" name="f.locale"><select id="e-locale" class="select" wire:model="f.locale"><option value="en">English</option><option value="az">Azərbaycanca</option><option value="ru">Русский</option></select></x-field>
                 <x-field label="Department" for="e-dep" name="f.department" :opt="true"><input id="e-dep" class="input" wire:model="f.department"></x-field>
                 <x-field label="Position" for="e-pos" name="f.position" :opt="true"><input id="e-pos" class="input" wire:model="f.position"></x-field>
-                <x-field label="Role" for="e-role" name="f.role" :help="$own ? 'You cannot change your own role.' : null"><select id="e-role" class="select" wire:model.live="f.role" @disabled($own || ! $me->allowed('users', 'A'))>@foreach ($roles as $k => $r)<option value="{{ $k }}">{{ $r['name'] }}</option>@endforeach</select></x-field>
+                <x-field label="Role" for="e-role" name="f.role" :help="$own ? 'You cannot change your own role.' : ($u->isCompany() ? 'Comes from the position of the person in Workforce.' : null)"><select id="e-role" class="select" wire:model.live="f.role" @disabled($own || $u->isCompany() || ! $me->allowed('users', 'A'))>@foreach ($roles as $k => $r)<option value="{{ $k }}">{{ $r['name'] }}</option>@endforeach</select></x-field>
                 @if (in_array($roles[$f['role'] ?? '']['base'] ?? '', ['supplier', 'supplier_worker'], true))
                     <x-field label="Supplier company" for="e-sup" name="f.supplier_id"><select id="e-sup" class="select" wire:model="f.supplier_id"><option value="">Choose the company</option>@foreach ($suppliers as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</select></x-field>
                 @elseif ($u->employee)

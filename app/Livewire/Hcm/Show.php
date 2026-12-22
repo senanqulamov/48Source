@@ -215,13 +215,16 @@ class Show extends Component
 
     private function roles(): array
     {
-        return array_filter(app(RoleService::class)->all(), fn ($r) => ! in_array($r['base'], ['supplier', 'supplier_worker', 'seller'], true));
+        // An employee gets a company role. The role of the position is the first choice; nobody is made an administrator here.
+        return collect(\App\Support\Scope::roles('company', app(RoleService::class)->all()))->collapse()->all();
     }
 
     public function startAccount(): void
     {
         $this->need('users', 'C');
-        $this->acc = ['role' => 'buyer', 'user_id' => ''];
+        // The account starts with the role of the position the person holds.
+        $roleId = \App\Models\Position::whereKey($this->emp()->position_id)->value('role_id') ?: \App\Support\CompanyRoles::id('employee');
+        $this->acc = ['role' => $roleId ? \App\Support\Perm::CUSTOM.$roleId : 'buyer', 'user_id' => ''];
         $this->open('account');
     }
 
@@ -235,7 +238,7 @@ class Show extends Component
                 throw new BusinessRule('This employee already has an account.');
             }
             if ($this->acc['user_id'] !== '') {
-                $u = User::whereDoesntHave('employee')->whereNotIn('role', ['owner', 'supplier', 'supplier_worker', 'seller'])->find((int) $this->acc['user_id']);
+                $u = User::whereDoesntHave('employee')->whereNotIn('role', \App\Services\WorkforceService::OUTSIDE)->find((int) $this->acc['user_id']);
                 if (! $u) {
                     throw new BusinessRule('Choose an account that belongs to no employee yet.');
                 }
@@ -292,10 +295,10 @@ class Show extends Component
             'types' => $modal === 'timeoff' ? $time->types() : collect(),
             'positions' => $modal === 'edit' ? Position::orderBy('name')->pluck('name', 'id') : collect(), 'departments' => $modal === 'edit' ? Department::orderBy('name')->pluck('name', 'id') : collect(),
             'sites' => $modal === 'edit' ? Site::orderBy('name')->pluck('name', 'id') : collect(),
-            'managers' => $modal === 'edit' ? Employee::where('status', '!=', 'left')->where('id', '!=', $e->id)->orderBy('name')->pluck('name', 'id') : collect(),
-            'delegates' => $modal === 'standin' ? User::whereIn('role', ['admin', 'buyer'])->where('status', 'active')->where('id', '!=', $e->user_id)->orderBy('name')->pluck('name', 'id') : collect(),
+            'managers' => $modal === 'edit' ? app(\App\Services\PeoplePicker::class)->staff($e->unit?->company_id, $e->id) : collect(),
+            'delegates' => $modal === 'standin' ? app(\App\Services\PeoplePicker::class)->labels(app(\App\Services\PeoplePicker::class)->ofCompany($e->unit?->company_id, null, $e->user_id)) : collect(),
             'roles' => $modal === 'account' ? array_map(fn ($r) => $r['name'], $this->roles()) : [],
-            'freeUsers' => $modal === 'account' ? User::whereDoesntHave('employee')->whereNotIn('role', ['owner', 'supplier', 'supplier_worker', 'seller'])->where('status', '!=', 'disabled')->orderBy('name')->limit(300)->get(['id', 'name', 'email']) : collect(),
+            'freeUsers' => $modal === 'account' ? User::whereDoesntHave('employee')->whereNotIn('role', \App\Services\WorkforceService::OUTSIDE)->where('status', '!=', 'disabled')->orderBy('name')->limit(300)->get(['id', 'name', 'email']) : collect(),
         ]);
     }
 }

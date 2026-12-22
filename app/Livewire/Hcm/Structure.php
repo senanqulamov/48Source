@@ -220,15 +220,15 @@ class Structure extends Component
             'staff' => $svc->people($unit, $dep), 'subs' => $dep ? Department::where('parent_id', $dep->id)->with('head:id,name')->orderBy('name')->get() : collect(),
             'depPeople' => $dep ? Employee::where('department_id', $dep->id)->where('status', '!=', 'left')->count() : 0,
             'canUnits' => $this->me()->allowed('system', 'E'), 'canPeople' => $this->me()->allowed('users', 'E'), 'isAdmin' => $this->me()->isAdmin(),
-            'heads' => in_array($m, ['group', 'company', 'department'], true) ? Employee::where('status', '!=', 'left')->orderBy('name')->pluck('name', 'id') : collect(),
-            'keepers' => $m === 'site' ? User::where('status', 'active')->whereIn('role', ['admin', 'buyer', 'market_worker'])->orderBy('name')->pluck('name', 'id') : collect(),
+            'heads' => in_array($m, ['group', 'company', 'department'], true) ? app(\App\Services\PeoplePicker::class)->staff($m === 'department' ? $depCompany : ($m === 'company' && $this->editId ? (int) $this->editId : null)) : collect(),
+            'keepers' => $m === 'site' ? app(\App\Services\PeoplePicker::class)->labels(app(\App\Services\PeoplePicker::class)->fit('receipt', $depCompany), 'user_id', $depCompany) : collect(),
             'companies' => in_array($m, ['site', 'department'], true) ? Company::orderByDesc('is_group')->orderBy('name')->pluck('name', 'id') : collect(),
             'parents' => $m === 'department' ? Department::where('company_id', $depCompany)->when($this->editId, fn ($q) => $q->where('id', '!=', $this->editId))->orderBy('name')->pluck('name', 'id') : collect(),
             'centres' => $m === 'department' ? CostCenter::where('is_active', true)->orderBy('code')->get(['id', 'code', 'name']) : collect(),
             'allDeps' => $m === 'person' ? Department::with('company:id,name')->orderBy('name')->get(['id', 'name', 'company_id']) : collect(),
             'positions' => $m === 'person' ? Position::orderBy('name')->pluck('name', 'id') : collect(),
             'sites' => $m === 'person' ? Site::where('is_active', true)->orderBy('name')->pluck('name', 'id') : collect(),
-            'others' => $m === 'person' && ! $this->editId ? Employee::where('status', '!=', 'left')->when($dep, fn ($q) => $q->where(fn ($w) => $w->whereNull('department_id')->orWhere('department_id', '!=', $dep->id)))->orderBy('name')->pluck('name', 'id') : collect(),
+            'others' => $m === 'person' && ! $this->editId ? Employee::where('status', '!=', 'left')->when($dep, fn ($q) => $q->where(fn ($w) => $w->whereNull('department_id')->orWhere('department_id', '!=', $dep->id)))->orderBy('name')->pluck('id')->pipe(fn ($ids) => app(\App\Services\PeoplePicker::class)->staff()->only($ids->all())) : collect(),
         ]);
     }
 }

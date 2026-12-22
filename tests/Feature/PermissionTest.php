@@ -115,6 +115,8 @@ class PermissionTest extends TestCase
     {
         $admin = $this->admin();
         // Boxes are ticked on a copy: nothing changes for anyone until the role is saved.
+        // The plain company account is listed while somebody still has it.
+        $this->buyer();
         $page = Livewire::actingAs($admin)->test(Roles::class)->call('pick', 'buyer')->call('toggle', 'rfqs', 'C');
         $this->assertStringContainsString('C', Perm::matrix()['buyer']['rfqs']);
         $page->call('save');

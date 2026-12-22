@@ -24,7 +24,7 @@ class Positions extends Component
 
     public ?int $posId = null;
 
-    public array $p = ['name' => '', 'grade' => '', 'limit' => '', 'no_limit' => false];
+    public array $p = ['name' => '', 'grade' => '', 'limit' => '', 'no_limit' => false, 'role_id' => ''];
 
     public array $sin = ['user_id' => '', 'delegate_id' => '', 'starts_on' => '', 'ends_on' => '', 'reason' => ''];
 
@@ -38,7 +38,7 @@ class Positions extends Component
         $this->need('users', 'A');
         $pos = $id ? Position::findOrFail($id) : null;
         $this->posId = $pos?->id;
-        $this->p = ['name' => (string) $pos?->name, 'grade' => (string) $pos?->grade, 'limit' => $pos && $pos->approval_limit_cents !== null ? Money::input($pos->approval_limit_cents) : '', 'no_limit' => (bool) $pos?->no_limit];
+        $this->p = ['name' => (string) $pos?->name, 'grade' => (string) $pos?->grade, 'limit' => $pos && $pos->approval_limit_cents !== null ? Money::input($pos->approval_limit_cents) : '', 'no_limit' => (bool) $pos?->no_limit, 'role_id' => (string) ($pos?->role_id ?? '')];
         $this->open('position');
     }
 
@@ -88,10 +88,11 @@ class Positions extends Component
     {
         $this->need('users');
         $counts = Employee::where('status', '!=', 'left')->selectRaw('position_id, count(*) as n')->groupBy('position_id')->pluck('n', 'position_id');
-        $sourcing = $this->modal === 'standin' ? User::whereIn('role', ['admin', 'buyer'])->where('status', 'active')->orderBy('name')->pluck('name', 'id') : collect();
+        $sourcing = $this->modal === 'standin' ? app(\App\Services\PeoplePicker::class)->labels(app(\App\Services\PeoplePicker::class)->ofCompany()) : collect();
 
         return view('livewire.hcm.positions', [
-            'positions' => Position::orderByDesc('grade')->orderBy('name')->get(), 'counts' => $counts,
+            'positions' => Position::with('role')->orderByDesc('grade')->orderBy('name')->get(), 'counts' => $counts,
+            'roles' => $this->modal === 'position' ? \App\Models\Role::where('base', 'buyer')->orderBy('name')->pluck('name', 'id') : collect(),
             'own' => Employee::where('status', '!=', 'left')->whereNotNull('approval_limit_cents')->count(), 'without' => (int) ($counts[''] ?? $counts[null] ?? Employee::where('status', '!=', 'left')->whereNull('position_id')->count()),
             'standIns' => ApprovalDelegation::with(['user', 'delegate'])->whereDate('ends_on', '>=', today())->orderBy('starts_on')->limit(40)->get(),
             'unattended' => $time->unattended(), 'people' => $sourcing,

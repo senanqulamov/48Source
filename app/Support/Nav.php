@@ -33,9 +33,9 @@ final class Nav
         'suppliers.profile' => 'Your company profile as the buyer sees it: documents, scorecards and actions.',
         'assessments.index' => 'Site checks asked by the buyer and carried out by the supplier.',
         'categories.index' => 'Categories decide which suppliers are suggested for a request.',
-        'markets.index' => 'Markets, stores and which accounts belong to each store.',
+        'markets.index' => 'Markets, stores, and the sellers and staff of each store with their roles and sign-ins.',
         'messages.index' => 'Direct chats, groups, conversations with suppliers and threads about a document.',
-        'users.index' => 'Accounts, roles and what each role is allowed to do.',
+        'users.index' => 'Every account and every role of the system, for the administrator. People are added in Workforce, Suppliers and Market.',
         'logs.index' => 'Who did what and when.',
         'outbox.index' => 'Every email the system wrote, and whether it went out.',
         'notifications.index' => 'Everything the system told you.',
@@ -150,6 +150,7 @@ final class Nav
                     ['ewm.index', 'Warehouse management', 'store', 'marketplace'],
                     ['categories.index', 'Categories', 'flag', 'catalog'],
                     ['market.places', 'Markets', 'store', 'catalog'],
+                    ['markets.index', 'Markets & stores', 'store', 'catalog'],
                     ['market.orders.index', 'Marketplace orders', 'truck', 'marketplace'],
                 ]],
                 ['Insight', [
@@ -161,10 +162,10 @@ final class Nav
                 ]],
                 ['People', [
                     ['hcm.index', 'Workforce', 'users', 'users'],
-                    ['users.index', 'Users & access', 'users', 'users'],
                     ['messages.index', 'Messages', 'mail', null],
                 ]],
                 ['System', [
+                    ['users.index', 'Users & roles', 'users', 'users'],
                     ['notifications.index', 'Notifications', 'bell', null],
                     ['logs.index', 'Logs', 'clip', 'system'],
                     ['health.index', 'System health', 'server', 'system'],

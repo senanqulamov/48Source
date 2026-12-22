@@ -23,6 +23,10 @@ class Index extends Component
     #[Url(except: 'users')]
     public string $tab = 'users';
 
+    /** The view: every account (the system page), the users of suppliers, or sellers and store staff. */
+    #[\Livewire\Attributes\Locked]
+    public string $scope = 'all';
+
     /** The registration opened on the Awaiting approval tab. */
     public ?int $pick = null;
 
@@ -34,11 +38,16 @@ class Index extends Component
         return ['name', 'email', 'role', 'status', 'department', 'last_login_at'];
     }
 
-    public function mount(): void
+    public function mount(string $scope = ''): void
     {
+        $this->scope = \App\Support\Scope::valid($scope ?: \App\Support\Scope::fromRoute());
+        // Company people are a page of Workforce.
+        if ($this->scope === 'company') {
+            $this->redirectRoute('hcm.people', navigate: true);
+        }
         // The roles moved to a page of their own.
         if ($this->tab === 'roles') {
-            $this->redirectRoute('users.roles', navigate: true);
+            $this->redirect(\App\Support\Scope::route($this->scope, 'roles'), navigate: true);
         }
         // Older links chose the role with "status"; the role is a filter like the others now.
         if ($this->status !== '') {
@@ -120,7 +129,7 @@ class Index extends Component
     protected function exportData(): array
     {
         $this->need('users');
-        $rows = $this->picked(User::with(['supplier', 'customRole'])->where('role', '!=', 'owner'), 'id')->orderBy('name')->get()->map(fn (User $u) => [$u->name, $u->email, $u->phone, $u->roleLabel(), $u->supplier?->name, $u->department, $u->position, $u->statusLabel(), $u->two_factor ? 'On' : 'Off', $u->last_login_at?->format('Y-m-d H:i')]);
+        $rows = $this->picked(User::with(['supplier', 'customRole'])->where('role', '!=', 'owner')->when(\App\Support\Scope::kinds($this->scope), fn ($q, $k) => $q->whereIn('role', $k)), 'id')->orderBy('name')->get()->map(fn (User $u) => [$u->name, $u->email, $u->phone, $u->roleLabel(), $u->supplier?->name, $u->department, $u->position, $u->statusLabel(), $u->two_factor ? 'On' : 'Off', $u->last_login_at?->format('Y-m-d H:i')]);
 
         return ['users', ['Name', 'Email', 'Phone', 'Role', 'Supplier', 'Department', 'Position', 'Status', '2-step sign-in', 'Last sign-in'], $rows];
     }
@@ -129,10 +138,11 @@ class Index extends Component
     {
         $this->need('users');
         // The vendor owner (super admin) never appears in the customer's user list.
-        $base = fn () => User::where('role', '!=', 'owner');
+        $kinds = \App\Support\Scope::kinds($this->scope);
+        $base = fn () => User::where('role', '!=', 'owner')->when($kinds, fn ($q) => $q->whereIn('role', $kinds));
         $departments = $base()->whereNotNull('department')->where('department', '!=', '')->distinct()->orderBy('department')->pluck('department')->all();
         $seen = $this->facet('seen', ['week', 'month', 'older', 'never']);
-        $rows = $base()->with(['supplier', 'customRole'])
+        $rows = $base()->with(['supplier', 'customRole', 'store.market', 'employee.unit.company'])
             ->when($this->q !== '', fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', "%{$this->q}%")->orWhere('email', 'like', "%{$this->q}%")->orWhere('phone', 'like', "%{$this->q}%")->orWhere('department', 'like', "%{$this->q}%")))
             ->when($this->facet('role', array_keys(Perm::matrix())), fn ($q, $keys) => $q->where(function ($w) use ($keys) {
                 $own = array_map(fn ($k) => (int) substr($k, strlen(Perm::CUSTOM)), array_filter($keys, fn ($k) => str_starts_with($k, Perm::CUSTOM)));
@@ -162,11 +172,12 @@ class Index extends Component
         $this->pick = $picked?->id;
 
         return view('livewire.users.index', [
-            'rows' => $rows, 'roles' => app(\App\Services\RoleService::class)->all(),
+            'rows' => $rows, 'roles' => collect(\App\Support\Scope::roles($this->scope, app(\App\Services\RoleService::class)->all()))->collapse()->all(),
+            'counts' => $this->scope === 'all' ? User::where('role', '!=', 'owner')->selectRaw('role, count(*) as n')->groupBy('role')->pluck('n', 'role') : collect(),
             'figures' => ['total' => (int) $by->sum(), 'active' => $active, 'invited' => (int) ($by['invited'] ?? 0), 'expired' => $expired, 'pending' => (int) ($by['pending'] ?? 0), 'disabled' => (int) ($by['disabled'] ?? 0),
                 'twoFactor' => $active ? (int) round($base()->where('status', 'active')->where('two_factor', true)->count() / $active * 100) : 0],
             'departments' => $departments,
             'queue' => $queue, 'picked' => $picked, 'checks' => $picked ? $accounts->checks($picked) : [], 'approvalOn' => UserAccounts::approvalOn(),
-        ]);
+        ])->title(['all' => 'Users & roles', 'supplier' => 'Supplier users', 'market' => 'Sellers & store staff'][$this->scope] ?? 'Users & roles');
     }
 }

@@ -15,7 +15,7 @@ Qiymət siyahısı (məhsullar, qiymətlər, ehtiyat), bazar sifarişləri, iş�
 | Məhsullar və bazarlar | bəli | bəli | bəli | xeyr |
 | Sahə qiymətləndirmələri | xeyr | xeyr | xeyr | xeyr |
 | Hesabatlar | bəli | xeyr | xeyr | xeyr |
-| İstifadəçilər və giriş | xeyr | xeyr | xeyr | xeyr |
+| İstifadəçilər və rollar | xeyr | xeyr | xeyr | xeyr |
 | Sistem ayarları | xeyr | xeyr | xeyr | xeyr |
 | Daxili tələblər | xeyr | xeyr | xeyr | xeyr |
 | Müqavilələr | xeyr | xeyr | xeyr | xeyr |
@@ -125,13 +125,13 @@ A: Xeyr.
 Q: Satıcı "Hesabatlar" sahəsində təsdiq edə bilərmi?
 A: Xeyr.
 
-Q: Satıcı "İstifadəçilər və giriş" sahəsində yaratma edə bilərmi?
+Q: Satıcı "İstifadəçilər və rollar" sahəsində yaratma edə bilərmi?
 A: Xeyr.
 
-Q: Satıcı "İstifadəçilər və giriş" sahəsində redaktə edə bilərmi?
+Q: Satıcı "İstifadəçilər və rollar" sahəsində redaktə edə bilərmi?
 A: Xeyr.
 
-Q: Satıcı "İstifadəçilər və giriş" sahəsində təsdiq edə bilərmi?
+Q: Satıcı "İstifadəçilər və rollar" sahəsində təsdiq edə bilərmi?
 A: Xeyr.
 
 Q: Satıcı "Sistem ayarları" sahəsində yaratma edə bilərmi?

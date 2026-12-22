@@ -299,3 +299,6 @@ A: Open SLA tracker. If the hourly check has not run, the server scheduler is no
 
 Q: Why does the system refuse an action in Supplier directory & 360?
 A: It refuses when a rule is broken. The messages are: Your role cannot change a supplier's status. | A supplier cannot go from | This supplier has not passed qualification yet. Review the form under Supplier registration. | Give a reason. It is recorded in the supplier's history. | Choose the kind of document. | Give the document a title. | You can only add documents for your own company. | The period looks like 2026-Q4. | Give each of the four marks a value from 1 to 5. | An action needs a title and a due date. | This action is already closed.
+
+Q: Where do I add a user of a supplier, a seller or store staff?
+A: A user of a supplier is added under Suppliers, Supplier users. A seller or store staff is added under Markets & stores, Sellers & store staff. In both the user account comes first, then the supplier or the store, then the role.

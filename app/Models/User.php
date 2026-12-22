@@ -18,13 +18,13 @@ class User extends Authenticatable implements MustVerifyEmail
     /** Database defaults, mirrored so a fresh model has them before it is reloaded. */
     protected $attributes = ['role' => 'buyer', 'status' => 'active', 'theme' => 'light', 'locale' => 'en', 'timezone' => null, 'timezone_auto' => true, 'store_id' => null, 'two_factor' => false, 'email_notices' => true];
 
-    protected $fillable = ['name', 'email', 'password', 'role', 'role_id', 'supplier_id', 'store_id', 'locale', 'timezone', 'timezone_auto', 'two_factor', 'email_notices', 'status', 'department', 'position', 'invited_by', 'invited_at', 'invite_note', 'decided_by', 'decided_at', 'decision_note', 'self_registered', 'phone', 'theme', 'email_verified_at', 'last_login_at', 'last_seen_at', 'message_prefs'];
+    protected $fillable = ['name', 'email', 'password', 'role', 'role_id', 'is_owner', 'supplier_id', 'store_id', 'locale', 'timezone', 'timezone_auto', 'two_factor', 'email_notices', 'status', 'department', 'position', 'invited_by', 'invited_at', 'invite_note', 'decided_by', 'decided_at', 'decision_note', 'self_registered', 'phone', 'theme', 'email_verified_at', 'last_login_at', 'last_seen_at', 'message_prefs'];
 
     protected $hidden = ['password', 'remember_token'];
 
     protected function casts(): array
     {
-        return ['timezone_auto' => 'boolean', 'two_factor' => 'boolean', 'email_notices' => 'boolean', 'email_verified_at' => 'datetime', 'last_login_at' => 'datetime', 'last_seen_at' => 'datetime', 'message_prefs' => 'array', 'password_changed_at' => 'datetime', 'locked_until' => 'datetime', 'invited_at' => 'datetime', 'decided_at' => 'datetime', 'self_registered' => 'boolean', 'password' => 'hashed'];
+        return ['is_owner' => 'boolean', 'timezone_auto' => 'boolean', 'two_factor' => 'boolean', 'email_notices' => 'boolean', 'email_verified_at' => 'datetime', 'last_login_at' => 'datetime', 'last_seen_at' => 'datetime', 'message_prefs' => 'array', 'password_changed_at' => 'datetime', 'locked_until' => 'datetime', 'invited_at' => 'datetime', 'decided_at' => 'datetime', 'self_registered' => 'boolean', 'password' => 'hashed'];
     }
 
     public function supplier(): BelongsTo
@@ -75,6 +75,18 @@ class User extends Authenticatable implements MustVerifyEmail
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
+    }
+
+    /** The owner of the organisation: the person who controls the application for the holding. Next to administrators, only they give admin rights. */
+    public function ownsOrganisation(): bool
+    {
+        return (bool) ($this->getAttributes()['is_owner'] ?? false);
+    }
+
+    /** A person of the company (not a supplier, a seller or store staff). */
+    public function isCompany(): bool
+    {
+        return in_array($this->role, ['buyer', 'admin'], true);
     }
 
     /** The vendor owner (super admin). A hidden account, separate from the customer's administrators. */

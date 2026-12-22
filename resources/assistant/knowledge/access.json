@@ -541,12 +541,6 @@
     "V"
    ]
   ],
-  "/users/create": [
-   [
-    "users",
-    "C"
-   ]
-  ],
   "/users/{user}": [
    [
     "users",
@@ -602,6 +596,66 @@
    ]
   ],
   "/workforce/settings": [
+   [
+    "users",
+    "V"
+   ]
+  ],
+  "/workforce/roles": [
+   [
+    "users",
+    "V"
+   ]
+  ],
+  "/workforce/sign-ins": [
+   [
+    "users",
+    "V"
+   ]
+  ],
+  "/suppliers/users": [
+   [
+    "users",
+    "V"
+   ]
+  ],
+  "/suppliers/users/create": [
+   [
+    "users",
+    "C"
+   ]
+  ],
+  "/suppliers/roles": [
+   [
+    "users",
+    "V"
+   ]
+  ],
+  "/suppliers/sign-ins": [
+   [
+    "users",
+    "V"
+   ]
+  ],
+  "/markets/users": [
+   [
+    "users",
+    "V"
+   ]
+  ],
+  "/markets/users/create": [
+   [
+    "users",
+    "C"
+   ]
+  ],
+  "/markets/roles": [
+   [
+    "users",
+    "V"
+   ]
+  ],
+  "/markets/sign-ins": [
    [
     "users",
     "V"
@@ -1026,9 +1080,6 @@
   "/users/sign-ins": [
    "admin"
   ],
-  "/users/create": [
-   "admin"
-  ],
   "/users/{user}": [
    "admin"
   ],
@@ -1062,6 +1113,36 @@
    "admin"
   ],
   "/workforce/settings": [
+   "admin"
+  ],
+  "/workforce/roles": [
+   "admin"
+  ],
+  "/workforce/sign-ins": [
+   "admin"
+  ],
+  "/suppliers/users": [
+   "admin"
+  ],
+  "/suppliers/users/create": [
+   "admin"
+  ],
+  "/suppliers/roles": [
+   "admin"
+  ],
+  "/suppliers/sign-ins": [
+   "admin"
+  ],
+  "/markets/users": [
+   "admin"
+  ],
+  "/markets/users/create": [
+   "admin"
+  ],
+  "/markets/roles": [
+   "admin"
+  ],
+  "/markets/sign-ins": [
    "admin"
   ]
  },

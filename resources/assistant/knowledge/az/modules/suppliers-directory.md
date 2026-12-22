@@ -299,3 +299,6 @@ A: "SLA izləyicisi"ni açın. Saatlıq yoxlama işləməyibsə, serverin planla
 
 Q: Təchizatçı kataloqu və 360 bölməsində sistem əməliyyatı niyə rədd edir?
 A: Qayda pozulduqda rədd edir. Mesajlar: Rolunuz təchizatçının statusunu dəyişə bilməz. | A supplier cannot go from | Bu təchizatçı hələ kvalifikasiyadan keçməyib. Formaya Təchizatçı qeydiyyatı bölməsində baxın. | Səbəb yazın. O, təchizatçının tarixçəsində qeyd olunur. | Sənədin növünü seçin. | Sənədə başlıq verin. | Yalnız öz şirkətiniz üçün sənəd əlavə edə bilərsiniz. | Dövr 2026-Q4 kimi görünür. | Dörd qiymətin hər birinə 1-dən 5-ə qədər dəyər verin. | Tədbirə başlıq və son tarix lazımdır. | Bu tədbir artıq bağlanıb.
+
+Q: Təchizatçının istifadəçisini, satıcını və ya mağaza işçisini harada əlavə edim?
+A: Təchizatçının istifadəçisi Təchizatçılar, Təchizatçı istifadəçiləri bölməsində əlavə olunur. Satıcı və ya mağaza işçisi Bazarlar və mağazalar, Satıcılar və mağaza işçiləri bölməsində əlavə olunur. Hər ikisində əvvəl istifadəçi hesabı, sonra təchizatçı və ya mağaza, sonra rol gəlir.

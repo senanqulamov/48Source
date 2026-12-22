@@ -36,7 +36,7 @@ class OrganizationSeeder extends Seeder
 {
     /**
      * unit code => [name, city, sites [code, name, type, address], departments [name, people, family, inside]].
-     * "Office" families are filled with buyers, "field" families with field workers.
+     * "Office" families are filled with the office accounts, "field" families with the people who work on site.
      */
     private const UNITS = [
         'WF-GRP' => ['Caspian Industrial Group', 'Bakı', [['WF-HQ', 'Head office', 'office', 'Neftçilər prospekti 153, Bakı']], [
@@ -79,6 +79,7 @@ class OrganizationSeeder extends Seeder
         }
         Auth::setUser($admin);
         DB::transaction(function () use ($admin): void {
+            $this->fieldStaff();
             app(WorkforceService::class)->seedFromUsers();
             [$units, $deps] = $this->structure();
             $people = $this->place($units, $deps, $admin);
@@ -125,18 +126,42 @@ class OrganizationSeeder extends Seeder
      *
      * @return array<int, array{e: Employee, unit: string, dep: Department, family: string, head: bool}> keyed by user id
      */
+    /**
+     * The people of the company who work on site: storekeepers, drivers, cooks, technicians. They are company accounts
+     * like everybody else in Workforce. The staff of the marketplace stores are not: they belong to their store.
+     */
+    private function fieldStaff(): void
+    {
+        if (User::where('email', 'like', 'workflow.staff.%')->exists()) {
+            return;
+        }
+        $now = Fixture::now();
+        $seats = 0;
+        foreach (self::UNITS as [, , , $departments]) {
+            foreach ($departments as [, $count, $family]) {
+                $seats += in_array($family, self::FIELD, true) ? $count : 0;
+            }
+        }
+        for ($i = 0; $i < $seats; $i++) {
+            Fixture::insert('users', Fixture::stamped(['name' => BusinessIdentitySeeder::person($i + 520), 'email' => "workflow.staff.$i@example.test", 'password' => Fixture::passwordHash(),
+                'role' => 'buyer', 'status' => 'active', 'department' => 'Operations', 'email_verified_at' => $now], $now), true);
+        }
+    }
+
     private function place(array $units, array $deps, User $admin): array
     {
         $staff = Employee::whereNotNull('user_id')->with('user:id,role,name')->orderBy('user_id')->get();
-        $office = $staff->filter(fn ($e) => $e->user->role !== 'market_worker' && $e->user_id !== $admin->id)->values();
-        $field = $staff->filter(fn ($e) => $e->user->role === 'market_worker')->values();
+        $onSite = fn ($e) => str_starts_with((string) $e->email, 'workflow.staff.');
+        $office = $staff->filter(fn ($e) => ! $onSite($e) && $e->user_id !== $admin->id)->values();
+        $field = $staff->filter($onSite)->values();
         // The buyer account named in the fixture notes stays a working buyer, with purchases of their own.
         $demo = $office->first(fn ($e) => $e->email === 'workflow.buyer.0@example.test');
         $office = $office->reject(fn ($e) => $demo && $e->id === $demo->id)->values();
         $position = function (string $name): Position {
             [$grade, $limit, $none] = self::AUTHORITY[$name] ?? (str_starts_with($name, 'Head of') ? [4, 10000000, false] : [7, null, false]);
 
-            return Position::updateOrCreate(['name' => $name], ['grade' => $grade, 'approval_limit_cents' => $limit, 'no_limit' => $none]);
+            return Position::updateOrCreate(['name' => $name], ['grade' => $grade, 'approval_limit_cents' => $limit, 'no_limit' => $none,
+                'role_id' => \App\Support\CompanyRoles::id(\App\Support\CompanyRoles::guess($name))]);
         };
         $people = [];
         $heads = [];
@@ -362,8 +387,11 @@ class OrganizationSeeder extends Seeder
 
         $buyers = collect($people)->filter(fn ($p) => $p['family'] === 'buying' && ! $p['head'])->keys()->values();
         foreach (Requisition::whereIn('status', ['approved', 'converted'])->orderByDesc('id')->limit(40)->get()->filter(fn ($r) => $r->id % 9 === 0)->take(4)->values() as $i => $req) {
-            LineAssignment::updateOrCreate(['subject_type' => 'requisition', 'subject_id' => $req->id, 'step' => ['delivery', 'invoice', 'receipt', 'payment'][$i]],
-                ['user_id' => $buyers[$i % $buyers->count()], 'assigned_by' => $admin->id, 'note' => ['Knows this supplier', 'Covers while the buyer is at the site', 'Closest to the warehouse', 'Handles this payment run'][$i]]);
+            // Given by hand, but only to somebody whose job it is in the company that buys.
+            $step = ['delivery', 'invoice', 'receipt', 'payment'][$i];
+            $fit = app(\App\Services\PeoplePicker::class)->fit($step, $req->company_id)->keys();
+            LineAssignment::updateOrCreate(['subject_type' => 'requisition', 'subject_id' => $req->id, 'step' => $step],
+                ['user_id' => $fit->isNotEmpty() ? $fit[($i + 1) % $fit->count()] : $buyers[$i % $buyers->count()], 'assigned_by' => $admin->id, 'note' => ['Knows this supplier', 'Covers while the buyer is at the site', 'Closest to the warehouse', 'Handles this payment run'][$i]]);
         }
         // Somebody is away right now, so a stand-in shows on the steps of that person.
         $away = $head('WF-AZ', 'Procurement');

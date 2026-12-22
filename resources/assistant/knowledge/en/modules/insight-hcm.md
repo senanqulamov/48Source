@@ -3,7 +3,7 @@
 The people of the organisation: where they sit, who they report to, what they may approve and when they are away.
 
 - **Module:** Insight
-- **Permission area:** Users & access
+- **Permission area:** Users & roles
 
 ## Who can use it
 
@@ -47,7 +47,7 @@ The workforce: departments, approval authority and leave.
 
 - **Address:** `/workforce`
 - **Where to find it:** Administrator: People > Workforce
-- **Permission area:** Users & access (view)
+- **Permission area:** Users & roles (view)
 - **Buttons:** "Add employee", "Add from staff accounts", "Add"
 - **Sections on the page:** "Needs your attention", "People by department", "Away today", "Joined and left, last 6 months"
 
@@ -62,7 +62,7 @@ Every employee with their position, department and manager. Open a person for ev
 
 - **Address:** `/workforce/people`
 - **Where to find it:** Not in the menu: opened from another page
-- **Permission area:** Users & access (view)
+- **Permission area:** Users & roles (view)
 - **Table columns:** "Employee", "Number", "Position", "Department", "Manager", "Site", "Started", "Status", "Account"
 - **Search box:** "Search name, email, position or number"
 - **Buttons:** "Add employee"
@@ -77,9 +77,9 @@ The person, their job and the account they sign in with. Every person in Workfor
 
 - **Address:** `/workforce/people/create`
 - **Where to find it:** Not in the menu: opened from another page
-- **Permission area:** Users & access (create)
+- **Permission area:** Users & roles (create)
 - **Buttons:** "Add employee", "Cancel"
-- **Sections on the page:** "1. Person", "2. Job", "3. Account and first days"
+- **Sections on the page:** "1. User account", "2. Job", "3. Access"
 - **Fields:** "Full name", "Work email", "Work phone", "Mobile", "Emergency contact", "Position", "Department", "Manager", "Site", "Employment", "First day", "Probation", "Own approval limit"
 - **Choices offered in lists:** "Choose the position", "Choose the department", "Nobody", "Choose the site", "None", "1 month", "2 months", "3 months", "6 months"
 
@@ -91,7 +91,7 @@ The person, their job and the account they sign in with. Every person in Workfor
 
 - **Address:** `/workforce/people/{employee}`
 - **Where to find it:** Not in the menu: opened from another page
-- **Permission area:** Users & access (view)
+- **Permission area:** Users & roles (view)
 - **Table columns:** "Dates", "Kind", "Working days", "Status", "Decided by", "Stand-in", "Document", "Added", "Valid until"
 - **Buttons:** "Message", "Edit", "Add time off", "Cancel departure", "Record departure", "Open", "Open account", "Give an account", "Start", "Earlier year", "Later year", "Decide", "Cancel", "Add document", "Download", "Remove", "Save", "Positions", "Add"
 - **Sections on the page:** "Job", "Reporting line", "Contact", "User account", "Away", "Joining checklist … Leaving checklist", "Joining checklist", "The year at a glance", "Requests", "Documents", "What this person may approve", "Stand-in while away", "Employment history"
@@ -123,7 +123,7 @@ The person, their job and the account they sign in with. Every person in Workfor
 
 - Last working day … · …. After that day the person leaves the workforce and the account is closed. Open the checklist
 - (! $e->user)This person has no account, so they approve nothing. (! $approver)The role of the account does not approve documents. The limit applies once it does. Which documents they approve comes from the role …. A document above the limit waits for somebody with a higher limit or an administrator.
-- Identity and medical documents are opened only by people with Approve on Users & access.
+- Identity and medical documents are opened only by people with Approve on Users & roles.
 
 **What each field must hold**
 
@@ -138,7 +138,7 @@ Departments and who reports to whom. It is drawn from the manager of each person
 
 - **Address:** `/workforce/org`
 - **Where to find it:** Not in the menu: opened from another page
-- **Permission area:** Users & access (view)
+- **Permission area:** Users & roles (view)
 - **Table columns:** "Department", "Part of", "Head", "People", "Cost centre", "Away today"
 - **Buttons:** "New department", "Open all", "Close all", "Open People", "Edit", "Delete", "Cancel", "Save"
 - **Sections on the page:** "Reporting lines", "Departments"
@@ -168,7 +168,7 @@ Requests that wait, who is away, and what each absence means for approvals.
 
 - **Address:** `/workforce/time-off`
 - **Where to find it:** Not in the menu: opened from another page
-- **Permission area:** Users & access (view)
+- **Permission area:** Users & roles (view)
 - **Buttons:** "Add time off", "Earlier", "Today", "Later", "Decline", "Approve", "Cancel", "Save"
 - **Sections on the page:** "Waiting for a decision"
 - **Fields:** "Reason", "Person", "Kind", "First day", "Last day", "Note"
@@ -194,7 +194,7 @@ Each position carries an approval limit. A person gets it with the position, so 
 
 - **Address:** `/workforce/positions`
 - **Where to find it:** Not in the menu: opened from another page
-- **Permission area:** Users & access (view)
+- **Permission area:** Users & roles (view)
 - **Table columns:** "Position", "Grade", "People", "Approval limit"
 - **Buttons:** "New position", "Edit", "Add", "Remove", "Set", "Delete", "Cancel", "Save"
 - **Sections on the page:** "Positions", "Stand-ins, now and coming", "Away with no stand-in"
@@ -222,7 +222,7 @@ A checklist for each person who starts or leaves, so that accounts, handovers an
 
 - **Address:** `/workforce/joining`
 - **Where to find it:** Not in the menu: opened from another page
-- **Permission area:** Users & access (view)
+- **Permission area:** Users & roles (view)
 - **Buttons:** "Joining steps", "Leaving steps", "Start", "Remove", "Add a step", "Cancel", "Save"
 
 **Windows and side panels**
@@ -235,7 +235,7 @@ Kinds of time off, the working week and the days nobody works.
 
 - **Address:** `/workforce/settings`
 - **Where to find it:** Not in the menu: opened from another page
-- **Permission area:** Users & access (view)
+- **Permission area:** Users & roles (view)
 - **Table columns:** "Kind", "Days a year", "Paid", "Needs approval", "Carries over"
 - **Buttons:** "Add", "Edit", "Save", "Remove", "Delete", "Cancel"
 - **Sections on the page:** "Kinds of time off", "Working week", "Days nobody works"
@@ -506,3 +506,15 @@ A: A checklist starts with the usual steps, such as creating the account or hand
 
 Q: Why does the system refuse an action in Workforce?
 A: It refuses when a rule is broken. The messages are: An account needs the work email of the person. | A user account with this email already exists. That person is already in Workforce, or gets there from the Users page. | Choose the role of the account. | The approval limit is not a valid amount. | This employee already has an account. | Choose an account that belongs to no employee yet. | A user account with this email already exists. Choose it from the list instead. | Give the kind of time off a name. | A kind of time off with this name already exists. | Days a year is a number from 1 to 366, or empty for no limit. | Time off of this kind exists. Switch the kind off instead of deleting it. | Give the day a name.
+
+Q: How do I add an employee?
+A: Open Workforce, People and press Add employee. First the user account, then the company, the department and the position, then the access. The role comes from the position. The person gets an invitation to set a password.
+
+Q: Where is the role Buyer?
+A: There is no single buyer role any more. Company people have the role of their position: Company director, Head of department, Procurement specialist, Finance, Storekeeper, Field worker or Employee.
+
+Q: How do I change what somebody may do?
+A: Change their position in Workforce, or the role of that position under Positions & authority, or the permissions of the role under Workforce, Roles. For one person only, open their account and add an exception.
+
+Q: Why does the list behind Give show only a few people?
+A: A step can be given only to somebody whose role does that job, in the company that buys or in the holding. A financial review is offered to Finance, a receipt to storekeepers, sourcing to procurement. Which steps a role can be given is set under Workforce, Roles.

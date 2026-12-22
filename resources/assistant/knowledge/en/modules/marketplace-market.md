@@ -669,3 +669,6 @@ A: Yes, when the item is under a contract that is open to the catalogue. Open Ca
 
 Q: Why does the system refuse an action in Marketplace & catalogue?
 A: It refuses when a rule is broken. The messages are: The quantity for … is not a number. | Enter a quantity above zero for …. | "…" from … is no longer on sale. | "…" from …: the smallest order is | "…" from …: only | Your role cannot buy in the marketplace. | Your supplier account is not active. | Your basket is empty. | Say where the goods should be delivered. | {…[ | You cannot move this order to its next step. | This order can no longer be cancelled by you.
+
+Q: Where do I add a user of a supplier, a seller or store staff?
+A: A user of a supplier is added under Suppliers, Supplier users. A seller or store staff is added under Markets & stores, Sellers & store staff. In both the user account comes first, then the supplier or the store, then the role.

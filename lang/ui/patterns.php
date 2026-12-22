@@ -413,4 +413,13 @@ return [
     '~^(\\d+) in this company$~u' => ['az' => 'bu şirkətdə {1}', 'ru' => '{1} в этой компании'],
     '~^(\\d+) in this holding$~u' => ['az' => 'bu holdinqdə {1}', 'ru' => '{1} в этом холдинге'],
     '~^Placed (.+) in the structure$~u' => ['az' => '{1} strukturda yerləşdirildi', 'ru' => '{1} размещён в структуре'],
+    // People, roles and who fits a step.
+    '~^(\\d+) of (\\d+) people fit this step\\.$~u' => ['az' => '{2} nəfərdən {1} nəfər bu addıma uyğundur.', 'ru' => 'Для этого шага подходят {1} из {2} человек.'],
+    '~^People of (.+) and of the holding\\.$~u' => ['az' => '{1} və holdinqin əməkdaşları.', 'ru' => 'Сотрудники компании {1} и холдинга.'],
+    '~^(.+) has nobody for this step, so people of the other companies are offered\\.$~u' => ['az' => '{1} şirkətində bu addım üçün heç kim yoxdur, ona görə digər şirkətlərin əməkdaşları təklif olunur.', 'ru' => 'В компании {1} нет людей для этого шага, поэтому предлагаются сотрудники других компаний.'],
+    '~^(.+) cannot be given this step: it is not a job of their role in this company\\.$~u' => ['az' => 'Bu addım {1} adlı şəxsə verilə bilməz: bu, onun bu şirkətdəki rolunun işi deyil.', 'ru' => 'Этот шаг нельзя передать: {1}. Это не работа его роли в этой компании.'],
+    '~^(.+) is an administrator now\\.$~u' => ['az' => '{1} indi inzibatçıdır.', 'ru' => '{1} теперь администратор.'],
+    '~^(.+) is not an administrator any more\\.$~u' => ['az' => '{1} artıq inzibatçı deyil.', 'ru' => '{1} больше не администратор.'],
+    '~^(.+) is an owner of the organisation now\\.$~u' => ['az' => '{1} indi təşkilatın sahibidir.', 'ru' => '{1} теперь владелец организации.'],
+    '~^(.+) is not an owner any more\\.$~u' => ['az' => '{1} artıq sahib deyil.', 'ru' => '{1} больше не владелец.'],
 ];

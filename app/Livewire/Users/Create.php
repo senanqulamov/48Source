@@ -3,93 +3,110 @@
 namespace App\Livewire\Users;
 
 use App\Livewire\Concerns\Page;
-use App\Models\Employee;
+use App\Models\Store;
 use App\Models\Supplier;
 use App\Models\User;
+use App\Services\RoleService;
 use App\Services\UserAccounts;
-use App\Support\Perm;
+use App\Support\Scope;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-/** Add a person in three parts on one page: who they are, what they may do, and how they are invited. */
+/**
+ * Adds a user inside a module, in three steps: the account, the place (the supplier or the store), the role.
+ * Suppliers add their users here from the Suppliers module, sellers and store staff from Market.
+ * Company people are added in Workforce, and nobody is added as an administrator.
+ */
 #[Layout('components.layouts.app')]
 #[Title('Add user')]
 class Create extends Component
 {
     use Page;
 
-    public array $f = ['name' => '', 'email' => '', 'phone' => '', 'locale' => 'en', 'department' => '', 'position' => '', 'manager_id' => '', 'employee' => true,
-        'role' => 'buyer', 'supplier_id' => '', 'limit' => '', 'send' => true, 'note' => ''];
+    #[Locked]
+    public string $scope = 'supplier';
+
+    public int $step = 1;
+
+    public array $f = ['name' => '', 'email' => '', 'phone' => '', 'locale' => 'en', 'role' => '', 'supplier_id' => '', 'store_id' => '', 'send' => true, 'note' => ''];
 
     /** What each role is for, in one line under its name. */
     public const ROLE_HINTS = [
-        'admin' => 'Everything, including users and settings.',
-        'buyer' => 'Requisitions, requests for quotation, orders and invoices.',
         'supplier' => 'Quotations, orders and invoices of one supplier company.',
-        'seller' => 'A store on the marketplace: products, stock and orders.',
-        'market_worker' => 'Picks and hands over marketplace orders.',
         'supplier_worker' => 'Field tasks of one supplier company.',
+        'seller' => 'A store on the marketplace: products, stock and orders.',
+        'market_worker' => 'Works in a store: picks and hands over marketplace orders.',
     ];
 
-    public function mount(): void
+    public function mount(string $scope = '', ?int $supplier = null)
     {
         $this->need('users', 'C');
+        $this->scope = Scope::valid($scope ?: Scope::fromRoute());
+        // An employee is added in Workforce; the system page adds nobody.
+        if ($this->scope === 'company') {
+            return $this->redirectRoute('hcm.create', navigate: true);
+        }
+        if ($this->scope === 'all') {
+            return $this->redirectRoute('users.index', navigate: true);
+        }
         $this->f['locale'] = $this->me()->locale ?: 'en';
+        $this->f['role'] = (string) array_key_first($this->roles());
+        $from = $supplier ?? (int) request()->query('supplier');
+        if ($this->scope === 'supplier' && $from && Supplier::whereKey($from)->exists()) {
+            $this->f['supplier_id'] = (string) $from;
+        }
+
+        return null;
     }
 
-    public function updatedFRole(): void
+    /** @return array<string, array<string, mixed>> the roles of this module */
+    private function roles(): array
     {
-        $this->resetErrorBag();
+        return collect(Scope::roles($this->scope, app(RoleService::class)->all()))->collapse()->all();
     }
 
-    /** The built-in role behind the chosen one, and the id of the role of your own when it is one. */
-    private function chosen(): array
+    private function rules(int $step): array
     {
-        $r = app(\App\Services\RoleService::class)->all()[$this->f['role']] ?? null;
-
-        return [$r['base'] ?? 'buyer', $r['id'] ?? null];
+        return [
+            1 => ['f.name' => 'required|string|min:2|max:120', 'f.email' => ['required', 'email', 'max:190', Rule::unique('users', 'email')], 'f.phone' => 'nullable|string|max:40', 'f.locale' => 'required|in:en,az,ru'],
+            2 => $this->scope === 'supplier' ? ['f.supplier_id' => 'required|exists:suppliers,id'] : ['f.store_id' => 'required|exists:stores,id'],
+            3 => ['f.role' => ['required', Rule::in(array_keys($this->roles()))], 'f.note' => 'nullable|string|max:500'],
+        ][$step];
     }
 
-    private function supplierRole(): bool
-    {
-        return in_array($this->chosen()[0], ['supplier', 'supplier_worker'], true);
-    }
-
-    private function checked(): array
+    private function check(int $step): void
     {
         $this->f['email'] = mb_strtolower(trim((string) $this->f['email']));
+        $this->validate($this->rules($step), ['f.supplier_id.required' => 'Choose the supplier company this person belongs to.', 'f.store_id.required' => 'Choose the store this person works in.', 'f.email.unique' => 'Another account already uses this email.'],
+            ['f.name' => 'name', 'f.email' => 'email', 'f.phone' => 'phone', 'f.role' => 'role', 'f.supplier_id' => 'supplier', 'f.store_id' => 'store', 'f.note' => 'welcome note']);
+    }
 
-        return $this->validate([
-            'f.name' => 'required|string|min:2|max:120',
-            'f.email' => ['required', 'email', 'max:190', Rule::unique('users', 'email')],
-            'f.phone' => 'nullable|string|max:40',
-            'f.locale' => 'required|in:en,az,ru',
-            'f.department' => 'nullable|string|max:80',
-            'f.position' => 'nullable|string|max:120',
-            'f.manager_id' => 'nullable|exists:users,id',
-            'f.role' => ['required', Rule::in(array_keys(app(\App\Services\RoleService::class)->all()))],
-            'f.supplier_id' => [$this->supplierRole() ? 'required' : 'nullable', 'exists:suppliers,id'],
-            'f.limit' => ['nullable', 'regex:/^[\d\s,.]+$/'],
-            'f.note' => 'nullable|string|max:500',
-        ], ['f.supplier_id.required' => 'Choose the supplier company this person belongs to.', 'f.email.unique' => 'Another account already uses this email.', 'f.limit.regex' => 'Write the limit as a number.'],
-            ['f.name' => 'name', 'f.email' => 'email', 'f.phone' => 'phone', 'f.role' => 'role', 'f.supplier_id' => 'supplier', 'f.limit' => 'approval limit', 'f.note' => 'welcome note'])['f'];
+    /** Go to a step. Going forward checks every step before it. */
+    public function go(int $to): void
+    {
+        $to = max(1, min(3, $to));
+        for ($s = 1; $s < $to; $s++) {
+            $this->step = $s;
+            $this->check($s);
+        }
+        $this->step = $to;
     }
 
     public function save(UserAccounts $accounts)
     {
         $this->need('users', 'C');
-        $d = $this->checked();
-        [$base, $roleId] = $this->chosen();
-        if ($base === 'admin') {
-            $this->need('users', 'A');
+        foreach ([1, 2, 3] as $s) {
+            $this->step = $s;
+            $this->check($s);
         }
-        $d['role'] = $base;
-        $d['role_id'] = $roleId;
+        $role = $this->roles()[$this->f['role']];
         $user = null;
-        $ok = $this->attempt(function () use ($accounts, $d, &$user) {
-            $user = $accounts->invite($this->me(), ['supplier_id' => (int) ($d['supplier_id'] ?? 0) ?: null, 'manager_id' => (int) ($d['manager_id'] ?? 0) ?: null, 'employee' => true, 'send' => (bool) $this->f['send']] + $d);
+        $ok = $this->attempt(function () use ($accounts, $role, &$user) {
+            $user = $accounts->invite($this->me(), ['name' => $this->f['name'], 'email' => $this->f['email'], 'phone' => $this->f['phone'], 'locale' => $this->f['locale'], 'role' => $role['base'], 'role_id' => $role['id'],
+                'supplier_id' => (int) $this->f['supplier_id'] ?: null, 'store_id' => (int) $this->f['store_id'] ?: null, 'note' => $this->f['note'], 'send' => (bool) $this->f['send']]);
         });
         if (! $ok) {
             return null;
@@ -104,17 +121,15 @@ class Create extends Component
         $this->need('users', 'C');
         $email = mb_strtolower(trim((string) $this->f['email']));
         $taken = $email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) ? User::where('email', $email)->exists() : null;
-        [$base, $roleId] = $this->chosen();
-        $pages = count(\App\Support\Handbook::for(new User(['role' => $base, 'role_id' => $roleId, 'status' => 'active']))['pages']);
-        $all = app(\App\Services\RoleService::class)->all();
+        $roles = $this->roles();
+        $role = $roles[$this->f['role']] ?? null;
 
         return view('livewire.users.create', [
-            'roles' => array_map(fn ($r) => $r['name'], $all), 'hints' => self::ROLE_HINTS + array_map(fn ($r) => $r['note'], array_filter($all, fn ($r) => $r['custom'])), 'supplierRole' => $this->supplierRole(), 'taken' => $taken, 'pages' => $pages,
-            'suppliers' => $this->supplierRole() ? Supplier::orderBy('name')->pluck('name', 'id') : collect(),
-            'managers' => User::whereIn('role', ['admin', 'buyer'])->where('status', 'active')->orderBy('name')->pluck('name', 'id'),
-            'departments' => Employee::query()->whereNotNull('department')->distinct()->orderBy('department')->pluck('department')->merge(User::whereNotNull('department')->distinct()->pluck('department'))->filter()->unique()->sort()->values(),
+            'roles' => array_map(fn ($r) => $r['name'], $roles), 'hints' => array_map(fn ($r) => $r['custom'] ? $r['note'] : (self::ROLE_HINTS[$r['key']] ?? ''), $roles), 'taken' => $taken,
+            'pages' => $role ? count(\App\Support\Handbook::for(new User(['role' => $role['base'], 'role_id' => $role['id'], 'status' => 'active']))['pages']) : 0,
+            'suppliers' => $this->scope === 'supplier' ? Supplier::orderBy('name')->pluck('name', 'id') : collect(),
+            'stores' => $this->scope === 'market' ? Store::with('market:id,name')->orderBy('name')->get()->mapWithKeys(fn ($s) => [$s->id => $s->name]) : collect(),
             'days' => UserAccounts::inviteDays(),
-            'steps' => [trim((string) $this->f['name']) !== '' && $taken === false, ! $this->supplierRole() || $this->f['supplier_id'] !== '', true],
-        ]);
+        ])->title($this->scope === 'supplier' ? 'Add supplier user' : 'Add seller or store staff');
     }
 }

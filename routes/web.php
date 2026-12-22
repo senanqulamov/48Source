@@ -115,7 +115,15 @@ Route::middleware(['auth', 'active', 'verified', \App\Http\Middleware\EnforceMod
     Route::get('/users/roles', Livewire\Users\Roles::class)->middleware('perm:users,V')->name('users.roles');
     Route::get('/users/security', Livewire\Users\Security::class)->middleware('perm:users,V')->name('users.security');
     Route::get('/users/sign-ins', Livewire\Users\SignIns::class)->middleware('perm:users,V')->name('users.signins');
-    Route::get('/users/create', Livewire\Users\Create::class)->middleware('perm:users,C')->name('users.create');
+    // The same pages inside the modules: the users of suppliers in Suppliers, sellers and store staff in Market.
+    Route::get('/suppliers/users', Livewire\Users\Index::class)->middleware('perm:users,V')->name('suppliers.users');
+    Route::get('/suppliers/users/create', Livewire\Users\Create::class)->middleware('perm:users,C')->name('suppliers.users.create');
+    Route::get('/suppliers/roles', Livewire\Users\Roles::class)->middleware('perm:users,V')->name('suppliers.roles');
+    Route::get('/suppliers/sign-ins', Livewire\Users\SignIns::class)->middleware('perm:users,V')->name('suppliers.signins');
+    Route::get('/markets/users', Livewire\Users\Index::class)->middleware('perm:users,V')->name('markets.users');
+    Route::get('/markets/users/create', Livewire\Users\Create::class)->middleware('perm:users,C')->name('markets.users.create');
+    Route::get('/markets/roles', Livewire\Users\Roles::class)->middleware('perm:users,V')->name('markets.roles');
+    Route::get('/markets/sign-ins', Livewire\Users\SignIns::class)->middleware('perm:users,V')->name('markets.signins');
     Route::get('/users/{user}', Livewire\Users\Show::class)->whereNumber('user')->middleware('perm:users,V')->name('users.show');
     Route::get('/logs', Livewire\Logs::class)->name('logs.index');
 
@@ -271,6 +279,8 @@ Route::middleware(['auth', 'active', 'verified', \App\Http\Middleware\EnforceMod
     Route::get('/workforce/org', Livewire\Hcm\Org::class)->middleware('perm:users,V')->name('hcm.org');
     Route::get('/workforce/time-off', Livewire\Hcm\TimeOff::class)->middleware('perm:users,V')->name('hcm.timeoff');
     Route::get('/workforce/positions', Livewire\Hcm\Positions::class)->middleware('perm:users,V')->name('hcm.positions');
+    Route::get('/workforce/roles', Livewire\Users\Roles::class)->middleware('perm:users,V')->name('hcm.roles');
+    Route::get('/workforce/sign-ins', Livewire\Users\SignIns::class)->middleware('perm:users,V')->name('hcm.signins');
     Route::get('/workforce/joining', Livewire\Hcm\Joining::class)->middleware('perm:users,V')->name('hcm.joining');
     Route::get('/workforce/settings', Livewire\Hcm\Setup::class)->middleware('perm:users,V')->name('hcm.setup');
     // A document of an employee. Identity and medical papers need Approve on Users & access.

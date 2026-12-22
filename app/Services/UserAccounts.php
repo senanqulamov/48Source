@@ -53,23 +53,28 @@ final class UserAccounts
      */
     public function invite(User $by, array $d): User
     {
+        // Nobody is added as an administrator: the first one comes with the set-up, the others get the rights from an administrator or the owner.
+        if (! in_array($d['role'], ['buyer', 'supplier', 'supplier_worker', 'seller', 'market_worker'], true)) {
+            throw new BusinessRule('A person cannot be added as an administrator. Add them first, then give the admin rights on their page.');
+        }
         $supplierRole = in_array($d['role'], ['supplier', 'supplier_worker'], true);
         if ($supplierRole && empty($d['supplier_id'])) {
             throw new BusinessRule('Choose the supplier company this person belongs to.');
         }
+        $storeRole = in_array($d['role'], ['seller', 'market_worker'], true);
 
-        return DB::transaction(function () use ($by, $d, $supplierRole) {
+        return DB::transaction(function () use ($by, $d, $supplierRole, $storeRole) {
             $send = $d['send'] ?? true;
             $u = User::create([
                 'name' => trim($d['name']), 'email' => mb_strtolower(trim($d['email'])), 'role' => $d['role'], 'role_id' => $d['role_id'] ?? null, 'password' => Str::password(40), 'status' => 'invited',
                 'phone' => trim((string) ($d['phone'] ?? '')) ?: null, 'locale' => $d['locale'] ?? null ?: 'en', 'department' => trim((string) ($d['department'] ?? '')) ?: null,
-                'position' => trim((string) ($d['position'] ?? '')) ?: null, 'supplier_id' => $supplierRole ? (int) $d['supplier_id'] : null,
+                'position' => trim((string) ($d['position'] ?? '')) ?: null, 'supplier_id' => $supplierRole ? (int) $d['supplier_id'] : null, 'store_id' => $storeRole && ! empty($d['store_id']) ? (int) $d['store_id'] : null,
                 'invited_by' => $by->id, 'invited_at' => $send ? now() : null, 'invite_note' => trim((string) ($d['note'] ?? '')) ?: null,
             ]);
             // Everybody who works for the organisation is in Workforce from the first day. Only the Workforce form says no: it makes the record itself.
             if (! in_array($u->role, \App\Services\WorkforceService::OUTSIDE, true) && ($d['employee'] ?? true)) {
                 $manager = ! empty($d['manager_id']) ? Employee::where('user_id', (int) $d['manager_id'])->value('id') : null;
-                Employee::create(['user_id' => $u->id, 'name' => $u->name, 'email' => $u->email, 'department' => $u->department ?: 'General', 'position' => $u->position ?: $u->roleLabel(), 'manager_id' => $manager, 'approval_limit_cents' => self::cents($d['limit'] ?? null), 'join_date' => now()->toDateString(), 'status' => 'active']);
+                Employee::create(['user_id' => $u->id, 'name' => $u->name, 'email' => $u->email, 'department' => $u->department ?: 'General', 'position' => $u->position ?: null, 'manager_id' => $manager, 'approval_limit_cents' => self::cents($d['limit'] ?? null), 'join_date' => now()->toDateString(), 'status' => 'active']);
             }
             Audit::log('Users', 'Invited user as '.$u->roleLabel(), $u);
             if ($send) {
@@ -78,6 +83,62 @@ final class UserAccounts
 
             return $u;
         });
+    }
+
+    /** Admin rights are given by an administrator or by the owner of the organisation, nobody else. */
+    public static function mayGiveAdmin(User $by): bool
+    {
+        return $by->status === 'active' && ($by->isAdmin() || $by->ownsOrganisation());
+    }
+
+    /** An owner names another owner. While nobody is the owner yet, an administrator names the first one. */
+    public static function mayNameOwner(User $by): bool
+    {
+        return $by->status === 'active' && ($by->ownsOrganisation() || ($by->isAdmin() && ! User::where('is_owner', true)->where('status', 'active')->exists()));
+    }
+
+    /** Gives a company person the admin rights, or takes them back: the person returns to the role of their position. */
+    public function setAdmin(User $by, User $u, bool $on): void
+    {
+        if (! self::mayGiveAdmin($by)) {
+            throw new BusinessRule('Only an administrator or the owner gives admin rights.');
+        }
+        if ($u->id === $by->id) {
+            throw new BusinessRule('You cannot change your own rights.');
+        }
+        if ($on) {
+            if ($u->role !== 'buyer' || $u->status !== 'active') {
+                throw new BusinessRule('Only an active company person can get admin rights.');
+            }
+            $u->forceFill(['role' => 'admin', 'role_id' => null])->save();
+        } else {
+            if ($u->role !== 'admin') {
+                return;
+            }
+            if ($u->status === 'active' && User::where('role', 'admin')->where('status', 'active')->count() <= 1) {
+                throw new BusinessRule('This is the last active administrator. Give admin rights to another person first.');
+            }
+            $roleId = Employee::where('user_id', $u->id)->join('positions', 'positions.id', '=', 'employees.position_id')->value('positions.role_id') ?: \App\Support\CompanyRoles::id('employee');
+            $u->forceFill(['role' => 'buyer', 'role_id' => $roleId])->save();
+        }
+        \App\Support\Perm::flush();
+        Audit::log('Users', $on ? 'Gave admin rights' : 'Took the admin rights back', $u);
+    }
+
+    /** Marks a company person as an owner of the organisation, or removes the mark. There is always at least one. */
+    public function setOwner(User $by, User $u, bool $on): void
+    {
+        if (! self::mayNameOwner($by)) {
+            throw new BusinessRule('Only the owner names another owner.');
+        }
+        if ($on && (! $u->isCompany() || $u->status !== 'active')) {
+            throw new BusinessRule('The owner is an active person of the company.');
+        }
+        if (! $on && User::where('is_owner', true)->where('status', 'active')->count() <= 1) {
+            throw new BusinessRule('The organisation needs an owner. Name another one first.');
+        }
+        $u->forceFill(['is_owner' => $on])->save();
+        Audit::log('Users', $on ? 'Named an owner of the organisation' : 'Removed the owner mark', $u);
     }
 
     /** Sends (again) the link with which an invited person sets a password, with the note of the inviter. */

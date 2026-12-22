@@ -262,7 +262,7 @@ class Show extends Component
 
         return view('livewire.rfqs.show', [
             'pager' => $n === false ? null : ['n' => $n + 1, 'of' => count($ids), 'prev' => $n > 0 ? route('rfqs.show', $ids[$n - 1]) : null, 'next' => $n < count($ids) - 1 ? route('rfqs.show', $ids[$n + 1]) : null],
-            'files' => $rfq->attachments()->with('uploader')->latest('id')->get(), 'buyers' => in_array($this->modal, ['reassign'], true) ? \App\Models\User::whereIn('role', ['admin', 'buyer'])->where('status', 'active')->orderBy('name')->pluck('name', 'id') : collect(),
+            'files' => $rfq->attachments()->with('uploader')->latest('id')->get(), 'buyers' => in_array($this->modal, ['reassign'], true) ? app(\App\Services\PeoplePicker::class)->labels(app(\App\Services\PeoplePicker::class)->fit('sourcing', $rfq->company_id), 'user_id', $rfq->company_id) : collect(),
             'rfq' => $rfq, 'qa' => $rfq->questions()->with('supplier')->latest('id')->get(), 'assessments' => \App\Models\FieldAssessment::where('rfq_id', $rfq->id)->with('supplier')->latest('id')->get(),
             'quotes' => $quotes,
             'live' => $quotes->whereIn('status', ['submitted', 'won', 'lost']),

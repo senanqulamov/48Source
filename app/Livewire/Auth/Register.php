@@ -90,7 +90,7 @@ class Register extends Component
         event(new Registered($user));
         if ($user->status === 'pending') {
             ActivityLog::create(['user_id' => $user->id, 'actor_name' => $user->name, 'area' => 'Supplier', 'action' => 'Registered as a supplier', 'subject_type' => 'user', 'subject_id' => $user->id, 'subject_label' => $user->name, 'supplier_id' => $user->supplier_id]);
-            Notifier::admins("{$user->name} of {$user->supplier->name} registered and waits for approval.", route('users.index', ['tab' => 'approval'], false), 'Users');
+            Notifier::admins("{$user->name} of {$user->supplier->name} registered and waits for approval.", route('suppliers.users', ['tab' => 'approval'], false), 'Users');
 
             return redirect()->to(URL::signedRoute('registered', ['user' => $user->id]));
         }

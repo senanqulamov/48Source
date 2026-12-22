@@ -3,6 +3,7 @@
     <x-ph title="Supplier directory" desc="Approved and prospective suppliers, with how they respond and perform. Only active suppliers can be invited or send quotations." :crumbs="[['Suppliers']]">
         @perm('suppliers', 'C')<button type="button" class="btn btn-p" wire:click="create"><x-icon name="plus" />Add supplier</button>@endperm
     </x-ph>
+    <x-users-nav scope="supplier" on="home" />
     @php $quick = ['' => ['All', $counts->sum()]]; foreach (Supplier::STATUSES as $k => $l) { $quick[$k] = [$l, $counts[$k] ?? 0]; } @endphp
     <x-dt :lw="$this" :rows="$rows" id="sup" :keys="$rows->pluck('id')" search="Search name, city, contact or email" label="Search suppliers" noun="suppliers" :all="$counts->sum()" :quick="$quick" :facets="['cat' => ['Category', $catNames]]"
           :cols="['cat' => 'Category', 'part' => 'Participation', 'contact' => 'Contact']" :export="true">

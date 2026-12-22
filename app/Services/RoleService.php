@@ -46,13 +46,14 @@ final class RoleService
         if (mb_strlen($name) < 2 || mb_strlen($name) > 60) {
             throw new BusinessRule('Give the role a name of 2 to 60 letters.');
         }
-        if (Role::where('name', $name)->exists() || in_array(mb_strtolower($name), array_map('mb_strtolower', Perm::ROLES), true)) {
+        if (Role::where('name', $name)->exists() || in_array(mb_strtolower($name), array_merge(array_map('mb_strtolower', Perm::ROLES), array_keys(Perm::ROLES)), true)) {
             throw new BusinessRule('Another role already has this name.');
         }
         $base = str_starts_with($from, Perm::CUSTOM) ? (string) Role::whereKey((int) substr($from, strlen(Perm::CUSTOM)))->value('base') : $from;
 
         return DB::transaction(function () use ($name, $base, $from, $matrix, $description) {
-            $role = Role::create(['name' => $name, 'base' => $base, 'description' => trim((string) $description) ?: null]);
+            $role = Role::create(['name' => $name, 'base' => $base, 'description' => trim((string) $description) ?: null,
+                'steps' => str_starts_with($from, Perm::CUSTOM) ? Role::whereKey((int) substr($from, strlen(Perm::CUSTOM)))->first()?->steps : null]);
             foreach ($matrix[$from] as $module => $abilities) {
                 RolePermission::create(['role' => $role->key(), 'module' => $module, 'abilities' => $abilities]);
             }
@@ -63,10 +64,28 @@ final class RoleService
         });
     }
 
+    /** Switches one job of a purchase on or off for a company role. */
+    public function toggleStep(string $key, string $job): void
+    {
+        $role = str_starts_with($key, Perm::CUSTOM) ? Role::find((int) substr($key, strlen(Perm::CUSTOM))) : null;
+        if (! $role || $role->base !== 'buyer' || ! isset(\App\Support\CompanyRoles::JOBS[$job])) {
+            throw new BusinessRule('Only a company role can be given the steps of a purchase.');
+        }
+        $steps = (array) $role->steps;
+        $role->update(['steps' => array_values(in_array($job, $steps, true) ? array_diff($steps, [$job]) : array_merge($steps, [$job]))]);
+        Audit::log('Users', 'Changed the steps of '.$role->name.': '.(implode(', ', array_map(fn ($s) => \App\Support\CompanyRoles::JOBS[$s] ?? $s, (array) $role->steps)) ?: 'none'));
+    }
+
     public function remove(Role $role): void
     {
+        if ($role->code) {
+            throw new BusinessRule('This role comes with the system and cannot be deleted. Its permissions and steps can be changed.');
+        }
         if ($role->users()->exists()) {
             throw new BusinessRule('People still have this role. Give them another role first.');
+        }
+        if (\App\Models\Position::where('role_id', $role->id)->exists()) {
+            throw new BusinessRule('Positions still give this role. Choose another role for them first.');
         }
         DB::transaction(function () use ($role) {
             RolePermission::where('role', $role->key())->delete();

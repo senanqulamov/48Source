@@ -850,18 +850,18 @@ final class HandbookContent
             'id' => 'users',
             'route' => 'users.index',
             'sub' => null,
-            'name' => 'Users & access',
-            'what' => 'Accounts, roles and what each role is allowed to do.',
+            'name' => 'Users & roles',
+            'what' => 'Every account and every role of the system, for the administrator.',
             'can' => [
-                'Add a person in three parts and invite them by email',
+                'See every account with the module that manages it: Workforce, Suppliers or Market',
                 'Open a person: who they are, what they may do, where they are signed in and what they did',
-                'Approve or reject people who registered themselves',
+                'Give admin rights to a company person, or take them back',
                 'Deactivate an account and hand its open documents to a colleague',
                 'Set what each role may view and edit, module by module',
                 'Make roles of your own and give one person an exception to their role',
                 'Set the password and sign-in rules and read the sign-in history',
             ],
-            'tip' => 'Bulk actions: send invitation again, deactivate, export.',
+            'tip' => 'People are added in their module: employees in Workforce, supplier users in Suppliers, sellers and store staff in Markets & stores.',
         ],
         [
             'id' => 'monitoring',
@@ -1324,7 +1324,7 @@ final class HandbookContent
         [
             'q' => 'How do I add a new user or change what a role may do?',
             'roles' => ['admin'],
-            'a' => 'Open Users & access. Add the person with a role, or open the Roles & permissions tab and tick what each role may view, create, edit and approve.',
+            'a' => 'An employee is added in Workforce with Add employee, a supplier user on the Supplier users page, a seller or store staff under Markets & stores. To change what a role may do, open Roles & permissions in that module and tick what the role may view, create, edit and approve.',
             'process' => null,
         ],
         [
@@ -1366,7 +1366,7 @@ final class HandbookContent
         [
             'q' => 'I cannot see a page that a colleague has.',
             'roles' => ['admin', 'buyer', 'supplier', 'seller', 'market_worker', 'supplier_worker'],
-            'a' => 'The menu depends on your role and on what the administrator allows that role to view. Ask your administrator to check Users & access.',
+            'a' => 'The menu depends on your role and on what the administrator allows that role to view. Ask your administrator to check Users & roles.',
             'process' => null,
         ],
         [
@@ -1420,7 +1420,7 @@ final class HandbookContent
         [
             'q' => 'I did not get the invitation email.',
             'roles' => ['admin', 'buyer', 'supplier', 'seller', 'market_worker', 'supplier_worker'],
-            'a' => 'Check your spam folder. The administrator can see whether the email went out in Email outbox and can resend the invitation from Users & access.',
+            'a' => 'Check your spam folder. The administrator can see whether the email went out in Email outbox and can resend the invitation from Users & roles.',
             'process' => null,
         ],
         [
@@ -1546,19 +1546,19 @@ final class HandbookContent
         [
             'q' => 'How do I give one person more or less access than their role?',
             'roles' => ['admin'],
-            'a' => 'Open Users & access, open the person and add an exception under Exceptions. An exception gives or takes one permission for that person only. For several people make a role of your own on the Roles & permissions page.',
+            'a' => 'Open Users & roles, open the person and add an exception under Exceptions. An exception gives or takes one permission for that person only. For several people make a role of your own on the Roles & permissions page.',
             'process' => null,
         ],
         [
             'q' => 'How do I set the password rules or a sign-in code for everybody?',
             'roles' => ['admin'],
-            'a' => 'Open Users & access, Security policy. There you set the shortest password, when it expires, when an account locks after wrong passwords, how long a session lasts and which roles need a code at sign-in.',
+            'a' => 'Open Users & roles, Security policy. There you set the shortest password, when it expires, when an account locks after wrong passwords, how long a session lasts and which roles need a code at sign-in.',
             'process' => null,
         ],
         [
             'q' => 'Where do I see who signed in and from where?',
             'roles' => ['admin'],
-            'a' => 'Open Users & access, Sign-in history. Every sign-in and every failed attempt is listed with its time, device and address. Open a person to see where they are signed in now and to sign them out everywhere.',
+            'a' => 'Open Users & roles, Sign-in history. Every sign-in and every failed attempt is listed with its time, device and address. Open a person to see where they are signed in now and to sign them out everywhere.',
             'process' => null,
         ],
         [
@@ -1624,7 +1624,25 @@ final class HandbookContent
         [
             'q' => 'How do I add a person to Workforce?',
             'roles' => ['admin'],
-            'a' => 'Every person in Workforce is a user. Add the person on the Users page, or with Add employee in Workforce: both make the account and the Workforce record together. The person gets an invitation to set a password. Suppliers and their people are not part of Workforce.',
+            'a' => 'Every person in Workforce is a user. Use Add employee in Workforce: first the user account, then the company, the department and the position. The role comes from the position, and the person gets an invitation to set a password. Suppliers, sellers and store staff are not part of Workforce: they are added in Suppliers and under Markets & stores.',
+            'process' => null,
+        ],
+        [
+            'q' => 'Why does the list of people show only some of them when I give a step?',
+            'roles' => ['admin'],
+            'a' => 'A step of a purchase can be given only to somebody whose role does that job, in the company that buys or in the holding. A financial review goes to Finance, a receipt to a storekeeper, sourcing to procurement. Which steps a role can be given is set under Workforce, Roles. When a company has nobody for a step, the people of the other companies are offered.',
+            'process' => null,
+        ],
+        [
+            'q' => 'Where is the role Buyer?',
+            'roles' => ['admin'],
+            'a' => 'There is no single buyer role any more. Company people have the role of their position: Company director, Head of department, Procurement specialist, Finance, Storekeeper, Field worker or Employee. The role of a position is changed under Workforce, Positions & authority.',
+            'process' => null,
+        ],
+        [
+            'q' => 'How does somebody become an administrator?',
+            'roles' => ['admin'],
+            'a' => 'The first administrator is created when the system is set up. After that an administrator or the owner of the organisation opens the page of a company person and presses Give admin rights. Nobody can be added as an administrator directly.',
             'process' => null,
         ],
     ];
@@ -1677,7 +1695,7 @@ final class HandbookContent
     /** A first-day checklist per role: [text, target view]. */
     public const FIRST = [
         'admin' => [
-            ['Open Users & access and invite your colleagues with the right role', 'page-users'],
+            ['Open Workforce and add your colleagues with their positions', 'page-users'],
             ['Check what each role may view and edit', 'page-users'],
             ['Add or import your suppliers', 'process-supplier'],
             ['Set up categories so suppliers are suggested for requests', 'page-categories'],

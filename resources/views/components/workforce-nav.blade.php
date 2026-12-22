@@ -11,7 +11,9 @@
         'org' => ['Org chart', route('hcm.org'), null],
         'timeoff' => ['Time off', route('hcm.timeoff'), LeaveRequest::where('status', 'pending')->count() ?: null],
         'positions' => ['Positions & authority', route('hcm.positions'), null],
+        'roles' => ['Roles', route('hcm.roles'), count(\App\Support\Scope::roles('company', app(\App\Services\RoleService::class)->all())['Company roles'] ?? [])],
         'joining' => ['Joining & leaving', route('hcm.joining'), Checklist::whereNull('closed_at')->count() ?: null],
+        'signins' => ['Sign-ins', route('hcm.signins'), null],
         'setup' => ['Settings', route('hcm.setup'), null],
     ];
 @endphp
