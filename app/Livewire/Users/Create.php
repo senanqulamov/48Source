@@ -89,7 +89,7 @@ class Create extends Component
         $d['role_id'] = $roleId;
         $user = null;
         $ok = $this->attempt(function () use ($accounts, $d, &$user) {
-            $user = $accounts->invite($this->me(), ['supplier_id' => (int) ($d['supplier_id'] ?? 0) ?: null, 'manager_id' => (int) ($d['manager_id'] ?? 0) ?: null, 'employee' => (bool) $this->f['employee'], 'send' => (bool) $this->f['send']] + $d);
+            $user = $accounts->invite($this->me(), ['supplier_id' => (int) ($d['supplier_id'] ?? 0) ?: null, 'manager_id' => (int) ($d['manager_id'] ?? 0) ?: null, 'employee' => true, 'send' => (bool) $this->f['send']] + $d);
         });
         if (! $ok) {
             return null;

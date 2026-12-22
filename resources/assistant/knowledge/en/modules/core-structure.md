@@ -40,3 +40,6 @@ A: On the Structure page press the box of the company. Department adds a departm
 
 Q: Can I open the people and documents shown in the Document flow?
 A: Yes. Every stage name and document number in the Document flow opens its document; a receipt opens the order it belongs to and a payment opens its invoice. The name under a stage, in With now and in Who does what opens that person in Workforce, or the account, or a chat with them when you may not open Workforce. A supplier name opens the supplier.
+
+Q: How do I add a person to Workforce?
+A: Every person in Workforce is a user. Add the person on the Users page, or with Add employee in Workforce: both make the account and the Workforce record together. The person gets an invitation to set a password. Suppliers and their people are not part of Workforce.

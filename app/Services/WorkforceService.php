@@ -58,10 +58,25 @@ class WorkforceService
     }
 
     /** Create an employee for each active staff user that does not have one yet. */
+    /** Roles that work for the organisation. Suppliers, their people and marketplace sellers are outside it. */
+    public const OUTSIDE = ['owner', 'supplier', 'supplier_worker', 'seller'];
+
+    /** A person of the organisation is a user first: this gives the account its place in Workforce, once. */
+    public function ensure(User $u): ?Employee
+    {
+        if (in_array($u->role, self::OUTSIDE, true)) {
+            return null;
+        }
+
+        return Employee::where('user_id', $u->id)->first()
+            ?? Employee::create(['user_id' => $u->id, 'name' => $u->name, 'email' => $u->email, 'phone' => $u->phone, 'department' => $u->department, 'position' => $u->position ?: $u->roleLabel(),
+                'status' => 'active', 'join_date' => $u->created_at ?? now()]);
+    }
+
     public function seedFromUsers(): int
     {
         $made = 0;
-        foreach (User::where('status', 'active')->whereIn('role', ['admin', 'buyer', 'market_worker'])->get() as $u) {
+        foreach (User::whereIn('status', ['active', 'invited'])->whereNotIn('role', self::OUTSIDE)->whereDoesntHave('employee')->get() as $u) {
             if (! Employee::where('user_id', $u->id)->exists()) {
                 Employee::create(['user_id' => $u->id, 'name' => $u->name, 'email' => $u->email, 'department' => $u->department, 'position' => $u->position ?: $u->roleLabel(), 'status' => 'active', 'join_date' => $u->created_at?->toDateString()]);
                 $made++;

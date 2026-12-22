@@ -19,7 +19,7 @@ The people of the organisation: where they sit, who they report to, what they ma
 ## How it works
 
 - Workforce has seven pages: Overview, People, Org chart, Time off, Positions & authority, Joining & leaving and Settings.
-- An employee has a number, a department, a position, a manager, a site, a kind of employment and contacts, and can be linked to a user account.
+- An employee has a number, a department, a position, a manager, a site, a kind of employment and contacts. Every employee is a user: a staff account added on the Users page appears in Workforce by itself.
 - The org chart is drawn from who reports to whom. People without a manager are listed on the Overview page as needing attention.
 - Time off has types such as annual leave, sick leave, unpaid leave and business trip, a balance for each person and a calendar that shows who is away. Public holidays are not counted as days taken.
 - A time-off request is approved or declined by the manager of the person or by an administrator. A stand-in can be named for the days away.
@@ -73,7 +73,7 @@ Every employee with their position, department and manager. Open a person for ev
 
 ### Add employee
 
-The person, their job, and whether they get an account to sign in.
+The person, their job and the account they sign in with. Every person in Workforce is a user.
 
 - **Address:** `/workforce/people/create`
 - **Where to find it:** Not in the menu: opened from another page
@@ -338,7 +338,7 @@ Code in the system: `active`, `approved`, `pending`
 ## Rules the system enforces
 
 - An account needs the work email of the person.
-- A user account with this email already exists. Add the employee without an account and link it on their page.
+- A user account with this email already exists. That person is already in Workforce, or gets there from the Users page.
 - Choose the role of the account.
 - The approval limit is not a valid amount.
 - This employee already has an account.
@@ -505,4 +505,4 @@ Q: What happens in Workforce when an employee joins or leaves?
 A: A checklist starts with the usual steps, such as creating the account or handing over open documents. Open Workforce, Joining & leaving to tick the steps. The steps of both checklists are set under Workforce, Settings.
 
 Q: Why does the system refuse an action in Workforce?
-A: It refuses when a rule is broken. The messages are: An account needs the work email of the person. | A user account with this email already exists. Add the employee without an account and link it on their page. | Choose the role of the account. | The approval limit is not a valid amount. | This employee already has an account. | Choose an account that belongs to no employee yet. | A user account with this email already exists. Choose it from the list instead. | Give the kind of time off a name. | A kind of time off with this name already exists. | Days a year is a number from 1 to 366, or empty for no limit. | Time off of this kind exists. Switch the kind off instead of deleting it. | Give the day a name.
+A: It refuses when a rule is broken. The messages are: An account needs the work email of the person. | A user account with this email already exists. That person is already in Workforce, or gets there from the Users page. | Choose the role of the account. | The approval limit is not a valid amount. | This employee already has an account. | Choose an account that belongs to no employee yet. | A user account with this email already exists. Choose it from the list instead. | Give the kind of time off a name. | A kind of time off with this name already exists. | Days a year is a number from 1 to 366, or empty for no limit. | Time off of this kind exists. Switch the kind off instead of deleting it. | Give the day a name.

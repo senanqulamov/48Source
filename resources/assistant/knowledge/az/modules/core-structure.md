@@ -40,3 +40,6 @@ A: Struktur səhifəsində şirkətin qutusunu basın. "Şöbə" ona şöbə əl
 
 Q: Sənəd axınında göstərilən insanları və sənədləri aça bilərəmmi?
 A: Bəli. Sənəd axınında hər mərhələnin adı və sənəd nömrəsi öz sənədini açır; qəbul aid olduğu sifarişi, ödəniş isə öz hesab-fakturasını açır. Mərhələnin altındakı, "Hazırda kimdədir" və "Kim nə edir" hissələrindəki ad həmin şəxsi İşçi qüvvəsində, ya hesabını, ya da İşçi qüvvəsini aça bilmədiyiniz halda onunla söhbəti açır. Təchizatçının adı təchizatçını açır.
+
+Q: İşçi qüvvəsinə şəxsi necə əlavə edim?
+A: İşçi qüvvəsindəki hər şəxs istifadəçidir. Şəxsi İstifadəçilər səhifəsində və ya İşçi qüvvəsində "İşçi əlavə et" ilə əlavə edin: hər ikisi hesabı və İşçi qüvvəsi qeydini birlikdə yaradır. Şəxsə parol təyin etmək üçün dəvət göndərilir. Təchizatçılar və onların əməkdaşları İşçi qüvvəsinə daxil deyil.

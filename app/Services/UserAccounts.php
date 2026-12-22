@@ -66,7 +66,8 @@ final class UserAccounts
                 'position' => trim((string) ($d['position'] ?? '')) ?: null, 'supplier_id' => $supplierRole ? (int) $d['supplier_id'] : null,
                 'invited_by' => $by->id, 'invited_at' => $send ? now() : null, 'invite_note' => trim((string) ($d['note'] ?? '')) ?: null,
             ]);
-            if (! $supplierRole && ! empty($d['employee'])) {
+            // Everybody who works for the organisation is in Workforce from the first day. Only the Workforce form says no: it makes the record itself.
+            if (! in_array($u->role, \App\Services\WorkforceService::OUTSIDE, true) && ($d['employee'] ?? true)) {
                 $manager = ! empty($d['manager_id']) ? Employee::where('user_id', (int) $d['manager_id'])->value('id') : null;
                 Employee::create(['user_id' => $u->id, 'name' => $u->name, 'email' => $u->email, 'department' => $u->department ?: 'General', 'position' => $u->position ?: $u->roleLabel(), 'manager_id' => $manager, 'approval_limit_cents' => self::cents($d['limit'] ?? null), 'join_date' => now()->toDateString(), 'status' => 'active']);
             }

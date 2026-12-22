@@ -1,12 +1,12 @@
 @php use App\Models\Employee; @endphp
 <div>
-    <x-ph title="Add employee" desc="The person, their job, and whether they get an account to sign in." :crumbs="[['Workforce', route('hcm.index')], ['People', route('hcm.people')], ['Add employee']]" />
+    <x-ph title="Add employee" desc="The person, their job and the account they sign in with. Every person in Workforce is a user." :crumbs="[['Workforce', route('hcm.index')], ['People', route('hcm.people')], ['Add employee']]" />
     <form wire:submit="save" class="u-wz" novalidate>
         <div class="w-stack">
             <x-card title="1. Person">
                 <div class="grid-2">
                     <x-field label="Full name" for="h-name"><input id="h-name" class="input" wire:model.blur="f.name" autofocus></x-field>
-                    <x-field label="Work email" for="h-email" :opt="! $account" help="Needed for a user account."><input id="h-email" class="input" type="email" wire:model.blur="f.email"></x-field>
+                    <x-field label="Work email" for="h-email" help="The person signs in with it."><input id="h-email" class="input" type="email" wire:model.blur="f.email"></x-field>
                     <x-field label="Work phone" for="h-phone" :opt="true"><input id="h-phone" class="input" wire:model="f.phone"></x-field>
                     <x-field label="Mobile" for="h-mob" :opt="true"><input id="h-mob" class="input" wire:model="f.personal_phone"></x-field>
                     <x-field label="Emergency contact" for="h-em" :opt="true" :full="true" help="Name, relation and phone."><input id="h-em" class="input" wire:model="f.emergency_contact" maxlength="160"></x-field>
@@ -26,7 +26,7 @@
                 @if ($positions->isEmpty())<div style="margin-top:12px"><x-note kind="info"><span>There are no positions yet.</span> <a class="link" href="{{ route('hcm.positions') }}" wire:navigate>Add positions</a></x-note></div>@endif
             </x-card>
             <x-card title="3. Account and first days">
-                <div class="u-pol"><div class="g"><b>Create a user account</b><span>{{ $later ? 'The invitation is sent on the first day.' : 'The invitation is sent now.' }}</span></div><button type="button" @class(['u-sw', 'on' => $account]) role="switch" aria-checked="{{ $account ? 'true' : 'false' }}" aria-label="Create a user account" wire:click="$toggle('account')"></button></div>
+                <div class="u-pol"><div class="g"><b>User account</b><span>{{ $later ? 'The invitation is sent on the first day.' : 'The invitation is sent now.' }}</span></div><x-badge status="ok" label="Always" /></div>
                 @if ($account)<div class="u-pol"><div class="g"><b>Role of the account</b><span>Decides what the person may see and do.</span></div><select class="select sp-s" wire:model="role" aria-label="Role of the account">@foreach ($roles as $k => $n)<option value="{{ $k }}">{{ $n }}</option>@endforeach</select></div>@endif
                 <div class="u-pol"><div class="g"><b>Start the joining checklist</b><span><b>{{ $steps }}</b> <span>steps for HR, IT, the manager and the system.</span></span></div><button type="button" @class(['u-sw', 'on' => $checklist]) role="switch" aria-checked="{{ $checklist ? 'true' : 'false' }}" aria-label="Start the joining checklist" wire:click="$toggle('checklist')"></button></div>
             </x-card>

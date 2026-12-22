@@ -228,7 +228,9 @@ class PurchaseLine
                 $due = $key === 'delivery' ? $at($open->min('expected_at')) : ($rule[2] && $prev ? $prev->copy()->addDays($rule[2]) : null);
                 $step['due'] = $due;
                 $step['late'] = $due !== null && $due->copy()->endOfDay()->isPast();
-                $step['days'] = (int) floor(($step['late'] ? $due->copy()->endOfDay() : ($prev ?? now()))->diffInDays(now(), true));
+                $step['days'] = $step['late']
+                    ? max(1, (int) ceil($due->copy()->endOfDay()->diffInDays(now(), true)))
+                    : (int) floor(($prev ?? now())->diffInDays(now(), true));
                 $now = $step;
             }
             if ($state === 'done' && $when) {
@@ -312,7 +314,13 @@ class PurchaseLine
                     : $group('The approval chain', $checks ? 'When the amount needs it' : 'By the amount', ['open' => 'rules']);
             case 'position':
                 $pos = $id ? ($this->memo['p'.$id] ??= Position::find($id)) : null;
-                $ids = $pos ? ($this->memo['pe'.$id] ??= Employee::where('position_id', $pos->id)->where('status', '!=', 'left')->whereNotNull('user_id')->pluck('user_id')->all()) : [];
+                // The holders of the position in the company of the purchase; when it has none, the holders anywhere.
+                $ids = $pos ? ($this->memo['pe'.$id.'-'.$ctx['company']] ??= (function () use ($pos, $ctx) {
+                    $all = Employee::where('position_id', $pos->id)->where('status', '!=', 'left')->whereNotNull('user_id');
+                    $own = $ctx['company'] ? (clone $all)->whereIn('department_id', Department::where('company_id', $ctx['company'])->select('id'))->pluck('user_id')->all() : [];
+
+                    return $own ?: $all->pluck('user_id')->all();
+                })()) : [];
                 if (count($ids) === 1 && ($u = $this->user($ids[0]))) {
                     return ['who' => $pos->name, 'sub' => ''] + $this->person($u, '');
                 }

@@ -27,7 +27,8 @@ class ProcurementTransactionSeeder extends Seeder
         $rfqCount = 240;
 
         for ($i = 0; $i < $rfqCount; $i++) {
-            $age = 365 - (int) floor($i * 1.5);
+            // Ages run from about 200 days down to 2, so the history ends today and most open work is from the last weeks.
+            $age = 200 - (int) floor($i * 0.83);
             $start = $now->subDays($age)->setTime(9 + $i % 7, 15);
             $deadline = $start->addDays(14);
             $group = $groups[$i % $groups->count()];
@@ -42,18 +43,14 @@ class ProcurementTransactionSeeder extends Seeder
             }
             $buyer = $buyers[$i % count($buyers)];
             $status = match (true) {
-                $age <= 9 => 'draft',
-                $age <= 19 => 'open',
-                $age <= 33 => 'closed',
+                $age <= 5 => 'draft',
+                $age <= 13 => 'open',
+                $age <= 19 => 'closed',
                 $i % 19 === 0 => 'cancelled',
-                $i % 8 === 0 => 'closed',
                 default => 'awarded',
             };
             $reference = sprintf('RFQ-%d-W%04d', $start->year, $i+1);
-            $title = $selection[0]['p']->name.' və əlaqəli təchizat — '.[
-                'Bakı əsas anbarı', 'Sumqayıt istehsalat sahəsi', 'Gəncə xidmət mərkəzi',
-                'Şimal logistika mərkəzi', 'Yeni inzibati bina',
-            ][$i % 5];
+            $title = $selection[0]['p']->name.' və əlaqəli təchizat';
             $budget = array_sum(array_map(fn ($x) => Fixture::qtyTotal($x['price'], $x['qty']), $selection));
 
             // Requisition is always created first. The RFQ references its source material.
@@ -174,11 +171,12 @@ class ProcurementTransactionSeeder extends Seeder
         CarbonImmutable $award, int $age, array $winner, int $index): void
     {
         $status = match (true) {
-            $age <= 43 => 'draft',
-            $age <= 58 => 'issued',
-            $age <= 75 => 'acknowledged',
-            $age <= 95 => 'in_transit',
-            $age <= 115 => 'delivered',
+            // The award is 16 days after the request starts; an order then takes about two weeks to arrive and four more days to be invoiced.
+            $age <= 21 => 'draft',
+            $age <= 24 => 'issued',
+            $age <= 27 => 'acknowledged',
+            $age <= 36 => 'in_transit',
+            $age <= 43 => 'delivered',
             default => 'invoiced',
         };
         $issued = $status !== 'draft' ? $award->addDay() : null;
@@ -192,7 +190,7 @@ class ProcurementTransactionSeeder extends Seeder
             'buyer_id' => $buyer, 'status' => $status, 'currency' => 'AZN',
             'total_cents' => $winner['total'], 'payment_terms' => 'Net 30',
             'delivery_location' => ['Bakı','Sumqayıt','Gəncə'][$index % 3],
-            'expected_at' => $deadline->addDays(32)->toDateString(),
+            'expected_at' => $award->addDays(14 + $index % 9)->toDateString(),
             'award_justification' => 'Texniki uyğunluq, qiymət və çatdırılma müddətinə əsasən.',
             'issued_at' => $issued, 'acknowledged_at' => $ack, 'shipped_at' => $shipped,
             'delivered_at' => $delivered, 'invoiced_at' => $invoiced,
@@ -225,11 +223,11 @@ class ProcurementTransactionSeeder extends Seeder
                 'number' => str_replace('RFQ-','INV-',$reference),
                 'supplier_ref' => sprintf('WF-%05d', $index+1),
                 'purchase_order_id' => $orderId, 'supplier_id' => $winner['supplier_id'],
-                'submitted_by' => $winner['user_id'], 'status' => $age > 145 ? 'paid' : 'approved',
+                'submitted_by' => $winner['user_id'], 'status' => $age > 52 ? 'paid' : 'approved',
                 'currency' => 'AZN', 'total_cents' => $winner['total'],
                 'issued_on' => $invoiced->toDateString(), 'due_on' => $invoiced->addDays(30)->toDateString(),
                 'decided_by' => $buyer, 'decided_at' => $invoiced->addDay(),
-                'paid_at' => $age > 145 ? $invoiced->addDays(18) : null,
+                'paid_at' => $age > 52 ? $invoiced->addDays(14) : null,
             ], $invoiced), true);
             foreach ($orderLines as $l) {
                 Fixture::insert('invoice_items', Fixture::stamped([

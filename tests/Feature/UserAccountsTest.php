@@ -49,7 +49,8 @@ class UserAccountsTest extends TestCase
         Livewire::actingAs($admin)->test(Create::class)->set('f.name', 'Later Person')->set('f.email', 'later@northwind.example')->set('f.send', false)->set('f.employee', false)->call('save')->assertHasNoErrors();
         $later = User::where('email', 'later@northwind.example')->firstOrFail();
         $this->assertNull($later->invited_at);
-        $this->assertFalse(Employee::where('user_id', $later->id)->exists());
+        // Everybody who works for the organisation is in Workforce, whatever the form sends.
+        $this->assertTrue(Employee::where('user_id', $later->id)->exists());
         Livewire::actingAs($admin)->test(Show::class, ['user' => $later->id])->call('sendLink');
         $this->assertNotNull($later->fresh()->invited_at);
 

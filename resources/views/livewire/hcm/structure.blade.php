@@ -11,7 +11,7 @@
         <x-card><x-empty icon="building" title="No companies yet" text="Add the holding or the first company, then its sites and departments." /></x-card>
     @else
         <x-card title="The organisation" :sub="$group ? 'press a box to open it below' : 'the companies stand alone: no holding is set up'" style="margin-bottom:16px">
-            <div class="w-org st-org" wire:loading.class="busy">
+            <div class="w-org st-org" wire:loading.class="busy" x-data x-init="$nextTick(() => { $el.scrollLeft = Math.max(0, ($el.scrollWidth - $el.clientWidth) / 2) })">
                 <ul>
                     @if ($group)
                         <li wire:key="su-{{ $group->id }}">
@@ -19,7 +19,6 @@
                             @php $kids = $units->where('parent_id', $group->id); $gTops = in_array($group->id, $shown, true) ? $group->departments->filter(fn ($d) => ! $d->parent_id || ! $group->departments->contains('id', $d->parent_id)) : collect(); @endphp
                             @if ($kids->isNotEmpty() || $gTops->isNotEmpty())
                                 <ul>
-                                    @foreach ($gTops as $d)@include('livewire.hcm.structure-dep', ['d' => $d, 'all' => $group->departments, 'depth' => 0])@endforeach
                                     @foreach ($kids as $u)
                                         <li wire:key="su-{{ $u->id }}">
                                             @include('livewire.hcm.structure-unit', ['u' => $u])
@@ -28,6 +27,7 @@
                                             @endif
                                         </li>
                                     @endforeach
+                                    @foreach ($gTops as $d)@include('livewire.hcm.structure-dep', ['d' => $d, 'all' => $group->departments, 'depth' => 0])@endforeach
                                 </ul>
                             @endif
                         </li>

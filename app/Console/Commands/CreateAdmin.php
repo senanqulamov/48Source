@@ -25,7 +25,8 @@ class CreateAdmin extends Command
 
             return self::FAILURE;
         }
-        User::create(['name' => trim($this->argument('name')), 'email' => $email, 'password' => $password, 'role' => 'admin', 'status' => 'active', 'email_verified_at' => now()]);
+        $admin = User::create(['name' => trim($this->argument('name')), 'email' => $email, 'password' => $password, 'role' => 'admin', 'status' => 'active', 'email_verified_at' => now()]);
+        app(\App\Services\WorkforceService::class)->ensure($admin);
         $this->info("Administrator {$email} created.");
 
         return self::SUCCESS;

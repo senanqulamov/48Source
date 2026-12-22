@@ -18,7 +18,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-/** Workforce: add an employee - the person, the job, and whether they get an account and a joining checklist. */
+/** Workforce: add an employee - the person, the job, the account they sign in with, and a joining checklist. Every person is a user. */
 #[Layout('components.layouts.app')]
 #[Title('Add employee')]
 class Create extends Component
@@ -28,7 +28,8 @@ class Create extends Component
     public array $f = ['name' => '', 'email' => '', 'phone' => '', 'personal_phone' => '', 'emergency_contact' => '', 'position_id' => '', 'department_id' => '', 'manager_id' => '', 'site_id' => '',
         'employment' => 'full_permanent', 'join_date' => '', 'probation' => '', 'limit' => ''];
 
-    public bool $account = false;
+    /** A person in Workforce always has an account. */
+    public bool $account = true;
 
     public string $role = 'buyer';
 
@@ -53,12 +54,13 @@ class Create extends Component
         $ok = $this->attempt(function () use ($svc, $accounts, $lists, &$e) {
             $roles = $this->roles();
             $email = mb_strtolower(trim((string) $this->f['email']));
+            $this->account = true;
             if ($this->account) {
                 if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
                     throw new BusinessRule('An account needs the work email of the person.');
                 }
                 if (User::where('email', $email)->exists()) {
-                    throw new BusinessRule('A user account with this email already exists. Add the employee without an account and link it on their page.');
+                    throw new BusinessRule('A user account with this email already exists. That person is already in Workforce, or gets there from the Users page.');
                 }
                 if (! isset($roles[$this->role])) {
                     throw new BusinessRule('Choose the role of the account.');

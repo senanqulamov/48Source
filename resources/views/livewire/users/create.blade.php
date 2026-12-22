@@ -36,7 +36,7 @@
                     @endif
                 </div>
                 @unless ($supplierRole)
-                    <div class="u-pol" style="border-top:1px solid var(--line);margin-top:14px"><div class="g"><b>Create an employee record in Workforce</b><span>Position, manager, approval limit and leave are kept there.</span></div><button type="button" @class(['u-sw', 'on' => $f['employee']]) role="switch" aria-checked="{{ $f['employee'] ? 'true' : 'false' }}" aria-label="Create an employee record in Workforce" wire:click="$toggle('f.employee')"></button></div>
+                    <div class="u-pol" style="border-top:1px solid var(--line);margin-top:14px"><div class="g"><b>Appears in Workforce</b><span>Everybody who works for the organisation is listed there. Position, manager, approval limit and leave are kept there.</span></div><x-badge status="ok" label="Always" /></div>
                 @endunless
             </x-card>
             <x-card title="3 · Invitation">

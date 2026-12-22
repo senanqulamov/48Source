@@ -19,7 +19,7 @@ Təşkilatın adamları: harada işləyirlər, kimə tabedirlər, nəyi təsdiql
 ## Necə işləyir
 
 - "İşçi qüvvəsi" bölməsində yeddi səhifə var: İcmal, İnsanlar, Təşkilati struktur, Məzuniyyət, Vəzifələr və səlahiyyət, İşə qəbul və çıxış və Ayarlar.
-- Əməkdaşın nömrəsi, şöbəsi, vəzifəsi, rəhbəri, sahəsi, məşğulluq növü və əlaqə məlumatları var və o, istifadəçi hesabı ilə əlaqələndirilə bilər.
+- Əməkdaşın nömrəsi, şöbəsi, vəzifəsi, rəhbəri, sahəsi, məşğulluq növü və əlaqə məlumatları var. Hər əməkdaş istifadəçidir: İstifadəçilər səhifəsində əlavə edilən əməkdaş hesabı İşçi qüvvəsində özü görünür.
 - Təşkilati struktur kimin kimə tabe olmasına görə qurulur. Rəhbəri olmayanlar "İcmal" səhifəsində diqqət tələb edənlər kimi göstərilir.
 - Məzuniyyətin illik məzuniyyət, xəstəlik, ödənişsiz məzuniyyət və ezamiyyət kimi növləri, hər şəxs üçün qalığı və kimin işdə olmadığını göstərən təqvimi var. Bayram günləri götürülən günlər kimi sayılmır.
 - Məzuniyyət sorğusunu şəxsin rəhbəri və ya administrator təsdiqləyir və ya rədd edir. İşdə olmadığı günlər üçün əvəzedici təyin etmək olar.
@@ -73,7 +73,7 @@ Hər əməkdaş vəzifəsi, şöbəsi və rəhbəri ilə. Bütün məlumat üç�
 
 ### Əməkdaş əlavə et
 
-Şəxs, işi və daxil olmaq üçün hesab alıb-almayacağı.
+Şəxs, onun işi və daxil olduğu hesab. İşçi qüvvəsindəki hər şəxs istifadəçidir.
 
 - **Ünvan:** `/workforce/people/create`
 - **Harada yerləşir:** Menyuda yoxdur: başqa səhifədən açılır
@@ -338,7 +338,7 @@ Sistemdəki kod: `active`, `approved`, `pending`
 ## Sistemin tətbiq etdiyi qaydalar
 
 - Hesab üçün şəxsin iş e-poçtu lazımdır.
-- Bu e-poçtla istifadəçi hesabı artıq var. Əməkdaşı hesabsız əlavə edin və hesabı onun səhifəsində bağlayın.
+- Bu e-poçtla istifadəçi hesabı artıq var. Həmin şəxs artıq İşçi qüvvəsindədir və ya ora İstifadəçilər səhifəsindən düşür.
 - Hesabın rolunu seçin.
 - Təsdiq limiti düzgün məbləğ deyil.
 - Bu əməkdaşın artıq hesabı var.
@@ -505,4 +505,4 @@ Q: Əməkdaş işə qəbul olunanda və ya çıxanda "İşçi qüvvəsi"ndə nə
 A: Hesabın yaradılması və ya açıq sənədlərin təhvil verilməsi kimi adi addımlarla yoxlama siyahısı başlayır. Addımları işarələmək üçün "İşçi qüvvəsi", "İşə qəbul və çıxış" bölməsini açın. Hər iki siyahının addımları "İşçi qüvvəsi", "Ayarlar" altında təyin olunur.
 
 Q: İşçi qüvvəsi bölməsində sistem əməliyyatı niyə rədd edir?
-A: Qayda pozulduqda rədd edir. Mesajlar: Hesab üçün şəxsin iş e-poçtu lazımdır. | Bu e-poçtla istifadəçi hesabı artıq var. Əməkdaşı hesabsız əlavə edin və hesabı onun səhifəsində bağlayın. | Hesabın rolunu seçin. | Təsdiq limiti düzgün məbləğ deyil. | Bu əməkdaşın artıq hesabı var. | Hələ heç bir əməkdaşa aid olmayan hesab seçin. | Bu e-poçtla istifadəçi hesabı artıq var. Onu siyahıdan seçin. | Məzuniyyət növünə ad verin. | Bu adda məzuniyyət növü artıq var. | İldə gün sayı 1-dən 366-ya qədər rəqəmdir, limitsiz üçün boş saxlayın. | Bu növdə məzuniyyət var. Növü silmək əvəzinə söndürün. | Günə ad verin.
+A: Qayda pozulduqda rədd edir. Mesajlar: Hesab üçün şəxsin iş e-poçtu lazımdır. | Bu e-poçtla istifadəçi hesabı artıq var. Həmin şəxs artıq İşçi qüvvəsindədir və ya ora İstifadəçilər səhifəsindən düşür. | Hesabın rolunu seçin. | Təsdiq limiti düzgün məbləğ deyil. | Bu əməkdaşın artıq hesabı var. | Hələ heç bir əməkdaşa aid olmayan hesab seçin. | Bu e-poçtla istifadəçi hesabı artıq var. Onu siyahıdan seçin. | Məzuniyyət növünə ad verin. | Bu adda məzuniyyət növü artıq var. | İldə gün sayı 1-dən 366-ya qədər rəqəmdir, limitsiz üçün boş saxlayın. | Bu növdə məzuniyyət var. Növü silmək əvəzinə söndürün. | Günə ad verin.
