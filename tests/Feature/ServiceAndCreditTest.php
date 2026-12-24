@@ -179,7 +179,7 @@ class ServiceAndCreditTest extends TestCase
 
         // The invoice page shows the credit note and the reduced amount.
         $this->actingAs($buyer)->get(route('invoices.show', $inv))->assertOk()->assertSee('Credit notes')->assertSee('To pay: $300.00')->assertSee($cn->number);
-        $this->actingAs($buyer)->get(route('orders.show', $po))->assertOk()->assertSee('Record acceptance');
+        $this->actingAs($buyer)->get(route('orders.show', [$po, 'tab' => 'receipts']))->assertOk()->assertSee('Record acceptance');
 
         // Another supplier and another buyer see none of it.
         $stranger = Livewire::actingAs($this->supplierUser())->test(Services::class)->assertDontSee($act->number);

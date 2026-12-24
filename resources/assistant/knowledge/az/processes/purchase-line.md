@@ -14,7 +14,7 @@ Hər satınalma sorğudan ödənişə qədər addımlardan ibarət bir xətdir. 
 
 ## Bilmək faydalıdır
 
-- Addımlar bunlardır: Sorğu, Ehtiyacın təsdiqi, Təchizatçı seçimi, Qalibin seçilməsi, Sifariş, Çatdırılma, Qəbul və yoxlama, Hesab-faktura, Ödəniş.
+- Addımlar bunlardır: Sorğu, Ehtiyacın təsdiqi, Təchizatçı seçimi, Qalibin seçilməsi, Sifariş, Çatdırılma, Qəbul və yoxlama, Təhvil-təslim, Təsdiq, Hesab-faktura, Ödəniş. Təhvil-təslim və Təsdiq Hesab-faktura və Ödənişlə paralel gedir.
 - Addımın vəziyyəti sənədlərdən oxunur. Əl ilə heç nə işarələmək lazım deyil.
 - Ayrılan vaxt keçəndə addım gecikmiş sayılır. Çatdırılma sifarişin gözlənilən tarixindən sonra gecikmiş sayılır.
 - Təchizatçı çatdırarkən addım təchizatçıdadır. Gecikəndə onu izləyən alıcının İşim səhifəsində görünür.
@@ -24,16 +24,16 @@ Hər satınalma sorğudan ödənişə qədər addımlardan ibarət bir xətdir. 
 ## Tez-tez verilən suallar
 
 Q: Satınalma hazırda kimdədir və nə qədər gözləyir?
-A: Sorğunu, təklif sorğusunu və ya sifarişi açın. Sənəd axınında hər mərhələnin altında ad göstərilir, yuxarıdakı "Hazırda kimdədir" isə açıq addımın kimdə olduğunu və neçə gün gözlədiyini bildirir. "Kim nə edir" kartında hər addım, onu edən və yoxlayan şəxs sadalanır. Sorğular siyahısında eyni məlumat "Hazırda kimdədir" sütunundadır.
+A: Satınalma tələbini, təklif sorğusunu və ya sifarişi açın. Sənəd axını hər mərhələnin altında ad göstərir, yuxarıdakı "Hazırda kimdədir" isə açıq addımın kimdə olduğunu və neçə gündür gözlədiyini bildirir. "Proses" tabında "Kim nə edir" kartı var: hər addım, onu icra edən və yoxlayan şəxslə birlikdə. Tələblər siyahısında eyni məlumat "Hazırda kimdədir" sütunundadır.
 
 Q: Satınalmanın hər addımını kimin edəcəyini necə təyin edim?
 A: İşim səhifəsində "Kim nə edir" tabını açın. Birinci cədvəl bütün şirkətlər üçün qaydadır: hər addımı kim edir, kim yoxlayır və neçə gün çəkə bilər. Şirkətə öz sətrini vermək üçün şirkəti seçin; həmin sətir ümumi sətirdən üstün gəlir. Müəyyən məbləğdən və ya bir kateqoriya üçün olan sətir istisnadır və o da üstün gəlir. Bunu yalnız inzibatçı dəyişir.
 
 Q: Bir satınalmanın bir addımını həmkara necə verim?
-A: Sorğunu, təklif sorğusunu və ya sifarişi açın və "Kim nə edir" kartını tapın. Hələ görülməmiş addımda "Ver" seçin, həmkarı seçin və yadda saxlayın. Həmkara xəbər verilir. "Qayda üzrə" addımı qaydanın göstərdiyi şəxsə qaytarır. "Xatırlat" açıq addımın sahibinə onun gözlədiyini bildirir.
+A: Tələbi, sorğunu və ya sifarişi açın, "Proses" tabını seçin və "Kim nə edir" kartını tapın. Hələ tamamlanmamış addımda "Ver" seçin, əməkdaşı seçin və yadda saxlayın. Əməkdaşa bildirilir. "Qayda üzrə" addımı qaydanın göstərdiyi şəxsə qaytarır. "Xatırlat" açıq addımın sahibinə onun gözlədiyini bildirir.
 
 Q: Sorğu hansı şöbə üçündür və bu nə üçün vacibdir?
 A: Sorğu formasında "Hansı şöbə üçün" sahəsi var. Yeni sorğu onu verən şəxsin şöbəsi ilə başlayır. Səhifədə və siyahıda bu, "Kimin üçün" kimi göstərilir. Qayda şöbə rəhbərini göstərdikdə addım məhz bu şöbənin rəhbərinə gedir.
 
 Q: Sənəd axınında göstərilən insanları və sənədləri aça bilərəmmi?
-A: Bəli. Sənəd axınında hər mərhələnin adı və sənəd nömrəsi öz sənədini açır; qəbul aid olduğu sifarişi, ödəniş isə öz hesab-fakturasını açır. Mərhələnin altındakı, "Hazırda kimdədir" və "Kim nə edir" hissələrindəki ad həmin şəxsi İşçi qüvvəsində, ya hesabını, ya da İşçi qüvvəsini aça bilmədiyiniz halda onunla söhbəti açır. Təchizatçının adı təchizatçını açır.
+A: Bəli. Mərhələnin adı, eləcə də mərhələnin altındakı, "Hazırda kimdədir" və ya "Kim nə edir" bölməsindəki ad əvvəlcə sadə məlumatlı yan paneli açır. Paneldə dəqiq səhifəyə keçid düyməsi var: İşçi qüvvəsində şəxs, təchizatçı, tələb, müqayisə, qəbullar və ya hesab-fakturalar. Sənəd axınındakı sənəd nömrəsi isə əvvəlki kimi sənədi dərhal açır.

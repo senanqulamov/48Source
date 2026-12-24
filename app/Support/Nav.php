@@ -123,6 +123,7 @@ final class Nav
                     ['rfis.index', 'Information requests', 'info', 'rfqs'],
                     ['buying.index', 'Guided buying', 'check', 'buying'],
                     ['catman.index', 'Category management', 'flag', 'catalog'],
+                    ['categories.index', 'Categories', 'flag', 'catalog'],
                 ]],
                 ['Buy', [
                     ['requisitions.index', 'Requisitions', 'inbox', 'requisitions'],
@@ -143,14 +144,11 @@ final class Nav
                     ['cdocs.index', 'Contract documents', 'edit', 'contracts'],
                 ]],
                 ['Finance', [...$finance, ['finance.index', 'Tax & accounts', 'sliders', 'system']]],
-                ['Inventory & logistics', [
+                // The side of the sellers. One page for the stock (its value and the warehouse work are tabs of it), one for the markets and their stores.
+                ['Marketplace', [
                     ['market.products', 'Products', 'box', 'marketplace'],
-                    ['market.stock', 'Stock control', 'store', 'marketplace'],
-                    ['inventory.index', 'Inventory', 'box', 'marketplace'],
-                    ['ewm.index', 'Warehouse management', 'store', 'marketplace'],
-                    ['categories.index', 'Categories', 'flag', 'catalog'],
-                    ['market.places', 'Markets', 'store', 'catalog'],
-                    ['markets.index', 'Markets & stores', 'store', 'catalog'],
+                    ['market.stock', 'Stock', 'store', 'marketplace'],
+                    $user->allowed('catalog', 'A') ? ['markets.index', 'Markets & stores', 'store', 'catalog'] : ['market.places', 'Markets', 'store', 'catalog'],
                     ['market.orders.index', 'Marketplace orders', 'truck', 'marketplace'],
                 ]],
                 ['Insight', [
@@ -231,7 +229,7 @@ final class Nav
                 ['Workspace', [['dashboard', 'Dashboard', 'dash', null]]],
                 ['Marketplace', [
                     ['market.offers', 'Products', 'box', 'catalog'],
-                    ['market.stock', 'Stock control', 'store', 'catalog'],
+                    ['market.stock', 'Stock', 'store', 'catalog'],
                     ['market.places', 'Markets', 'store', 'marketplace'],
                     ['market.orders.index', 'Orders', 'truck', 'marketplace'],
                 ]],
@@ -357,7 +355,7 @@ final class Nav
     {
         $a = explode('.', $routeName)[0];
 
-        return ['compare' => 'compare'][$a] ?? $a;
+        return ['compare' => 'compare', 'inventory' => 'market', 'ewm' => 'market'][$a] ?? $a;
     }
 
     private static function count(string $route, User $user): int

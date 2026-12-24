@@ -32,7 +32,7 @@ Stock across every warehouse: value, ABC class, turnover, what to reorder and wh
 Stock value across warehouses, what to reorder and recent movements.
 
 - **Address:** `/inventory`
-- **Where to find it:** Administrator: Inventory & logistics > Inventory
+- **Where to find it:** Administrator: Marketplace > Stock, tab Value and ABC
 - **Permission area:** Marketplace orders (view)
 - **Tabs:** "Reorder worklist", "Slow-moving", "By warehouse", "Movements"
 - **Figures at the top:** "Inventory value", "Stock turnover", "Below reorder", "Dead stock"
@@ -54,14 +54,14 @@ Stock value across warehouses, what to reorder and recent movements.
 
 ### Adjust stock
 
-1. Open Inventory management (Inventory & logistics > Inventory).
+1. Open Inventory management (Marketplace > Stock, tab Value and ABC).
 2. Fill in: Change, Reason.
 3. Choose "Adjust stock" to finish.
 
 ## FAQ
 
 Q: Where do I find Inventory management?
-A: Administrator: menu Inventory & logistics > Inventory.
+A: Administrator: menu Marketplace > Stock, tab Value and ABC.
 
 Q: Who has the "view" permission in Inventory management?
 A: Administrator.
@@ -82,4 +82,7 @@ Q: What does the Inventory management list show?
 A: Its columns are: "Item", "Warehouse", "Available", "Reorder at", "Short by", "Suggest order", "On hand", "Tied-up value", "Lines", "Share of value", "Value".
 
 Q: How do I use "Adjust stock"?
-A: 1) Open Inventory management (Inventory & logistics > Inventory). 2) Fill in: Change, Reason. 3) Choose "Adjust stock" to finish.
+A: 1) Open Inventory management (Marketplace > Stock, tab Value and ABC). 2) Fill in: Change, Reason. 3) Choose "Adjust stock" to finish.
+
+Q: Where are Stock control, Inventory and Warehouse management?
+A: They are one page now: Stock, in the menu group Marketplace. Its row of tabs has the stock levels, movements, reorder list, counts and warehouses, then Value and ABC (the old Inventory) and Bins and tasks (the old Warehouse management). Markets is inside Markets & stores, and Categories moved to the group Source. Old links still open.

@@ -32,7 +32,7 @@ Hər anbar üzrə ehtiyat: dəyər, ABC sinfi, dövriyyə, nəyin yenidən sifar
 Stock value across warehouses, what to reorder and recent movements.
 
 - **Ünvan:** `/inventory`
-- **Harada yerləşir:** İnzibatçı: Anbar və logistika > Anbar
+- **Harada yerləşir:** İnzibatçı: Bazar > Ehtiyat, "Dəyər və ABC" tabı
 - **İcazə sahəsi:** Bazar sifarişləri (baxış)
 - **Tablar:** "Sifariş siyahısı", "Yavaş hərəkət edən", "Anbar üzrə", "Hərəkətlər"
 - **Yuxarıdakı göstəricilər:** "Anbar dəyəri", "Stock turnover", "Sifariş həddindən aşağı", "Ölü ehtiyat"
@@ -54,14 +54,14 @@ Stock value across warehouses, what to reorder and recent movements.
 
 ### Ehtiyatı düzəlt
 
-1. Anbar idarəetməsi səhifəsini açın (Anbar və logistika > Anbar).
+1. Anbar idarəetməsi səhifəsini açın (Bazar > Ehtiyat, "Dəyər və ABC" tabı).
 2. Bu sahələri doldurun: Dəyişiklik, Səbəb.
 3. Bitirmək üçün "Ehtiyatı düzəlt" düyməsini seçin.
 
 ## Tez-tez verilən suallar
 
 Q: Anbar idarəetməsi harada yerləşir?
-A: İnzibatçı: menyu Anbar və logistika > Anbar.
+A: İnzibatçı: menyu Bazar > Ehtiyat, "Dəyər və ABC" tabı.
 
 Q: Anbar idarəetməsi bölməsində "baxış" icazəsi kimdədir?
 A: İnzibatçı.
@@ -82,4 +82,7 @@ Q: Anbar idarəetməsi siyahısı nəyi göstərir?
 A: Sütunları: "Mal", "Anbar", "Mövcud", "Yenidən sifariş səviyyəsi", "Çatışmazlıq", "Təklif olunan sifariş", "Anbarda", "Bağlı dəyər", "Sətirlər", "Share of value", "Dəyər".
 
 Q: "Ehtiyatı düzəlt" pəncərəsindən necə istifadə edim?
-A: 1) Anbar idarəetməsi səhifəsini açın (Anbar və logistika > Anbar). 2) Bu sahələri doldurun: Dəyişiklik, Səbəb. 3) Bitirmək üçün "Ehtiyatı düzəlt" düyməsini seçin.
+A: 1) Anbar idarəetməsi səhifəsini açın (Bazar > Ehtiyat, "Dəyər və ABC" tabı). 2) Bu sahələri doldurun: Dəyişiklik, Səbəb. 3) Bitirmək üçün "Ehtiyatı düzəlt" düyməsini seçin.
+
+Q: Ehtiyat nəzarəti, İnventar və Anbar idarəetməsi haradadır?
+A: İndi onlar bir səhifədir: menyunun "Bazar" qrupundakı "Ehtiyat". Onun tablar sırasında ehtiyat səviyyələri, hərəkətlər, yenidən sifariş siyahısı, saymalar və anbarlar, sonra "Dəyər və ABC" (əvvəlki İnventar) və "Yerlər və tapşırıqlar" (əvvəlki Anbar idarəetməsi) var. "Bazarlar" indi "Bazarlar və mağazalar"ın içindədir, "Kateqoriyalar" isə "Mənbə" qrupuna keçib. Köhnə keçidlər yenə açılır.

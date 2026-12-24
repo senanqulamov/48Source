@@ -134,3 +134,24 @@ A: Vəzifənin təsdiq limiti ola bilər. Həmin vəzifədəki şəxs sənədlə
 
 Q: Əməkdaş işə qəbul olunanda və ya çıxanda "İşçi qüvvəsi"ndə nə baş verir?
 A: Hesabın yaradılması və ya açıq sənədlərin təhvil verilməsi kimi adi addımlarla yoxlama siyahısı başlayır. Addımları işarələmək üçün "İşçi qüvvəsi", "İşə qəbul və çıxış" bölməsini açın. Hər iki siyahının addımları "İşçi qüvvəsi", "Ayarlar" altında təyin olunur.
+
+Q: Mallar qəbul edildikdən sonra nə baş verir?
+A: Onlar çatdırıldıqları obyektdə gözləyir. Qəbuldan sonra iki addım gəlir: obyektin anbardarının malı tələbi yazan şəxsə verdiyi "Təhvil-təslim" və həmin şəxsin aldığını təsdiqlədiyi "Təsdiq". Hər ikisi hesab-faktura ilə paralel gedir, ona görə maliyyə onları gözləmir. Tələbsiz alınmış və ya yalnız xidmətlərdən ibarət sifarişdə təhvil-təslim olmur.
+
+Q: Malı tələbi yazan şəxsə necə təhvil verim?
+A: Sifarişi açın və "Təhvil ver" basın: Sənəd axınında adınızın yanında, "Proses" tabındakı "Təhvil-təslim" addımında və ya "Qəbullar, təhvil-təslimlər, hesab-fakturalar" tabında. Tələbi yazan şəxsi və ya eyni şöbədən əməkdaşı seçin, hər maldan indi nə qədər verdiyinizi yazın və yadda saxlayın. Qalanı obyektdə qalır. Bunu obyektin anbardarı, alıcı və inzibatçı edə bilər.
+
+Q: Mənə təhvil verilmiş malı necə təsdiqləyim?
+A: Sizə bildiriş gəlir və "Qəbulu təsdiqlə" addımı "İşim" səhifəsinə düşür. Onu açın və "Təsdiqlə" basın. Nəsə çatışmırsa və ya zədələnibsə, qeyddə yazın və "Düz deyil, geri qaytar" seçin: mal yenidən obyektdə sayılır və anbardara səbəb bildirilir.
+
+Q: Obyektimdə gözləyən hər şeyi harada görürəm?
+A: "Satınalma sifarişləri"ni açın və "Obyektdə" seçin. Siyahı malı qəbul edilib hələ təhvil verilməmiş və ya təhvil verilib təsdiqlənməmiş hər sifarişi göstərir: kim üçün, hansı obyektdə, nə qədəri təhvil verilib və təhvil gecikibmi. Yalnız bir obyekti görmək üçün "Obyekt" üzrə süzün.
+
+Q: Tələb, təklif sorğusu və sifarişdəki faktlar sırası nədir?
+A: Bu, satınalmanın bir baxışda görünüşüdür və onun hər səhifəsində eynidir: kim üçün, nə üçün, kim alır, təchizatçı, hara çatdırılır və cəm. İstənilən hissəni basın: təfərrüatları və dəqiq səhifəyə keçid düyməsi olan yan panel açılır. O, yalnız həmin mərhələdə mövcud olanı göstərir: qalib müəyyən edilənə qədər təchizatçı və sifarişin cəmi yoxdur, ona görə əvəzində təchizatçı seçimini və büdcəni göstərir.
+
+Q: Tələb, təklif sorğusu və sifariş səhifələri necə qurulub?
+A: Tablar başlığın altındadır. "İcmal"da Sənəd axını, satınalma bir baxışda və mallar var. "Proses"də sənədin status sətri və "Kim nə edir" kartı var. Sifarişdə əlavə olaraq "Qəbullar, təhvil-təslimlər, hesab-fakturalar", "Şərtlər" və "Tarixçə" var; təklif sorğusu öz tablarını saxlayır və təchizatçı seçimi alətləri ilə inzibatçı idarəetmələri üçün "Alətlər" tabı var.
+
+Q: Ehtiyat nəzarəti, İnventar və Anbar idarəetməsi haradadır?
+A: İndi onlar bir səhifədir: menyunun "Bazar" qrupundakı "Ehtiyat". Onun tablar sırasında ehtiyat səviyyələri, hərəkətlər, yenidən sifariş siyahısı, saymalar və anbarlar, sonra "Dəyər və ABC" (əvvəlki İnventar) və "Yerlər və tapşırıqlar" (əvvəlki Anbar idarəetməsi) var. "Bazarlar" indi "Bazarlar və mağazalar"ın içindədir, "Kateqoriyalar" isə "Mənbə" qrupuna keçib. Köhnə keçidlər yenə açılır.

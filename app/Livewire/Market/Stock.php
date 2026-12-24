@@ -19,7 +19,7 @@ use Livewire\Component;
 
 /** Stock control: a seller sees the own store, an administrator every store. */
 #[Layout('components.layouts.app')]
-#[Title('Stock control')]
+#[Title('Stock')]
 class Stock extends Component
 {
     use Page, WithTable;

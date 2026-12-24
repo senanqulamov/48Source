@@ -107,10 +107,24 @@ class DocFlow
             $add('Delivery', $delivered->map(fn (ContractRelease $r) => $node(new ContractRelease, $r->number, 'delivered', 'Delivered', $money($r->total_cents, $doc->currency), null, $r->delivered_at ? \Illuminate\Support\Carbon::parse($r->delivered_at)->format('j M Y') : '')), $releases->isNotEmpty() && $delivered->count() === $releases->count(), 'Nothing delivered yet');
         } else {
             $add('Purchase order', $orders->map(fn (PurchaseOrder $p) => $node($p, $p->number, $p->status, $p->statusLabel(), $money($p->total_cents, $p->currency), route('orders.show', $p))), $orders->isNotEmpty() && $orders->every(fn ($p) => ! in_array($p->status, ['draft'], true)), 'No order yet');
-            $orderUrl = fn ($id) => ($o = $orders->firstWhere('id', $id)) ? route('orders.show', $o).'#receipts' : null;
+            $orderUrl = fn ($id) => ($o = $orders->firstWhere('id', $id)) ? route('orders.show', $o).'?tab=receipts' : null;
             $received = $receipts->map(fn ($g) => $node($g, $g->number, 'delivered', 'Received', null, $orderUrl($g->purchase_order_id), $g->received_on ? \Illuminate\Support\Carbon::parse($g->received_on)->format('j M Y') : ''))
                 ->concat($acts->map(fn (ServiceAct $a) => $node($a, $a->number, $a->status === 'submitted' ? 'pending' : ($a->status === 'rejected' ? 'rejected' : 'delivered'), ServiceAct::STATUSES[$a->status] ?? $a->status, null, $orderUrl($a->purchase_order_id))));
             $add('Receipt', $received, $orders->isNotEmpty() && $orders->every(fn ($p) => in_array($p->status, ['delivered', 'invoiced'], true) || app(\App\Services\ReceiptService::class)->percent($p) >= 100), 'Nothing received yet');
+            // Goods bought for a request go on from the site to the person who asked.
+            if ($sourcing && $reqs->isNotEmpty() && $orders->isNotEmpty() && \App\Models\PurchaseOrderItem::whereIn('purchase_order_id', $orderIds)->where('kind', '!=', 'service')->exists()) {
+                $hos = \App\Models\Handover::whereIn('purchase_order_id', $orderIds)->orderBy('id')->get();
+                $tot = $orders->reduce(function (array $c, PurchaseOrder $p) {
+                    $t = app(\App\Services\HandoverService::class)->totals($p);
+
+                    return ['got' => $c['got'] + $t['got'], 'handed' => $c['handed'] + $t['handed'], 'confirmed' => $c['confirmed'] + $t['confirmed']];
+                }, ['got' => 0, 'handed' => 0, 'confirmed' => 0]);
+                $add('Hand-over', $hos->map(fn ($h) => $node($h, $h->number, ['open' => 'pending', 'confirmed' => 'delivered', 'returned' => 'rejected'][$h->status] ?? 'pending', $h->statusLabel(), null, $orderUrl($h->purchase_order_id), $h->created_at->format('j M Y'))),
+                    $tot['got'] > 0 && $tot['confirmed'] >= $tot['got'] && $orders->every(fn ($p) => in_array($p->status, ['delivered', 'invoiced'], true)), 'Nothing handed over yet');
+                if ($tot['got'] > $tot['handed'] && $stages[count($stages) - 1]['state'] === 'todo') {
+                    $stages[count($stages) - 1]['state'] = 'now';
+                }
+            }
             $add('Invoice', $invoices->map(fn (Invoice $i) => $node($i, $i->number, $i->status, $i->statusLabel(), $money($i->total_cents, $i->currency), route('invoices.show', ['number' => $i->number])))
                 ->concat($credits->map(fn (CreditNote $c) => $node($c, $c->number, $c->status, CreditNote::STATUSES[$c->status] ?? $c->status, $c->total_cents ? '-'.$money($c->total_cents, $c->currency) : null, ($ci = $invoices->firstWhere('id', $c->invoice_id)) ? route('invoices.show', ['number' => $ci->number]) : null, 'Credit note'))), $invoices->isNotEmpty() && $invoices->every(fn ($i) => in_array($i->status, ['approved', 'paid'], true)), 'No invoice yet');
             $paid = $invoices->where('status', 'paid');

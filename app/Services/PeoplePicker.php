@@ -27,6 +27,9 @@ final class PeoplePicker
     /** The job behind a step of the line. An order that waits in its approval chain is a review, not the writing of the order. */
     public static function job(string $step, ?array $found = null): string
     {
+        // Handing goods over is the job of whoever receives them; confirming is the job of whoever asks.
+        $step = ['handover' => 'receipt', 'confirm' => 'need'][$step] ?? $step;
+
         return $step === 'order' && ($found['doer']['kind'] ?? '') === 'group' && ! empty($found['doer']['chain']) ? 'review' : $step;
     }
 

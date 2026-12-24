@@ -76,7 +76,9 @@ class RfqPageAndBulkTest extends TestCase
         Livewire::actingAs($buyer)->test(Show::class, ['number' => $rfq->number])->assertDontSee('Admin controls')->call('adminType', 'public')->assertForbidden();
         $this->assertSame('invited', $rfq->fresh()->type);
 
-        $page = Livewire::actingAs($admin)->test(Show::class, ['number' => $rfq->number])->assertSee('Admin controls')->assertSee('Important dates')->assertSee('Sourcing tools')->assertSee('Latest activity');
+        $page = Livewire::actingAs($admin)->test(Show::class, ['number' => $rfq->number])->assertSee('Important dates')->assertSee('Latest activity');
+        // The tools of the request and the administrator's controls have a tab of their own.
+        Livewire::actingAs($admin)->test(Show::class, ['number' => $rfq->number])->set('tab', 'tools')->assertSee('Admin controls')->assertSee('Sourcing tools');
         $page->call('adminType', 'public');
         $this->assertSame('public', $rfq->fresh()->type);
         $page->call('adminAssessment', true);

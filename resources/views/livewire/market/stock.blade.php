@@ -6,7 +6,7 @@
     $countTone = ['counting' => 'warn', 'posted' => 'ok', 'cancelled' => 'mute'];
 @endphp
 <div class="stk">
-    <x-ph title="Stock control" :desc="$admin ? 'Stock of every seller on the marketplace: what is on hand, what is reserved for orders, what moved and why.' : 'What you have on hand in each warehouse, what is reserved for orders and what is free to sell. Every change is a movement with a reason.'" :crumbs="[['Stock control']]">
+    <x-ph title="Stock" :desc="$admin ? 'Stock of the sellers on the marketplace: on hand, reserved, movements, counts, value and warehouse tasks. Goods bought for your own sites are followed on the purchase, not here.' : 'What you have on hand in each warehouse, what is reserved for orders and what is free to sell. Every change is a movement with a reason.'" :crumbs="[['Stock']]">
         @if ($canEdit)
             <button type="button" class="btn" wire:click="move('transfer')"><x-icon name="right" />Transfer</button>
             <button type="button" class="btn" wire:click="move('adjust')"><x-icon name="edit" />Adjust</button>
@@ -15,7 +15,7 @@
         @endif
     </x-ph>
     <x-strip :items="$strip" />
-    <x-tabs :on="$tab" :tabs="$tabs" />
+    <x-stock-nav :on="$tab" :tabs="$tabs" />
 
     @if ($tab === 'levels' || $tab === 'reorder')
         <x-dt :lw="$this" :rows="$rows" :id="'stk' . $tab" search="Search product or SKU" label="Search stock" noun="stock lines" :all="$tab === 'levels' ? $tabs['levels'][1] : $tabs['reorder'][1]" :quick="$quick" :facets="$facets" :export="true"

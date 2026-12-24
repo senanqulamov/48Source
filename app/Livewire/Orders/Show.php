@@ -21,6 +21,15 @@ class Show extends Component
 
     public string $number;
 
+    public const TABS = ['overview', 'process', 'receipts', 'terms', 'history'];
+
+    #[\Livewire\Attributes\Url(except: 'overview')]
+    public string $tab = 'overview';
+
+    /** A hand-over or a confirmation was made in the card of the steps: the page shows it. */
+    #[\Livewire\Attributes\On('line-changed')]
+    public function refreshLine(): void {}
+
     public string $reason = '';
 
     /** Receipt form: order item id => quantity typed. */
@@ -273,14 +282,27 @@ class Show extends Component
         $po->load('company', 'site');
 
         $schedules = app(\App\Services\ScheduleService::class);
+        if (! in_array($this->tab, self::TABS, true)) {
+            $this->tab = 'overview';
+        }
+        // After the receipt the goods go on to the person who asked, when the order was bought for a request.
+        $handovers = app(\App\Services\HandoverService::class);
+        $handing = $u->isSourcing() && $handovers->requisition($po) !== null && $po->items->contains(fn ($i) => $i->kind !== 'service');
+        $hos = $handing ? $po->handovers()->with('giver:id,name', 'receiver:id,name', 'items')->latest('id')->get() : collect();
+        $hlines = $handing ? $handovers->lines($po) : [];
+        $keeps = $po->site_id && $po->site?->keeper_id === $u->id;
+        $docs = $po->receipts()->count() + $hos->count() + ($u->allowed('invoices') ? $po->invoices()->count() : 0);
 
         return view('livewire.orders.show', [
+            'tabs' => ['overview' => 'Overview', 'process' => 'Process', 'receipts' => [$handing ? 'Receipts, hand-overs, invoices' : 'Receipts and invoices', $docs], 'terms' => 'Terms', 'history' => 'History'],
+            'handing' => $handing, 'hos' => $hos, 'hlines' => $hlines, 'hgot' => (int) collect($hlines)->sum('got'),
+            'canGive' => $handing && collect($hlines)->sum('at') > 0 && $handovers->mayGive($po, $u), 'mayConfirm' => $hos->filter(fn ($h) => $handovers->mayConfirm($h, $u))->pluck('id')->all(),
             'schedule' => $schedules->lines($po), 'canSchedule' => $schedules->canEdit($po, $u),
             'hasService' => $po->items->contains('kind', 'service'),
             'companies' => $u->isSourcing() && $po->status === 'draft' ? app(\App\Services\CompanyService::class)->options($u) : collect(),
             'pager' => $n === false ? null : ['n' => $n + 1, 'of' => count($ids), 'prev' => $n > 0 ? route('orders.show', $ids[$n - 1]) : null, 'next' => $n < count($ids) - 1 ? route('orders.show', $ids[$n + 1]) : null],
             'received' => $receipts->received($po), 'pct' => $receipts->percent($po), 'grns' => $po->receipts()->with('receiver', 'items')->latest('id')->get(), 'invoices' => $u->allowed('invoices') ? $po->invoices()->latest('id')->get() : collect(),
-            'canReceive' => $u->isSourcing() && $u->allowed('invoices', 'C') && in_array($po->status, ['acknowledged', 'in_transit', 'delivered'], true) && ($u->isAdmin() || $po->buyer_id === $u->id),
+            'canReceive' => $u->isSourcing() && $u->allowed('invoices', 'C') && in_array($po->status, ['acknowledged', 'in_transit', 'delivered'], true) && ($u->isAdmin() || $po->buyer_id === $u->id || $keeps),
             'canInvoice' => $u->role === 'supplier' && $u->allowed('invoices', 'C') && in_array($po->status, ['acknowledged', 'in_transit', 'delivered', 'invoiced'], true),
             'po' => $po, 'next' => $orders->nextFor($po, $u), 'waiting' => $waiting,
             'canAssign' => $finance->canAssign($po, $u), 'taxLocked' => $finance->taxLocked($po), 'missingCc' => $u->isSourcing() && $po->status === 'draft' ? $finance->missingCostCenters($po) : [],

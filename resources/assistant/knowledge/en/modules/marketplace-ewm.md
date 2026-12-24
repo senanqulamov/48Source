@@ -34,7 +34,7 @@ Storage bins and the tasks that move stock through them: put away on receipt, pi
 Storage bins and warehouse tasks: put away, pick, move and count.
 
 - **Address:** `/warehouse`
-- **Where to find it:** Administrator: Inventory & logistics > Warehouse management
+- **Where to find it:** Administrator: Marketplace > Stock, tab Bins and tasks
 - **Permission area:** Marketplace orders (view)
 - **Tabs:** "Warehouses", "Warehouse tasks", "Storage bins"
 - **Figures at the top:** "Storage bins", "Open tasks", "Put-away due", "Picks due", "Bin utilisation"
@@ -63,14 +63,14 @@ Storage bins and warehouse tasks: put away, pick, move and count.
 
 ### New storage bin
 
-1. Open Warehouse management (Inventory & logistics > Warehouse management).
+1. Open Warehouse management (Marketplace > Stock, tab Bins and tasks).
 2. Choose "New bin".
 3. Fill in: Warehouse, Bin code, Type, Capacity.
 4. Choose "Add bin" to finish.
 
 ### New warehouse task
 
-1. Open Warehouse management (Inventory & logistics > Warehouse management).
+1. Open Warehouse management (Marketplace > Stock, tab Bins and tasks).
 2. Choose "New task".
 3. Fill in: Warehouse, Type, To bin, Quantity, Reference.
 4. Choose "Add task" to finish.
@@ -89,7 +89,7 @@ Code in the system: `open`
 ## FAQ
 
 Q: Where do I find Warehouse management?
-A: Administrator: menu Inventory & logistics > Warehouse management.
+A: Administrator: menu Marketplace > Stock, tab Bins and tasks.
 
 Q: Who has the "view" permission in Warehouse management?
 A: Administrator.
@@ -110,7 +110,10 @@ Q: What does the Warehouse management list show?
 A: Its columns are: "Warehouse", "Bins", "Utilisation", "Open tasks", "Stock lines", "Stock value", "Task", "Item", "Qty", "Assignee", "Bin", "Type".
 
 Q: How do I use "New storage bin"?
-A: 1) Open Warehouse management (Inventory & logistics > Warehouse management). 2) Choose "New bin". 3) Fill in: Warehouse, Bin code, Type, Capacity. 4) Choose "Add bin" to finish.
+A: 1) Open Warehouse management (Marketplace > Stock, tab Bins and tasks). 2) Choose "New bin". 3) Fill in: Warehouse, Bin code, Type, Capacity. 4) Choose "Add bin" to finish.
 
 Q: How do I use "New warehouse task"?
-A: 1) Open Warehouse management (Inventory & logistics > Warehouse management). 2) Choose "New task". 3) Fill in: Warehouse, Type, To bin, Quantity, Reference. 4) Choose "Add task" to finish.
+A: 1) Open Warehouse management (Marketplace > Stock, tab Bins and tasks). 2) Choose "New task". 3) Fill in: Warehouse, Type, To bin, Quantity, Reference. 4) Choose "Add task" to finish.
+
+Q: Where are Stock control, Inventory and Warehouse management?
+A: They are one page now: Stock, in the menu group Marketplace. Its row of tabs has the stock levels, movements, reorder list, counts and warehouses, then Value and ABC (the old Inventory) and Bins and tasks (the old Warehouse management). Markets is inside Markets & stores, and Categories moved to the group Source. Old links still open.

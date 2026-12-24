@@ -158,7 +158,7 @@ Sistemdəki kod: `acknowledged`, `delivered`, `draft`, `in_transit`, `invoiced`,
 - Sifariş yalnız təchizatçı onu təsdiqləməzdən əvvəl ləğv edilə bilər.
 - Ləğv etmək üçün qısa səbəb yazın.
 - Mallar təchizatçı sifarişi təsdiqlədikdən sonra və ona hesab-faktura kəsilməzdən əvvəl qəbul edilə bilər.
-- Qəbulu yalnız bu sifarişin alıcısı qeydə ala bilər.
+- Qəbulu yalnız bu sifarişin alıcısı və ya obyektin anbardarı qeyd edə bilər.
 - Qəbul tarixi gələcəkdə ola bilməz.
 - A quantity for "…" is not a number.
 - Quantities for "…" cannot be negative.
@@ -249,4 +249,19 @@ Q: Sifarişi daşıyıcı ilə necə göndərim?
 A: Nəqliyyatı açın, "Göndəriş yarat" seçin, daxil olan sifarişləri və daşıyıcını seçin, sonra mallar hərəkət etdikcə "Yolda" və "Çatdırıldı" işarələyin. Daşıma xərcini göndərişə qeyd edin. Vaxtında çatdırılma və daşıma xərci yuxarıda göstərilir.
 
 Q: Satınalma sifarişləri bölməsində sistem əməliyyatı niyə rədd edir?
-A: Qayda pozulduqda rədd edir. Mesajlar: Bu sifarişi növbəti addıma keçirə bilməzsiniz. | Choose a cost centre before issuing the order. Missing on: | Bu sifarişi ləğv edə bilməzsiniz. | Sifariş yalnız təchizatçı onu təsdiqləməzdən əvvəl ləğv edilə bilər. | Ləğv etmək üçün qısa səbəb yazın. | Mallar təchizatçı sifarişi təsdiqlədikdən sonra və ona hesab-faktura kəsilməzdən əvvəl qəbul edilə bilər. | Qəbulu yalnız bu sifarişin alıcısı qeydə ala bilər. | Qəbul tarixi gələcəkdə ola bilməz. | A quantity for "…" is not a number. | Quantities for "…" cannot be negative. | "…" is a service. It is accepted with an acceptance act, not received as goods. | "…": only
+A: Qayda pozulduqda rədd edir. Mesajlar: Bu sifarişi növbəti addıma keçirə bilməzsiniz. | Choose a cost centre before issuing the order. Missing on: | Bu sifarişi ləğv edə bilməzsiniz. | Sifariş yalnız təchizatçı onu təsdiqləməzdən əvvəl ləğv edilə bilər. | Ləğv etmək üçün qısa səbəb yazın. | Mallar təchizatçı sifarişi təsdiqlədikdən sonra və ona hesab-faktura kəsilməzdən əvvəl qəbul edilə bilər. | Qəbulu yalnız bu sifarişin alıcısı və ya obyektin anbardarı qeyd edə bilər. | Qəbul tarixi gələcəkdə ola bilməz. | A quantity for "…" is not a number. | Quantities for "…" cannot be negative. | "…" is a service. It is accepted with an acceptance act, not received as goods. | "…": only
+
+Q: Mallar qəbul edildikdən sonra nə baş verir?
+A: Onlar çatdırıldıqları obyektdə gözləyir. Qəbuldan sonra iki addım gəlir: obyektin anbardarının malı tələbi yazan şəxsə verdiyi "Təhvil-təslim" və həmin şəxsin aldığını təsdiqlədiyi "Təsdiq". Hər ikisi hesab-faktura ilə paralel gedir, ona görə maliyyə onları gözləmir. Tələbsiz alınmış və ya yalnız xidmətlərdən ibarət sifarişdə təhvil-təslim olmur.
+
+Q: Malı tələbi yazan şəxsə necə təhvil verim?
+A: Sifarişi açın və "Təhvil ver" basın: Sənəd axınında adınızın yanında, "Proses" tabındakı "Təhvil-təslim" addımında və ya "Qəbullar, təhvil-təslimlər, hesab-fakturalar" tabında. Tələbi yazan şəxsi və ya eyni şöbədən əməkdaşı seçin, hər maldan indi nə qədər verdiyinizi yazın və yadda saxlayın. Qalanı obyektdə qalır. Bunu obyektin anbardarı, alıcı və inzibatçı edə bilər.
+
+Q: Mənə təhvil verilmiş malı necə təsdiqləyim?
+A: Sizə bildiriş gəlir və "Qəbulu təsdiqlə" addımı "İşim" səhifəsinə düşür. Onu açın və "Təsdiqlə" basın. Nəsə çatışmırsa və ya zədələnibsə, qeyddə yazın və "Düz deyil, geri qaytar" seçin: mal yenidən obyektdə sayılır və anbardara səbəb bildirilir.
+
+Q: Obyektimdə gözləyən hər şeyi harada görürəm?
+A: "Satınalma sifarişləri"ni açın və "Obyektdə" seçin. Siyahı malı qəbul edilib hələ təhvil verilməmiş və ya təhvil verilib təsdiqlənməmiş hər sifarişi göstərir: kim üçün, hansı obyektdə, nə qədəri təhvil verilib və təhvil gecikibmi. Yalnız bir obyekti görmək üçün "Obyekt" üzrə süzün.
+
+Q: Tələb, təklif sorğusu və sifarişdəki faktlar sırası nədir?
+A: Bu, satınalmanın bir baxışda görünüşüdür və onun hər səhifəsində eynidir: kim üçün, nə üçün, kim alır, təchizatçı, hara çatdırılır və cəm. İstənilən hissəni basın: təfərrüatları və dəqiq səhifəyə keçid düyməsi olan yan panel açılır. O, yalnız həmin mərhələdə mövcud olanı göstərir: qalib müəyyən edilənə qədər təchizatçı və sifarişin cəmi yoxdur, ona görə əvəzində təchizatçı seçimini və büdcəni göstərir.

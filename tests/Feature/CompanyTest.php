@@ -107,7 +107,7 @@ class CompanyTest extends TestCase
 
         // The buyer moves the draft order to another site; the address follows.
         $this->refuses(fn () => $this->service()->setOrderSite($po, $this->buyer(), ['company_id' => $a->id, 'site_id' => $s1->id]), 'Only the buyer');
-        Livewire::actingAs($buyer)->test(OrderShow::class, ['number' => $po->number])->assertSee('Aldermoor Logistics LLC')->assertSee('Change delivery site')
+        Livewire::actingAs($buyer)->test(OrderShow::class, ['number' => $po->number])->set('tab', 'terms')->assertSee('Aldermoor Logistics LLC')->assertSee('Change delivery site')
             ->call('place')->assertSet('pl.site_id', (string) $s2->id)->set('pl.company_id', (string) $a->id)->assertSet('pl.site_id', '')->set('pl.site_id', (string) $s1->id)->call('savePlace')->assertSet('modal', null);
         $po->refresh();
         $this->assertSame([$a->id, $s1->id, 'Head office, Nizami St 96, Baku'], [$po->company_id, $po->site_id, $po->delivery_location]);
@@ -117,7 +117,7 @@ class CompanyTest extends TestCase
         app(PurchaseOrderService::class)->advance($po, $buyer);
         $this->refuses(fn () => $this->service()->setOrderSite($po->fresh(), $buyer, ['company_id' => $b->id, 'site_id' => $s2->id]), 'only while the order is a draft');
         // The supplier sees where to deliver, not the buyer's company structure page.
-        Livewire::actingAs($su)->test(OrderShow::class, ['number' => $po->number])->assertSee('Head office, Nizami St 96, Baku')->assertSee('Leyla')->assertDontSee('Change delivery site');
+        Livewire::actingAs($su)->test(OrderShow::class, ['number' => $po->number])->set('tab', 'terms')->assertSee('Head office, Nizami St 96, Baku')->assertSee('Leyla')->assertDontSee('Change delivery site');
 
         // Rows in use cannot be deleted, only switched off.
         $this->refuses(fn () => $this->service()->deleteSite($admin, $s1), 'on documents');

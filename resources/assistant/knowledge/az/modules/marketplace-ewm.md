@@ -34,7 +34,7 @@ Saxlama yerləri və ehtiyatı onların içindən keçirən tapşırıqlar: qəb
 Storage bins and warehouse tasks: put away, pick, move and count.
 
 - **Ünvan:** `/warehouse`
-- **Harada yerləşir:** İnzibatçı: Anbar və logistika > Anbar idarəetməsi (EWM)
+- **Harada yerləşir:** İnzibatçı: Bazar > Ehtiyat, "Yerlər və tapşırıqlar" tabı
 - **İcazə sahəsi:** Bazar sifarişləri (baxış)
 - **Tablar:** "Anbarlar", "Anbar tapşırıqları", "Saxlama yerləri"
 - **Yuxarıdakı göstəricilər:** "Saxlama yerləri", "Açıq tapşırıqlar", "Yerləşdirmə gözləyir", "Yığım gözləyir", "Yer doluluğu"
@@ -63,14 +63,14 @@ Storage bins and warehouse tasks: put away, pick, move and count.
 
 ### Yeni saxlama yeri
 
-1. Anbar idarəetməsi (EWM) səhifəsini açın (Anbar və logistika > Anbar idarəetməsi (EWM)).
+1. Anbar idarəetməsi (EWM) səhifəsini açın (Bazar > Ehtiyat, "Yerlər və tapşırıqlar" tabı).
 2. "Yeni yer" düyməsini seçin.
 3. Bu sahələri doldurun: Anbar, Yer kodu, Növ, Capacity.
 4. Bitirmək üçün "Yer əlavə et" düyməsini seçin.
 
 ### Yeni anbar tapşırığı
 
-1. Anbar idarəetməsi (EWM) səhifəsini açın (Anbar və logistika > Anbar idarəetməsi (EWM)).
+1. Anbar idarəetməsi (EWM) səhifəsini açın (Bazar > Ehtiyat, "Yerlər və tapşırıqlar" tabı).
 2. "Yeni tapşırıq" düyməsini seçin.
 3. Bu sahələri doldurun: Anbar, Növ, Yerə, Miqdar, İstinad.
 4. Bitirmək üçün "Tapşırıq əlavə et" düyməsini seçin.
@@ -89,7 +89,7 @@ Sistemdəki kod: `open`
 ## Tez-tez verilən suallar
 
 Q: Anbar idarəetməsi (EWM) harada yerləşir?
-A: İnzibatçı: menyu Anbar və logistika > Anbar idarəetməsi (EWM).
+A: İnzibatçı: menyu Bazar > Ehtiyat, "Yerlər və tapşırıqlar" tabı.
 
 Q: Anbar idarəetməsi (EWM) bölməsində "baxış" icazəsi kimdədir?
 A: İnzibatçı.
@@ -110,7 +110,10 @@ Q: Anbar idarəetməsi (EWM) siyahısı nəyi göstərir?
 A: Sütunları: "Anbar", "Bins", "Doluluq", "Açıq tapşırıqlar", "Stock lines", "Ehtiyatın dəyəri", "Task", "Mal", "Miq.", "Assignee", "Bin", "Növ".
 
 Q: "Yeni saxlama yeri" pəncərəsindən necə istifadə edim?
-A: 1) Anbar idarəetməsi (EWM) səhifəsini açın (Anbar və logistika > Anbar idarəetməsi (EWM)). 2) "Yeni yer" düyməsini seçin. 3) Bu sahələri doldurun: Anbar, Yer kodu, Növ, Capacity. 4) Bitirmək üçün "Yer əlavə et" düyməsini seçin.
+A: 1) Anbar idarəetməsi (EWM) səhifəsini açın (Bazar > Ehtiyat, "Yerlər və tapşırıqlar" tabı). 2) "Yeni yer" düyməsini seçin. 3) Bu sahələri doldurun: Anbar, Yer kodu, Növ, Capacity. 4) Bitirmək üçün "Yer əlavə et" düyməsini seçin.
 
 Q: "Yeni anbar tapşırığı" pəncərəsindən necə istifadə edim?
-A: 1) Anbar idarəetməsi (EWM) səhifəsini açın (Anbar və logistika > Anbar idarəetməsi (EWM)). 2) "Yeni tapşırıq" düyməsini seçin. 3) Bu sahələri doldurun: Anbar, Növ, Yerə, Miqdar, İstinad. 4) Bitirmək üçün "Tapşırıq əlavə et" düyməsini seçin.
+A: 1) Anbar idarəetməsi (EWM) səhifəsini açın (Bazar > Ehtiyat, "Yerlər və tapşırıqlar" tabı). 2) "Yeni tapşırıq" düyməsini seçin. 3) Bu sahələri doldurun: Anbar, Növ, Yerə, Miqdar, İstinad. 4) Bitirmək üçün "Tapşırıq əlavə et" düyməsini seçin.
+
+Q: Ehtiyat nəzarəti, İnventar və Anbar idarəetməsi haradadır?
+A: İndi onlar bir səhifədir: menyunun "Bazar" qrupundakı "Ehtiyat". Onun tablar sırasında ehtiyat səviyyələri, hərəkətlər, yenidən sifariş siyahısı, saymalar və anbarlar, sonra "Dəyər və ABC" (əvvəlki İnventar) və "Yerlər və tapşırıqlar" (əvvəlki Anbar idarəetməsi) var. "Bazarlar" indi "Bazarlar və mağazalar"ın içindədir, "Kateqoriyalar" isə "Mənbə" qrupuna keçib. Köhnə keçidlər yenə açılır.

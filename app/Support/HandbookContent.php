@@ -388,7 +388,7 @@ final class HandbookContent
         [
             'id' => 'stock',
             'name' => 'Stock control in the marketplace',
-            'short' => 'Stock control',
+            'short' => 'Stock',
             'icon' => 'box',
             'roles' => ['admin', 'seller'],
             'sum' => 'Stock is kept per warehouse. Every change is a movement with a reason, so the balance can always be explained.',
@@ -1146,13 +1146,13 @@ final class HandbookContent
             'id' => 'inventory',
             'route' => 'inventory.index',
             'sub' => null,
-            'name' => 'Inventory management',
+            'name' => 'Stock: value and ABC',
             'what' => 'Stock across every warehouse: value, ABC class, turnover, what to reorder and what is not moving.',
             'can' => [
                 'See stock value and ABC class across warehouses',
                 'Find what to reorder and what is slow-moving',
                 'Adjust the stock of a product',
-                'Jump to Warehouse management',
+                'Open from the tabs of the Stock page',
             ],
             'tip' => '',
         ],
@@ -1160,13 +1160,13 @@ final class HandbookContent
             'id' => 'ewm',
             'route' => 'ewm.index',
             'sub' => null,
-            'name' => 'Warehouse management',
+            'name' => 'Stock: bins and tasks',
             'what' => 'Storage bins and the tasks that move stock through them: put away on receipt, pick for despatch, move and count.',
             'can' => [
                 'Add storage bins to a warehouse',
                 'Create put-away, pick, move and count tasks',
                 'Take a task yourself and mark it done',
-                'Jump to Inventory management',
+                'Open from the tabs of the Stock page',
             ],
             'tip' => '',
         ],
@@ -1354,7 +1354,7 @@ final class HandbookContent
         [
             'q' => 'How do I count the stock in a warehouse?',
             'roles' => ['admin', 'seller'],
-            'a' => 'Open Stock control, tab Stock counts, choose the warehouse and start a count. Type what is on the shelf and post it. Every difference becomes a movement in the history.',
+            'a' => 'Open Stock, tab Stock counts, choose the warehouse and start a count. Type what is on the shelf and post it. Every difference becomes a movement in the history.',
             'process' => 'stock',
         ],
         [
@@ -1582,7 +1582,7 @@ final class HandbookContent
         [
             'q' => 'Who has a purchase now, and how long has it waited?',
             'roles' => ['admin', 'buyer'],
-            'a' => 'Open the requisition, the request for quotation or the order. The Document flow shows a name under every stage, and "With now" at the top says who holds the open step and for how many days. The card Who does what lists every step with the person who does it and the person who checks it. The Requisitions list has the same in the column With now.',
+            'a' => 'Open the requisition, the request for quotation or the order. The Document flow shows a name under every stage, and "With now" at the top says who holds an open step and for how many days. The tab Process has the card Who does what: every step with the person who does it and the person who checks it. The Requisitions list has the same in the column With now.',
             'process' => null,
         ],
         [
@@ -1594,7 +1594,7 @@ final class HandbookContent
         [
             'q' => 'How do I give one step of one purchase to a colleague?',
             'roles' => ['admin', 'buyer'],
-            'a' => 'Open the requisition, request or order and find the card Who does what. Choose Give on a step that is not done yet, pick the colleague and save. The colleague is told. By the rule gives the step back to whoever the rule names. Remind tells the holder of the open step that it waits.',
+            'a' => 'Open the requisition, request or order, choose the tab Process and find the card Who does what. Choose Give on a step that is not done yet, pick the colleague and save. The colleague is told. By the rule gives the step back to whoever the rule names. Remind tells the holder of the open step that it waits.',
             'process' => null,
         ],
         [
@@ -1618,7 +1618,49 @@ final class HandbookContent
         [
             'q' => 'Can I open the people and documents shown in the Document flow?',
             'roles' => ['admin'],
-            'a' => 'Yes. Every stage name and document number in the Document flow opens its document; a receipt opens the order it belongs to and a payment opens its invoice. The name under a stage, in With now and in Who does what opens that person in Workforce, or the account, or a chat with them when you may not open Workforce. A supplier name opens the supplier.',
+            'a' => 'Yes. A stage name, and a name under a stage, in With now or in Who does what, opens a drawer with the plain details first. The drawer has a button to the exact page: the person in Workforce, the supplier, the requisition, the comparison, the receipts or the invoices. A document number in the Document flow still opens its document at once.',
+            'process' => null,
+        ],
+        [
+            'q' => 'What happens to the goods after they are received?',
+            'roles' => ['admin', 'buyer'],
+            'a' => 'They wait at the site they were delivered to. Two steps follow the receipt: Hand-over, where the keeper of the site gives the goods to the person who asked, and Confirmation, where that person confirms what they got. Both run beside the invoice, so finance does not wait for them. An order bought without a requisition, or an order of services only, has no hand-over.',
+            'process' => null,
+        ],
+        [
+            'q' => 'How do I hand goods over to the person who asked?',
+            'roles' => ['admin', 'buyer'],
+            'a' => 'Open the order and press Hand over: next to your name in the Document flow, on the step Hand-over in the tab Process, or in the tab Receipts, hand-overs, invoices. Choose the person who asked or a colleague of the same department, type how much of each item you give now, and save. The rest stays at the site. The keeper of the site, the buyer and an administrator can do this.',
+            'process' => null,
+        ],
+        [
+            'q' => 'How do I confirm goods that were handed over to me?',
+            'roles' => ['admin', 'buyer'],
+            'a' => 'You are told, and the step Confirm receipt comes to My work. Open it and press Confirm. If something is missing or damaged, write it in the note and choose Not right, send back: the goods count as being at the site again and the keeper is told why.',
+            'process' => null,
+        ],
+        [
+            'q' => 'Where do I see everything that waits at my site?',
+            'roles' => ['admin', 'buyer'],
+            'a' => 'Open Purchase orders and choose At the site. The list shows every order with goods that are received and not handed over yet, or handed over and not confirmed: for whom, at which site, how much is handed over and whether the hand-over is late. Filter by Site to see one site only.',
+            'process' => null,
+        ],
+        [
+            'q' => 'What is the row of facts on a requisition, a request for quotation and an order?',
+            'roles' => ['admin', 'buyer'],
+            'a' => 'It is the purchase at a glance, the same on every page of it: for whom, for what, who buys, the supplier, where it is delivered and the total. Press any part to open a drawer with the details and a button to the exact page. It shows only what exists at that stage: before the award there is no supplier and no order total, so it shows the sourcing and the budget instead.',
+            'process' => null,
+        ],
+        [
+            'q' => 'How are the pages of a requisition, a request for quotation and an order arranged?',
+            'roles' => ['admin', 'buyer'],
+            'a' => 'Tabs sit under the title. Overview holds the Document flow, the purchase at a glance and the items. Process holds the status line of the document and the card Who does what. An order also has Receipts, hand-overs, invoices, Terms and History; a request for quotation keeps its own tabs and has Tools for the sourcing tools and the administrator controls.',
+            'process' => null,
+        ],
+        [
+            'q' => 'Where are Stock control, Inventory and Warehouse management?',
+            'roles' => ['admin'],
+            'a' => 'They are one page now: Stock, in the menu group Marketplace. Its row of tabs has the stock levels, movements, reorder list, counts and warehouses, then Value and ABC (the old Inventory) and Bins and tasks (the old Warehouse management). Markets is inside Markets & stores, and Categories moved to the group Source. Old links still open.',
             'process' => null,
         ],
         [

@@ -72,14 +72,14 @@ Everything a buyer can do, plus users and roles, categories, markets, monitoring
 - **Project system** (`/project-control`): Projects against their budget and committed spend, with milestones.
 - **Tax & accounts** (`/finance`): 
 
-### Inventory & logistics
+### Marketplace
 
 - **Products** (`/market/catalogue`): Every product the stores list, with its sellers, lowest price and stock.
-- **Stock control** (`/market/stock`): Stock in every warehouse: on hand, reserved, movements, counts and what to reorder.
-- **Inventory** (`/inventory`): Stock value across warehouses, what to reorder and recent movements.
-- **Warehouse management** (`/warehouse`): Storage bins and warehouse tasks: put away, pick, move and count.
-- **Categories** (`/categories`): Categories decide which suppliers are suggested for a request.
-- **Markets** (`/market/markets`): The markets, what is sold in each, and how many stores and workers they have.
+- **Stock** (`/market/stock`): Stock in every warehouse: on hand, reserved, movements, counts and what to reorder.
+- **Stock, tab Value and ABC** (`/inventory`): Stock value across warehouses, what to reorder and recent movements.
+- **Stock, tab Bins and tasks** (`/warehouse`): Storage bins and warehouse tasks: put away, pick, move and count.
+- **Categories** (`/categories`, in the group Source): Categories decide which suppliers are suggested for a request.
+- **Markets & stores** (`/markets`): The markets, what is sold in each, and how many stores and workers they have.
 - **Marketplace orders** (`/market/orders`): Marketplace orders, one per store.
 
 ### Insight
@@ -126,7 +126,7 @@ Q: What can a Administrator do?
 A: Everything a buyer can do, plus users and roles, categories, markets, monitoring, system pages, tax and accounts.
 
 Q: Which pages does a Administrator see?
-A: Overview: Dashboard; Source: RFQs, Compare quotations, Information requests, Guided buying, Category management; Buy: Requisitions, Catalogue, Purchase orders, Approvals, Transportation; Suppliers: Suppliers, Supplier 360, Supplier risk, Supplier registration, Business network; Contracts: Contracts, Contract documents; Finance: Invoices & receipts, Service acceptance, Payment runs, Spend & budgets, Savings, Spend analysis, Controlling, Project system, Tax & accounts; Inventory & logistics: Products, Stock control, Inventory, Warehouse management, Categories, Markets, Marketplace orders; Insight: Assistant, Ask 48Source, RFQ monitoring, SLA tracker, KPI reports; People: Workforce, Users & roles, Messages; System: Notifications, Logs, System health, Inspector, Companies & sites, Integrations, Feature flags, Import / export, Email outbox, Demo requests, Feedback, Accounting export
+A: Overview: Dashboard; Source: RFQs, Compare quotations, Information requests, Guided buying, Category management, Categories; Buy: Requisitions, Catalogue, Purchase orders, Approvals, Transportation; Suppliers: Suppliers, Supplier 360, Supplier risk, Supplier registration, Business network; Contracts: Contracts, Contract documents; Finance: Invoices & receipts, Service acceptance, Payment runs, Spend & budgets, Savings, Spend analysis, Controlling, Project system, Tax & accounts; Marketplace: Products, Stock, Markets & stores, Marketplace orders; Insight: Assistant, Ask 48Source, RFQ monitoring, SLA tracker, KPI reports; People: Workforce, Users & roles, Messages; System: Notifications, Logs, System health, Inspector, Companies & sites, Integrations, Feature flags, Import / export, Email outbox, Demo requests, Feedback, Accounting export
 
 Q: Can a Administrator create RFQs?
 A: Yes.

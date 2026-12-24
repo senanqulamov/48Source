@@ -34,7 +34,7 @@ Qiymət siyahısı (məhsullar, qiymətlər, ehtiyat), bazar sifarişləri, iş�
 ### Bazar
 
 - **Məhsullar** (`/market/products`): Qiymət siyahınız: qiymətlər, ehtiyat və ən kiçik sifariş. Excel-dən idxal edin.
-- **Ehtiyat nəzarəti** (`/market/stock`): Hər anbardakı ehtiyat: mövcud, rezerv edilmiş, hərəkətlər, sayımlar və yenidən sifariş ediləcəklər.
+- **Ehtiyat** (`/market/stock`): Hər anbardakı ehtiyat: mövcud, rezerv edilmiş, hərəkətlər, sayımlar və yenidən sifariş ediləcəklər.
 - **Bazarlar** (`/market/markets`): Bazarlar, hər birində nə satıldığı, neçə mağaza və işçisi olduğu.
 - **Sifarişlər** (`/market/orders`): Bazar yeri sifarişləri, hər mağazaya bir.
 

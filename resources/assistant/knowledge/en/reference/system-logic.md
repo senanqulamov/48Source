@@ -808,7 +808,7 @@ Goods receipts: what arrived against a purchase order, line by line.
 - **percent**: Share of the ordered quantity that has arrived, 0 to 100.
 - **record**: 
   - Refused with: Goods can be received once the supplier has acknowledged the order and before it is invoiced.
-  - Refused with: Only the buyer of this order can record a receipt.
+  - Refused with: Only the buyer of this order or the keeper of its site can record a receipt.
   - Refused with: The receipt date cannot be in the future.
   - Refused with: A quantity for "…" is not a number.
   - Refused with: Quantities for "…" cannot be negative.

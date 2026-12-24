@@ -555,8 +555,8 @@ class PartTwoTest extends TestCase
         foreach (['requisitions.index', 'contracts.create', 'rfis.create'] as $r) {
             $this->actingAs($sup)->get(route($r))->assertForbidden();
         }
-        $this->actingAs($buyer)->get(route('orders.show', $po))->assertOk()->assertSee('Receipts and invoices')->assertSee('Record receipt');
-        $this->actingAs($sup)->get(route('orders.show', $po))->assertOk()->assertSee('Send invoice')->assertDontSee('Record receipt');
+        $this->actingAs($buyer)->get(route('orders.show', [$po, 'tab' => 'receipts']))->assertOk()->assertSee('Receipts and invoices')->assertSee('Record receipt');
+        $this->actingAs($sup)->get(route('orders.show', [$po, 'tab' => 'receipts']))->assertOk()->assertSee('Send invoice')->assertDontSee('Record receipt');
         $this->actingAs($buyer)->get(route('invoices.index', ['tab' => 'receipts']))->assertOk();
         $this->actingAs($buyer)->get(route('dashboard'))->assertOk();
         $this->actingAs($sup)->get(route('dashboard'))->assertOk();

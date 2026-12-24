@@ -1150,6 +1150,10 @@
   "reference/faq": [
    "admin",
    "buyer"
+  ],
+  "processes/after-the-receipt": [
+   "admin",
+   "buyer"
   ]
  }
 }

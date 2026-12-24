@@ -106,7 +106,11 @@ class PurchaseOrder extends Model
     {
         return match (true) {
             $user->role === 'admin' => $q,
-            $user->role === 'buyer' => $q->where('buyer_id', $user->id),
+            // Their own orders, and those whose goods pass through their hands: the site they keep, the request they made, a hand-over to them.
+            $user->role === 'buyer' => $q->where(fn ($w) => $w->where('buyer_id', $user->id)
+                ->orWhereIn('site_id', Site::where('keeper_id', $user->id)->select('id'))
+                ->orWhereIn('rfq_id', Requisition::where('requester_id', $user->id)->whereNotNull('rfq_id')->select('rfq_id'))
+                ->orWhereIn('id', Handover::where('receiver_id', $user->id)->select('purchase_order_id'))),
             $user->role === 'supplier' && $user->supplier_id !== null => $q->where('supplier_id', $user->supplier_id)->where('status', '!=', 'draft'),
             default => $q->whereRaw('1 = 0'),
         };
@@ -115,6 +119,11 @@ class PurchaseOrder extends Model
     public function receipts(): HasMany
     {
         return $this->hasMany(GoodsReceipt::class);
+    }
+
+    public function handovers(): HasMany
+    {
+        return $this->hasMany(Handover::class);
     }
 
     public function invoices(): HasMany

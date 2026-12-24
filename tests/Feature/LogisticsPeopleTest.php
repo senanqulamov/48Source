@@ -25,7 +25,7 @@ class LogisticsPeopleTest extends TestCase
     public function test_the_three_pages_render_for_an_administrator(): void
     {
         $admin = $this->admin();
-        foreach (['ewm.index' => 'Warehouse management', 'transport.index' => 'Transportation', 'hcm.index' => 'Workforce'] as $route => $title) {
+        foreach (['ewm.index' => 'Stock', 'transport.index' => 'Transportation', 'hcm.index' => 'Workforce'] as $route => $title) {
             $this->actingAs($admin)->get(route($route))->assertOk()->assertSee('<h1 class="ph-t">'.$title.'</h1>', false);
         }
     }
@@ -33,7 +33,8 @@ class LogisticsPeopleTest extends TestCase
     public function test_the_new_pages_are_in_the_admin_menu(): void
     {
         $nav = collect(\App\Support\Nav::for($this->admin()))->flatMap(fn ($g) => collect($g[1])->pluck('route'))->all();
-        foreach (['ewm.index', 'transport.index', 'hcm.index'] as $route) {
+        // Warehouse work is a tab of the stock page, so the menu holds the stock page.
+        foreach (['market.stock', 'transport.index', 'hcm.index'] as $route) {
             $this->assertContains($route, $nav);
         }
     }

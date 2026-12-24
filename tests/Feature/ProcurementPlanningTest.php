@@ -28,7 +28,7 @@ class ProcurementPlanningTest extends TestCase
     public function test_the_four_pages_render_for_an_administrator(): void
     {
         $admin = $this->admin();
-        foreach (['catman.index' => 'Category management', 'inventory.index' => 'Inventory management', 'controlling.index' => 'Controlling', 'projects.index' => 'Project system'] as $route => $title) {
+        foreach (['catman.index' => 'Category management', 'inventory.index' => 'Stock', 'controlling.index' => 'Controlling', 'projects.index' => 'Project system'] as $route => $title) {
             $this->actingAs($admin)->get(route($route))->assertOk()->assertSee('<h1 class="ph-t">'.$title.'</h1>', false);
         }
     }
@@ -36,7 +36,8 @@ class ProcurementPlanningTest extends TestCase
     public function test_the_new_pages_are_in_the_admin_menu(): void
     {
         $nav = collect(\App\Support\Nav::for($this->admin()))->flatMap(fn ($g) => collect($g[1])->pluck('route'))->all();
-        foreach (['catman.index', 'inventory.index', 'controlling.index', 'projects.index'] as $route) {
+        // The value of the stock is a tab of the stock page, so the menu holds the stock page.
+        foreach (['catman.index', 'market.stock', 'controlling.index', 'projects.index'] as $route) {
             $this->assertContains($route, $nav);
         }
     }

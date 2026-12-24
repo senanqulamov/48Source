@@ -18,6 +18,13 @@ class Show extends Component
 
     public string $number;
 
+    #[\Livewire\Attributes\Url(except: 'overview')]
+    public string $tab = 'overview';
+
+    /** A hand-over or a confirmation was made in the card of the steps: the page shows it. */
+    #[\Livewire\Attributes\On('line-changed')]
+    public function refreshLine(): void {}
+
     public string $comment = '';
 
     public function mount(string $number): void

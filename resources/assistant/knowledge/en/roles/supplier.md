@@ -39,7 +39,7 @@ Invitations and quotations, purchase orders, invoices, company profile and docum
 ### Marketplace
 
 - **Products** (`/market/catalogue`): Every product the stores list, with its sellers, lowest price and stock.
-- **Markets** (`/market/markets`): The markets, what is sold in each, and how many stores and workers they have.
+- **Markets & stores** (`/markets`): The markets, what is sold in each, and how many stores and workers they have.
 - **Marketplace orders** (`/market/orders`): Marketplace orders, one per store.
 - **Buy products** (`/market`): The marketplace. Search products, compare the sellers of each one and fill your basket.
 - **Basket** (`/market/basket`): Products you picked in the marketplace. One order is placed per store.

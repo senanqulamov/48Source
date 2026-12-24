@@ -28,18 +28,38 @@ class Index extends Component
         return ['purchase-orders', ['Order', 'Supplier', 'RFQ', 'Buyer', 'Amount', 'Currency', 'Status', 'Issued', 'Delivery due'], $rows];
     }
 
+    /** Goods received at a site and not handed over to the people who asked yet, or handed over and not confirmed. */
+    private function atSite(\App\Models\User $u)
+    {
+        $svc = app(\App\Services\HandoverService::class);
+        $all = $svc->waiting($u);
+        $sites = \App\Models\Site::whereIn('id', $all->map(fn ($r) => $r['po']->site_id)->filter()->unique())->orderBy('name')->pluck('name', 'id')->all();
+        $picked = $this->facet('site', array_keys($sites));
+        $rows = $svc->waiting($u, null, $this->q)->when($picked, fn ($c) => $c->filter(fn ($r) => in_array((string) $r['po']->site_id, array_map('strval', $picked), true)))->values();
+        $per = $this->perPage();
+        $page = max(1, (int) $this->getPage());
+        $paged = new \Illuminate\Pagination\LengthAwarePaginator($rows->forPage($page, $per)->values(), $rows->count(), $per, $page, ['path' => request()->url()]);
+        $base = fn () => PurchaseOrder::visibleTo($u);
+
+        return view('livewire.orders.index', ['site' => true, 'sites' => $sites, 'waiting' => $all->count(), 'rows' => $paged, 'counts' => $base()->selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status'),
+            'supplierSide' => false, 'sups' => [], 'pageTotal' => 0, 'mayGive' => $rows->forPage($page, $per)->mapWithKeys(fn ($r) => [$r['po']->id => $r['at'] > 0 && $svc->mayGive($r['po'], $u)])->all()]);
+    }
+
     public function render()
     {
         $u = $this->me();
         $base = fn () => PurchaseOrder::visibleTo($u);
+        if ($this->status === 'site' && $u->isSourcing()) {
+            return $this->atSite($u);
+        }
         $sups = $this->facet('sup', \App\Models\Supplier::pluck('id')->all());
         $rows = $base()->with('supplier', 'rfq', 'contract:id,number,title', 'release:id,number', 'buyer')->when($sups && $u->role !== 'supplier', fn ($q) => $q->whereIn('supplier_id', $sups))
             ->when($this->q !== '', fn ($q) => $q->where(fn ($w) => $w->where('number', 'like', "%{$this->q}%")->orWhereHas('supplier', fn ($s) => $s->where('name', 'like', "%{$this->q}%"))->orWhereHas('rfq', fn ($r) => $r->where('title', 'like', "%{$this->q}%")->orWhere('number', 'like', "%{$this->q}%"))))
-            ->when($this->status !== '', fn ($q) => $q->where('status', $this->status))
+            ->when($this->status !== '' && $this->status !== 'site', fn ($q) => $q->where('status', $this->status))
             ->orderBy($this->sortCol('created_at'), $this->sortDir())->orderByDesc('id')
             ->paginate($this->perPage());
 
-        return view('livewire.orders.index', ['rows' => $rows, 'counts' => $base()->selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status'), 'supplierSide' => $u->role === 'supplier',
+        return view('livewire.orders.index', ['site' => false, 'sites' => [], 'waiting' => $u->isSourcing() ? app(\App\Services\HandoverService::class)->waiting($u)->count() : 0, 'rows' => $rows, 'counts' => $base()->selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status'), 'supplierSide' => $u->role === 'supplier',
             'sups' => $u->role === 'supplier' ? [] : \App\Models\Supplier::whereIn('id', $base()->select('supplier_id'))->orderBy('name')->pluck('name', 'id')->all(), 'pageTotal' => $rows->sum('total_cents')]);
     }
 }

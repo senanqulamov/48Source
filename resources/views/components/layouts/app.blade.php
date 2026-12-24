@@ -35,7 +35,7 @@
         @php
             $navGrouped = collect($nav)->sum(fn ($g) => count($g[1])) >= \App\Support\Nav::GROUPED_FROM;
             $navArea = fn ($r) => str_starts_with($r, 'market.') ? implode('.', array_slice(explode('.', $r), 0, 2)) : \Illuminate\Support\Str::before($r, '.');
-            $navCur = $navArea($current) === 'market.basket' ? 'market.shop' : $navArea($current);
+            $navCur = ['market.basket' => 'market.shop', 'inventory' => 'market.stock', 'ewm' => 'market.stock'][$navArea($current)] ?? $navArea($current);
             $navOn = fn ($it) => $navCur === $navArea($it['route']) && ($it['route'] !== 'quotes.invitations' || str_starts_with($current, 'quotes'));
         @endphp
         @if ($navGrouped)

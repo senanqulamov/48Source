@@ -1100,3 +1100,26 @@ a.pw-a{color:inherit;text-decoration:none}a.pw-a:hover b{text-decoration:underli
 .wz-perm{display:grid;grid-template-columns:170px minmax(0,1fr);gap:8px 14px;font-size:13px;align-items:center;margin:16px 0}.wz-perm dt{color:var(--text-2)}.wz-perm dd{margin:0}
 @media (max-width:700px){.wz-perm{grid-template-columns:1fr;gap:2px 0}.wz-perm dd{margin-bottom:8px}}
 .pw-why{display:grid;gap:6px;font-size:12.5px;color:var(--text-2);margin-top:-4px}
+
+/* The purchase at a glance: one short row, and a drawer behind every part of it. */
+.gl{margin-bottom:16px;overflow:hidden}
+.gl-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:1px;background:var(--line)}
+.gl-t{position:relative;display:flex;flex-direction:column;gap:1px;align-items:flex-start;min-width:0;text-align:left;background:var(--surface);border:0;padding:11px 28px 12px 16px;font:inherit;color:var(--text);text-decoration:none}
+button.gl-t,a.gl-t{cursor:pointer;transition:background .12s}button.gl-t:hover,a.gl-t:hover{background:var(--surface-2)}
+.gl-t:focus-visible{outline:2px solid var(--ink);outline-offset:-2px;z-index:1}
+.gl-t .l{font-size:12px;color:var(--text-2)}.gl-t b{font-weight:600;font-size:13.5px;line-height:1.35;display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gl-t b asis-48{display:inline}.gl-t small{font-size:12px;color:var(--text-2);line-height:1.35;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gl-t > svg{position:absolute;right:10px;top:13px;color:var(--text-3);transition:transform .12s}.gl-t:hover > svg{transform:translateX(2px);color:var(--text)}
+.gl-dr .kv{grid-template-columns:150px minmax(0,1fr)}.gl-dr .kv dd{overflow-wrap:anywhere}
+.gl-lk{background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line-2,var(--line));text-underline-offset:3px}.gl-lk:hover{text-decoration-color:currentColor}
+.gl-list{border:1px solid var(--line);border-radius:12px}
+.gl-tb{width:100%;border-collapse:collapse;font-size:13.5px}.gl-tb th{font-weight:500;font-size:12px;color:var(--text-2);text-align:left;padding:6px 0;border-bottom:1px solid var(--line)}
+.gl-tb td{padding:8px 0;border-bottom:1px solid var(--line);vertical-align:top}.gl-tb tr:last-child td{border-bottom:0}.gl-tb .num{text-align:right;padding-left:10px;white-space:nowrap}
+.gl-dr .ov-f{justify-content:flex-end;gap:8px;flex-wrap:wrap}
+button.pw{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}button.pw-a:hover b{text-decoration:underline}
+button.flow-wa{background:none;border:0;padding:0;font:inherit;text-align:left;cursor:pointer;display:block}
+.flow-with .btn{flex:none}
+.ful.ful-6{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media (max-width:1100px){.ful.ful-6{grid-template-columns:repeat(3,minmax(0,1fr))}.ful.ful-6 .ful-c{border-bottom:1px solid var(--line)}}
+.pw-step .t2{font-weight:400;font-size:12px;color:var(--text-2)}
+.pw-off > div > section.card{display:none}

@@ -6,6 +6,7 @@
         @if ($u->isSourcing())<a class="btn" href="{{ route('messages.about', $rfq->number) }}" wire:navigate title="A thread about this request for your own side. Suppliers do not read it."><x-icon name="users" />Discuss</a>@endif
         @if ($rfq->status === 'draft')
             @perm('rfqs', 'E')<a class="btn" href="{{ route('rfqs.edit', $rfq) }}" wire:navigate><x-icon name="edit" />Edit</a>@endperm
+            @perm('rfqs', 'E')<button type="button" class="btn btn-p" wire:click="publish" wire:loading.attr="disabled" @disabled((bool) $blockers) @if ($blockers) title="{{ $blockers[0] }}" @endif><x-icon name="send" />Publish</button>@endperm
         @elseif ($rfq->status === 'open')
             @perm('rfqs', 'E')<button type="button" class="btn btn-p" wire:click="open('close')"><x-icon name="lock" />Close quoting</button>@endperm
         @endif
@@ -31,45 +32,27 @@
             </div>
         </span>
     </x-ph>
-    <x-flow :doc="$rfq" />
+    <x-tabs :on="$tab" :tabs="['overview' => 'Overview', ...($u->isSourcing() ? ['process' => 'Process'] : []), 'items' => ['Items', $rfq->items->count()], 'suppliers' => ['Suppliers', $rfq->invitations->count()], 'quotes' => ['Quotations', $live->count()], 'qa' => ['Questions', $qa->count()], 'files' => ['Files', $files->count()], ...($u->isSourcing() ? ['tools' => 'Tools'] : []), 'activity' => 'Activity']" />
 
-    <x-facts :items="[
+        @php
+            $mine = $u->isAdmin() || $rfq->buyer_id === $u->id;
+            $awardBy = $rfq->status === 'closed' ? ($rfq->closed_at ?? $rfq->deadline_at)?->copy()->addDays(\App\Support\Setting::int('sla.award_days')) : ($rfq->deadline_at?->copy()->addDays(\App\Support\Setting::int('sla.award_days')));
+            $canSeal = $mine && $u->allowed('rfqs', 'E') && ($rfq->status === 'draft' || ($rfq->status === 'open' && ! $rfq->sealed && $live->isEmpty()));
+        @endphp
+    @if ($tab === 'overview')
+        <x-flow :doc="$rfq" :peek="$u->isSourcing()" />
+
+        @if ($u->isSourcing())<livewire:line.peek type="rfq" :doc-id="$rfq->id" :key="'peek-rfq-' . $rfq->id" />
+        @else
+        <x-facts :items="[
         ['Quotation deadline', $rfq->deadline_at?->format('j M Y') ?? 'Not set', $rfq->deadline_at && $rfq->status === 'open' ? '· ' . $rfq->deadline_at->diffForHumans(['parts' => 1]) : ''],
         ['Buyer', $rfq->buyer->name],
         ['Budget', $rfq->budget_cents ? Money::format($rfq->budget_cents, $rfq->currency) : 'Not set', '', true],
         ['Items', $rfq->items->count(), '', true],
         ['Quotations', $live->count() . ' of ' . $rfq->invitations->count(), 'invited', true],
     ]" />
-
-    @if ($rfq->status === 'cancelled')
-        <div style="margin-bottom:16px"><x-note kind="bad"><b>Cancelled</b> on {{ $rfq->cancelled_at->format('j M Y') }}. {{ $rfq->cancel_reason }}</x-note></div>
-    @else
-        @php $po = $rfq->purchaseOrders->first(); @endphp
-        <x-life label="Request progress" :steps="['Draft', 'Open for quotes', 'Closed · comparing', 'Awarded']" :at="$at" :final="$rfq->status === 'awarded'">
-            <x-slot:next>
-                @switch($rfq->status)
-                    @case('draft') {{ $blockers ? 'Before publishing: ' . $blockers[0] : 'Next step: publish this request so the invited suppliers can quote.' }} @break
-                    @case('open') Now: waiting for quotations - {{ $live->count() }} of {{ $rfq->invitations->count() }} received. Quoting closes {{ $rfq->deadline_at->format('j M') }} ({{ $rfq->deadline_at->diffForHumans(['parts' => 1]) }}). @break
-                    @case('closed') {{ $live->count() ? 'Next step: compare the ' . $live->count() . ' quotation' . ($live->count() === 1 ? '' : 's') . ' and accept one.' : 'No quotations arrived. Cancel it or create a new request.' }} @break
-                    @case('awarded') Done: awarded to {{ $rfq->purchaseOrders->pluck('supplier.name')->join(', ', ' and ') }}. Follow delivery in the order. @break
-                @endswitch
-            </x-slot:next>
-            @if ($rfq->status === 'open' && $live->count() < $rfq->invitations->count())@perm('rfqs', 'E')<button type="button" class="btn btn-sm" wire:click="remind" wire:loading.attr="disabled">Remind suppliers</button>@endperm @endif
-            @if ($rfq->status === 'draft')@perm('rfqs', 'E')<button type="button" class="btn btn-sm btn-p" wire:click="publish" wire:loading.attr="disabled" @disabled((bool) $blockers)>Publish</button>@endperm
-            @elseif ($rfq->status === 'closed' && $live->count() && $u->allowed('quotes'))<a class="btn btn-sm btn-p" href="{{ route('rfqs.compare', $rfq) }}" wire:navigate>Compare quotations</a>
-            @elseif ($rfq->status === 'awarded' && $po)<a class="btn btn-sm" href="{{ route('orders.show', $po) }}" wire:navigate>Open {{ $po->number }}</a>@endif
-        </x-life>
-    @endif
-
-    <x-tabs :on="$tab" :tabs="['overview' => 'Overview', 'items' => ['Items', $rfq->items->count()], 'suppliers' => ['Suppliers', $rfq->invitations->count()], 'quotes' => ['Quotations', $live->count()], 'qa' => ['Questions', $qa->count()], 'files' => ['Files', $files->count()], 'activity' => 'Activity']" />
-
-    @if ($tab === 'overview')
-        @php
-            $mine = $u->isAdmin() || $rfq->buyer_id === $u->id;
-            $awardBy = $rfq->status === 'closed' ? ($rfq->closed_at ?? $rfq->deadline_at)?->copy()->addDays(\App\Support\Setting::int('sla.award_days')) : ($rfq->deadline_at?->copy()->addDays(\App\Support\Setting::int('sla.award_days')));
-            $canSeal = $mine && $u->allowed('rfqs', 'E') && ($rfq->status === 'draft' || ($rfq->status === 'open' && ! $rfq->sealed && $live->isEmpty()));
-        @endphp
-        @if (auth()->user()->isSourcing())<div style="margin-bottom:16px"><livewire:line.card type="rfq" :doc-id="$rfq->id" :key="'line-rfq-' . $rfq->id" /></div>@endif
+        @endif
+        @if ($rfq->status === 'cancelled')<div style="margin-bottom:16px"><x-note kind="bad"><b>Cancelled</b> on {{ $rfq->cancelled_at->format('j M Y') }}. {{ $rfq->cancel_reason }}</x-note></div>@endif
         <div class="grid g-2-1 g-fill">
             <div class="stack">
                 @if ($assessments->isNotEmpty() || ($u->allowed('field', 'A') && in_array($rfq->status, ['open', 'closed']) && $rfq->invitations->isNotEmpty()))
@@ -77,24 +60,6 @@
                         <x-slot:act>@if ($u->allowed('field', 'A') && in_array($rfq->status, ['open', 'closed']) && $rfq->invitations->isNotEmpty())<button type="button" class="btn btn-sm" wire:click="open('fa')"><x-icon name="plus" :size="14" />Request</button>@endif</x-slot:act>
                         @if ($assessments->isEmpty())<div class="card-b faint">None requested yet.</div>
                         @else<ul class="list">@foreach ($assessments as $a)<li class="click" style="cursor:pointer" data-href="{{ route('assessments.show', $a) }}" tabindex="0"><div class="grow"><div class="t1">{{ $a->title }}</div><div class="muted sm"><span class="mono">{{ $a->number }}</span> · {{ $a->supplier->name }}</div></div><x-badge :status="['submitted' => 'info', 'approved' => 'ok', 'rejected' => 'bad', 'in_progress' => 'warn'][$a->status] ?? 'draft'" :label="$a->statusLabel()" /><x-icon name="right" /></li>@endforeach</ul>@endif
-                    </x-card>
-                @endif
-                @if ($u->isAdmin())
-                    <x-card title="Admin controls" sub="Only administrators see this">
-                        <div class="fgrid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
-                            <x-field label="Change status" for="ac1" help="Awarded is set by accepting a quotation.">
-                                <select id="ac1" class="select" wire:change="adminStatus($event.target.value)" wire:key="ac1-{{ $rfq->status }}-{{ $modal }}" @disabled(in_array($rfq->status, ['awarded', 'cancelled']))>
-                                    @foreach (\App\Models\Rfq::STATUSES as $k => $label)@if ($k !== 'awarded' || $rfq->status === 'awarded')<option value="{{ $k }}" @selected($rfq->status === $k)>{{ $label }}</option>@endif @endforeach
-                                </select>
-                            </x-field>
-                            <x-field label="Request type" for="ac2">
-                                <select id="ac2" class="select" wire:change="adminType($event.target.value)" wire:key="ac2-{{ $rfq->type }}" @disabled(! in_array($rfq->status, ['draft', 'open']))>
-                                    @foreach (\App\Models\Rfq::TYPES as $k => $label)<option value="{{ $k }}" @selected($rfq->type === $k)>{{ $label }}</option>@endforeach
-                                </select>
-                            </x-field>
-                            <x-field label="Buyer" for="ac3"><button id="ac3" type="button" class="btn" style="justify-content:flex-start;width:100%" wire:click="open('reassign')"><x-icon name="user" />{{ $rfq->buyer->name }}</button></x-field>
-                            <div class="field"><span class="lbl">Field assessment</span><label class="row" style="height:34px;cursor:pointer"><input type="checkbox" class="chk" wire:change="adminAssessment($event.target.checked)" @checked($rfq->requires_assessment) @disabled(in_array($rfq->status, ['awarded', 'cancelled']))>Requires field assessment</label></div>
-                        </div>
                     </x-card>
                 @endif
                 <x-card title="Details"><dl class="kv">
@@ -108,20 +73,6 @@
                 </dl></x-card>
                 @if ($rfq->description)<x-card title="Description"><p style="white-space:pre-line">{{ $rfq->description }}</p>@if ($rfq->requirements)<h3 class="lbl" style="margin:14px 0 6px">Requirements</h3><p style="white-space:pre-line">{{ $rfq->requirements }}</p>@endif</x-card>
                 @elseif ($rfq->requirements)<x-card title="Requirements for suppliers"><p style="white-space:pre-line">{{ $rfq->requirements }}</p></x-card>@endif
-                @if ($rfq->status !== 'cancelled')
-                    <x-card title="Sourcing tools" sub="Clarify, negotiate and compare before you award">
-                        <div class="row wrap" style="gap:8px">
-                            <button type="button" class="btn" wire:click="$set('tab', 'qa')"><x-icon name="mail" />Questions &amp; answers @if ($openQuestions)<span class="badge b-warn plain">{{ $openQuestions }} open</span>@endif</button>
-                            @if ($rfq->auction)<a class="btn" href="{{ route('rfqs.auction', $rfq) }}" wire:navigate><x-icon name="pulse" />{{ $rfq->auction->status === 'live' ? 'Live auction' : 'Auction result' }}</a>
-                            @elseif (in_array($rfq->status, ['open', 'closed']) && $live->count() >= 2 && ! $rfq->pricesHidden() && $u->allowed('quotes'))<a class="btn" href="{{ route('rfqs.compare', $rfq) }}" wire:navigate><x-icon name="pulse" />Start reverse auction</a>@endif
-                            @if ($rfq->status === 'closed' && $live->count() && $u->allowed('quotes'))<a class="btn" href="{{ route('rfqs.compare', $rfq) }}" wire:navigate><x-icon name="refresh" />Ask for best and final offers</a>@endif
-                            @if ($live->count() >= 2 && ! $rfq->pricesHidden() && $u->allowed('quotes'))<a class="btn" href="{{ route('rfqs.scenarios', $rfq) }}" wire:navigate><x-icon name="cols" />Award scenarios</a>@endif
-                            @if ($canSeal || ($rfq->sealed && in_array($rfq->status, ['draft', 'open'])))<button type="button" class="btn" wire:click="toggleSeal" @disabled(! $canSeal)><x-icon name="lock" />{{ $rfq->sealed ? 'Sealed bids: on' : 'Seal bids until deadline' }}</button>@endif
-                            @if ($live->count() && $u->allowed('quotes'))<a class="btn" href="{{ route('assistant.index', ['request' => $rfq->number]) }}" wire:navigate><x-icon name="star" />Summarise quotations</a>@endif
-                        </div>
-                        @if ($rfq->round > 1)<p class="help" style="margin-top:10px">Round {{ $rfq->round }} - best and final offers.</p>@endif
-                    </x-card>
-                @endif
             </div>
             <div class="stack">
                 <x-card title="Important dates"><dl class="kv" style="grid-template-columns:150px 1fr">
@@ -144,6 +95,62 @@
                     @else<ul class="list">@foreach ($latest as $log)<li data-plain><div class="grow"><div>{{ $log->action }}</div><div class="muted sm">{{ $log->actor_name }} · {{ $log->created_at->format('j M Y') }}</div></div></li>@endforeach</ul>@endif
                 </x-card>
             </div>
+        </div>
+    @elseif ($tab === 'process')
+    @if ($rfq->status === 'cancelled')
+        <div style="margin-bottom:16px"><x-note kind="bad"><b>Cancelled</b> on {{ $rfq->cancelled_at->format('j M Y') }}. {{ $rfq->cancel_reason }}</x-note></div>
+    @else
+        @php $po = $rfq->purchaseOrders->first(); @endphp
+        <x-life label="Request progress" :steps="['Draft', 'Open for quotes', 'Closed · comparing', 'Awarded']" :at="$at" :final="$rfq->status === 'awarded'">
+            <x-slot:next>
+                @switch($rfq->status)
+                    @case('draft') {{ $blockers ? 'Before publishing: ' . $blockers[0] : 'Next step: publish this request so the invited suppliers can quote.' }} @break
+                    @case('open') Now: waiting for quotations - {{ $live->count() }} of {{ $rfq->invitations->count() }} received. Quoting closes {{ $rfq->deadline_at->format('j M') }} ({{ $rfq->deadline_at->diffForHumans(['parts' => 1]) }}). @break
+                    @case('closed') {{ $live->count() ? 'Next step: compare the ' . $live->count() . ' quotation' . ($live->count() === 1 ? '' : 's') . ' and accept one.' : 'No quotations arrived. Cancel it or create a new request.' }} @break
+                    @case('awarded') Done: awarded to {{ $rfq->purchaseOrders->pluck('supplier.name')->join(', ', ' and ') }}. Follow delivery in the order. @break
+                @endswitch
+            </x-slot:next>
+            @if ($rfq->status === 'open' && $live->count() < $rfq->invitations->count())@perm('rfqs', 'E')<button type="button" class="btn btn-sm" wire:click="remind" wire:loading.attr="disabled">Remind suppliers</button>@endperm @endif
+            @if ($rfq->status === 'draft')@perm('rfqs', 'E')<button type="button" class="btn btn-sm btn-p" wire:click="publish" wire:loading.attr="disabled" @disabled((bool) $blockers)>Publish</button>@endperm
+            @elseif ($rfq->status === 'closed' && $live->count() && $u->allowed('quotes'))<a class="btn btn-sm btn-p" href="{{ route('rfqs.compare', $rfq) }}" wire:navigate>Compare quotations</a>
+            @elseif ($rfq->status === 'awarded' && $po)<a class="btn btn-sm" href="{{ route('orders.show', $po) }}" wire:navigate>Open {{ $po->number }}</a>@endif
+        </x-life>
+    @endif
+
+    @elseif ($tab === 'tools')
+        <div class="stack">
+                @if ($rfq->status !== 'cancelled')
+                    <x-card title="Sourcing tools" sub="Clarify, negotiate and compare before you award">
+                        <div class="row wrap" style="gap:8px">
+                            <button type="button" class="btn" wire:click="$set('tab', 'qa')"><x-icon name="mail" />Questions &amp; answers @if ($openQuestions)<span class="badge b-warn plain">{{ $openQuestions }} open</span>@endif</button>
+                            @if ($rfq->auction)<a class="btn" href="{{ route('rfqs.auction', $rfq) }}" wire:navigate><x-icon name="pulse" />{{ $rfq->auction->status === 'live' ? 'Live auction' : 'Auction result' }}</a>
+                            @elseif (in_array($rfq->status, ['open', 'closed']) && $live->count() >= 2 && ! $rfq->pricesHidden() && $u->allowed('quotes'))<a class="btn" href="{{ route('rfqs.compare', $rfq) }}" wire:navigate><x-icon name="pulse" />Start reverse auction</a>@endif
+                            @if ($rfq->status === 'closed' && $live->count() && $u->allowed('quotes'))<a class="btn" href="{{ route('rfqs.compare', $rfq) }}" wire:navigate><x-icon name="refresh" />Ask for best and final offers</a>@endif
+                            @if ($live->count() >= 2 && ! $rfq->pricesHidden() && $u->allowed('quotes'))<a class="btn" href="{{ route('rfqs.scenarios', $rfq) }}" wire:navigate><x-icon name="cols" />Award scenarios</a>@endif
+                            @if ($canSeal || ($rfq->sealed && in_array($rfq->status, ['draft', 'open'])))<button type="button" class="btn" wire:click="toggleSeal" @disabled(! $canSeal)><x-icon name="lock" />{{ $rfq->sealed ? 'Sealed bids: on' : 'Seal bids until deadline' }}</button>@endif
+                            @if ($live->count() && $u->allowed('quotes'))<a class="btn" href="{{ route('assistant.index', ['request' => $rfq->number]) }}" wire:navigate><x-icon name="star" />Summarise quotations</a>@endif
+                        </div>
+                        @if ($rfq->round > 1)<p class="help" style="margin-top:10px">Round {{ $rfq->round }} - best and final offers.</p>@endif
+                    </x-card>
+                @endif
+                @if ($u->isAdmin())
+                    <x-card title="Admin controls" sub="Only administrators see this">
+                        <div class="fgrid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+                            <x-field label="Change status" for="ac1" help="Awarded is set by accepting a quotation.">
+                                <select id="ac1" class="select" wire:change="adminStatus($event.target.value)" wire:key="ac1-{{ $rfq->status }}-{{ $modal }}" @disabled(in_array($rfq->status, ['awarded', 'cancelled']))>
+                                    @foreach (\App\Models\Rfq::STATUSES as $k => $label)@if ($k !== 'awarded' || $rfq->status === 'awarded')<option value="{{ $k }}" @selected($rfq->status === $k)>{{ $label }}</option>@endif @endforeach
+                                </select>
+                            </x-field>
+                            <x-field label="Request type" for="ac2">
+                                <select id="ac2" class="select" wire:change="adminType($event.target.value)" wire:key="ac2-{{ $rfq->type }}" @disabled(! in_array($rfq->status, ['draft', 'open']))>
+                                    @foreach (\App\Models\Rfq::TYPES as $k => $label)<option value="{{ $k }}" @selected($rfq->type === $k)>{{ $label }}</option>@endforeach
+                                </select>
+                            </x-field>
+                            <x-field label="Buyer" for="ac3"><button id="ac3" type="button" class="btn" style="justify-content:flex-start;width:100%" wire:click="open('reassign')"><x-icon name="user" />{{ $rfq->buyer->name }}</button></x-field>
+                            <div class="field"><span class="lbl">Field assessment</span><label class="row" style="height:34px;cursor:pointer"><input type="checkbox" class="chk" wire:change="adminAssessment($event.target.checked)" @checked($rfq->requires_assessment) @disabled(in_array($rfq->status, ['awarded', 'cancelled']))>Requires field assessment</label></div>
+                        </div>
+                    </x-card>
+                @endif
         </div>
     @elseif ($tab === 'items')
         @php $est = $rfq->items->sum(fn ($i) => $i->target_price_cents ? Money::lineTotal($i->target_price_cents, $i->quantity_milli) : 0); $priced = $rfq->items->whereNotNull('target_price_cents')->count(); @endphp
@@ -250,6 +257,9 @@
     @else
         <x-card><x-history :logs="$logs" /></x-card>
     @endif
+
+    {{-- The steps stay on the page whatever tab is open: the flow and the drawers open their windows. --}}
+    @if ($u->isSourcing())<div @class(['pw-off' => $tab !== 'process'])><livewire:line.card type="rfq" :doc-id="$rfq->id" :key="'line-rfq-' . $rfq->id" /></div>@endif
 
     @if ($modal === 'close')
         <x-modal title="Close quoting?">

@@ -1,5 +1,6 @@
 <div>
     <x-ph title="Markets & stores" desc="The markets and the stores that stand in them. The sellers and the staff of each store, their roles and their sign-ins are on the other pages of this bar." :crumbs="[['Markets & stores']]">
+        <a class="btn" href="{{ route('market.places') }}" wire:navigate><x-icon name="eye" />As buyers see them</a>
         <button type="button" class="btn" wire:click="market"><x-icon name="plus" />Add market</button><button type="button" class="btn btn-p" wire:click="store"><x-icon name="plus" />Add store</button>
     </x-ph>
     <x-users-nav scope="market" on="home" />

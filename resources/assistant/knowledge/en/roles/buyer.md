@@ -68,7 +68,7 @@ Requisitions, requests for quotation, comparison and award, purchase orders, rec
 - **Suppliers** (`/suppliers`): Every supplier with status, rating and a 360 page with documents, scorecards and risk.
 - **Supplier registration** (`/supplier-registration`): Suppliers that sent the qualification form, and the form itself.
 - **Products** (`/market/catalogue`): Every product the stores list, with its sellers, lowest price and stock.
-- **Markets** (`/market/markets`): The markets, what is sold in each, and how many stores and workers they have.
+- **Markets & stores** (`/markets`): The markets, what is sold in each, and how many stores and workers they have.
 - **Messages** (`/messages`): Direct chats, groups, conversations with suppliers and threads about a document.
 
 ### Marketplace

@@ -31,7 +31,7 @@ Categories group products and requests. They decide which suppliers are suggeste
 Categories decide which suppliers are suggested for a request.
 
 - **Address:** `/categories`
-- **Where to find it:** Administrator: Inventory & logistics > Categories
+- **Where to find it:** Administrator: Source > Categories
 - **Permission area:** Products & markets (view)
 - **Table columns:** "Category", "Suppliers", "Requests"
 - **Buttons:** "Add category", "Edit …", "Cancel", "Save category"
@@ -99,7 +99,7 @@ Products you can see across the markets open to you. Compare the offers of each 
 Every product the stores list, with its sellers, lowest price and stock.
 
 - **Address:** `/market/catalogue`
-- **Where to find it:** Administrator: Inventory & logistics > Products; Buyer: Network > Products; Supplier: Marketplace > Products
+- **Where to find it:** Administrator: Marketplace > Products; Buyer: Network > Products; Supplier: Marketplace > Products
 - **Permission area:** Marketplace orders (view)
 - **Figures at the top:** "Products", "In stock (can be ordered now)", "Out of stock (not orderable now)", "Stock value (at list prices)"
 - **Table columns:** "Product", "Seller", "Market", "Price", "In stock", "Delivery", "Min. order", "SKU", "Category", "Sellers", "From", "Availability", "Fastest"
@@ -130,7 +130,7 @@ The markets, what is sold in each, and how many stores and workers they have.
 The markets, what is sold in each, and how many stores and workers they have.
 
 - **Address:** `/market/markets`
-- **Where to find it:** Administrator: Inventory & logistics > Markets; Buyer: Network > Markets; Supplier: Marketplace > Markets; Seller: Marketplace > Markets
+- **Where to find it:** Administrator: Marketplace > Markets & stores; Buyer: Network > Markets; Supplier: Marketplace > Markets; Seller: Marketplace > Markets
 - **Permission area:** Marketplace orders (view)
 - **Figures at the top:** "Markets", "Products listed (across all markets)", "Open orders (being prepared or shipped)", "Market workers (assigned to stores)"
 - **Table columns:** "Product", "Category", "Price", "Lead", "Stock"
@@ -204,7 +204,7 @@ Orders buyers placed with your store. Confirm them, then pick and deliver. … W
 Marketplace orders, one per store.
 
 - **Address:** `/market/orders`
-- **Where to find it:** Administrator: Inventory & logistics > Marketplace orders; Buyer: Marketplace > My marketplace orders; Supplier: Marketplace > Marketplace orders; Seller: Marketplace > Orders; Market worker: My work > Orders
+- **Where to find it:** Administrator: Marketplace > Marketplace orders; Buyer: Marketplace > My marketplace orders; Supplier: Marketplace > Marketplace orders; Seller: Marketplace > Orders; Market worker: My work > Orders
 - **Permission area:** Marketplace orders (view)
 - **Table columns:** "Order", "Buyer / Store", "For request", "Lines", "Amount", "Placed", "Status"
 - **Search box:** "Search order, store or product"
@@ -312,7 +312,7 @@ Stock of every seller on the marketplace: what is on hand, what is reserved for 
 Stock in every warehouse: on hand, reserved, movements, counts and what to reorder.
 
 - **Address:** `/market/stock`
-- **Where to find it:** Administrator: Inventory & logistics > Stock control; Seller: Marketplace > Stock control
+- **Where to find it:** Administrator: Marketplace > Stock; Seller: Marketplace > Stock
 - **Permission area:** Marketplace orders (view)
 - **Figures at the top:** "Stock value", "Reserved for orders", "Low stock", "Out of stock"
 - **Table columns:** "Product", "Warehouse", "On hand", "Reserved", "Available", "Reorder at", "Value", "Status", "Fill up to", "Suggested order", "Cost", "Date", "Type", "Quantity", "Stock after", "Document", "Posted by", "Count", "Started", "Started by", "Counted", "Differences", "Class", "Products", "Free", "Sold in 30 days", "Days left", "In the system", "Difference"
@@ -421,7 +421,7 @@ Items under a contract can be ordered straight from the catalogue. The price and
 
 ### Edit category … Add category
 
-1. Open Categories (Inventory & logistics > Categories).
+1. Open Categories (Source > Categories).
 2. Fill in: Name, Group.
 3. Choose "Save category" to finish.
 
@@ -440,13 +440,13 @@ Items under a contract can be ordered straight from the catalogue. The price and
 
 ### Reorder levels
 
-1. Open Stock control (Inventory & logistics > Stock control).
+1. Open Stock control (Marketplace > Stock).
 2. Fill in: Reorder at, Fill up to.
 3. Choose "Save" to finish.
 
 ### Edit warehouse … Add warehouse
 
-1. Open Stock control (Inventory & logistics > Stock control).
+1. Open Stock control (Marketplace > Stock).
 2. Fill in: Seller, Name, Code, Address, Storekeeper.
 3. Choose "Save" to finish.
 
@@ -542,7 +542,7 @@ Code in the system: `active`, `cancelled`, `confirmed`, `counting`, `delivered`,
 ## FAQ
 
 Q: Where do I find Marketplace & catalogue?
-A: Administrator: menu Inventory & logistics > Categories. Buyer: menu Marketplace > Marketplace. Supplier: menu Marketplace > Buy products. Administrator: menu Inventory & logistics > Products. Buyer: menu Network > Products. Supplier: menu Marketplace > Products. Administrator: menu Inventory & logistics > Markets. Buyer: menu Network > Markets. Supplier: menu Marketplace > Markets. Seller: menu Marketplace > Markets. Buyer: menu Marketplace > Basket. Supplier: menu Marketplace > Basket. Administrator: menu Inventory & logistics > Marketplace orders. Buyer: menu Marketplace > My marketplace orders. Supplier: menu Marketplace > Marketplace orders. Seller: menu Marketplace > Orders. Market worker: menu My work > Orders. Seller: menu Marketplace > Products. Seller: menu Team > Worker tasks. Market worker: menu My work > Today. Administrator: menu Inventory & logistics > Stock control. Seller: menu Marketplace > Stock control. Administrator: menu Buy > Catalogue. Buyer: menu Sourcing > Catalogue.
+A: Administrator: menu Source > Categories. Buyer: menu Marketplace > Marketplace. Supplier: menu Marketplace > Buy products. Administrator: menu Marketplace > Products. Buyer: menu Network > Products. Supplier: menu Marketplace > Products. Administrator: menu Marketplace > Markets & stores. Buyer: menu Network > Markets. Supplier: menu Marketplace > Markets. Seller: menu Marketplace > Markets. Buyer: menu Marketplace > Basket. Supplier: menu Marketplace > Basket. Administrator: menu Marketplace > Marketplace orders. Buyer: menu Marketplace > My marketplace orders. Supplier: menu Marketplace > Marketplace orders. Seller: menu Marketplace > Orders. Market worker: menu My work > Orders. Seller: menu Marketplace > Products. Seller: menu Team > Worker tasks. Market worker: menu My work > Today. Administrator: menu Marketplace > Stock. Seller: menu Marketplace > Stock. Administrator: menu Buy > Catalogue. Buyer: menu Sourcing > Catalogue.
 
 Q: Who has the "view" permission in Marketplace & catalogue?
 A: Administrator, Buyer, Supplier, Seller, Market worker.
@@ -563,7 +563,7 @@ Q: What does the Categories list show?
 A: Its columns are: "Category", "Suppliers", "Requests".
 
 Q: How do I use "Edit category … Add category"?
-A: 1) Open Categories (Inventory & logistics > Categories). 2) Fill in: Name, Group. 3) Choose "Save category" to finish.
+A: 1) Open Categories (Source > Categories). 2) Fill in: Name, Group. 3) Choose "Save category" to finish.
 
 Q: What can I do on the Products … Marketplace page?
 A: You can use these buttons: "Source a request", "Basket ($basket)…", "Showcase", "Table", "All …", "All categories…", "Clear all", "By product", "All offers", "Remove filter …", "Clear filters", "Compare", "Added / Add", "Compare … offer…", "Update / Add", "Open basket".
@@ -632,10 +632,10 @@ Q: What does the Stock control list show?
 A: Its columns are: "Product", "Warehouse", "On hand", "Reserved", "Available", "Reorder at", "Value", "Status", "Fill up to", "Suggested order", "Cost", "Date", "Type", "Quantity", "Stock after", "Document", "Posted by", "Count", "Started", "Started by", "Counted", "Differences", "Class", "Products", "Free", "Sold in 30 days", "Days left", "In the system", "Difference".
 
 Q: How do I use "Reorder levels"?
-A: 1) Open Stock control (Inventory & logistics > Stock control). 2) Fill in: Reorder at, Fill up to. 3) Choose "Save" to finish.
+A: 1) Open Stock control (Marketplace > Stock). 2) Fill in: Reorder at, Fill up to. 3) Choose "Save" to finish.
 
 Q: How do I use "Edit warehouse … Add warehouse"?
-A: 1) Open Stock control (Inventory & logistics > Stock control). 2) Fill in: Seller, Name, Code, Address, Storekeeper. 3) Choose "Save" to finish.
+A: 1) Open Stock control (Marketplace > Stock). 2) Fill in: Seller, Name, Code, Address, Storekeeper. 3) Choose "Save" to finish.
 
 Q: What can I do on the Catalogue page?
 A: You can use these buttons: "isEmpty())>Order …", "Back", "Place the order".
@@ -672,3 +672,6 @@ A: It refuses when a rule is broken. The messages are: The quantity for … is n
 
 Q: Where do I add a user of a supplier, a seller or store staff?
 A: A user of a supplier is added under Suppliers, Supplier users. A seller or store staff is added under Markets & stores, Sellers & store staff. In both the user account comes first, then the supplier or the store, then the role.
+
+Q: Where are Stock control, Inventory and Warehouse management?
+A: They are one page now: Stock, in the menu group Marketplace. Its row of tabs has the stock levels, movements, reorder list, counts and warehouses, then Value and ABC (the old Inventory) and Bins and tasks (the old Warehouse management). Markets is inside Markets & stores, and Categories moved to the group Source. Old links still open.

@@ -39,7 +39,7 @@ Q: Şöbələri, sahələri və insanları şirkətə necə yerləşdirim?
 A: Struktur səhifəsində şirkətin qutusunu basın. "Şöbə" ona şöbə əlavə edir, "Sahə" anbardarı ilə birlikdə anbar, ofis və ya mağaza əlavə edir. İnsanlarını görmək üçün şöbəni basın; "Şəxs" ora kimisə əlavə edir, "Köçür" isə şəxsi başqa şöbəyə, vəzifəyə və ya sahəyə keçirir. İki şirkətin hər birində eyni adlı şöbə ola bilər.
 
 Q: Sənəd axınında göstərilən insanları və sənədləri aça bilərəmmi?
-A: Bəli. Sənəd axınında hər mərhələnin adı və sənəd nömrəsi öz sənədini açır; qəbul aid olduğu sifarişi, ödəniş isə öz hesab-fakturasını açır. Mərhələnin altındakı, "Hazırda kimdədir" və "Kim nə edir" hissələrindəki ad həmin şəxsi İşçi qüvvəsində, ya hesabını, ya da İşçi qüvvəsini aça bilmədiyiniz halda onunla söhbəti açır. Təchizatçının adı təchizatçını açır.
+A: Bəli. Mərhələnin adı, eləcə də mərhələnin altındakı, "Hazırda kimdədir" və ya "Kim nə edir" bölməsindəki ad əvvəlcə sadə məlumatlı yan paneli açır. Paneldə dəqiq səhifəyə keçid düyməsi var: İşçi qüvvəsində şəxs, təchizatçı, tələb, müqayisə, qəbullar və ya hesab-fakturalar. Sənəd axınındakı sənəd nömrəsi isə əvvəlki kimi sənədi dərhal açır.
 
 Q: İşçi qüvvəsinə şəxsi necə əlavə edim?
 A: İşçi qüvvəsindəki hər şəxs istifadəçidir. İşçi qüvvəsində «Əməkdaş əlavə et»dən istifadə edin: əvvəl istifadəçi hesabı, sonra şirkət, şöbə və vəzifə. Rol vəzifədən gəlir və şəxs parol təyin etmək üçün dəvət alır. Təchizatçılar, satıcılar və mağaza işçiləri İşçi qüvvəsinə daxil deyil: onlar Təchizatçılarda və «Bazarlar və mağazalar»da əlavə olunur.

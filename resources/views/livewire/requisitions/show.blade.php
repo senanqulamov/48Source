@@ -7,8 +7,12 @@
         @if ($req->status === 'approved')@perm('rfqs', 'C')<button type="button" class="btn btn-p" wire:click="convert" wire:loading.attr="disabled"><x-icon name="file" />Create RFQ</button>@endperm @endif
         @if (in_array($req->status, ['draft', 'pending']) && $mine)<button type="button" class="btn btn-d" wire:click="open('cancel')">Cancel</button>@endif
     </x-ph>
-    <x-flow :doc="$req" />
-    <x-facts :items="[['Estimated total', $req->total_cents ? Money::format($req->total_cents, $req->currency) : 'No prices given', '', true], ['Requester', $req->requester->name], ['For whom', $req->department?->name ?? 'No department given'], ['Needed by', $req->needed_by?->format('j M Y') ?? 'Not set'], ['Items', $req->items->count(), '', true], ['Submitted', $req->submitted_at?->format('j M Y') ?? 'Not yet']]" />
+    <x-tabs :on="$tab" :tabs="['overview' => 'Overview', 'process' => 'Process', 'history' => 'History']" />
+
+    @if ($tab === 'overview')
+    <x-flow :doc="$req" :peek="true" />
+    <livewire:line.peek type="requisition" :doc-id="$req->id" :key="'peek-requisition-' . $req->id" />
+    @if (in_array($req->status, ['rejected', 'cancelled']))<div style="margin-bottom:16px"><x-note kind="bad"><b>{{ $req->statusLabel() }}.</b> {{ $req->approvals->firstWhere('status', 'rejected')?->comment }}</x-note></div>@endif
     @if ($budget)
         <div @class(['bud-line', 'over' => $budget['over']])>
             <div><b>Budget of the year <span class="mono">{{ $budget['budget']->year }}</span> · <asis-48>{{ $budget['name'] }}</asis-48></b>
@@ -17,10 +21,14 @@
             <div class="prog {{ $budget['pct'] > 100 ? 'bad' : ($budget['pct'] >= 80 ? 'warn' : 'ok') }}"><i style="width:{{ min(100, $budget['pct']) }}%"></i></div>
         </div>
     @endif
-    @if ($req->company_id || $req->site_id)
-        @php $place = $req->site_id ? \App\Models\Site::with('company')->find($req->site_id) : null; $co = $place?->company ?? \App\Models\Company::find($req->company_id); @endphp
-        <div class="row wrap" style="margin-bottom:16px">@if ($co)<span class="tag">Company: {{ $co->name }}</span>@endif @if ($place)<span class="tag">Deliver to: {{ $place->line() }}</span>@endif</div>
-    @endif
+    <div class="stack">
+            @if ($req->justification)<x-card title="Why it is needed"><p style="max-width:75ch;white-space:pre-line">{{ $req->justification }}</p></x-card>@endif
+            <x-card title="Items" :flush="true"><div class="tbl-wrap"><table class="tbl" style="min-width:0"><thead><tr><th>Item</th><th class="num">Quantity</th><th class="num">Est. unit price</th><th class="num">Est. total</th></tr></thead><tbody>
+                @foreach ($req->items as $it)<tr><td><div class="t1">{{ $it->name }}</div>@if ($ms = $it->measureLine())<div class="t2 mono">{{ $ms }}</div>@endif@if ($it->costCenter || $it->project)<div class="fin-as">@if ($it->costCenter)<span class="tag" title="Cost centre: {{ $it->costCenter->name }}">{{ $it->costCenter->code }}</span>@endif @if ($it->project)<span class="tag" title="Project: {{ $it->project->name }}">{{ $it->project->code }}</span>@endif</div>@endif</td><td class="num mono">{{ Money::qty($it->quantity_milli) }} <span class="faint">{{ $it->unit }}</span></td><td class="num mono">{{ $it->est_price_cents !== null ? Money::format($it->est_price_cents, $req->currency) : '-' }}</td><td class="num mono b">{{ $it->est_price_cents !== null ? Money::format($it->total_cents, $req->currency) : '-' }}</td></tr>@endforeach
+                <tr><td class="b" colspan="3">Estimated total</td><td class="num mono b">{{ Money::format($req->total_cents, $req->currency) }}</td></tr>
+            </tbody></table></div></x-card>
+    </div>
+    @elseif ($tab === 'process')
     @if (in_array($req->status, ['rejected', 'cancelled']))
         <div style="margin-bottom:16px"><x-note kind="bad"><b>{{ $req->statusLabel() }}.</b> {{ $req->approvals->firstWhere('status', 'rejected')?->comment }}</x-note></div>
     @else
@@ -36,17 +44,13 @@
             @if ($req->rfq && auth()->user()->allowed('rfqs'))<a class="btn btn-sm" href="{{ route('rfqs.show', $req->rfq) }}" wire:navigate>Open {{ $req->rfq->number }}</a>@endif
         </x-life>
     @endif
-    @if (auth()->user()->isSourcing())<div style="margin-bottom:16px"><livewire:line.card type="requisition" :doc-id="$req->id" :key="'line-requisition-' . $req->id" /></div>@endif
-    <div class="grid g-2-1 g-fill">
-        <div class="stack">
-            @if ($req->justification)<x-card title="Why it is needed"><p style="max-width:75ch;white-space:pre-line">{{ $req->justification }}</p></x-card>@endif
-            <x-card title="Items" :flush="true"><div class="tbl-wrap"><table class="tbl" style="min-width:0"><thead><tr><th>Item</th><th class="num">Quantity</th><th class="num">Est. unit price</th><th class="num">Est. total</th></tr></thead><tbody>
-                @foreach ($req->items as $it)<tr><td><div class="t1">{{ $it->name }}</div>@if ($ms = $it->measureLine())<div class="t2 mono">{{ $ms }}</div>@endif@if ($it->costCenter || $it->project)<div class="fin-as">@if ($it->costCenter)<span class="tag" title="Cost centre: {{ $it->costCenter->name }}">{{ $it->costCenter->code }}</span>@endif @if ($it->project)<span class="tag" title="Project: {{ $it->project->name }}">{{ $it->project->code }}</span>@endif</div>@endif</td><td class="num mono">{{ Money::qty($it->quantity_milli) }} <span class="faint">{{ $it->unit }}</span></td><td class="num mono">{{ $it->est_price_cents !== null ? Money::format($it->est_price_cents, $req->currency) : '-' }}</td><td class="num mono b">{{ $it->est_price_cents !== null ? Money::format($it->total_cents, $req->currency) : '-' }}</td></tr>@endforeach
-                <tr><td class="b" colspan="3">Estimated total</td><td class="num mono b">{{ Money::format($req->total_cents, $req->currency) }}</td></tr>
-            </tbody></table></div></x-card>
-        </div>
-        <div class="stack">
-            <x-card title="Approval chain" :sub="$req->approvals->isEmpty() ? 'Built when the requisition is submitted' : null">
+    @elseif ($tab === 'history')
+    <x-card title="History"><x-history :logs="$logs" /></x-card>
+    @endif
+    {{-- The steps stay on the page whatever tab is open: the flow and the drawers open their windows. --}}
+    <div @class(['pw-off' => $tab !== 'process'])><livewire:line.card type="requisition" :doc-id="$req->id" :key="'line-requisition-' . $req->id" /></div>
+    @if ($tab === 'process')
+    <div style="margin-top:16px"><x-card title="Approval chain" :sub="$req->approvals->isEmpty() ? 'Built when the requisition is submitted' : null">
                 @if ($req->approvals->isEmpty())<p class="faint">Not submitted yet.</p>
                 @else
                     <ol class="steps-v">
@@ -57,10 +61,8 @@
                         @endforeach
                     </ol>
                 @endif
-            </x-card>
-            <x-card title="History"><x-history :logs="$logs" /></x-card>
-        </div>
-    </div>
+            </x-card></div>
+    @endif
     @if ($modal === 'approve')
         <x-modal title="Approve this requisition?"><p style="margin-bottom:12px">You approve <b class="mono">{{ $req->number }}</b> for {{ Money::format($req->total_cents, $req->currency) }}.</p>
             <x-field label="Comment" for="ap-c" :opt="true"><textarea id="ap-c" class="textarea" rows="2" wire:model="comment"></textarea></x-field>

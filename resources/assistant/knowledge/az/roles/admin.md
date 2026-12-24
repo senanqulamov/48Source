@@ -72,14 +72,14 @@ Alıcının edə bildiyi hər şey, üstəgəl istifadəçilər və rollar, kate
 - **Layihə sistemi** (`/project-control`): Projects against their budget and committed spend, with milestones.
 - **Vergi və hesablar** (`/finance`): 
 
-### Anbar və logistika
+### Bazar
 
 - **Məhsullar** (`/market/catalogue`): Mağazaların təqdim etdiyi hər məhsul, satıcıları, ən aşağı qiyməti və ehtiyatı ilə.
-- **Ehtiyat nəzarəti** (`/market/stock`): Hər anbardakı ehtiyat: mövcud, rezerv edilmiş, hərəkətlər, sayımlar və yenidən sifariş ediləcəklər.
-- **Anbar** (`/inventory`): Stock value across warehouses, what to reorder and recent movements.
-- **Anbar idarəetməsi (EWM)** (`/warehouse`): Storage bins and warehouse tasks: put away, pick, move and count.
+- **Ehtiyat** (`/market/stock`): Hər anbardakı ehtiyat: mövcud, rezerv edilmiş, hərəkətlər, sayımlar və yenidən sifariş ediləcəklər.
+- **Ehtiyat, "Dəyər və ABC" tabı** (`/inventory`): Stock value across warehouses, what to reorder and recent movements.
+- **Ehtiyat, "Yerlər və tapşırıqlar" tabı** (`/warehouse`): Storage bins and warehouse tasks: put away, pick, move and count.
 - **Kateqoriyalar** (`/categories`): Kateqoriyalar sorğu üçün hansı təchizatçıların təklif olunacağını müəyyən edir.
-- **Bazarlar** (`/market/markets`): Bazarlar, hər birində nə satıldığı, neçə mağaza və işçisi olduğu.
+- **Bazarlar və mağazalar** (`/markets`): Bazarlar, hər birində nə satıldığı, neçə mağaza və işçisi olduğu.
 - **Bazar sifarişləri** (`/market/orders`): Bazar yeri sifarişləri, hər mağazaya bir.
 
 ### Təhlil
@@ -126,7 +126,7 @@ Q: İnzibatçı nə edə bilər?
 A: Alıcının edə bildiyi hər şey, üstəgəl istifadəçilər və rollar, kateqoriyalar, bazarlar, monitorinq, sistem səhifələri, vergi və hesablar.
 
 Q: İnzibatçı hansı səhifələri görür?
-A: İcmal: İdarə paneli; Mənbə: Qiymət sorğuları, Təklifləri müqayisə et, Məlumat sorğuları, İdarə olunan satınalma, Kateqoriya idarəetməsi; Alış: Daxili tələblər, Kataloq, Satınalma sifarişləri, Təsdiqlər, Nəqliyyat; Təchizatçılar: Təchizatçılar, Təchizatçı 360, Təchizatçı riski, Təchizatçı qeydiyyatı, Biznes şəbəkəsi; Müqavilələr: Müqavilələr, Müqavilə sənədləri; Maliyyə: Hesab-fakturalar və qəbullar, Xidmətin qəbulu, Ödəniş paketləri, Xərclər və büdcələr, Qənaət, Xərc təhlili, Kontrollinq, Layihə sistemi, Vergi və hesablar; Anbar və logistika: Məhsullar, Ehtiyat nəzarəti, Anbar, Anbar idarəetməsi (EWM), Kateqoriyalar, Bazarlar, Bazar sifarişləri; Təhlil: Köməkçi, 48Source-dan soruş, RFQ monitorinqi, SLA izləyicisi, KPI hesabatları; İnsanlar: İşçi qüvvəsi, İstifadəçilər və rollar, Mesajlar; Sistem: Bildirişlər, Jurnallar, Sistemin vəziyyəti, Yoxlayıcı, Şirkətlər və obyektlər, İnteqrasiyalar, Funksiya açarları, İdxal / ixrac, Göndərilən e-poçtlar, Demo sorğuları, Rəylər, Mühasibat ixracı
+A: İcmal: İdarə paneli; Mənbə: Qiymət sorğuları, Təklifləri müqayisə et, Məlumat sorğuları, İdarə olunan satınalma, Kateqoriya idarəetməsi, Kateqoriyalar; Alış: Daxili tələblər, Kataloq, Satınalma sifarişləri, Təsdiqlər, Nəqliyyat; Təchizatçılar: Təchizatçılar, Təchizatçı 360, Təchizatçı riski, Təchizatçı qeydiyyatı, Biznes şəbəkəsi; Müqavilələr: Müqavilələr, Müqavilə sənədləri; Maliyyə: Hesab-fakturalar və qəbullar, Xidmətin qəbulu, Ödəniş paketləri, Xərclər və büdcələr, Qənaət, Xərc təhlili, Kontrollinq, Layihə sistemi, Vergi və hesablar; Bazar: Məhsullar, Ehtiyat, Bazarlar və mağazalar, Bazar sifarişləri; Təhlil: Köməkçi, 48Source-dan soruş, RFQ monitorinqi, SLA izləyicisi, KPI hesabatları; İnsanlar: İşçi qüvvəsi, İstifadəçilər və rollar, Mesajlar; Sistem: Bildirişlər, Jurnallar, Sistemin vəziyyəti, Yoxlayıcı, Şirkətlər və obyektlər, İnteqrasiyalar, Funksiya açarları, İdxal / ixrac, Göndərilən e-poçtlar, Demo sorğuları, Rəylər, Mühasibat ixracı
 
 Q: İnzibatçı "Qiymət sorğuları" sahəsində yaratma edə bilərmi?
 A: Bəli.

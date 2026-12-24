@@ -363,6 +363,37 @@ class OrganizationSeeder extends Seeder
             ->whereNotNull('sites.keeper_id')->get(['goods_receipts.id', 'sites.keeper_id']) as $g) {
             DB::table('goods_receipts')->where('id', $g->id)->update(['received_by' => $g->keeper_id]);
         }
+        $this->handovers();
+    }
+
+    /** After the receipt: older goods were handed over and confirmed; the latest are at the sites or on their way to the people who asked. */
+    private function handovers(): void
+    {
+        \App\Services\HandoverService::settleHistory(14);
+        $svc = app(\App\Services\HandoverService::class);
+        $admin = User::where('role', 'admin')->orderBy('id')->first();
+        $recent = \App\Models\PurchaseOrder::whereNotNull('rfq_id')->whereIn('id', DB::table('goods_receipts')->select('purchase_order_id'))
+            ->whereNotIn('id', DB::table('handovers')->select('purchase_order_id'))->with('items')->orderBy('id')->get();
+        foreach ($recent as $n => $po) {
+            $req = $svc->requisition($po);
+            $lines = $svc->lines($po);
+            $kind = $n % 4;
+            if (! $req || ! $lines || $kind === 0) {
+                continue;
+            }
+            // 1: a part is handed over and waits for confirmation, 2: all of it waits, 3: a part is confirmed and the rest is at the site.
+            $qty = collect($lines)->map(fn ($l) => \App\Support\Money::qtyInput($kind === 2 ? $l['at'] : (int) (floor($l['at'] / 2000) * 1000)))->all();
+            if (! array_filter($qty, fn ($q) => (float) $q > 0)) {
+                continue;
+            }
+            $by = User::find($po->site_id ? DB::table('sites')->where('id', $po->site_id)->value('keeper_id') : null) ?? $admin;
+            $h = $svc->give($po, $svc->mayGive($po, $by) ? $by : $admin, $req->requester_id, $qty);
+            $day = \Illuminate\Support\Carbon::parse(DB::table('goods_receipts')->where('purchase_order_id', $po->id)->max('received_on'))->setTime(11, 0)->addDay()->min(now());
+            DB::table('handovers')->where('id', $h->id)->update(['created_at' => $day, 'updated_at' => $day]);
+            if ($kind === 3) {
+                DB::table('handovers')->where('id', $h->id)->update(['status' => 'confirmed', 'confirmed_at' => $day->copy()->addHours(4)->min(now())]);
+            }
+        }
     }
 
     /** Who does what: the rule of the group, lines of two companies, and a few steps given by hand. */

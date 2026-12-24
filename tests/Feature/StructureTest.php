@@ -176,11 +176,15 @@ class StructureTest extends TestCase
         $po = app(\App\Services\AwardService::class)->award($rfq, $quote, $buyer, 'Best price');
         $po->update(['status' => 'issued', 'issued_at' => now()->subDay()]);
 
-        // The person under a stage opens in Workforce, the supplier opens the supplier page, the stage opens its document.
+        // The person under a stage and the stage itself open a drawer first; the drawer has the button to the exact page.
         $html = $this->actingAs($admin)->get(route('rfqs.show', $rfq))->assertOk()->getContent();
-        $this->assertStringContainsString('class="flow-wa" href="'.route('hcm.show', $e->id).'"', $html);
-        $this->assertStringContainsString('class="flow-rl flow-rb" href="'.route('orders.show', $po).'"', $html);
-        $this->assertStringContainsString('href="'.route('suppliers.show', $po->supplier_id).'"', $html);
+        $this->assertStringContainsString("class=\"flow-wa\" x-on:click=\"\$dispatch('peek', { key: 'user:{$buyer->id}' })\"", $html);
+        $this->assertStringContainsString("class=\"flow-rl flow-rb\" x-on:click=\"\$dispatch('peek', { key: 'money' })\"", $html);
+        $peek = Livewire::actingAs($admin)->test(\App\Livewire\Line\Peek::class, ['type' => 'rfq', 'docId' => $rfq->id]);
+        $peek->call('show', 'user:'.$buyer->id)->assertSee($buyer->name)->assertSee(route('hcm.show', $e->id), false);
+        $peek->call('show', 'money')->assertSee(route('orders.show', $po), false);
+        $peek->call('show', 'sup')->assertSee(route('suppliers.show', $po->supplier_id), false);
+        $peek->call('show', 'user:999999')->assertSet('key', '')->call('show', 'drop table')->assertSet('key', '');
 
         $line = (new PurchaseLine)->forDoc($po->fresh());
         $person = collect($line['steps'])->firstWhere('key', 'order')['doer'];

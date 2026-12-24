@@ -31,7 +31,7 @@ Kateqoriyalar məhsulları və sorğuları qruplaşdırır. Sorğu üçün hans�
 Kateqoriyalar sorğu üçün hansı təchizatçıların təklif olunacağını müəyyən edir.
 
 - **Ünvan:** `/categories`
-- **Harada yerləşir:** İnzibatçı: Anbar və logistika > Kateqoriyalar
+- **Harada yerləşir:** İnzibatçı: Mənbə > Kateqoriyalar
 - **İcazə sahəsi:** Məhsullar və bazarlar (baxış)
 - **Cədvəl sütunları:** "Kateqoriya", "Təchizatçılar", "Sorğular"
 - **Düymələr:** "Kateqoriya əlavə et", "Edit …", "Ləğv et", "Kateqoriyanı yadda saxla"
@@ -99,7 +99,7 @@ Products you can see across the markets open to you. Compare the offers of each 
 Mağazaların təqdim etdiyi hər məhsul, satıcıları, ən aşağı qiyməti və ehtiyatı ilə.
 
 - **Ünvan:** `/market/catalogue`
-- **Harada yerləşir:** İnzibatçı: Anbar və logistika > Məhsullar; Alıcı: Şəbəkə > Məhsullar; Təchizatçı: Bazar > Məhsullar
+- **Harada yerləşir:** İnzibatçı: Bazar > Məhsullar; Alıcı: Şəbəkə > Məhsullar; Təchizatçı: Bazar > Məhsullar
 - **İcazə sahəsi:** Bazar sifarişləri (baxış)
 - **Yuxarıdakı göstəricilər:** "Məhsullar", "In stock (can be ordered now)", "Out of stock (not orderable now)", "Stock value (at list prices)"
 - **Cədvəl sütunları:** "Məhsul", "Satıcı", "Bazar", "Qiymət", "Anbarda var", "Çatdırılma", "Min. sifariş", "SKU", "Kateqoriya", "Satıcılar", "Başlanğıc", "Mövcudluq", "Ən sürətli"
@@ -130,7 +130,7 @@ Bazarlar, hər birində nə satıldığı, neçə mağaza və işçisi olduğu.
 Bazarlar, hər birində nə satıldığı, neçə mağaza və işçisi olduğu.
 
 - **Ünvan:** `/market/markets`
-- **Harada yerləşir:** İnzibatçı: Anbar və logistika > Bazarlar; Alıcı: Şəbəkə > Bazarlar; Təchizatçı: Bazar > Bazarlar; Satıcı: Bazar > Bazarlar
+- **Harada yerləşir:** İnzibatçı: Bazar > Bazarlar və mağazalar; Alıcı: Şəbəkə > Bazarlar; Təchizatçı: Bazar > Bazarlar; Satıcı: Bazar > Bazarlar
 - **İcazə sahəsi:** Bazar sifarişləri (baxış)
 - **Yuxarıdakı göstəricilər:** "Bazarlar", "Products listed (across all markets)", "Open orders (being prepared or shipped)", "Market workers (assigned to stores)"
 - **Cədvəl sütunları:** "Məhsul", "Kateqoriya", "Qiymət", "Lead", "Ehtiyat"
@@ -204,7 +204,7 @@ Orders buyers placed with your store. Confirm them, then pick and deliver. … W
 Bazar yeri sifarişləri, hər mağazaya bir.
 
 - **Ünvan:** `/market/orders`
-- **Harada yerləşir:** İnzibatçı: Anbar və logistika > Bazar sifarişləri; Alıcı: Bazar > Bazar yeri sifarişlərim; Təchizatçı: Bazar > Bazar sifarişləri; Satıcı: Bazar > Sifarişlər; Bazar işçisi: İşim > Sifarişlər
+- **Harada yerləşir:** İnzibatçı: Bazar > Bazar sifarişləri; Alıcı: Bazar > Bazar yeri sifarişlərim; Təchizatçı: Bazar > Bazar sifarişləri; Satıcı: Bazar > Sifarişlər; Bazar işçisi: İşim > Sifarişlər
 - **İcazə sahəsi:** Bazar sifarişləri (baxış)
 - **Cədvəl sütunları:** "Sifariş", "Buyer / Store", "Sorğu üçün", "Sətirlər", "Məbləğ", "Verilib", "Status"
 - **Axtarış sahəsi:** "Sifariş, mağaza və ya məhsul üzrə axtar"
@@ -312,7 +312,7 @@ Stock of every seller on the marketplace: what is on hand, what is reserved for 
 Hər anbardakı ehtiyat: mövcud, rezerv edilmiş, hərəkətlər, sayımlar və yenidən sifariş ediləcəklər.
 
 - **Ünvan:** `/market/stock`
-- **Harada yerləşir:** İnzibatçı: Anbar və logistika > Ehtiyat nəzarəti; Satıcı: Bazar > Ehtiyat nəzarəti
+- **Harada yerləşir:** İnzibatçı: Bazar > Ehtiyat; Satıcı: Bazar > Ehtiyat
 - **İcazə sahəsi:** Bazar sifarişləri (baxış)
 - **Yuxarıdakı göstəricilər:** "Ehtiyatın dəyəri", "Sifarişlər üçün rezerv edilib", "Az ehtiyat", "Anbarda yoxdur"
 - **Cədvəl sütunları:** "Məhsul", "Anbar", "Anbarda", "Rezerv edilib", "Mövcud", "Yenidən sifariş səviyyəsi", "Dəyər", "Status", "Bu səviyyəyə qədər doldur", "Təklif olunan sifariş", "Maya dəyəri", "Tarix", "Növ", "Miqdar", "Sonrakı ehtiyat", "Sənəd", "Qeydə alan", "Sayım", "Başlanıb", "Başlayan", "Sayılıb", "Fərqlər", "Sinif", "Məhsullar", "Sərbəst", "30 gündə satılıb", "Qalan günlər", "Sistemdə", "Fərq"
@@ -421,7 +421,7 @@ Müqavilə üzrə malları birbaşa kataloqdan sifariş etmək olar. Qiymət və
 
 ### Edit category … Add category
 
-1. Kateqoriyalar səhifəsini açın (Anbar və logistika > Kateqoriyalar).
+1. Kateqoriyalar səhifəsini açın (Mənbə > Kateqoriyalar).
 2. Bu sahələri doldurun: Ad, Qrup.
 3. Bitirmək üçün "Kateqoriyanı yadda saxla" düyməsini seçin.
 
@@ -440,13 +440,13 @@ Müqavilə üzrə malları birbaşa kataloqdan sifariş etmək olar. Qiymət və
 
 ### Yenidən sifariş səviyyələri
 
-1. Ehtiyat nəzarəti səhifəsini açın (Anbar və logistika > Ehtiyat nəzarəti).
+1. Ehtiyat nəzarəti səhifəsini açın (Bazar > Ehtiyat).
 2. Bu sahələri doldurun: Yenidən sifariş səviyyəsi, Bu səviyyəyə qədər doldur.
 3. Bitirmək üçün "Yadda saxla" düyməsini seçin.
 
 ### Edit warehouse … Add warehouse
 
-1. Ehtiyat nəzarəti səhifəsini açın (Anbar və logistika > Ehtiyat nəzarəti).
+1. Ehtiyat nəzarəti səhifəsini açın (Bazar > Ehtiyat).
 2. Bu sahələri doldurun: Satıcı, Ad, Kod, Ünvan, Storekeeper.
 3. Bitirmək üçün "Yadda saxla" düyməsini seçin.
 
@@ -542,7 +542,7 @@ Sistemdəki kod: `active`, `cancelled`, `confirmed`, `counting`, `delivered`, `p
 ## Tez-tez verilən suallar
 
 Q: Bazar və kataloq harada yerləşir?
-A: İnzibatçı: menyu Anbar və logistika > Kateqoriyalar. Alıcı: menyu Bazar > Bazar. Təchizatçı: menyu Bazar > Məhsul al. İnzibatçı: menyu Anbar və logistika > Məhsullar. Alıcı: menyu Şəbəkə > Məhsullar. Təchizatçı: menyu Bazar > Məhsullar. İnzibatçı: menyu Anbar və logistika > Bazarlar. Alıcı: menyu Şəbəkə > Bazarlar. Təchizatçı: menyu Bazar > Bazarlar. Satıcı: menyu Bazar > Bazarlar. Alıcı: menyu Bazar > Səbət. Təchizatçı: menyu Bazar > Səbət. İnzibatçı: menyu Anbar və logistika > Bazar sifarişləri. Alıcı: menyu Bazar > Bazar yeri sifarişlərim. Təchizatçı: menyu Bazar > Bazar sifarişləri. Satıcı: menyu Bazar > Sifarişlər. Bazar işçisi: menyu İşim > Sifarişlər. Satıcı: menyu Bazar > Məhsullar. Satıcı: menyu Komanda > İşçi tapşırıqları. Bazar işçisi: menyu İşim > Bu gün. İnzibatçı: menyu Anbar və logistika > Ehtiyat nəzarəti. Satıcı: menyu Bazar > Ehtiyat nəzarəti. İnzibatçı: menyu Alış > Kataloq. Alıcı: menyu Tədarük > Kataloq.
+A: İnzibatçı: menyu Mənbə > Kateqoriyalar. Alıcı: menyu Bazar > Bazar. Təchizatçı: menyu Bazar > Məhsul al. İnzibatçı: menyu Bazar > Məhsullar. Alıcı: menyu Şəbəkə > Məhsullar. Təchizatçı: menyu Bazar > Məhsullar. İnzibatçı: menyu Bazar > Bazarlar və mağazalar. Alıcı: menyu Şəbəkə > Bazarlar. Təchizatçı: menyu Bazar > Bazarlar. Satıcı: menyu Bazar > Bazarlar. Alıcı: menyu Bazar > Səbət. Təchizatçı: menyu Bazar > Səbət. İnzibatçı: menyu Bazar > Bazar sifarişləri. Alıcı: menyu Bazar > Bazar yeri sifarişlərim. Təchizatçı: menyu Bazar > Bazar sifarişləri. Satıcı: menyu Bazar > Sifarişlər. Bazar işçisi: menyu İşim > Sifarişlər. Satıcı: menyu Bazar > Məhsullar. Satıcı: menyu Komanda > İşçi tapşırıqları. Bazar işçisi: menyu İşim > Bu gün. İnzibatçı: menyu Bazar > Ehtiyat. Satıcı: menyu Bazar > Ehtiyat. İnzibatçı: menyu Alış > Kataloq. Alıcı: menyu Tədarük > Kataloq.
 
 Q: Bazar və kataloq bölməsində "baxış" icazəsi kimdədir?
 A: İnzibatçı, Alıcı, Təchizatçı, Satıcı, Bazar işçisi.
@@ -563,7 +563,7 @@ Q: Kateqoriyalar siyahısı nəyi göstərir?
 A: Sütunları: "Kateqoriya", "Təchizatçılar", "Sorğular".
 
 Q: "Edit category … Add category" pəncərəsindən necə istifadə edim?
-A: 1) Kateqoriyalar səhifəsini açın (Anbar və logistika > Kateqoriyalar). 2) Bu sahələri doldurun: Ad, Qrup. 3) Bitirmək üçün "Kateqoriyanı yadda saxla" düyməsini seçin.
+A: 1) Kateqoriyalar səhifəsini açın (Mənbə > Kateqoriyalar). 2) Bu sahələri doldurun: Ad, Qrup. 3) Bitirmək üçün "Kateqoriyanı yadda saxla" düyməsini seçin.
 
 Q: Products … Marketplace səhifəsində nə edə bilərəm?
 A: Bu düymələrdən istifadə edə bilərsiniz: "Sorğu üçün təminat", "Basket ($basket)…", "Vitrin", "Cədvəl", "All …", "All categories…", "Hamısını təmizlə", "Məhsul üzrə", "Bütün təkliflər", "Remove filter …", "Süzgəcləri təmizlə", "Müqayisə", "Added / Add", "Compare … offer…", "Update / Add", "Səbəti aç".
@@ -632,10 +632,10 @@ Q: Ehtiyat nəzarəti siyahısı nəyi göstərir?
 A: Sütunları: "Məhsul", "Anbar", "Anbarda", "Rezerv edilib", "Mövcud", "Yenidən sifariş səviyyəsi", "Dəyər", "Status", "Bu səviyyəyə qədər doldur", "Təklif olunan sifariş", "Maya dəyəri", "Tarix", "Növ", "Miqdar", "Sonrakı ehtiyat", "Sənəd", "Qeydə alan", "Sayım", "Başlanıb", "Başlayan", "Sayılıb", "Fərqlər", "Sinif", "Məhsullar", "Sərbəst", "30 gündə satılıb", "Qalan günlər", "Sistemdə", "Fərq".
 
 Q: "Yenidən sifariş səviyyələri" pəncərəsindən necə istifadə edim?
-A: 1) Ehtiyat nəzarəti səhifəsini açın (Anbar və logistika > Ehtiyat nəzarəti). 2) Bu sahələri doldurun: Yenidən sifariş səviyyəsi, Bu səviyyəyə qədər doldur. 3) Bitirmək üçün "Yadda saxla" düyməsini seçin.
+A: 1) Ehtiyat nəzarəti səhifəsini açın (Bazar > Ehtiyat). 2) Bu sahələri doldurun: Yenidən sifariş səviyyəsi, Bu səviyyəyə qədər doldur. 3) Bitirmək üçün "Yadda saxla" düyməsini seçin.
 
 Q: "Edit warehouse … Add warehouse" pəncərəsindən necə istifadə edim?
-A: 1) Ehtiyat nəzarəti səhifəsini açın (Anbar və logistika > Ehtiyat nəzarəti). 2) Bu sahələri doldurun: Satıcı, Ad, Kod, Ünvan, Storekeeper. 3) Bitirmək üçün "Yadda saxla" düyməsini seçin.
+A: 1) Ehtiyat nəzarəti səhifəsini açın (Bazar > Ehtiyat). 2) Bu sahələri doldurun: Satıcı, Ad, Kod, Ünvan, Storekeeper. 3) Bitirmək üçün "Yadda saxla" düyməsini seçin.
 
 Q: Kataloq səhifəsində nə edə bilərəm?
 A: Bu düymələrdən istifadə edə bilərsiniz: "isEmpty())>Order …", "Geri", "Sifarişi ver".
@@ -672,3 +672,6 @@ A: Qayda pozulduqda rədd edir. Mesajlar: The quantity for … is not a number. 
 
 Q: Təchizatçının istifadəçisini, satıcını və ya mağaza işçisini harada əlavə edim?
 A: Təchizatçının istifadəçisi Təchizatçılar, Təchizatçı istifadəçiləri bölməsində əlavə olunur. Satıcı və ya mağaza işçisi Bazarlar və mağazalar, Satıcılar və mağaza işçiləri bölməsində əlavə olunur. Hər ikisində əvvəl istifadəçi hesabı, sonra təchizatçı və ya mağaza, sonra rol gəlir.
+
+Q: Ehtiyat nəzarəti, İnventar və Anbar idarəetməsi haradadır?
+A: İndi onlar bir səhifədir: menyunun "Bazar" qrupundakı "Ehtiyat". Onun tablar sırasında ehtiyat səviyyələri, hərəkətlər, yenidən sifariş siyahısı, saymalar və anbarlar, sonra "Dəyər və ABC" (əvvəlki İnventar) və "Yerlər və tapşırıqlar" (əvvəlki Anbar idarəetməsi) var. "Bazarlar" indi "Bazarlar və mağazalar"ın içindədir, "Kateqoriyalar" isə "Mənbə" qrupuna keçib. Köhnə keçidlər yenə açılır.

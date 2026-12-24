@@ -8,6 +8,7 @@ use App\Models\ApprovalDelegation;
 use App\Models\Department;
 use App\Models\Employee;
 use App\Models\GoodsReceipt;
+use App\Models\Handover;
 use App\Models\Invoice;
 use App\Models\LineAssignment;
 use App\Models\LineRule;
@@ -34,17 +35,20 @@ use Illuminate\Support\Collection;
 class PurchaseLine
 {
     public const STEPS = ['request' => 'Request', 'need' => 'Approval of the need', 'sourcing' => 'Sourcing', 'award' => 'Award', 'order' => 'Order',
-        'delivery' => 'Delivery', 'receipt' => 'Receipt and inspection', 'invoice' => 'Invoice', 'payment' => 'Payment'];
+        'delivery' => 'Delivery', 'receipt' => 'Receipt and inspection', 'handover' => 'Hand-over', 'confirm' => 'Confirmation', 'invoice' => 'Invoice', 'payment' => 'Payment'];
+
+    /** Steps that run beside the others: the goods are handed over while finance checks the invoice. */
+    public const SIDE = ['handover', 'confirm'];
 
     public const ACTORS = ['requester' => 'The person who asked', 'head' => 'Head of the department', 'company_head' => 'Head of the company', 'group_head' => 'Head of the holding', 'buyer' => 'The buyer of the document', 'keeper' => 'Keeper of the receiving site',
-        'supplier' => 'The supplier', 'chain' => 'The approval chain', 'position' => 'Everybody in a position', 'user' => 'One person'];
+        'receiver' => 'The person who gets the goods', 'supplier' => 'The supplier', 'chain' => 'The approval chain', 'position' => 'Everybody in a position', 'user' => 'One person'];
 
     /** step => [who does it, who checks it, days allowed]. Used when no rule is kept for a step. */
     public const DEFAULTS = ['request' => ['requester', null, null], 'need' => ['chain', null, 2], 'sourcing' => ['buyer', null, 7], 'award' => ['buyer', null, 2], 'order' => ['buyer', 'chain', 1],
-        'delivery' => ['supplier', 'buyer', null], 'receipt' => ['keeper', 'requester', 1], 'invoice' => ['buyer', 'chain', 5], 'payment' => ['buyer', null, 5]];
+        'delivery' => ['supplier', 'buyer', null], 'receipt' => ['keeper', 'requester', 1], 'handover' => ['keeper', 'requester', 2], 'confirm' => ['receiver', null, 2], 'invoice' => ['buyer', 'chain', 5], 'payment' => ['buyer', null, 5]];
 
     /** A stage of the document flow and the step whose person is shown under it. */
-    public const STAGES = ['Requisition' => 'request', 'Request for quotation' => 'sourcing', 'Quotations' => 'award', 'Purchase order' => 'order', 'Receipt' => 'receipt', 'Invoice' => 'invoice', 'Payment' => 'payment'];
+    public const STAGES = ['Requisition' => 'request', 'Request for quotation' => 'sourcing', 'Quotations' => 'award', 'Purchase order' => 'order', 'Receipt' => 'receipt', 'Hand-over' => 'handover', 'Invoice' => 'invoice', 'Payment' => 'payment'];
 
     private ?Collection $rules = null;
 
@@ -95,17 +99,22 @@ class PurchaseLine
         $rfqs = Rfq::whereNotIn('status', ['cancelled'])->whereNotIn('id', $reqs->pluck('rfq_id')->filter())->orderByDesc('id')->limit(1500)->get();
         $orders = PurchaseOrder::whereNull('rfq_id')->whereNotIn('status', ['cancelled'])->orderByDesc('id')->limit(1500)->get();
 
-        return collect($this->chains($reqs, $rfqs, $orders))->map(fn ($c) => $this->line($c))
-            ->filter(fn ($l) => $l['now'] && $this->waitsFor($l, $user))->sortBy(fn ($l) => $l['now']['since']?->timestamp ?? PHP_INT_MAX)->values();
+        // A person can hold a step beside the main one (a hand-over, a confirmation): the row shows the step that is theirs.
+        return collect($this->chains($reqs, $rfqs, $orders))->map(fn ($c) => $this->line($c))->map(function ($l) use ($user) {
+            $mine = collect([$l['now']])->concat($l['also'])->filter()->first(fn ($s) => $this->holds($s, $user));
+
+            return $mine ? array_merge($l, ['now' => $mine]) : null;
+        })->filter()->sortBy(fn ($l) => $l['now']['since']?->timestamp ?? PHP_INT_MAX)->values();
     }
 
-    /** Is the open step of this line with this person? A step the supplier holds goes to its follower once it is late. */
+    /** Is an open step of this line with this person? A step the supplier holds goes to its follower once it is late. */
     public function waitsFor(array $line, User $user): bool
     {
-        $now = $line['now'];
-        if (! $now) {
-            return false;
-        }
+        return collect([$line['now']])->concat($line['also'] ?? [])->filter()->contains(fn ($s) => $this->holds($s, $user));
+    }
+
+    private function holds(array $now, User $user): bool
+    {
         $mine = fn (?array $p) => $p !== null && (in_array($user->id, $p['ids'], true)
             || (($p['role'] ?? null) && ($user->isAdmin() || $user->role === $p['role']) && $user->allowed($p['module'] ?? 'requisitions', 'A') && ($p['not'] ?? null) !== $user->id));
 
@@ -134,12 +143,18 @@ class PurchaseLine
         $waiting = Approval::where('status', 'pending')->where(fn ($w) => $w->where(fn ($x) => $x->where('subject_type', 'purchase_order')->whereIn('subject_id', $orderIds))
             ->orWhere(fn ($x) => $x->where('subject_type', 'invoice')->whereIn('subject_id', $invoices->flatten()->pluck('id'))))->orderBy('step')->get();
         $byRfq = $allOrders->whereNotNull('rfq_id')->groupBy('rfq_id');
+        // What was received as goods, and what of it was handed over to the people who asked.
+        $got = $orderIds->isEmpty() ? collect() : \Illuminate\Support\Facades\DB::table('goods_receipt_items')->join('goods_receipts', 'goods_receipts.id', '=', 'goods_receipt_items.goods_receipt_id')
+            ->whereIn('goods_receipts.purchase_order_id', $orderIds)->groupBy('goods_receipts.purchase_order_id')->selectRaw('goods_receipts.purchase_order_id as po, sum(accepted_milli) as q')->pluck('q', 'po');
+        $handovers = $got->isEmpty() ? collect() : Handover::whereIn('purchase_order_id', $got->keys())->where('status', '!=', 'returned')->withSum('items as milli', 'quantity_milli')->orderBy('id')->get()->groupBy('purchase_order_id');
+        $goods = $orderIds->isEmpty() ? collect() : \App\Models\PurchaseOrderItem::whereIn('purchase_order_id', $orderIds)->where('kind', '!=', 'service')->distinct()->pluck('purchase_order_id')->flip();
         $this->users($reqs->pluck('requester_id')->merge($allRfqs->pluck('buyer_id'))->merge($allOrders->pluck('buyer_id'))->merge($asked->pluck('approver_id'))->all());
 
         $chains = [];
-        $make = function (string $key, ?Requisition $req, ?Rfq $rfq, Collection $os) use (&$chains, $received, $invoices, $pending, $agreed, $waiting) {
+        $make = function (string $key, ?Requisition $req, ?Rfq $rfq, Collection $os) use (&$chains, $received, $invoices, $pending, $agreed, $waiting, $got, $handovers, $goods) {
             $inv = $os->flatMap(fn ($o) => $invoices[$o->id] ?? []);
             $chains[$key] = ['key' => $key, 'req' => $req, 'rfq' => $rfq, 'orders' => $os, 'received' => $received->only($os->pluck('id')->all()), 'invoices' => $inv,
+                'got' => (int) $os->sum(fn ($o) => (int) ($got[$o->id] ?? 0)), 'handovers' => $os->flatMap(fn ($o) => $handovers[$o->id] ?? [])->values(), 'goods' => $os->contains(fn ($o) => isset($goods[$o->id])),
                 'need' => $req ? ($pending[$req->id] ?? collect())->first() : null, 'agreed' => $req ? ($agreed[$req->id] ?? collect())->last() : null,
                 'approvals' => $waiting->filter(fn ($a) => ($a->subject_type === 'purchase_order' && $os->contains('id', $a->subject_id)) || ($a->subject_type === 'invoice' && $inv->contains('id', $a->subject_id)))->values()];
         };
@@ -197,6 +212,14 @@ class PurchaseLine
         $s['order'] = [$orders->isNotEmpty() && $issued->count() === $orders->count(), $max($issued, 'issued_at'), false];
         $s['delivery'] = [$delivered || ($open->isNotEmpty() && $partial->count() === $open->count() && $issued->count() === $orders->count()), $max($orders, 'delivered_at') ?? $at($c['received']->max()), false];
         $s['receipt'] = [$delivered, $max($orders, 'delivered_at'), false];
+        // The goods go on to the person who asked. An order without a request, or of services only, has nobody to hand over to.
+        $ho = $c['handovers'];
+        $handed = (int) $ho->sum('milli');
+        $waitsHo = $ho->where('status', 'open');
+        $allHanded = $delivered && $c['got'] > 0 && $handed >= $c['got'];
+        $noGoods = ! $req || ($orders->isNotEmpty() && ! $c['goods']);
+        $s['handover'] = [$allHanded, $ho->max('created_at'), $noGoods];
+        $s['confirm'] = [$allHanded && $waitsHo->isEmpty(), $ho->max('confirmed_at'), $noGoods];
         $s['invoice'] = [$billed, $max($invoices, 'decided_at'), false];
         $s['payment'] = [$billed && $invoices->every(fn ($i) => $i->status === 'paid'), $max($invoices, 'paid_at'), false];
 
@@ -207,13 +230,19 @@ class PurchaseLine
 
         $steps = [];
         $now = null;
+        $also = [];
         $prev = $at($req?->created_at ?? $rfq?->created_at ?? $orders->min('created_at'));
         foreach ($s as $key => [$done, $when, $skip]) {
             if ($skip) {
                 continue;
             }
             $rule = $this->rule($key, $ctx);
+            $side = in_array($key, self::SIDE, true);
             $state = $closed ? ($done ? 'done' : 'todo') : ($now ? 'todo' : ($done ? 'done' : 'now'));
+            if ($side) {
+                // Open as soon as there is something to hand over or to confirm, whatever the other steps do.
+                $state = $done ? 'done' : (! $closed && ($key === 'handover' ? $c['got'] > $handed : $waitsHo->isNotEmpty()) ? 'now' : 'todo');
+            }
             $step = ['key' => $key, 'label' => self::STEPS[$key], 'state' => $state, 'given' => isset($hand[$key]),
                 'doer' => isset($hand[$key]) ? $this->person($hand[$key]->user, 'Given by hand') : $this->party($rule[0], $rule[3], $key, $ctx),
                 'checker' => $rule[1] ? $this->party($rule[1], $rule[4], $key, $ctx, true) : null,
@@ -223,7 +252,13 @@ class PurchaseLine
                 $step['doer'] = $this->party('chain', null, $key, $ctx);
                 $step['checker'] = null;
             }
+            if ($side) {
+                $step['part'] = $key === 'handover' ? [$handed, $c['got']] : [(int) $ho->where('status', 'confirmed')->sum('milli'), $handed];
+            }
             if ($state === 'now') {
+                $from = $side ? ($key === 'handover' ? $at($c['received']->min()) : $at($waitsHo->min('created_at'))) : $prev;
+                $prevMain = $prev;
+                $prev = $from;
                 $step['since'] = $prev;
                 $due = $key === 'delivery' ? $at($open->min('expected_at')) : ($rule[2] && $prev ? $prev->copy()->addDays($rule[2]) : null);
                 $step['due'] = $due;
@@ -231,16 +266,21 @@ class PurchaseLine
                 $step['days'] = $step['late']
                     ? max(1, (int) ceil($due->copy()->endOfDay()->diffInDays(now(), true)))
                     : (int) floor(($prev ?? now())->diffInDays(now(), true));
-                $now = $step;
+                $prev = $prevMain;
+                if ($side) {
+                    $also[] = $step;
+                } else {
+                    $now = $step;
+                }
             }
-            if ($state === 'done' && $when) {
+            if ($state === 'done' && $when && ! $side) {
                 $prev = $at($when);
             }
             $steps[] = $step;
         }
         $head = $req ?? $rfq ?? $orders->first();
 
-        return ['key' => $c['key'], 'steps' => $steps, 'now' => $now, 'closed' => $closed,
+        return ['key' => $c['key'], 'steps' => $steps, 'now' => $now, 'also' => $also, 'closed' => $closed, 'goods' => ['got' => $c['got'], 'handed' => $handed, 'confirmed' => (int) $ho->where('status', 'confirmed')->sum('milli')],
             'doc' => ['number' => $head->number, 'title' => (string) ($req?->title ?? $rfq?->title ?? $orders->first()?->supplier?->name), 'kind' => $req ? 'Requisition' : ($rfq ? 'Request for quotation' : 'Purchase order'),
                 'url' => $req ? route('requisitions.show', ['number' => $req->number]) : ($rfq ? route('rfqs.show', $rfq) : route('orders.show', $head)),
                 'amount' => $ctx['amount'] ? Money::format($ctx['amount'], $head->currency ?: 'AZN') : null, 'department' => $req?->department_id, 'company' => $ctx['company'] ?? null]];
@@ -294,6 +334,10 @@ class PurchaseLine
                 $u = $this->user($site?->keeper_id);
 
                 return $u ? $this->person($u, 'Keeper of the site') : (($b = $this->user($buyer())) ? $this->person($b, $site ? 'Buyer; the site has no keeper' : 'Buyer') : $group('Keeper of the receiving site'));
+            case 'receiver':
+                $u = $this->user($c['handovers']->where('status', 'open')->first()?->receiver_id ?? $c['req']?->requester_id);
+
+                return $u ? $this->person($u, 'Gets the goods') : $group('The person who gets the goods');
             case 'supplier':
                 $names = $c['orders']->map(fn ($o) => $o->supplier?->name)->filter()->unique()->values();
 

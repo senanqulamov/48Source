@@ -34,8 +34,8 @@ Price list (products, prices, stock), marketplace orders, workers and their task
 ### Marketplace
 
 - **Products** (`/market/products`): Your price list: prices, stock and smallest order. Import it from Excel.
-- **Stock control** (`/market/stock`): Stock in every warehouse: on hand, reserved, movements, counts and what to reorder.
-- **Markets** (`/market/markets`): The markets, what is sold in each, and how many stores and workers they have.
+- **Stock** (`/market/stock`): Stock in every warehouse: on hand, reserved, movements, counts and what to reorder.
+- **Markets & stores** (`/markets`): The markets, what is sold in each, and how many stores and workers they have.
 - **Orders** (`/market/orders`): Marketplace orders, one per store.
 
 ### Team

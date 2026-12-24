@@ -13,7 +13,7 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 
 #[Layout('components.layouts.app')]
-#[Title('Warehouse management')]
+#[Title('Stock: bins and tasks')]
 class Index extends Component
 {
     use Page;

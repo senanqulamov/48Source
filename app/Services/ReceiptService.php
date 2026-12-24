@@ -48,8 +48,9 @@ class ReceiptService
         if (! in_array($po->status, ['acknowledged', 'in_transit', 'delivered'], true)) {
             throw new BusinessRule('Goods can be received once the supplier has acknowledged the order and before it is invoiced.');
         }
-        if (! $user->isSourcing() || ! ($user->isAdmin() || $po->buyer_id === $user->id)) {
-            throw new BusinessRule('Only the buyer of this order can record a receipt.');
+        $keeps = $po->site_id && \App\Models\Site::whereKey($po->site_id)->where('keeper_id', $user->id)->exists();
+        if (! $user->isSourcing() || ! ($user->isAdmin() || $po->buyer_id === $user->id || $keeps)) {
+            throw new BusinessRule('Only the buyer of this order or the keeper of its site can record a receipt.');
         }
         $date = $date ?: \App\Support\UserTime::today();
         if ($date > \App\Support\UserTime::today()) {

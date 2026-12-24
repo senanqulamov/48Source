@@ -31,6 +31,7 @@
             $best = $rows->firstWhere('rank', 1); $fast = $rows->sortBy(fn ($r) => $r['quote']->delivery_days)->first();
             $cur = fn ($r) => Money::format($r['quote']->total_cents, $r['quote']->currency);
         @endphp
+    @if (auth()->user()->isSourcing())<livewire:line.peek type="rfq" :doc-id="$rfq->id" :key="'peek-rfq-' . $rfq->id" />@endif
         <div class="verdicts">
             <div class="verdict best"><h4>Best overall value</h4><b>{{ $best['quote']->supplier->name }}</b><div class="muted sm">Score {{ round($best['score']) }} · {{ $cur($best) }}.{{ $lowest && $lowest->id === $best['quote']->id ? ' Also the lowest full quotation.' : '' }}</div></div>
             <div class="verdict"><h4>Lowest price</h4>@if ($lowest)<b>{{ $lowest->supplier->name }}</b><div class="muted sm">{{ Money::format($lowest->total_cents, $lowest->currency) }} · {{ $lowest->delivery_days }}-day delivery.</div>@else<b>None yet</b><div class="muted sm">No quotation prices every item.</div>@endif</div>

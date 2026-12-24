@@ -39,7 +39,7 @@ Q: How do I put departments, sites and people into a company?
 A: On the Structure page press the box of the company. Department adds a department to it, Site adds a warehouse, an office or a store with its keeper. Press a department to see its people; Person adds somebody to it and Move puts a person into another department, position or site. Two companies may each have a department with the same name.
 
 Q: Can I open the people and documents shown in the Document flow?
-A: Yes. Every stage name and document number in the Document flow opens its document; a receipt opens the order it belongs to and a payment opens its invoice. The name under a stage, in With now and in Who does what opens that person in Workforce, or the account, or a chat with them when you may not open Workforce. A supplier name opens the supplier.
+A: Yes. A stage name, and a name under a stage, in With now or in Who does what, opens a drawer with the plain details first. The drawer has a button to the exact page: the person in Workforce, the supplier, the requisition, the comparison, the receipts or the invoices. A document number in the Document flow still opens its document at once.
 
 Q: How do I add a person to Workforce?
 A: Every person in Workforce is a user. Use Add employee in Workforce: first the user account, then the company, the department and the position. The role comes from the position, and the person gets an invitation to set a password. Suppliers, sellers and store staff are not part of Workforce: they are added in Suppliers and under Markets & stores.

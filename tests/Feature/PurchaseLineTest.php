@@ -57,7 +57,7 @@ class PurchaseLineTest extends TestCase
         // A new request takes the department of the person who asks, and waits for that person.
         $this->assertSame($dep->id, $req->department_id);
         $line = $this->line()->forDoc($req);
-        $this->assertSame(['request', 'need', 'sourcing', 'award', 'order', 'delivery', 'receipt', 'invoice', 'payment'], array_column($line['steps'], 'key'));
+        $this->assertSame(['request', 'need', 'sourcing', 'award', 'order', 'delivery', 'receipt', 'handover', 'confirm', 'invoice', 'payment'], array_column($line['steps'], 'key'));
         $this->assertSame('request', $line['now']['key']);
         $this->assertSame($buyer->name, $line['now']['doer']['label']);
         $this->assertTrue($this->line()->waitsFor($line, $buyer));
@@ -160,7 +160,7 @@ class PurchaseLineTest extends TestCase
         Auth::setUser($admin);
         $this->line()->removeRule($admin, $rule);
         $this->assertSame('Procurement', $step($big)['doer']['label']);
-        $this->assertSame(9, LineRule::count());
+        $this->assertSame(11, LineRule::count());
     }
 
     public function test_a_step_is_given_to_a_colleague_and_given_back_to_the_rule(): void

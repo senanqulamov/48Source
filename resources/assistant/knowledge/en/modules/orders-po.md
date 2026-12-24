@@ -158,7 +158,7 @@ Code in the system: `acknowledged`, `delivered`, `draft`, `in_transit`, `invoice
 - An order can be cancelled only before the supplier acknowledges it.
 - Give a short reason for cancelling.
 - Goods can be received once the supplier has acknowledged the order and before it is invoiced.
-- Only the buyer of this order can record a receipt.
+- Only the buyer of this order or the keeper of its site can record a receipt.
 - The receipt date cannot be in the future.
 - A quantity for "…" is not a number.
 - Quantities for "…" cannot be negative.
@@ -249,4 +249,19 @@ Q: How do I ship an order with a carrier?
 A: Open Transportation, choose Create shipment, pick the inbound orders and a carrier, then Mark in transit and Mark delivered as the goods move. Record the freight cost on the shipment. On-time delivery and freight spend are shown at the top.
 
 Q: Why does the system refuse an action in Purchase orders?
-A: It refuses when a rule is broken. The messages are: You cannot move this order to its next step. | Choose a cost centre before issuing the order. Missing on: | You cannot cancel this order. | An order can be cancelled only before the supplier acknowledges it. | Give a short reason for cancelling. | Goods can be received once the supplier has acknowledged the order and before it is invoiced. | Only the buyer of this order can record a receipt. | The receipt date cannot be in the future. | A quantity for "…" is not a number. | Quantities for "…" cannot be negative. | "…" is a service. It is accepted with an acceptance act, not received as goods. | "…": only
+A: It refuses when a rule is broken. The messages are: You cannot move this order to its next step. | Choose a cost centre before issuing the order. Missing on: | You cannot cancel this order. | An order can be cancelled only before the supplier acknowledges it. | Give a short reason for cancelling. | Goods can be received once the supplier has acknowledged the order and before it is invoiced. | Only the buyer of this order or the keeper of its site can record a receipt. | The receipt date cannot be in the future. | A quantity for "…" is not a number. | Quantities for "…" cannot be negative. | "…" is a service. It is accepted with an acceptance act, not received as goods. | "…": only
+
+Q: What happens to the goods after they are received?
+A: They wait at the site they were delivered to. Two steps follow the receipt: Hand-over, where the keeper of the site gives the goods to the person who asked, and Confirmation, where that person confirms what they got. Both run beside the invoice, so finance does not wait for them. An order bought without a requisition, or an order of services only, has no hand-over.
+
+Q: How do I hand goods over to the person who asked?
+A: Open the order and press Hand over: next to your name in the Document flow, on the step Hand-over in the tab Process, or in the tab Receipts, hand-overs, invoices. Choose the person who asked or a colleague of the same department, type how much of each item you give now, and save. The rest stays at the site. The keeper of the site, the buyer and an administrator can do this.
+
+Q: How do I confirm goods that were handed over to me?
+A: You are told, and the step Confirm receipt comes to My work. Open it and press Confirm. If something is missing or damaged, write it in the note and choose Not right, send back: the goods count as being at the site again and the keeper is told why.
+
+Q: Where do I see everything that waits at my site?
+A: Open Purchase orders and choose At the site. The list shows every order with goods that are received and not handed over yet, or handed over and not confirmed: for whom, at which site, how much is handed over and whether the hand-over is late. Filter by Site to see one site only.
+
+Q: What is the row of facts on a requisition, a request for quotation and an order?
+A: It is the purchase at a glance, the same on every page of it: for whom, for what, who buys, the supplier, where it is delivered and the total. Press any part to open a drawer with the details and a button to the exact page. It shows only what exists at that stage: before the award there is no supplier and no order total, so it shows the sourcing and the budget instead.
