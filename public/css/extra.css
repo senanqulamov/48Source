@@ -1133,3 +1133,13 @@ button.flow-wa{background:none;border:0;padding:0;font:inherit;text-align:left;c
 .content .link svg{vertical-align:-2px}
 .content a.flow-rn,.content button.flow-rn{height:22px;line-height:20px;padding:0 8px}
 .note .link{margin-left:4px}
+/* Waiting: a small spinner at the right of the text of the button, link or tab that was pressed */
+.wait-i{display:inline-block;flex:none;width:12px;height:12px;margin-left:7px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;opacity:.75;vertical-align:-2px;animation:waitspin .6s linear infinite}
+.btn > .wait-i,.chip > .wait-i,.fchip > .wait-i,.icon-btn > .wait-i{margin-left:0}
+.btn-sm > .wait-i,.content .link > .wait-i,.gl-lk > .wait-i{width:10px;height:10px;vertical-align:-1px}
+.is-wait{pointer-events:none}
+.wait-h{display:none!important}
+@keyframes waitspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.wait-i{animation-duration:1.6s}}
+.gl-t > .wait-i{position:absolute;right:11px;top:13px;margin:0}
+.gl-t.is-wait > svg{display:none}

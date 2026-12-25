@@ -521,6 +521,58 @@
     const l = document.getElementById('nav-load'); if (l && l.classList.contains('on')) { l.classList.add('end'); setTimeout(() => l.classList.remove('on', 'end'), 260); }
   });
 
+  /* ---------- waiting: a button, link or tab that asks the server shows a small spinner at the right of its text until the answer is on the page ---------- */
+  const waits = new Map(); let hit = null, hitAt = 0, linger = null, lingerT = 0;
+  const waitable = t => (t && t.closest ? t.closest('button,a,[role=tab],.btn,.chip') : null);
+  const fresh = () => (hit && Date.now() - hitAt < 400 && document.contains(hit) ? hit : null);
+  function waitOff(el) {
+    const w = waits.get(el); if (!w) return; clearTimeout(w.show); clearTimeout(w.kill); waits.delete(el);
+    el.classList.remove('is-wait'); el.removeAttribute('aria-busy');
+    Array.from(el.children).forEach(c => { if (c.classList.contains('wait-i')) c.remove(); else c.classList.remove('wait-h'); });
+    if (document.contains(el) && el.closest('.tabs,.seg')) requestAnimationFrame(pills);
+  }
+  function waitOn(el) {
+    if (!el || !document.contains(el)) return null;
+    let w = waits.get(el); if (w) return w;
+    w = {n: 0, show: 0, kill: 0}; waits.set(el, w);
+    /* A short answer shows nothing: the spinner comes only when the wait can be felt. */
+    w.show = setTimeout(() => {
+      if (!waits.has(el) || !document.contains(el)) return;
+      const s = document.createElement('i'); s.className = 'wait-i'; s.setAttribute('aria-hidden', 'true');
+      const end = el.lastChild && el.lastChild.nodeType === 3 && !el.lastChild.textContent.trim() ? el.lastElementChild : el.lastChild;
+      /* An icon that already stands at the right (an arrow, a chevron) or alone gives its place to the spinner. */
+      if (end && end.nodeType === 1 && end.tagName.toLowerCase() === 'svg') end.classList.add('wait-h');
+      el.appendChild(s); el.classList.add('is-wait'); el.setAttribute('aria-busy', 'true');
+      if (el.closest('.tabs,.seg')) requestAnimationFrame(pills);
+    }, 100);
+    w.kill = setTimeout(() => waitOff(el), 20000);
+    return w;
+  }
+  function waitDone(el) {
+    const w = waits.get(el); if (!w) return; w.n--; if (w.n > 0) return;
+    /* One press can ask twice in a row (the page, then the window it opens): the spinner stays for both. */
+    linger = el; clearTimeout(lingerT);
+    lingerT = setTimeout(() => { const x = waits.get(el); if (x && x.n <= 0) waitOff(el); if (linger === el) linger = null; }, 140);
+  }
+  /* A link that opens a page starts on the press of the mouse or of Enter, before the click itself: all three are noted. */
+  function noteHit(e) {
+    if (e.type === 'keydown' ? (e.key !== 'Enter' && e.key !== ' ') : e.button) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const el = waitable(e.target);
+    if (!el || el.disabled || el.getAttribute('target') === '_blank' || el.closest('[data-no-wait]')) { if (e.type !== 'keydown') hit = null; return; }
+    hit = el; hitAt = Date.now();
+  }
+  ['mousedown', 'click', 'keydown'].forEach(t => document.addEventListener(t, noteHit, true));
+  document.addEventListener('livewire:init', () => {
+    window.Livewire.hook('commit', ({succeed, fail}) => {
+      const el = fresh() || linger; const w = el ? waitOn(el) : null; if (!w) return;
+      w.n++; let over = false; const end = () => { if (over) return; over = true; setTimeout(() => waitDone(el), 0); };
+      succeed(end); fail(end);
+    });
+  });
+  document.addEventListener('livewire:navigate', () => { const el = fresh() || linger; const w = el ? waitOn(el) : null; if (w) w.n++; });
+  document.addEventListener('livewire:navigated', () => { Array.from(waits.keys()).forEach(waitOff); linger = null; hit = null; });
+
   /* ---------- feedback: a double click on a page opens the window, with the place that was pointed at ----------
      Buttons, links, fields and rows that open something keep their own click: there the double click does nothing. */
   document.addEventListener('dblclick', e => {
