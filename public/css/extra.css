@@ -219,11 +219,6 @@ a.flow-n:hover{border-color:var(--primary)}
 .flow-m{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
 .flow-m .mono{font-size:12px}
 @media (max-width:760px){
-  .flow-rail{flex-direction:column;gap:12px;overflow:visible}
-  .flow-rail li{min-width:0;padding-right:0;flex-direction:row;align-items:center;gap:10px}
-  .flow-rail li:not(:last-child)::after{left:10.5px;right:auto;top:24px;bottom:-12px;width:1.5px;height:auto}
-  .flow-rt{flex-direction:row;align-items:center;justify-content:space-between;flex:1;gap:10px}
-  .flow-rn{max-width:55%}
   .flow .card-h .btn span{display:none}
 }
 /* Fulfilment of an order, consumption of a contract */
@@ -1143,3 +1138,47 @@ button.flow-wa{background:none;border:0;padding:0;font:inherit;text-align:left;c
 @media (prefers-reduced-motion:reduce){.wait-i{animation-duration:1.6s}}
 .gl-t > .wait-i{position:absolute;right:11px;top:13px;margin:0}
 .gl-t.is-wait > svg{display:none}
+/* Calendar: square days, true circles, its own size and no scrollbar */
+.dp-pop .dp-g{grid-template-columns:repeat(7,var(--dp-c,44px));justify-content:space-between;gap:2px 0}
+.dp-pop .dp-d{width:var(--dp-c,44px);height:var(--dp-c,44px);padding:0}
+.dp-pop .dp-f{flex-wrap:nowrap;gap:5px}
+.dp-pop .dp-f .btn{flex:none;padding-left:9px;padding-right:9px}
+/* Tabs: while a tab waits it already reads as the chosen one, and the old one steps back */
+.tabs.mo .tab.is-wait{color:#fff}
+[data-theme=dark] .tabs.mo .tab.is-wait{color:#12151C}
+.tabs.mo:has(.tab.is-wait) .tab.on:not(.is-wait){color:var(--text-2)}
+.tab > .wait-i{margin-left:0}
+/* Document flow: one column for every stage, its documents right under it. The columns share the width of the card, so nothing scrolls sideways; on a narrower card the stages go in two even rows, on a phone one under another. */
+.flow{container-type:inline-size}
+.flow-rail{display:grid;grid-template-columns:repeat(var(--flow-n,6),minmax(0,1fr));gap:18px 0;overflow:visible;padding:16px 18px 16px}
+.flow-rail li{min-width:0;padding-right:10px;gap:6px}
+.flow-rail li:last-child{padding-right:0}
+.flow-rt{min-height:2.5em}
+.flow-rl,.flow-rb{overflow-wrap:anywhere}
+.flow-w{margin-top:0;min-height:2.6em}
+.flow-docs{display:flex;flex-direction:column;gap:6px;min-width:0;margin-top:4px;padding-top:10px;border-top:1px dashed var(--line-2)}
+.flow-shut .flow-docs{display:none}
+.flow-none{color:var(--text-3);font-size:12px}
+.flow-docs .flow-n{padding:7px 7px;gap:4px;color:var(--text);transition:border-color .15s,background .15s,transform .12s var(--ease)}
+.flow-docs a.flow-n:hover{background:var(--surface-2)}
+.flow-docs a.flow-n:active{transform:scale(.98)}
+.flow-docs .flow-no{font-size:12px;white-space:normal;overflow:visible;overflow-wrap:anywhere;line-height:1.3}
+.flow-docs .flow-sub{font-size:11.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.flow-docs .flow-m{flex-direction:column;align-items:flex-start;gap:4px}
+.flow-docs .flow-m .badge{display:inline-block;height:auto;white-space:normal;line-height:1.3;padding:3px 8px;border-radius:10px;font-size:11.5px;max-width:100%;overflow-wrap:break-word}
+.flow-docs .flow-m .badge::before{display:none}
+.flow-docs .flow-m .mono{font-size:11.5px;overflow-wrap:anywhere}
+@container (max-width:1100px){.flow-rail.most{grid-template-columns:repeat(var(--flow-h,5),minmax(0,1fr))}}
+@container (max-width:940px){.flow-rail.many{grid-template-columns:repeat(var(--flow-h,4),minmax(0,1fr))}}
+@container (max-width:720px){.flow-rail,.flow-rail.many,.flow-rail.most{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container (max-width:460px){
+  .flow-rail,.flow-rail.many,.flow-rail.most{grid-template-columns:minmax(0,1fr);gap:0}
+  .flow-w[aria-hidden]{display:none}
+  .flow-rail li{display:grid;grid-template-columns:22px minmax(0,1fr);column-gap:10px;row-gap:2px;padding:0 0 14px}
+  .flow-rail li > .d{grid-row:1 / span 3}
+  .flow-rail li > :not(.d){grid-column:2}
+  .flow-rail li:not(:last-child)::after{left:10.5px;right:auto;top:24px;bottom:2px;width:1.5px;height:auto}
+  .flow-rt,.flow-w{min-height:0}
+  .flow-docs{border-top:0;padding-top:2px}
+  .flow-docs .flow-m{flex-direction:row;justify-content:space-between;align-items:center}
+}

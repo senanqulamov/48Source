@@ -35,5 +35,8 @@ A: Open the requisition, request or order, choose the tab Process and find the c
 Q: For which department is a requisition, and why does it matter?
 A: The requisition form has the field For which department. A new requisition starts with the department of the person who asks. The page and the list show it as For whom. When a rule names the head of the department, the step goes to the head of this department.
 
+Q: Where are the documents of each stage in the Document flow?
+A: Right under the stage. Every stage is a column with the person behind it and, below, its documents: number, status and amount. Press a document to open it. Hide documents folds the columns to the line of stages, Show documents opens them again. On a narrow screen the stages go in two rows. A contract page has the same tabs as an order and opens on Overview.
+
 Q: Can I open the people and documents shown in the Document flow?
 A: Yes. A stage name, and a name under a stage, in With now or in Who does what, opens a drawer with the plain details first. The drawer has a button to the exact page: the person in Workforce, the supplier, the requisition, the comparison, the receipts or the invoices. A document number in the Document flow still opens its document at once.

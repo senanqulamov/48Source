@@ -24,8 +24,8 @@ class Show extends Component
 
     public string $number;
 
-    #[\Livewire\Attributes\Url(except: 'prices')]
-    public string $tab = 'prices';
+    #[\Livewire\Attributes\Url(except: 'overview')]
+    public string $tab = 'overview';
 
     public array $qty = [];
 

@@ -17,9 +17,9 @@
     @endif
 
     @if ($d)
-        <div class="scrim" x-data x-on:click.self="$wire.shut()" x-on:keydown.escape.window="$wire.shut()" wire:key="peek-{{ $key }}">
+        <div class="scrim" x-data="{ bye() { const s = this.$root; if (s.classList.contains('closing')) return; s.classList.add('closing'); setTimeout(() => this.$wire.shut(), 160); } }" x-on:click.self="bye()" x-on:keydown.escape.window="bye()" wire:key="peek-{{ $key }}">
             <aside class="drawer gl-dr" role="dialog" aria-modal="true" aria-label="{{ $d['title'] }}">
-                <div class="ov-h"><h2><asis-48>{{ $d['title'] }}</asis-48></h2><span class="sp"></span><button type="button" class="icon-btn" wire:click="shut" aria-label="Close"><x-icon name="x" /></button></div>
+                <div class="ov-h"><h2><asis-48>{{ $d['title'] }}</asis-48></h2><span class="sp"></span><button type="button" class="icon-btn" x-on:click="bye()" aria-label="Close"><x-icon name="x" /></button></div>
                 <div class="ov-b"><div class="stack">
                     @if ($d['head'])
                         @php $parts = array_values(array_filter(preg_split('/\s+/u', trim($d['head']['name'])))); $ini = mb_strtoupper(mb_substr($parts[0] ?? '?', 0, 1) . (count($parts) > 1 ? mb_substr(end($parts), 0, 1) : '')); @endphp

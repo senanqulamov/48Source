@@ -35,5 +35,8 @@ A: Tələbi, sorğunu və ya sifarişi açın, "Proses" tabını seçin və "Kim
 Q: Sorğu hansı şöbə üçündür və bu nə üçün vacibdir?
 A: Sorğu formasında "Hansı şöbə üçün" sahəsi var. Yeni sorğu onu verən şəxsin şöbəsi ilə başlayır. Səhifədə və siyahıda bu, "Kimin üçün" kimi göstərilir. Qayda şöbə rəhbərini göstərdikdə addım məhz bu şöbənin rəhbərinə gedir.
 
+Q: Sənəd axınında hər mərhələnin sənədləri haradadır?
+A: Düz mərhələnin altında. Hər mərhələ bir sütundur: arxasında duran şəxs və aşağıda onun sənədləri - nömrə, status və məbləğ. Sənədi açmaq üçün üzərinə basın. "Sənədləri gizlət" sütunları mərhələlər sətrinə yığır, "Sənədləri göstər" yenidən açır. Dar ekranda mərhələlər iki sıraya düzülür. Müqavilə səhifəsində sifarişdəki kimi tablar var və o, İcmal tabında açılır.
+
 Q: Sənəd axınında göstərilən insanları və sənədləri aça bilərəmmi?
 A: Bəli. Mərhələnin adı, eləcə də mərhələnin altındakı, "Hazırda kimdədir" və ya "Kim nə edir" bölməsindəki ad əvvəlcə sadə məlumatlı yan paneli açır. Paneldə dəqiq səhifəyə keçid düyməsi var: İşçi qüvvəsində şəxs, təchizatçı, tələb, müqayisə, qəbullar və ya hesab-fakturalar. Sənəd axınındakı sənəd nömrəsi isə əvvəlki kimi sənədi dərhal açır.

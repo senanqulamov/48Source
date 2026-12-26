@@ -31,10 +31,19 @@
     const edge = 8, gap = 6, r = anchor.getBoundingClientRect(), w = Math.min(o.w || 220, innerWidth - edge * 2);
     p.style.width = w + 'px';
     const below = innerHeight - r.bottom - edge, above = r.top - edge, down = below >= above, free = down ? below : above;
-    p.style.maxHeight = Math.max(1, Math.min(320, free - gap)) + 'px'; p.style.overflowY = 'auto';
-    const h = p.offsetHeight;
+    let h, top;
+    if (o.fit) {
+      /* A calendar is shown whole: no scrollbar. It goes below the field or above it, and when neither side has room it moves just enough to stay on the screen; on a very low screen the days get smaller instead. */
+      const room = innerHeight - edge * 2; p.style.maxHeight = 'none'; p.style.overflowY = 'visible'; p.style.removeProperty('--dp-c'); h = p.offsetHeight;
+      if (h > room) { const rows = Math.max(1, Math.ceil(p.querySelectorAll('.dp-g:not(.dp-w) > *').length / 7)); p.style.setProperty('--dp-c', Math.max(30, Math.floor(44 - (h - room) / rows)) + 'px'); h = p.offsetHeight; }
+      if (h > room) { p.style.maxHeight = room + 'px'; p.style.overflowY = 'auto'; h = room; }
+      top = below - gap >= h ? r.bottom + gap : above - gap >= h ? r.top - h - gap : (down ? r.bottom + gap : r.top - h - gap);
+      top = Math.max(edge, Math.min(top, innerHeight - h - edge));
+    } else {
+      p.style.maxHeight = Math.max(1, Math.min(320, free - gap)) + 'px'; p.style.overflowY = 'auto';
+      h = p.offsetHeight; top = down ? r.bottom + gap : r.top - h - gap;
+    }
     let left = o.left ? r.left : r.right - w; left = Math.max(edge, Math.min(left, innerWidth - w - edge));
-    const top = down ? r.bottom + gap : r.top - h - gap;
     p.style.left = left + 'px'; p.style.top = top + 'px';
     /* The list is on the page body, so these are screen coordinates. Do not measure it again here: its opening animation scales it and would give a wrong offset. */
     return {width: w + 'px', left: p.style.left, top: p.style.top, maxHeight: p.style.maxHeight};
@@ -115,7 +124,7 @@
     if (POP && POP.anchor === b) return closePop(); const el = b.previousElementSibling, t = iso(new Date()), min = (el.min || '').slice(0, 10);
     const d = new Date(((el.value || '').slice(0, 10) || (min > t ? min : t)) + 'T12:00');
     DP = {el, y: d.getFullYear(), m: d.getMonth(), time: el.type === 'datetime-local' ? ((el.value || '').split('T')[1] || '17:00').slice(0, 5) : null};
-    const p = openPop(b, dpHTML(), {w: DP.time ? 372 : 330, left: true}); p.classList.add('dp-pop'); p.setAttribute('role', 'dialog');
+    const p = openPop(b, dpHTML(), {w: DP.time ? 372 : 346, left: true, fit: true}); p.classList.add('dp-pop'); p.setAttribute('role', 'dialog'); placePop(POP.anchor, p, POP.o);
     const f = p.querySelector('.dp-d.on,.dp-d.today:not([disabled]),.dp-d:not([disabled])'); if (f) f.focus();
   }
   function tmSet(h, m) {
@@ -147,8 +156,8 @@
       else if (ts) { const [h, m] = ts.dataset.tset.split(':').map(Number); tmSet(h, m); }
       else if (pk) { const s = CS, b = s.nextElementSibling; s.selectedIndex = +pk.dataset.pick; csSync(s); closePop(); fire(s); if (b && document.contains(b)) b.focus(); }
       else if (t.closest('[data-done]')) { const an = POP.anchor; closePop(); if (document.contains(an)) an.focus(); }
-      else if (day) { const keep = !!DP.time && day.dataset.day !== '' && !!day.closest('.dp-g'); dpSet(day.dataset.day, keep); if (keep && POP) POP.el.innerHTML = dpHTML(); }
-      else if (nav) { const x = new Date(DP.y, DP.m + +nav.dataset.nav, 1); DP.y = x.getFullYear(); DP.m = x.getMonth(); POP.el.innerHTML = dpHTML(); const f = POP.el.querySelector('.dp-d.on,.dp-d:not([disabled])'); if (f) f.focus(); }
+      else if (day) { const keep = !!DP.time && day.dataset.day !== '' && !!day.closest('.dp-g'); dpSet(day.dataset.day, keep); if (keep && POP) { POP.el.innerHTML = dpHTML(); placePop(POP.anchor, POP.el, POP.o); } }
+      else if (nav) { const x = new Date(DP.y, DP.m + +nav.dataset.nav, 1); DP.y = x.getFullYear(); DP.m = x.getMonth(); POP.el.innerHTML = dpHTML(); placePop(POP.anchor, POP.el, POP.o); const f = POP.el.querySelector('.dp-d.on,.dp-d:not([disabled])'); if (f) f.focus(); }
       else if (go) { closePop(); window.Livewire.navigate(go.dataset.href); }
       return;
     }
@@ -529,7 +538,7 @@
     const w = waits.get(el); if (!w) return; clearTimeout(w.show); clearTimeout(w.kill); waits.delete(el);
     el.classList.remove('is-wait'); el.removeAttribute('aria-busy');
     Array.from(el.children).forEach(c => { if (c.classList.contains('wait-i')) c.remove(); else c.classList.remove('wait-h'); });
-    if (document.contains(el) && el.closest('.tabs,.seg')) requestAnimationFrame(pills);
+    const bar = document.contains(el) ? el.closest('.tabs,.seg') : null; if (bar) requestAnimationFrame(() => pill(bar));
   }
   function waitOn(el) {
     if (!el || !document.contains(el)) return null;
@@ -542,8 +551,12 @@
       const end = el.lastChild && el.lastChild.nodeType === 3 && !el.lastChild.textContent.trim() ? el.lastElementChild : el.lastChild;
       /* An icon that already stands at the right (an arrow, a chevron) or alone gives its place to the spinner. */
       if (end && end.nodeType === 1 && end.tagName.toLowerCase() === 'svg') end.classList.add('wait-h');
+      const bar = el.closest('.tabs,.seg'), count = bar ? el.querySelector(':scope > .n') : null;
+      /* On a tab the spinner stands where the count was, with the same width, so the row does not move. */
+      if (count) { const w = count.offsetWidth; count.classList.add('wait-h'); s.style.margin = '0 ' + Math.max(0, (w - 12) / 2) + 'px'; }
       el.appendChild(s); el.classList.add('is-wait'); el.setAttribute('aria-busy', 'true');
-      if (el.closest('.tabs,.seg')) requestAnimationFrame(pills);
+      /* The marker already stands on the pressed tab: it only grows with it, it never goes back to the old one. */
+      if (bar && !count && bar.classList.contains('mo')) { bar.style.setProperty('--tx', el.offsetLeft + 'px'); bar.style.setProperty('--tw', el.offsetWidth + 'px'); }
     }, 100);
     w.kill = setTimeout(() => waitOff(el), 20000);
     return w;
@@ -572,6 +585,29 @@
   });
   document.addEventListener('livewire:navigate', () => { const el = fresh() || linger; const w = el ? waitOn(el) : null; if (w) w.n++; });
   document.addEventListener('livewire:navigated', () => { Array.from(waits.keys()).forEach(waitOff); linger = null; hit = null; });
+
+  /* ---------- closing: a drawer or a window slides out, whichever way it was closed ---------- */
+  /* Close and Cancel start the motion at once, before the server answers. */
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('.scrim [wire\\:click="close"],.scrim [wire\\:click="close()"],.scrim [wire\\:click="shut"]');
+    const s = b && !b.disabled ? b.closest('.scrim') : null; if (s && !calm() && !s.classList.contains('closing')) { s.classList.add('closing'); s._bye = Date.now(); }
+  }, true);
+  /* Closed by the server (after a save, or from another part of the page): a copy plays the way out. */
+  document.addEventListener('livewire:init', () => {
+    window.Livewire.hook('morph.removing', ({el}) => {
+      if (!el || !el.classList || calm()) return;
+      (el.classList.contains('scrim') ? [el] : Array.from(el.querySelectorAll ? el.querySelectorAll('.scrim') : [])).forEach(sc => {
+        /* Already on its way out: a quick answer must not cut the motion short, the copy finishes it from the same point. */
+        const gone = sc.classList.contains('closing') ? (sc._bye ? Date.now() - sc._bye : 999) : 0;
+        if (gone >= 170 || getComputedStyle(sc).display === 'none' || getComputedStyle(sc).position !== 'fixed') return;
+        /* The copy is a picture only: nothing in it is wired to the page. */
+        const g = sc.cloneNode(true); [g, ...g.querySelectorAll('*')].forEach(n => Array.from(n.attributes).forEach(at => { if (/^(wire:|x-|@|:|id$|name$|for$)/.test(at.name)) n.removeAttribute(at.name); }));
+        g.querySelectorAll('script,template').forEach(n => n.remove()); g.setAttribute('x-ignore', ''); g.setAttribute('aria-hidden', 'true'); g.classList.add('closing');
+        if (gone) [g, ...g.querySelectorAll('.drawer,.modal')].forEach(n => { n.style.animationDelay = -gone + 'ms'; });
+        document.body.appendChild(g); setTimeout(() => g.remove(), 200);
+      });
+    });
+  });
 
   /* ---------- feedback: a double click on a page opens the window, with the place that was pointed at ----------
      Buttons, links, fields and rows that open something keep their own click: there the double click does nothing. */

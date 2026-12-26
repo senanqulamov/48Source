@@ -7,7 +7,12 @@
             @elseif ($c->status === 'active')@perm('contracts', 'E')<button type="button" class="btn" wire:click="editCatalogue"><x-icon name="store" />{{ $c->catalogue ? 'In the catalogue' : 'Open to the catalogue' }}</button><button type="button" class="btn btn-d" wire:click="open('end')">Terminate</button>@endperm @perm('contracts', 'C')<button type="button" class="btn btn-p" wire:click="open('release')"><x-icon name="plus" />Release order</button>@endperm @endif
         @endif
     </x-ph>
+    <x-tabs :on="$tab" :tabs="['overview' => 'Overview', 'prices' => ['Price list', $c->items->count()], 'releases' => ['Release orders', $c->releases->count()], 'documents' => ['Documents', $docCount], 'amendments' => ['Amendments', $amendments->count()], 'terms' => 'Terms', 'history' => 'History']" />
+    @if ($tab === 'overview')
     <x-flow :doc="$c" />
+    @if ($sourcing && $c->status === 'draft')<x-approval :doc="$c" then="activated" />@endif
+    @if ($c->status === 'terminated')<div style="margin-bottom:16px"><x-note kind="bad"><b>Terminated.</b> {{ $c->end_reason }}</x-note></div>
+    @elseif ($c->status === 'active' && $c->ends_on->lte(now()->addDays(30)))<div style="margin-bottom:16px"><x-note kind="warn"><b>Ends {{ $c->ends_on->diffForHumans(['parts' => 1]) }}.</b> Start the renewal or a new request in time.</x-note></div>@endif
     <x-facts :items="[['Period', $c->starts_on->format('j M Y') . ' - ' . $c->ends_on->format('j M Y')], ['Ceiling', $c->ceiling_cents ? Money::format($c->ceiling_cents, $c->currency) : 'No ceiling', '', true], ['Released', Money::format($c->released_cents, $c->currency), $c->ceiling_cents ? '· ' . $pct . '%' : '', true], ['Left', $c->ceiling_cents ? Money::format($c->remainingCents(), $c->currency) : 'Unlimited', '', true], ['Owner', $c->owner->name]]" />
     @if (in_array($c->status, ['active', 'expired', 'terminated'], true))
         @php
@@ -39,10 +44,7 @@
             <div class="use-b"><h3 class="lbl">Released per month</h3>{!! \App\Support\Chart::bars(array_values($months), $byMonth, null, $c->currency) !!}</div>
         </section>
     @endif
-    @if ($sourcing && $c->status === 'draft')<x-approval :doc="$c" then="activated" />@endif
-    @if ($c->status === 'terminated')<div style="margin-bottom:16px"><x-note kind="bad"><b>Terminated.</b> {{ $c->end_reason }}</x-note></div>
-    @elseif ($c->status === 'active' && $c->ends_on->lte(now()->addDays(30)))<div style="margin-bottom:16px"><x-note kind="warn"><b>Ends {{ $c->ends_on->diffForHumans(['parts' => 1]) }}.</b> Start the renewal or a new request in time.</x-note></div>@endif
-    <x-tabs :on="$tab" :tabs="['prices' => ['Price list', $c->items->count()], 'releases' => ['Release orders', $c->releases->count()], 'documents' => ['Documents', $docCount], 'amendments' => ['Amendments', $amendments->count()], 'terms' => 'Terms', 'history' => 'History']" />
+    @endif
     @if ($tab === 'prices')
         <x-card :flush="true"><div class="tbl-wrap"><table class="tbl" style="min-width:0"><thead><tr><th>Item</th><th>Unit</th><th class="num">Unit price</th></tr></thead><tbody>@foreach ($c->items as $it)<tr><td class="t1">{{ $it->name }}</td><td>{{ $it->unit }}</td><td class="num mono b">{{ Money::format($it->unit_price_cents, $c->currency) }}</td></tr>@endforeach</tbody></table></div></x-card>
     @elseif ($tab === 'releases')

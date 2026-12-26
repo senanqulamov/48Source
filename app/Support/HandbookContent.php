@@ -1622,6 +1622,12 @@ final class HandbookContent
             'process' => null,
         ],
         [
+            'q' => 'Where are the documents of each stage in the Document flow?',
+            'roles' => ['admin', 'buyer'],
+            'a' => 'Right under the stage. Every stage is a column with the person behind it and, below, its documents: number, status and amount. Press a document to open it. Hide documents folds the columns to the line of stages, Show documents opens them again. On a narrow screen the stages go in two rows. A contract page has the same tabs as an order and opens on Overview.',
+            'process' => null,
+        ],
+        [
             'q' => 'What happens to the goods after they are received?',
             'roles' => ['admin', 'buyer'],
             'a' => 'They wait at the site they were delivered to. Two steps follow the receipt: Hand-over, where the keeper of the site gives the goods to the person who asked, and Confirmation, where that person confirms what they got. Both run beside the invoice, so finance does not wait for them. An order bought without a requisition, or an order of services only, has no hand-over.',
