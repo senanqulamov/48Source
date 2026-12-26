@@ -13,6 +13,17 @@
     </x-ph>
     <p class="ph-d" style="margin:-10px 0 16px"><span class="mono">{{ $rfq->number }}</span> · {{ $rfq->title }}</p>
 
+    <x-tabs :on="$tab" :tabs="['compare' => ['Comparison', $rows->count()], 'process' => 'Process']" />
+    @if ($tab === 'process')
+        @if ($rfq->status === 'cancelled')
+            <div style="margin-bottom:16px"><x-note kind="bad"><b>Cancelled</b> on {{ $rfq->cancelled_at->format('j M Y') }}. {{ $rfq->cancel_reason }}</x-note></div>
+        @else
+            <x-life label="Request progress" :steps="['Draft', 'Open for quotes', 'Closed · comparing', 'Awarded']" :at="['draft' => 0, 'open' => 1, 'closed' => 2, 'awarded' => 3][$rfq->status] ?? 0" :final="$rfq->status === 'awarded'">
+                <a class="btn btn-sm" href="{{ route('rfqs.show', $rfq) }}" wire:navigate>Open {{ $rfq->number }}</a>
+            </x-life>
+        @endif
+    @else
+    <livewire:line.peek type="rfq" :doc-id="$rfq->id" :key="'peek-rfq-' . $rfq->id" />
     @if ($round)
         <div style="margin-bottom:16px"><x-note kind="info"><b>Best-and-final round {{ $round->round }} is open</b> until {{ $round->deadline_at->format('j M Y, H:i') }}. Suppliers may still lower their prices; awarding waits until it ends.</x-note></div>
     @elseif ($rounds)
@@ -31,7 +42,6 @@
             $best = $rows->firstWhere('rank', 1); $fast = $rows->sortBy(fn ($r) => $r['quote']->delivery_days)->first();
             $cur = fn ($r) => Money::format($r['quote']->total_cents, $r['quote']->currency);
         @endphp
-    @if (auth()->user()->isSourcing())<livewire:line.peek type="rfq" :doc-id="$rfq->id" :key="'peek-rfq-' . $rfq->id" />@endif
         <div class="verdicts">
             <div class="verdict best"><h4>Best overall value</h4><b>{{ $best['quote']->supplier->name }}</b><div class="muted sm">Score {{ round($best['score']) }} · {{ $cur($best) }}.{{ $lowest && $lowest->id === $best['quote']->id ? ' Also the lowest full quotation.' : '' }}</div></div>
             <div class="verdict"><h4>Lowest price</h4>@if ($lowest)<b>{{ $lowest->supplier->name }}</b><div class="muted sm">{{ Money::format($lowest->total_cents, $lowest->currency) }} · {{ $lowest->delivery_days }}-day delivery.</div>@else<b>None yet</b><div class="muted sm">No quotation prices every item.</div>@endif</div>
@@ -97,6 +107,8 @@
             <div style="margin-top:16px"><x-note kind="info">{{ $planError }}</x-note></div>
         @endif
     @endif
+    @endif
+    <div @class(['pw-off' => $tab !== 'process'])><livewire:line.card type="rfq" :doc-id="$rfq->id" :key="'line-rfq-' . $rfq->id" /></div>
 
     @if ($modal === 'award' && $picked)
         <x-modal title="Award this request?">

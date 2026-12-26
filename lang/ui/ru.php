@@ -5910,4 +5910,8 @@ return [
     'Stock: value and ABC' => 'Запасы: стоимость и ABC',
     'Stock: bins and tasks' => 'Запасы: ячейки и задачи',
     'Shipped' => 'Отгружено',
+    'Comparison' => 'Сравнение',
+    'Contract progress' => 'Ход договора',
+    'Next step: activate the contract so release orders can be made.' => 'Следующий шаг: активируйте договор, чтобы можно было делать заказы по договору.',
+    'This contract was made on its own, not from a request or an order, so there are no purchase steps behind it. Every release order has its own steps on its order page.' => 'Этот договор создан отдельно, не из заявки и не из заказа, поэтому шагов закупки за ним нет. У каждого заказа по договору свои шаги на странице заказа.',
 ];

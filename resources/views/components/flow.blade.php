@@ -4,7 +4,7 @@
     $flow = \App\Support\DocFlow::for($doc, auth()->user());
     $count = collect($flow['stages'])->sum(fn ($s) => count($s['nodes']) + $s['more']);
     // Colleagues also see who stands behind every stage and who has the purchase now.
-    $line = auth()->user()->isSourcing() ? app(\App\Services\PurchaseLine::class)->forDoc($doc) : null;
+    $line = auth()->user()->isSourcing() && (! ($doc instanceof \App\Models\Contract || $doc instanceof \App\Models\Invoice) || \App\Services\PurchaseLine::behind($doc, auth()->user())) ? app(\App\Services\PurchaseLine::class)->forDoc($doc) : null;
     $by = $line ? collect($line['steps'])->keyBy('key') : collect();
     $now = $line['now'] ?? null;
     $also = $line['also'] ?? [];

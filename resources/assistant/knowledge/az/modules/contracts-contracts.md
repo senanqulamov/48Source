@@ -63,7 +63,7 @@ Qiymət siyahısını, müddəti və istəyə görə dəyər həddini razılaşd
 - **Ünvan:** `/contracts/{number}`
 - **Harada yerləşir:** Menyuda yoxdur: başqa səhifədən açılır
 - **İcazə sahəsi:** Müqavilələr (baxış)
-- **Tablar:** "İcmal", "Qiymət siyahısı", "Çağırış sifarişləri", "Sənədlər", "Əlavə razılaşmalar", "Şərtlər", "Tarixçə"
+- **Tablar:** "İcmal", "Proses", "Qiymət siyahısı", "Çağırış sifarişləri", "Sənədlər", "Əlavə razılaşmalar", "Şərtlər", "Tarixçə"
 - **Cədvəl sütunları:** "Mal", "Vahid", "Vahid qiymət", "Miqdar", "Cəmi", "Sənəd", "Növ", "Versiya", "Yüklənib", "Ölçü", "Nə dəyişir", "Before / Now", "Since / New", "İndiki qiymət", "Yeni qiymət"
 - **Düymələr:** "Redaktə et", "Aktivləşdir", "In the catalogue / Open to the catalogue", "Xitam ver", "Çağırış sifarişi", "Order …", "Qəbul et", "Ləğv et", "Çatdırılmanı təsdiqlə", "Sənəd yüklə", "Yüklə", "Təsdiqlə", "Yeni versiya", "Versiyanı sil", "Müqaviləyə əlavə et", "Əlavə razılaşmanı ləğv et", "Qüvvəyə mindir", "Şablondan istifadə et", "Yadda saxla", "Çağırış sifarişini göndər", "Yüklə", "Qaralama kimi saxla", "Şablonları aç", "Bu mətndən istifadə et", "Saxla"
 - **Sahələr:** "Bir nəfərin bir dəfəyə sifariş edə biləcəyi ən böyük məbləğ", "Lazım olan tarix", "Təchizatçıya qeyd", "Fayl", "Başlıq", "Növ", "Qeyd", "Müqaviləyə nə üçün əlavə edilir", "Bitmə tarixi", "Ödəniş şərtləri", "Hədd", "Şablon", "Parolunuz", "Səbəb"

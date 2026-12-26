@@ -18,6 +18,13 @@ class Compare extends Component
 
     public string $number;
 
+    #[\Livewire\Attributes\Url(except: 'compare')]
+    public string $tab = 'compare';
+
+    /** A step was given or released in the card of the steps: the page shows it. */
+    #[\Livewire\Attributes\On('line-changed')]
+    public function refreshLine(): void {}
+
     public string $preset = 'balanced';
 
     public ?int $pick = null;

@@ -46,6 +46,10 @@ class Show extends Component
         return Contract::visibleTo($this->me())->where('number', $this->number)->firstOrFail();
     }
 
+    /** A hand-over or a confirmation was made in the card of the steps: the page shows it. */
+    #[\Livewire\Attributes\On('line-changed')]
+    public function refreshLine(): void {}
+
     public function activate(ContractService $service): void
     {
         $this->need('contracts', 'E');
@@ -258,7 +262,7 @@ class Show extends Component
         $templates = $this->modal === 'template' ? \App\Models\ContractTemplate::where('is_active', true)->orderBy('name')->get() : collect();
         $picked = $templates->firstWhere('id', (int) $this->templateId);
 
-        return view('livewire.contracts.show', ['c' => $c, 'sourcing' => $this->me()->isSourcing(),
+        return view('livewire.contracts.show', ['c' => $c, 'sourcing' => $this->me()->isSourcing(), 'behind' => \App\Services\PurchaseLine::behind($c, $this->me()),
             'templates' => $templates, 'preview' => $picked ? $texts->compose($c, $picked) : '',
             'party' => $documents->first() ? $texts->partyOf($documents->first()->setRelation('contract', $c), $this->me()) : null,
             'signDoc' => $this->modal === 'sign' ? $documents->firstWhere('id', $this->signId) : null,

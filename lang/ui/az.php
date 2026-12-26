@@ -6079,4 +6079,8 @@ return [
     'Stock: value and ABC' => 'Ehtiyat: dəyər və ABC',
     'Stock: bins and tasks' => 'Ehtiyat: yerlər və tapşırıqlar',
     'Shipped' => 'Göndərilib',
+    'Comparison' => 'Müqayisə',
+    'Contract progress' => 'Müqavilənin gedişatı',
+    'Next step: activate the contract so release orders can be made.' => 'Növbəti addım: çağırış sifarişləri vermək üçün müqaviləni aktivləşdirin.',
+    'This contract was made on its own, not from a request or an order, so there are no purchase steps behind it. Every release order has its own steps on its order page.' => 'Bu müqavilə sorğudan və ya sifarişdən deyil, ayrıca yaradılıb, ona görə arxasında satınalma addımları yoxdur. Hər çağırış sifarişinin öz addımları onun sifariş səhifəsindədir.',
 ];

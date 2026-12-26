@@ -63,10 +63,39 @@ class PurchaseLine
     /* ---------- reading ---------- */
 
     /** The line of the purchase this document belongs to, or null for a document outside a purchase. */
+    /**
+     * The document whose steps stand behind another page of the same purchase: an invoice shows the steps of its order,
+     * a contract those of the order or the request it came from. Null when the viewer cannot see that document or there is none.
+     *
+     * @return array{0: string, 1: int}|null type and id, as the steps card and the glance row take them
+     */
+    public static function behind(Model $doc, \App\Models\User $viewer): ?array
+    {
+        if (! $viewer->isSourcing()) {
+            return null;
+        }
+        if ($doc instanceof Invoice) {
+            return PurchaseOrder::visibleTo($viewer)->whereKey($doc->purchase_order_id)->exists() ? ['purchase_order', (int) $doc->purchase_order_id] : null;
+        }
+        if ($doc instanceof \App\Models\Contract) {
+            if ($doc->purchase_order_id && PurchaseOrder::visibleTo($viewer)->whereKey($doc->purchase_order_id)->exists()) {
+                return ['purchase_order', (int) $doc->purchase_order_id];
+            }
+            if ($doc->rfq_id && Rfq::visibleTo($viewer)->whereKey($doc->rfq_id)->exists()) {
+                return ['rfq', (int) $doc->rfq_id];
+            }
+        }
+
+        return null;
+    }
+
     public function forDoc(Model $doc): ?array
     {
         if ($doc instanceof Invoice) {
             $doc = PurchaseOrder::find($doc->purchase_order_id);
+        }
+        if ($doc instanceof \App\Models\Contract) {
+            $doc = $doc->purchase_order_id ? PurchaseOrder::find($doc->purchase_order_id) : ($doc->rfq_id ? Rfq::find($doc->rfq_id) : null);
         }
         $chains = match (true) {
             $doc instanceof Requisition => $this->chains(collect([$doc]), collect(), collect()),

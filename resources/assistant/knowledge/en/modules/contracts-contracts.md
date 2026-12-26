@@ -63,7 +63,7 @@ Agree the price list, the period and an optional value ceiling. The contract sta
 - **Address:** `/contracts/{number}`
 - **Where to find it:** Not in the menu: opened from another page
 - **Permission area:** Contracts (view)
-- **Tabs:** "Overview", "Price list", "Release orders", "Documents", "Amendments", "Terms", "History"
+- **Tabs:** "Overview", "Process", "Price list", "Release orders", "Documents", "Amendments", "Terms", "History"
 - **Table columns:** "Item", "Unit", "Unit price", "Quantity", "Total", "Document", "Kind", "Version", "Uploaded", "Size", "What changes", "Before / Now", "Since / New", "Price now", "New price"
 - **Buttons:** "Edit", "Activate", "In the catalogue / Open to the catalogue", "Terminate", "Release order", "Order …", "Accept", "Cancel", "Confirm delivery", "Upload document", "Download", "Confirm", "New version", "Remove version", "Amend contract", "Cancel amendment", "Put in force", "Use a template", "Save", "Send release order", "Upload", "Save as draft", "Open templates", "Use this text", "Keep it"
 - **Fields:** "Most a person can order at a time", "Needed by", "Note to the supplier", "File", "Title", "Kind", "Note", "Why the contract is amended", "End date", "Payment terms", "Ceiling", "Template", "Your password", "Reason"

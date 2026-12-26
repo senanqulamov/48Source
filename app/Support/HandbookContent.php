@@ -1628,6 +1628,12 @@ final class HandbookContent
             'process' => null,
         ],
         [
+            'q' => 'Is the Process tab on every page of a purchase?',
+            'roles' => ['admin', 'buyer'],
+            'a' => 'Yes. Requisition, request for quotation, comparison, contract, order and invoice pages all have the tab Process: the status line of that document and the card Who does what with every step of the purchase. The glance row (For whom, For what, Bought by, Supplier, Deliver to, Order total) is on all of them too. A contract made on its own has no purchase steps behind it.',
+            'process' => null,
+        ],
+        [
             'q' => 'What happens to the goods after they are received?',
             'roles' => ['admin', 'buyer'],
             'a' => 'They wait at the site they were delivered to. Two steps follow the receipt: Hand-over, where the keeper of the site gives the goods to the person who asked, and Confirmation, where that person confirms what they got. Both run beside the invoice, so finance does not wait for them. An order bought without a requisition, or an order of services only, has no hand-over.',

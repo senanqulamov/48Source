@@ -9,29 +9,18 @@
             @elseif ($inv->status === 'approved')@perm('invoices', 'A')<button type="button" class="btn btn-p" wire:click="pay" wire:confirm="Mark invoice {{ $inv->supplier_ref }} as paid?"><x-icon name="check" />Mark as paid</button>@endperm @endif
         @endif
     </x-ph>
-    <x-flow :doc="$inv" />
-    <x-facts :items="[[$inv->tax_cents ? 'Total payable' : 'Invoice total', Money::format($inv->payableCents(), $inv->currency), $inv->tax_cents ? 'net ' . Money::format($inv->total_cents, $inv->currency) : '', true], ['Purchase order', $po->number, '', true], ['Invoice date', $inv->issued_on->format('j M Y')], ['Due', $inv->due_on?->format('j M Y') ?? 'Not stated'], ['Sent by', $inv->submitter->name]]" />
+    <x-tabs :on="$tab" :tabs="['overview' => 'Overview', 'process' => 'Process']" />
+    @if ($tab === 'overview')
+    <x-flow :doc="$inv" :peek="(bool) $behind" />
     @if ($buyerSide)<x-approval :doc="$inv" then="approved for payment" />@endif
+    @if ($behind)<livewire:line.peek :type="$behind[0]" :doc-id="$behind[1]" :key="'peek-' . $behind[0] . '-' . $behind[1]" />@endif
+    <x-facts :items="[[$inv->tax_cents ? 'Total payable' : 'Invoice total', Money::format($inv->payableCents(), $inv->currency), $inv->tax_cents ? 'net ' . Money::format($inv->total_cents, $inv->currency) : '', true], ['Purchase order', $po->number, '', true], ['Invoice date', $inv->issued_on->format('j M Y')], ['Due', $inv->due_on?->format('j M Y') ?? 'Not stated'], ['Sent by', $inv->submitter->name]]" />
     @if ($credits->isNotEmpty())
         <x-card title="Credit notes" :sub="'To pay: ' . Money::format($toPay, $inv->currency)" :flush="true" style="margin-bottom:16px">
             <div class="tbl-wrap"><table class="tbl" style="min-width:0"><thead><tr><th>Credit note</th><th>Reason</th><th class="num">Credit</th><th>Status</th></tr></thead><tbody>
                 @foreach ($credits as $cn)<tr><td><a class="mono b" href="{{ route('services.index', ['tab' => 'credit', 'q' => $cn->number]) }}" wire:navigate>{{ $cn->number }}</a>@if ($cn->supplier_ref)<div class="t2 mono">{{ $cn->supplier_ref }}</div>@endif</td><td>{{ $cn->reason }}</td><td class="num mono b">-{{ Money::format($cn->grossCents(), $cn->currency) }}</td><td><x-badge :status="['requested' => 'info', 'submitted' => 'warn', 'applied' => 'ok'][$cn->status] ?? 'mute'" :label="\App\Models\CreditNote::STATUSES[$cn->status]" /></td></tr>@endforeach
             </tbody></table></div>
         </x-card>
-    @endif
-    @if ($inv->status === 'rejected')<div style="margin-bottom:16px"><x-note kind="bad"><b>Rejected</b> by {{ $inv->decider?->name }} on {{ $inv->decided_at->format('j M Y') }}. {{ $inv->decision_note }}</x-note></div>
-    @else
-        <x-life label="Invoice progress" :steps="['Received', 'Three-way match', 'Approved', 'Paid']" :at="$at" :final="$inv->status === 'paid'">
-            <x-slot:next>
-                @switch($inv->status)
-                    @case('matched') Matches the order and receipts. {{ $buyerSide ? 'Next step: approve it for payment.' : 'Waiting for the buyer to approve it.' }} @break
-                    @case('disputed') {{ count($inv->issues ?? []) }} difference{{ count($inv->issues ?? []) === 1 ? '' : 's' }} found. {{ $buyerSide ? 'Record the missing receipt and match again, reject it, or approve with a reason.' : 'The buyer is checking it.' }} @break
-                    @case('approved') Approved by {{ $inv->decider?->name }}. Waiting for payment. @break
-                    @case('paid') Paid on {{ $inv->paid_at->format('j M Y') }}. @break
-                @endswitch
-            </x-slot:next>
-            <a class="btn btn-sm" href="{{ route('orders.show', $po) }}" wire:navigate>Open {{ $po->number }}</a>
-        </x-life>
     @endif
     @if ($inv->issues)<div style="margin-bottom:16px"><x-note kind="warn"><b>Differences found by the three-way match</b><ul style="margin:6px 0 0 18px">@foreach ($inv->issues as $issue)<li>{{ $issue }}</li>@endforeach</ul></x-note></div>@endif
     @if ($inv->decision_note && $inv->status !== 'rejected')<div style="margin-bottom:16px"><x-note kind="info"><b>Approval note:</b> {{ $inv->decision_note }}</x-note></div>@endif
@@ -54,6 +43,23 @@
             @endif
         </tbody></table></div>
     </x-card>
+    @else
+    @if ($inv->status === 'rejected')<div style="margin-bottom:16px"><x-note kind="bad"><b>Rejected</b> by {{ $inv->decider?->name }} on {{ $inv->decided_at->format('j M Y') }}. {{ $inv->decision_note }}</x-note></div>
+    @else
+        <x-life label="Invoice progress" :steps="['Received', 'Three-way match', 'Approved', 'Paid']" :at="$at" :final="$inv->status === 'paid'">
+            <x-slot:next>
+                @switch($inv->status)
+                    @case('matched') Matches the order and receipts. {{ $buyerSide ? 'Next step: approve it for payment.' : 'Waiting for the buyer to approve it.' }} @break
+                    @case('disputed') {{ count($inv->issues ?? []) }} difference{{ count($inv->issues ?? []) === 1 ? '' : 's' }} found. {{ $buyerSide ? 'Record the missing receipt and match again, reject it, or approve with a reason.' : 'The buyer is checking it.' }} @break
+                    @case('approved') Approved by {{ $inv->decider?->name }}. Waiting for payment. @break
+                    @case('paid') Paid on {{ $inv->paid_at->format('j M Y') }}. @break
+                @endswitch
+            </x-slot:next>
+            <a class="btn btn-sm" href="{{ route('orders.show', $po) }}" wire:navigate>Open {{ $po->number }}</a>
+        </x-life>
+    @endif
+    @endif
+    @if ($behind)<div @class(['pw-off' => $tab !== 'process'])><livewire:line.card :type="$behind[0]" :doc-id="$behind[1]" :key="'line-' . $behind[0] . '-' . $behind[1]" /></div>@endif
     @if ($modal === 'approve')
         <x-modal title="Approve for payment?"><p style="margin-bottom:12px">Invoice <b class="mono">{{ $inv->supplier_ref }}</b> for <b class="mono">{{ Money::format($inv->payableCents(), $inv->currency) }}</b>@if ($inv->tax_cents) (net {{ Money::format($inv->total_cents, $inv->currency) }} + tax {{ Money::format($inv->tax_cents, $inv->currency) }})@endif.</p>
             @if ($inv->status === 'disputed')<div style="margin-bottom:12px"><x-note kind="warn">This invoice does not match. Approving it anyway needs a reason, which is recorded.</x-note></div>@endif

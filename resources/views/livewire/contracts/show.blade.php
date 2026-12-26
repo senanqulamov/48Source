@@ -7,12 +7,13 @@
             @elseif ($c->status === 'active')@perm('contracts', 'E')<button type="button" class="btn" wire:click="editCatalogue"><x-icon name="store" />{{ $c->catalogue ? 'In the catalogue' : 'Open to the catalogue' }}</button><button type="button" class="btn btn-d" wire:click="open('end')">Terminate</button>@endperm @perm('contracts', 'C')<button type="button" class="btn btn-p" wire:click="open('release')"><x-icon name="plus" />Release order</button>@endperm @endif
         @endif
     </x-ph>
-    <x-tabs :on="$tab" :tabs="['overview' => 'Overview', 'prices' => ['Price list', $c->items->count()], 'releases' => ['Release orders', $c->releases->count()], 'documents' => ['Documents', $docCount], 'amendments' => ['Amendments', $amendments->count()], 'terms' => 'Terms', 'history' => 'History']" />
+    <x-tabs :on="$tab" :tabs="['overview' => 'Overview', 'process' => 'Process', 'prices' => ['Price list', $c->items->count()], 'releases' => ['Release orders', $c->releases->count()], 'documents' => ['Documents', $docCount], 'amendments' => ['Amendments', $amendments->count()], 'terms' => 'Terms', 'history' => 'History']" />
     @if ($tab === 'overview')
-    <x-flow :doc="$c" />
+    <x-flow :doc="$c" :peek="(bool) $behind" />
     @if ($sourcing && $c->status === 'draft')<x-approval :doc="$c" then="activated" />@endif
     @if ($c->status === 'terminated')<div style="margin-bottom:16px"><x-note kind="bad"><b>Terminated.</b> {{ $c->end_reason }}</x-note></div>
     @elseif ($c->status === 'active' && $c->ends_on->lte(now()->addDays(30)))<div style="margin-bottom:16px"><x-note kind="warn"><b>Ends {{ $c->ends_on->diffForHumans(['parts' => 1]) }}.</b> Start the renewal or a new request in time.</x-note></div>@endif
+    @if ($behind)<livewire:line.peek :type="$behind[0]" :doc-id="$behind[1]" :key="'peek-' . $behind[0] . '-' . $behind[1]" />@endif
     <x-facts :items="[['Period', $c->starts_on->format('j M Y') . ' - ' . $c->ends_on->format('j M Y')], ['Ceiling', $c->ceiling_cents ? Money::format($c->ceiling_cents, $c->currency) : 'No ceiling', '', true], ['Released', Money::format($c->released_cents, $c->currency), $c->ceiling_cents ? '· ' . $pct . '%' : '', true], ['Left', $c->ceiling_cents ? Money::format($c->remainingCents(), $c->currency) : 'Unlimited', '', true], ['Owner', $c->owner->name]]" />
     @if (in_array($c->status, ['active', 'expired', 'terminated'], true))
         @php
@@ -44,6 +45,20 @@
             <div class="use-b"><h3 class="lbl">Released per month</h3>{!! \App\Support\Chart::bars(array_values($months), $byMonth, null, $c->currency) !!}</div>
         </section>
     @endif
+    @endif
+    @if ($tab === 'process')
+        @php $ended = in_array($c->status, ['expired', 'terminated'], true); $cat = ['draft' => 0, 'active' => 1, 'expired' => 2, 'terminated' => 2][$c->status] ?? 0; @endphp
+        <x-life label="Contract progress" :steps="['Draft', 'Active', $c->status === 'terminated' ? 'Terminated' : 'Ended']" :at="$cat" :final="$ended">
+            <x-slot:next>
+                @switch($c->status)
+                    @case('draft') Next step: activate the contract so release orders can be made. @break
+                    @case('active') In force until {{ $c->ends_on->format('j M Y') }}. @break
+                    @case('expired') Ended on {{ $c->ends_on->format('j M Y') }}. @break
+                    @case('terminated') {{ $c->end_reason }} @break
+                @endswitch
+            </x-slot:next>
+        </x-life>
+        @if ($sourcing && ! $behind)<div style="margin-bottom:16px"><x-note kind="info">This contract was made on its own, not from a request or an order, so there are no purchase steps behind it. Every release order has its own steps on its order page.</x-note></div>@endif
     @endif
     @if ($tab === 'prices')
         <x-card :flush="true"><div class="tbl-wrap"><table class="tbl" style="min-width:0"><thead><tr><th>Item</th><th>Unit</th><th class="num">Unit price</th></tr></thead><tbody>@foreach ($c->items as $it)<tr><td class="t1">{{ $it->name }}</td><td>{{ $it->unit }}</td><td class="num mono b">{{ Money::format($it->unit_price_cents, $c->currency) }}</td></tr>@endforeach</tbody></table></div></x-card>
@@ -113,9 +128,10 @@
     @elseif ($tab === 'terms')
         @if ($sourcing && $c->status === 'draft')@perm('contracts', 'E')<div class="row" style="justify-content:flex-end;margin-bottom:12px"><button type="button" class="btn" wire:click="template"><x-icon name="file" />Use a template</button></div>@endperm @endif
         <x-card><dl class="kv"><dt>Supplier</dt><dd>{{ $c->supplier->name }}</dd><dt>Payment terms</dt><dd>{{ $c->payment_terms ?: '-' }}</dd><dt>Currency</dt><dd>{{ $c->currency }}</dd><dt>Terms and notes</dt><dd style="white-space:pre-line">{{ $c->terms ?: '-' }}</dd></dl></x-card>
-    @else
+    @elseif ($tab === 'history')
         <x-card><x-history :logs="$logs" /></x-card>
     @endif
+    @if ($behind)<div @class(['pw-off' => $tab !== 'process'])><livewire:line.card :type="$behind[0]" :doc-id="$behind[1]" :key="'line-' . $behind[0] . '-' . $behind[1]" /></div>@endif
     @if ($modal === 'catalogue')
         <x-modal title="Catalogue">
             <div class="stack" style="gap:14px"><p class="muted sm" style="margin:0">When a contract is in the catalogue, everyone who may raise a requisition can order its items themselves, at the contract prices. Each order is a release order on this contract.</p>

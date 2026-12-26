@@ -38,5 +38,8 @@ A: Sorğu formasında "Hansı şöbə üçün" sahəsi var. Yeni sorğu onu ver�
 Q: Sənəd axınında hər mərhələnin sənədləri haradadır?
 A: Düz mərhələnin altında. Hər mərhələ bir sütundur: arxasında duran şəxs və aşağıda onun sənədləri - nömrə, status və məbləğ. Sənədi açmaq üçün üzərinə basın. "Sənədləri gizlət" sütunları mərhələlər sətrinə yığır, "Sənədləri göstər" yenidən açır. Dar ekranda mərhələlər iki sıraya düzülür. Müqavilə səhifəsində sifarişdəki kimi tablar var və o, İcmal tabında açılır.
 
+Q: Proses tabı satınalmanın hər səhifəsində varmı?
+A: Bəli. Sorğu, təklif sorğusu, müqayisə, müqavilə, sifariş və hesab-faktura səhifələrinin hamısında Proses tabı var: həmin sənədin status sətri və satınalmanın bütün addımları ilə "Kim nə edir" kartı. Qısa baxış sətri (Kimin üçün, Nə üçün, Alan, Təchizatçı, Çatdırılma ünvanı, Sifariş cəmi) də hamısında var. Ayrıca yaradılmış müqavilənin arxasında satınalma addımları olmur.
+
 Q: Sənəd axınında göstərilən insanları və sənədləri aça bilərəmmi?
 A: Bəli. Mərhələnin adı, eləcə də mərhələnin altındakı, "Hazırda kimdədir" və ya "Kim nə edir" bölməsindəki ad əvvəlcə sadə məlumatlı yan paneli açır. Paneldə dəqiq səhifəyə keçid düyməsi var: İşçi qüvvəsində şəxs, təchizatçı, tələb, müqayisə, qəbullar və ya hesab-fakturalar. Sənəd axınındakı sənəd nömrəsi isə əvvəlki kimi sənədi dərhal açır.

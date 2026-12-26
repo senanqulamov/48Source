@@ -236,6 +236,46 @@ class HandoverTest extends TestCase
         $this->actingAs($admin)->get(route('rfqs.compare', $po->rfq))->assertOk()->assertSee('The purchase at a glance');
     }
 
+    public function test_every_page_of_a_purchase_has_the_process_tab_and_the_glance(): void
+    {
+        ['po' => $po, 'buyer' => $buyer, 'asker' => $asker, 'admin' => $admin] = $this->received();
+        $sup = User::where('supplier_id', $po->supplier_id)->first();
+        $inv = app(\App\Services\InvoiceService::class)->submit($po->fresh()->load('items'), $sup, ['supplier_ref' => 'HX-INV-1', 'issued_on' => now()->toDateString()], [$po->items[0]->id => ['quantity' => '2', 'price' => '100']]);
+        $contract = fn (array $more) => \App\Models\Contract::create($more + ['number' => 'CT-HX-'.(\App\Models\Contract::count() + 1), 'supplier_id' => $po->supplier_id, 'owner_id' => $buyer->id, 'title' => 'Seal framework', 'status' => 'active', 'currency' => 'USD', 'starts_on' => now()->subDay(), 'ends_on' => now()->addYear()]);
+
+        // The invoice: tabs on top, the glance of its order, and the steps of the purchase in Process.
+        $this->assertSame(['purchase_order', $po->id], PurchaseLine::behind($inv, $admin));
+        $page = Livewire::actingAs($admin)->test(\App\Livewire\Invoices\Show::class, ['number' => $inv->number])
+            ->assertSeeInOrder(['Overview', 'Process', 'Document flow', 'The purchase at a glance', 'side by side'])->assertDontSee('Invoice progress');
+        $page->set('tab', 'process')->assertSee('Invoice progress')->assertDontSee('side by side');
+        $page->set('tab', 'nothing')->assertSee('side by side');
+        $this->actingAs($admin)->get(route('invoices.show', ['number' => $inv->number, 'tab' => 'process']))->assertOk()->assertSee('Who does what')->assertSee('Hand-over');
+        // The supplier keeps the invoice page without the steps and the glance of the buyer.
+        $this->assertNull(PurchaseLine::behind($inv, $sup));
+        $this->actingAs($sup)->get(route('invoices.show', ['number' => $inv->number, 'tab' => 'process']))->assertOk()->assertSee('Invoice progress')->assertDontSee('Who does what')->assertDontSee('The purchase at a glance');
+
+        // A contract made from the request shows the steps of that request; one made from an order, those of the order.
+        $fromRfq = $contract(['rfq_id' => $po->rfq_id]);
+        $this->assertSame(['rfq', $po->rfq_id], PurchaseLine::behind($fromRfq, $admin));
+        $this->assertSame($asker->name, app(PurchaseLine::class)->forDoc($fromRfq)['steps'][0]['doer']['label']);
+        $fromOrder = $contract(['rfq_id' => $po->rfq_id, 'purchase_order_id' => $po->id]);
+        $this->assertSame(['purchase_order', $po->id], PurchaseLine::behind($fromOrder, $admin));
+        $page = Livewire::actingAs($admin)->test(\App\Livewire\Contracts\Show::class, ['number' => $fromOrder->number])
+            ->assertSeeInOrder(['Overview', 'Process', 'Price list', 'Release orders', 'Document flow', 'The purchase at a glance', 'Period'])->assertDontSee('Contract progress')->assertDontSee('No history yet');
+        $page->set('tab', 'process')->assertSee('Contract progress')->assertSee('In force until')->assertDontSee('made on its own')->assertDontSee('No history yet')->assertDontSee('Document flow');
+        $this->actingAs($admin)->get(route('contracts.show', ['number' => $fromOrder->number, 'tab' => 'process']))->assertOk()->assertSee('Who does what');
+        // A contract made on its own has no purchase behind it, and says so.
+        $alone = $contract([]);
+        $this->assertNull(PurchaseLine::behind($alone, $admin));
+        $this->assertNull(app(PurchaseLine::class)->forDoc($alone));
+        $this->actingAs($admin)->get(route('contracts.show', ['number' => $alone->number, 'tab' => 'process']))->assertOk()->assertSee('Contract progress')->assertSee('made on its own')->assertDontSee('Who does what');
+        $this->actingAs($admin)->get(route('contracts.show', ['number' => $alone->number]))->assertOk()->assertSee('Document flow')->assertDontSee('The purchase at a glance');
+
+        // The comparison of the quotations has the same two things.
+        $this->actingAs($admin)->get(route('rfqs.compare', $po->rfq))->assertOk()->assertSeeInOrder(['Comparison', 'Process', 'The purchase at a glance'])->assertDontSee('Request progress');
+        $this->actingAs($admin)->get(route('rfqs.compare', [$po->rfq, 'tab' => 'process']))->assertOk()->assertSee('Request progress')->assertSee('Who does what')->assertDontSee('The purchase at a glance');
+    }
+
     public function test_the_glance_shows_only_what_exists_at_the_stage(): void
     {
         $admin = $this->admin();

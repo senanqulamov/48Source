@@ -25,6 +25,13 @@ class Show extends Component
 
     public string $note = '';
 
+    #[\Livewire\Attributes\Url(except: 'overview')]
+    public string $tab = 'overview';
+
+    /** A hand-over or a confirmation was made in the card of the steps: the page shows it. */
+    #[\Livewire\Attributes\On('line-changed')]
+    public function refreshLine(): void {}
+
     public function mount(string $number): void
     {
         $this->number = $number;
@@ -72,9 +79,12 @@ class Show extends Component
     public function render(ReceiptService $receipts, InvoiceService $service)
     {
         $inv = $this->invoice()->load('items', 'supplier', 'order.items', 'order.buyer', 'submitter', 'decider');
+        if (! in_array($this->tab, ['overview', 'process'], true)) {
+            $this->tab = 'overview';
+        }
 
         return view('livewire.invoices.show', ['inv' => $inv, 'po' => $inv->order, 'received' => $receipts->received($inv->order), 'before' => $service->invoiced($inv->order, $inv->id),
             'credits' => \App\Models\CreditNote::where('invoice_id', $inv->id)->where('status', '!=', 'cancelled')->latest('id')->get(), 'toPay' => app(\App\Services\CreditNoteService::class)->toPayCents($inv),
-            'buyerSide' => $this->me()->isSourcing(), 'lines' => $inv->items->keyBy('purchase_order_item_id')])->title($inv->number);
+            'buyerSide' => $this->me()->isSourcing(), 'behind' => \App\Services\PurchaseLine::behind($inv, $this->me()), 'lines' => $inv->items->keyBy('purchase_order_item_id')])->title($inv->number);
     }
 }

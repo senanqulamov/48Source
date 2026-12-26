@@ -442,4 +442,7 @@ return [
     '~^Handed over (\\S+) to (.+)$~u' => ['az' => '{1} təhvil verildi: {2}', 'ru' => 'Передано {1}: {2}'],
     '~^Confirmed (HO-\\S+)$~u' => ['az' => '{1} təsdiqləndi', 'ru' => 'Подтверждено {1}'],
     '~^Sent (HO-\\S+) back$~u' => ['az' => '{1} geri qaytarıldı', 'ru' => 'Возвращено {1}'],
+    // Contract progress.
+    '~^In force until (.+)\\.$~u' => ['az' => '{1} tarixinədək qüvvədədir.', 'ru' => 'Действует до {1}.'],
+    '~^Ended on (\\d.+)\\.$~u' => ['az' => '{1} tarixində bitib.', 'ru' => 'Завершён {1}.'],
 ];

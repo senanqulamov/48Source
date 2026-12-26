@@ -38,5 +38,8 @@ A: The requisition form has the field For which department. A new requisition st
 Q: Where are the documents of each stage in the Document flow?
 A: Right under the stage. Every stage is a column with the person behind it and, below, its documents: number, status and amount. Press a document to open it. Hide documents folds the columns to the line of stages, Show documents opens them again. On a narrow screen the stages go in two rows. A contract page has the same tabs as an order and opens on Overview.
 
+Q: Is the Process tab on every page of a purchase?
+A: Yes. Requisition, request for quotation, comparison, contract, order and invoice pages all have the tab Process: the status line of that document and the card Who does what with every step of the purchase. The glance row (For whom, For what, Bought by, Supplier, Deliver to, Order total) is on all of them too. A contract made on its own has no purchase steps behind it.
+
 Q: Can I open the people and documents shown in the Document flow?
 A: Yes. A stage name, and a name under a stage, in With now or in Who does what, opens a drawer with the plain details first. The drawer has a button to the exact page: the person in Workforce, the supplier, the requisition, the comparison, the receipts or the invoices. A document number in the Document flow still opens its document at once.
